@@ -1,0 +1,6 @@
+@LearnX.Api_HostAddress = http://localhost:5296
+
+GET {{LearnX.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
