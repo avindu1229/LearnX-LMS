@@ -21,8 +21,9 @@ function App() {
   }, [])
 
   const isAuthPage = path === '/login' || path === '/register'
+  const isAppPage = path === '/dashboard' || path === '/courses' || path.startsWith('/courses/')
   const redirect =
-    user === null && path === '/dashboard' ? '/login' : user && isAuthPage ? '/dashboard' : null
+    user === null && isAppPage ? '/login' : user && isAuthPage ? '/dashboard' : null
 
   useEffect(() => {
     if (redirect) navigate(redirect, true)
@@ -50,7 +51,7 @@ function App() {
     if (isAuthPage) {
       return <AuthForm key={path} mode={path === '/login' ? 'login' : 'register'} onSignedIn={signedIn} />
     }
-    if (path === '/dashboard' && user) return <Dashboard user={user} onLogout={logout} />
+    if (isAppPage && user) return <Dashboard user={user} path={path} onLogout={logout} />
     return <p className="status">Page not found. <a href="/">Go home</a></p>
   }
 
