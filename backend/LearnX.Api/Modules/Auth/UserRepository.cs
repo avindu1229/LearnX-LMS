@@ -44,6 +44,23 @@ public class UserRepository(NpgsqlDataSource db)
         return id == 0 ? null : await FindByIdAsync(id);
     }
 
+    // One statement, so a teacher is never created without an approval request.
+    private const string RegisterTeacherSql = """
+        WITH u AS (
+            INSERT INTO users (role_id, full_name, email, password_hash, status)
+            SELECT r.id, $1::text, $2::text, $3::text, 'pending' FROM roles r WHERE r.name = 'teacher'
+            ON CONFLICT ((lower(email))) DO NOTHING
+            RETURNING id
+        ), t AS (
+            INSERT INTO teachers (user_id, subject, qualification) SELECT id, $4::text, $5::text FROM u RETURNING user_id
+        )
+        INSERT INTO teacher_approval_requests (teacher_id) SELECT user_id FROM t
+        """;
+
+    /// <summary>Creates a pending teacher with an approval request. Returns false when the email is taken.</summary>
+    public async Task<bool> RegisterTeacherAsync(string fullName, string email, string passwordHash, string subject, string qualification) =>
+        await db.ExecuteAsync(RegisterTeacherSql, fullName.Trim(), Normalize(email), passwordHash, subject.Trim(), qualification.Trim()) > 0;
+
     public Task<User?> FindByEmailAsync(string email) =>
         db.QuerySingleAsync($"{Select} WHERE lower(u.email) = $1", Read, Normalize(email));
 

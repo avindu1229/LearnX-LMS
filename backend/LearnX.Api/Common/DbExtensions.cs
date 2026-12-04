@@ -46,3 +46,12 @@ public static class DbExtensions
         return Convert.ToInt64(await command.ExecuteScalarAsync());
     }
 }
+
+public static class ReaderExtensions
+{
+    public static string? GetStringOrNull(this NpgsqlDataReader r, int i) => r.IsDBNull(i) ? null : r.GetString(i);
+
+    public static DateTimeOffset GetTime(this NpgsqlDataReader r, int i) => r.GetFieldValue<DateTimeOffset>(i);
+
+    public static DateTimeOffset? GetTimeOrNull(this NpgsqlDataReader r, int i) => r.IsDBNull(i) ? null : r.GetFieldValue<DateTimeOffset>(i);
+}

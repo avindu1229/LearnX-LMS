@@ -1,6 +1,10 @@
 using LearnX.Api.Database;
+using LearnX.Api.Modules.Admin;
 using LearnX.Api.Modules.Auth;
+using LearnX.Api.Modules.Student;
+using LearnX.Api.Modules.Teacher;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
 using Npgsql;
@@ -22,6 +26,9 @@ if (string.IsNullOrWhiteSpace(connectionString))
 builder.Services.AddSingleton(NpgsqlDataSource.Create(connectionString));
 builder.Services.AddSingleton<UserRepository>();
 builder.Services.AddSingleton<DbMigrator>();
+builder.Services.AddSingleton<AdminRepository>();
+builder.Services.AddSingleton<TeacherRepository>();
+builder.Services.AddSingleton<StudentRepository>();
 builder.Services.AddSingleton<SeedService>();
 builder.Services.AddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();
 
@@ -47,7 +54,9 @@ builder.Services
             return Task.CompletedTask;
         };
     });
-builder.Services.AddAuthorization();
+// Secure by default: every endpoint needs a signed-in user unless it says [AllowAnonymous].
+builder.Services.AddAuthorizationBuilder()
+    .SetFallbackPolicy(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build());
 
 // Keep cookie encryption keys between restarts when a folder is configured.
 var keysPath = builder.Configuration["KEYS_PATH"];

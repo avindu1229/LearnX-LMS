@@ -1,75 +1,39 @@
-# React + TypeScript + Vite
+# LearnX frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
-
-Currently, two official plugins are available:
-
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+React 19 + TypeScript + Vite. No router or UI library: a tiny router lives in `src/shared/router.ts`.
 
 ```
-
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
-
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+src/
+  app/        App.tsx (routing + role guards), Shell.tsx (sidebar/top bar), modules.ts (role registry), AuthContext
+  shared/     http.ts (API calls), useAsync.ts, router.ts, types.ts, components/ (GlassCard, ComingSoon, DataTable, ...)
+  styles/     theme.css  <- the Liquid Glass theme: change the tokens at the top to restyle everything
+  features/   one folder per area, owned by one person at a time
+    auth/       sign in and sign up
+    landing/    public home page
+    admin/      admin module (index.ts = sidebar entries, pages next to it)
+    teacher/    teacher module
+    student/    student module
 ```
+
+## How a module works
+
+`features/<role>/index.ts` lists the sidebar entries for that role:
+
+```ts
+{ slug: 'assessments', label: 'Assessments', description: 'Quizzes and tests.' }              // no page => Coming Soon page
+{ slug: 'assessments', label: 'Assessments', page: AssessmentsPage }                         // with a page => real page
+```
+
+The app builds the URL `/<role>/<slug>`, shows the entry in the sidebar ("Soon" tag when there is no page) and renders
+the reusable Coming Soon page automatically. To build a feature: create your page component in the role's folder, call
+your API through `shared/http.ts`, and add `page:` to your entry. You normally touch only your own folder.
+
+## Rules
+
+- Hiding a menu item is **not** security. The backend enforces roles; the frontend only guides.
+- Use the shared components (`GlassCard`, `StatCard`, `DataTable`, `Async`, ...) so pages look consistent.
+- Do not hard-code sample data for a working feature. Load it from the API.
+
+## Commands
+
+`npm ci`, `npm run dev` (proxies `/api` to http://localhost:5296), `npm run build`, `npm run lint`.
