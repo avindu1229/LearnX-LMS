@@ -1,6 +1,10 @@
-using LearnX.Api;
-using LearnX.Api.Data;
+using LearnX.Api.Database;
+using LearnX.Api.Modules.Admin;
+using LearnX.Api.Modules.Auth;
+using LearnX.Api.Modules.Student;
+using LearnX.Api.Modules.Teacher;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
 using Npgsql;
@@ -20,7 +24,12 @@ if (string.IsNullOrWhiteSpace(connectionString))
     }.ConnectionString;
 }
 builder.Services.AddSingleton(NpgsqlDataSource.Create(connectionString));
-builder.Services.AddSingleton<UserStore>();
+builder.Services.AddSingleton<UserRepository>();
+builder.Services.AddSingleton<DbMigrator>();
+builder.Services.AddSingleton<AdminRepository>();
+builder.Services.AddSingleton<TeacherRepository>();
+builder.Services.AddSingleton<StudentRepository>();
+builder.Services.AddSingleton<SeedService>();
 builder.Services.AddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();
 
 // Cookie sign-in. The browser cannot read the cookie from JavaScript.
@@ -45,7 +54,9 @@ builder.Services
             return Task.CompletedTask;
         };
     });
-builder.Services.AddAuthorization();
+// Secure by default: every endpoint needs a signed-in user unless it says [AllowAnonymous].
+builder.Services.AddAuthorizationBuilder()
+    .SetFallbackPolicy(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build());
 
 // Keep cookie encryption keys between restarts when a folder is configured.
 var keysPath = builder.Configuration["KEYS_PATH"];
@@ -60,23 +71,20 @@ builder.Services.AddSwaggerGen();
 
 var app = builder.Build();
 
-// Create the tables and the first admin account.
-var store = app.Services.GetRequiredService<UserStore>();
-await store.EnsureSchemaAsync();
+// Create or upgrade the tables, then the first admin account.
+await app.Services.GetRequiredService<DbMigrator>().RunAsync();
+var seed = app.Services.GetRequiredService<SeedService>();
+await seed.EnsureAdminAsync(app.Configuration["ADMIN_EMAIL"], app.Configuration["ADMIN_PASSWORD"]);
 
-var adminEmail = app.Configuration["ADMIN_EMAIL"];
-var adminPassword = app.Configuration["ADMIN_PASSWORD"];
-if (!string.IsNullOrWhiteSpace(adminEmail) && !string.IsNullOrWhiteSpace(adminPassword))
+// Demo accounts for manual testing. Development only, and only when switched on.
+if (app.Environment.IsDevelopment() && app.Configuration["SEED_DEMO_DATA"] == "true")
 {
-    if (adminPassword.Length < 8)
+    var demoPassword = app.Configuration["DEMO_PASSWORD"];
+    if (string.IsNullOrWhiteSpace(demoPassword))
     {
-        throw new InvalidOperationException("ADMIN_PASSWORD must be at least 8 characters.");
+        throw new InvalidOperationException("Set DEMO_PASSWORD when SEED_DEMO_DATA is true.");
     }
-    if (await store.FindByEmailAsync(adminEmail) is null)
-    {
-        var hasher = app.Services.GetRequiredService<IPasswordHasher<User>>();
-        await store.CreateAsync("Administrator", adminEmail, hasher.HashPassword(null!, adminPassword), Roles.Admin);
-    }
+    await seed.EnsureDemoDataAsync(demoPassword);
 }
 
 if (app.Environment.IsDevelopment())
