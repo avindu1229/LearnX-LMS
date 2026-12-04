@@ -1,0 +1,68 @@
+# API reference
+
+All endpoints are under `/api`. Swagger lists them all at http://localhost:5296/swagger.
+
+**Conventions**
+- **Authentication:** the session cookie `learnx_session` is set by `POST /api/auth/login`. Browsers send it automatically.
+- **Errors:** always `{ "error": "Message for the user" }`. Validation errors also include `errors: { field: [messages] }`.
+- **Status codes:**
+
+  | Code | Meaning |
+  |---|---|
+  | `400` | Invalid input |
+  | `401` | Not signed in, or the session has ended |
+  | `403` | Not allowed, or a temporary password must be changed first (`code: "password_change_required"`) |
+  | `404` | Not found |
+  | `409` | Conflict, for example a duplicate or an invalid status change |
+  | `429` | Too many attempts |
+
+## M1: Authentication (`/api/auth`)
+
+| Method & path | Who | Body | Result |
+|---|---|---|---|
+| `GET /auth/config` | anyone | – | `{ lecturerSelfRegistration }` |
+| `POST /auth/register/student` | anyone | `fullName, email, studentNumber, institution?, password` | 201 |
+| `POST /auth/register/lecturer` | anyone (only if enabled) | `fullName, email, lecturerNumber, department, qualification?, password` | 201, account PENDING |
+| `POST /auth/login` | anyone | `email, password` | `UserDto` and the session cookie |
+| `POST /auth/logout` | signed in | – | 204; the session is revoked |
+| `GET /auth/me` | signed in | – | `UserDto { id, fullName, email, role, status, mustChangePassword }` |
+| `POST /auth/change-password` | signed in | `currentPassword, newPassword` | 204; other sessions are revoked |
+| `POST /auth/forgot-password` | anyone | `email` | 200 (always the same answer) |
+| `POST /auth/reset-password` | anyone | `token, newPassword` | 200; all sessions are revoked |
+
+## M1: Profile (`/api/profile`)
+
+| Method & path | Who | Notes |
+|---|---|---|
+| `GET /profile` | signed in | Own profile, with student or lecturer fields |
+| `PUT /profile` | signed in | `fullName`; plus `institution` (student) or `department, qualification` (lecturer) |
+| `GET /profile/activity?page=` | signed in | Own Account Activity, paged |
+
+## M1: Admin (`/api/admin`, admin only)
+
+| Method & path | Notes |
+|---|---|
+| `GET /admin/stats` | Counts for the dashboard |
+| `GET /admin/users?search=&role=&status=&page=&pageSize=` | Search and filter users |
+| `GET /admin/users/{id}` | `{ profile, recentActivity }` |
+| `POST /admin/lecturers` | `fullName, email, lecturerNumber, department, qualification?, temporaryPassword`. Creates an ACTIVE lecturer who must change the password |
+| `GET /admin/lecturers/pending` | Self-registered lecturers waiting for approval |
+| `POST /admin/lecturers/{id}/approve` · `/reject` | `{ reason? }` |
+| `POST /admin/users/{id}/status` | `{ status: ACTIVE\|SUSPENDED\|DEACTIVATED, reason? }`. Invalid changes return 409 |
+| `GET /admin/activity?userId=&type=&page=` | Security activity for the whole platform |
+
+## M2 starter
+
+| Method & path | Who | Notes |
+|---|---|---|
+| `GET /courses/mine` | student, lecturer | A student's ACTIVE enrolments, or a lecturer's own courses |
+
+## M5 starter
+
+| Method & path | Who | Notes |
+|---|---|---|
+| `GET /notifications` | signed in | `{ items, unread }` |
+| `POST /notifications/{id}/read` | signed in | Own notifications only |
+| `POST /notifications/read-all` | signed in | |
+
+*Add your module's endpoints below as you build them.*

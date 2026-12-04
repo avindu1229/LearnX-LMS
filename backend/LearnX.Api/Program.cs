@@ -1,93 +1,137 @@
-using LearnX.Api;
-using LearnX.Api.Data;
+using System.Threading.RateLimiting;
+using Dapper;
+using LearnX.Api.Common.Activity;
+using LearnX.Api.Common.Config;
+using LearnX.Api.Common.Database;
+using LearnX.Api.Common.Email;
+using LearnX.Api.Common.Notifications;
+using LearnX.Api.Common.Security;
+using LearnX.Api.Common.Web;
+using LearnX.Api.Modules.Courses;
+using LearnX.Api.Modules.Identity;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.DataProtection;
-using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.AspNetCore.Mvc;
 using Npgsql;
 
 var builder = WebApplication.CreateBuilder(args);
+var config = builder.Configuration;
+if (builder.Environment.IsDevelopment()) builder.AddDotEnv(); // local `dotnet run` reads the repo's .env
 
-// Database
-var connectionString = builder.Configuration.GetConnectionString("Default");
-if (string.IsNullOrWhiteSpace(connectionString))
+// ---------- Database ----------
+// snake_case columns (full_name) map to C# properties (FullName).
+DefaultTypeMap.MatchNamesWithUnderscores = true;
+
+var connectionString = config.GetConnectionString("Default") ?? new NpgsqlConnectionStringBuilder
 {
-    connectionString = new NpgsqlConnectionStringBuilder
-    {
-        Host = builder.Configuration["DB_HOST"] ?? "localhost",
-        Database = builder.Configuration["DB_NAME"] ?? "learnx",
-        Username = builder.Configuration["DB_USER"] ?? "learnx",
-        Password = builder.Configuration["DB_PASSWORD"],
-    }.ConnectionString;
-}
+    Host = config["DB_HOST"] ?? "localhost",
+    Port = int.Parse(config["DB_PORT"] ?? "5432"),
+    Database = config["DB_NAME"] ?? "learnx",
+    Username = config["DB_USER"] ?? "learnx",
+    Password = config["DB_PASSWORD"],
+}.ConnectionString;
 builder.Services.AddSingleton(NpgsqlDataSource.Create(connectionString));
-builder.Services.AddSingleton<UserStore>();
-builder.Services.AddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();
 
-// Cookie sign-in. The browser cannot read the cookie from JavaScript.
-builder.Services
-    .AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+// ---------- Shared services (every module can inject these) ----------
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<IActivityLogger, ActivityLogger>();
+builder.Services.AddScoped<INotificationService, NotificationService>();
+builder.Services.AddScoped<IEmailSender, SmtpEmailSender>();
+builder.Services.AddScoped<CourseAccess>();
+
+// ---------- Module services (add yours here) ----------
+builder.Services.AddScoped<IdentityStore>();      // M1
+
+// ---------- Controllers: errors are always { "error": "..." } ----------
+builder.Services.AddControllers().ConfigureApiBehaviorOptions(options =>
+{
+    options.InvalidModelStateResponseFactory = context =>
+    {
+        var errors = context.ModelState
+            .Where(e => e.Value?.Errors.Count > 0)
+            .ToDictionary(e => e.Key, e => e.Value!.Errors.Select(x => x.ErrorMessage).ToArray());
+        var first = errors.Values.SelectMany(x => x).FirstOrDefault(x => x.Length > 0) ?? "Invalid request.";
+        return new BadRequestObjectResult(new { error = first, errors });
+    };
+});
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen();
+
+// ---------- Authentication: HttpOnly session cookie, checked against the database on every request ----------
+builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>
     {
         options.Cookie.Name = "learnx_session";
         options.Cookie.HttpOnly = true;
         options.Cookie.SameSite = SameSiteMode.Strict;
-        options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
-        options.ExpireTimeSpan = TimeSpan.FromHours(8);
-        // An API should answer with a status code, not redirect to a login page.
-        options.Events.OnRedirectToLogin = context =>
-        {
-            context.Response.StatusCode = StatusCodes.Status401Unauthorized;
-            return Task.CompletedTask;
-        };
-        options.Events.OnRedirectToAccessDenied = context =>
-        {
-            context.Response.StatusCode = StatusCodes.Status403Forbidden;
-            return Task.CompletedTask;
-        };
+        options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest; // Always when served over HTTPS
+        options.ExpireTimeSpan = IdentityStore.SessionLifetime;
+        options.SlidingExpiration = false;
+        options.Events.OnValidatePrincipal = SessionValidator.ValidateAsync;
+        // An API answers 401/403 instead of redirecting to a login page.
+        options.Events.OnRedirectToLogin = ctx => { ctx.Response.StatusCode = 401; return Task.CompletedTask; };
+        options.Events.OnRedirectToAccessDenied = ctx => { ctx.Response.StatusCode = 403; return Task.CompletedTask; };
     });
-builder.Services.AddAuthorization();
 
-// Keep cookie encryption keys between restarts when a folder is configured.
-var keysPath = builder.Configuration["KEYS_PATH"];
-if (!string.IsNullOrWhiteSpace(keysPath))
+// Secure by default: an endpoint WITHOUT [Authorize] still needs a signed-in user.
+// Public endpoints must say [AllowAnonymous] on purpose.
+builder.Services.AddAuthorization(options =>
+    options.FallbackPolicy = new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build());
+
+if (config["KEYS_PATH"] is { Length: > 0 } keysPath)
+    builder.Services.AddDataProtection().PersistKeysToFileSystem(new DirectoryInfo(keysPath)).SetApplicationName("LearnX");
+
+// ---------- Brute-force protection: 20 requests a minute per IP on sign-in/sign-up/reset ----------
+builder.Services.AddRateLimiter(options =>
 {
-    builder.Services.AddDataProtection().PersistKeysToFileSystem(new DirectoryInfo(keysPath));
-}
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.OnRejected = (ctx, _) => new ValueTask(ctx.HttpContext.Response.WriteAsJsonAsync(new { error = "Too many requests. Please wait a minute." }));
+    options.AddPolicy("auth", http => RateLimitPartition.GetFixedWindowLimiter(
+        http.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = 20, Window = TimeSpan.FromMinutes(1) }));
+});
 
-builder.Services.AddControllers();
-builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+// The frontend's nginx forwards the real client IP (used by rate limiting and Account Activity).
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    options.ForwardLimit = 1;
+    options.KnownIPNetworks.Clear();
+    options.KnownProxies.Clear();
+});
 
 var app = builder.Build();
 
-// Create the tables and the first admin account.
-var store = app.Services.GetRequiredService<UserStore>();
-await store.EnsureSchemaAsync();
+// ---------- Database migrations + first admin ----------
+await DbMigrator.MigrateAsync(app.Services.GetRequiredService<NpgsqlDataSource>(),
+    Path.Combine(AppContext.BaseDirectory, "Sql"), app.Logger);
+await DevSeeder.SeedAsync(app.Services, config, app.Logger);
 
-var adminEmail = app.Configuration["ADMIN_EMAIL"];
-var adminPassword = app.Configuration["ADMIN_PASSWORD"];
-if (!string.IsNullOrWhiteSpace(adminEmail) && !string.IsNullOrWhiteSpace(adminPassword))
+// ---------- HTTP pipeline ----------
+app.UseForwardedHeaders();
+// Safe errors: never send stack traces or database details to the browser.
+app.UseExceptionHandler(error => error.Run(async http =>
 {
-    if (adminPassword.Length < 8)
-    {
-        throw new InvalidOperationException("ADMIN_PASSWORD must be at least 8 characters.");
-    }
-    if (await store.FindByEmailAsync(adminEmail) is null)
-    {
-        var hasher = app.Services.GetRequiredService<IPasswordHasher<User>>();
-        await store.CreateAsync("Administrator", adminEmail, hasher.HashPassword(null!, adminPassword), Roles.Admin);
-    }
-}
+    http.Response.StatusCode = StatusCodes.Status500InternalServerError;
+    await http.Response.WriteAsJsonAsync(new { error = "Something went wrong. Please try again." });
+}));
+app.UseSecurityHeaders();
 
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
-    app.UseSwaggerUI();
+    app.UseSwaggerUI(); // http://localhost:5296/swagger
 }
 
+app.UseSameOriginCheck();
+app.UseRateLimiter();
 app.UseAuthentication();
+app.UseMustChangePasswordGate();
 app.UseAuthorization();
 
+app.MapGet("/api/health", () => Results.Ok(new { status = "ok" })).AllowAnonymous();
 app.MapControllers();
 
 app.Run();

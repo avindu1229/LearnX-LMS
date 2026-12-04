@@ -1,0 +1,35 @@
+/*
+ * Design tokens. When the Figma design is ready, change the values here first:
+ * colours, fonts, radius and spacing flow through every page.
+ */
+:root {
+  --font: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Sinhala', sans-serif;
+
+  --brand: #2563eb;
+  --brand-hover: #1d4ed8;
+  --brand-soft: #eff6ff;
+
+  --bg: #f5f7fb;
+  --surface: #ffffff;
+  --surface-2: #f8fafc;
+  --border: #e2e8f0;
+  --text: #0f172a;
+  --text-muted: #64748b;
+
+  --sidebar-bg: #0f172a;
+  --sidebar-text: #cbd5e1;
+  --sidebar-active: #1e293b;
+
+  --green: #16a34a;   --green-soft: #dcfce7;
+  --amber: #b45309;   --amber-soft: #fef3c7;
+  --red: #dc2626;     --red-soft: #fee2e2;
+  --blue: #2563eb;    --blue-soft: #dbeafe;
+  --violet: #7c3aed;  --violet-soft: #ede9fe;
+  --slate: #334155;   --slate-soft: #e2e8f0;
+  --gray: #64748b;    --gray-soft: #f1f5f9;
+
+  --radius: 10px;
+  --radius-lg: 14px;
+  --shadow: 0 1px 2px rgb(15 23 42 / 0.06), 0 1px 3px rgb(15 23 42 / 0.08);
+  --sidebar-width: 248px;
+}
