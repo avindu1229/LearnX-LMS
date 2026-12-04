@@ -12,11 +12,28 @@ namespace LearnX.Api.Modules.Auth;
 [Route("api/auth")]
 public class AuthController(UserRepository users, IPasswordHasher<User> hasher) : ControllerBase
 {
-    // Public sign-up always creates a student. Staff accounts are made another way.
+    // Public sign-up. Students can sign in straight away. Teachers must be approved by an admin first.
+    // Admins are never created here.
+    [AllowAnonymous]
     [HttpPost("register")]
-    public async Task<ActionResult<UserDto>> Register(RegisterRequest request)
+    public async Task<ActionResult> Register(RegisterRequest request)
     {
         var hash = hasher.HashPassword(null!, request.Password);
+
+        if (request.Role == Roles.Teacher)
+        {
+            if (string.IsNullOrWhiteSpace(request.Subject) || string.IsNullOrWhiteSpace(request.Qualification))
+            {
+                return BadRequest(new { message = "Teachers must give their subject and qualification." });
+            }
+            var created = await users.RegisterTeacherAsync(request.FullName, request.Email, hash, request.Subject, request.Qualification);
+            if (!created)
+            {
+                return Conflict(new { message = "An account with this email already exists." });
+            }
+            return Accepted(new { message = "Registration received. An administrator must approve your account before you can sign in." });
+        }
+
         var user = await users.CreateAsync(Roles.Student, request.FullName, request.Email, hash, Statuses.Active);
         if (user is null)
         {
@@ -24,15 +41,21 @@ public class AuthController(UserRepository users, IPasswordHasher<User> hasher) 
         }
 
         await SignInAsync(user);
-        return UserDto.From(user);
+        return Ok(UserDto.From(user));
     }
 
+    [AllowAnonymous]
     [HttpPost("login")]
     public async Task<ActionResult<UserDto>> Login(LoginRequest request)
     {
         var user = await users.FindByEmailAsync(request.Email);
-        if (user is null ||
-            hasher.VerifyHashedPassword(user, user.PasswordHash, request.Password) == PasswordVerificationResult.Failed)
+        if (user is null)
+        {
+            // Do the same amount of work as for a real account so timing does not reveal which emails exist.
+            hasher.HashPassword(null!, request.Password);
+            return Unauthorized(new { message = "Wrong email or password." });
+        }
+        if (hasher.VerifyHashedPassword(user, user.PasswordHash, request.Password) == PasswordVerificationResult.Failed)
         {
             return Unauthorized(new { message = "Wrong email or password." });
         }
@@ -51,6 +74,7 @@ public class AuthController(UserRepository users, IPasswordHasher<User> hasher) 
         return UserDto.From(user);
     }
 
+    [AllowAnonymous]
     [HttpPost("logout")]
     public async Task<IActionResult> Logout()
     {
