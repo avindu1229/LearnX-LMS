@@ -162,7 +162,7 @@ input, select, textarea {
 
 /* ---- Page parts ---- */
 .page-head { display: flex; justify-content: space-between; align-items: start; gap: 12px; flex-wrap: wrap; }
-.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
 .stat { display: grid; gap: 2px; padding: 16px 18px; }
 .stat small { color: var(--muted); }
 .stat strong { font-size: 1.6rem; }
@@ -172,10 +172,11 @@ input, select, textarea {
 .list-item { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid rgba(90, 96, 127, 0.15); }
 .list-item > div { display: grid; min-width: 0; }
 .list-item small { color: var(--muted); }
-.row-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.row-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
 .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
 .course-card { display: grid; gap: 8px; align-content: start; }
 .course-card p { margin: 0; }
+.course-card .badge { justify-self: start; }
 .table-wrap { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; text-align: left; }
 th, td { padding: 9px 10px; border-bottom: 1px solid rgba(90, 96, 127, 0.15); }
