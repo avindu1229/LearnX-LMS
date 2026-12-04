@@ -176,6 +176,7 @@ input, select, textarea {
 .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
 .course-card { display: grid; gap: 8px; align-content: start; }
 .course-card p { margin: 0; }
+.course-card .badge { justify-self: start; }
 .table-wrap { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; text-align: left; }
 th, td { padding: 9px 10px; border-bottom: 1px solid rgba(90, 96, 127, 0.15); }
