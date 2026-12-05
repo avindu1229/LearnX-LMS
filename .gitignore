@@ -1,24 +1,22 @@
-# Environment variables and secrets
+# Secrets
 .env
 .env.*
 !.env.example
 
-# Node.js / React / Vite
+# Node / Vite
 node_modules/
 frontend/dist/
 frontend/.vite/
 
-# .NET build output
+# .NET
 **/bin/
 **/obj/
 
-# IDE and editor files
+# Editors and OS
 .vscode/
 .idea/
 *.user
 *.suo
-
-# Operating system files
 .DS_Store
 Thumbs.db
 

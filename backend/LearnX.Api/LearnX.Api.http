@@ -1,3 +1,0 @@
-@api = http://localhost:5296
-
-GET {{api}}/api/auth/me
