@@ -20,20 +20,35 @@ The shared look lives in a few files. Use them instead of writing your own style
 - Charts get their colours automatically, in a fixed order checked for colour-blind users. Do not pass your own colours.
 
 ## Adding things from your module
-Edit only your own `frontend/src/modules/<your-module>/index.tsx`:
+Edit only your own `frontend/src/modules/<your-module>/index.tsx`. Every module already has its pages,
+sidebar links and dashboard cards set up from its guide. Each unfinished page is a `ComingSoon` that lists
+the features you must build: replace it with your real page.
 
 ```tsx
-nav: [
-  { label: 'Exams', to: '/student/exams', roles: ['student'], icon: ClipboardList, group: 'Learning' },
-],
-widgets: [
-  { id: 'upcoming-exams', roles: ['student'], component: UpcomingExamsWidget, order: 20 },
-],
+export const assessmentModule: AppModule = {
+  name: 'Assessment',
+  number: 3,                                                  // shown as "M3" in the sidebar
+  section: { student: 'Exams', lecturer: 'Assessment' },      // sidebar section title per role
+  sidebarOrder: { student: 20, lecturer: 20 },                // where the section sits
+  routes: [{ path: '/student/exams', element: <MyExamsPage />, roles: ['student'] }],
+  nav: [{ label: 'My exams', to: '/student/exams', roles: ['student'], icon: ClipboardList }],
+  widgets: [{ id: 'upcoming-exams', roles: ['student'], component: UpcomingExamsWidget, order: 20 }],
+}
 ```
 
-- `group` picks the sidebar section: `Overview`, `Learning`, `Teaching`, `Manage`, `Account`.
-- `ai: true` shows the link in violet with an "AI" tag.
-- New pages appear in the Ctrl+K quick search automatically.
+- The sidebar shows one section per module, with its number (M1–M5). Sections fold open and closed.
+- `ai: true` on a link shows it in violet with an "AI" tag.
+- New pages appear automatically in the Ctrl+K quick search and in the "Your modules" tiles on the dashboard.
+
+## Who owns which pages
+
+| Module | Student | Lecturer | Admin |
+|---|---|---|---|
+| M1 Users & platform | My profile | My profile, account activity | Users, create lecturer, approvals, security activity |
+| M2 Course & AI | My courses, AI tutor, Ask my course, Practice, Flashcards | My courses, topics & materials, AI flashcards | Subjects & courses |
+| M3 Assessment | My exams, results, past papers | Question bank, AI questions, exams, marking & results | – |
+| M4 Analytics | My performance, study plan, exam readiness, AI assistant | Class analytics, topic heatmap, student insights | – |
+| M5 Engagement | Marketplace, cart, payments, achievements, leaderboard, announcements, notifications | Announcements, notifications | Payment verification, engagement, announcements, notifications |
 
 ## Sample data
 Some dashboard cards show **example numbers** (they carry a "Sample" tag) until the owning module has a real API.
