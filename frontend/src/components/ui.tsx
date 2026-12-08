@@ -3,9 +3,13 @@
  * and the Figma design can be applied in one place (styles/theme.css).
  */
 import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes } from 'react'
+import type { LucideIcon } from 'lucide-react'
+import { Construction, TrendingDown, TrendingUp } from 'lucide-react'
 import { humanize } from '../lib/format'
+import { Sparkline, chartColors } from './charts'
+import { CountUp, Stagger, StaggerItem } from './motion'
 
-type Variant = 'primary' | 'secondary' | 'danger' | 'ghost'
+type Variant = 'primary' | 'secondary' | 'danger' | 'ghost' | 'ai'
 
 export function Button({ variant = 'primary', loading, children, className = '', ...props }:
   ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant; loading?: boolean }) {
@@ -52,12 +56,22 @@ export function SelectField({ label, hint, error, id, children, ...props }: Fiel
   )
 }
 
-export function Card({ title, actions, children, className = '' }: { title?: ReactNode; actions?: ReactNode; children: ReactNode; className?: string }) {
+/**
+ * A white panel. `icon` shows a small coloured icon next to the title.
+ * `ai` gives the violet AI look — use it ONLY for AI features.
+ */
+export function Card({ title, icon: Icon, actions, ai, children, className = '' }:
+  { title?: ReactNode; icon?: LucideIcon; actions?: ReactNode; ai?: boolean; children: ReactNode; className?: string }) {
   return (
-    <section className={`card ${className}`}>
+    <section className={`card ${ai ? 'card-ai' : ''} ${className}`}>
       {title || actions ? (
         <header className="card-header">
-          {title ? <h2>{title}</h2> : <span />}
+          {title ? (
+            <div className="card-title">
+              {Icon ? <span className="card-title-icon"><Icon size={16} /></span> : null}
+              <h2>{title}</h2>
+            </div>
+          ) : <span />}
           {actions}
         </header>
       ) : null}
@@ -87,7 +101,7 @@ const badgeTone: Record<string, string> = {
   PENDING: 'amber', PENDING_PAYMENT: 'amber', DRAFT: 'amber',
   SUSPENDED: 'red', REJECTED: 'red', LOGIN_FAILED: 'red', LOGIN_BLOCKED: 'red',
   DEACTIVATED: 'gray', ARCHIVED: 'gray', CANCELLED: 'gray',
-  student: 'blue', lecturer: 'violet', admin: 'slate',
+  student: 'teal', lecturer: 'blue', admin: 'slate',
 }
 
 /** Coloured label for a status, role or event code. */
@@ -99,13 +113,19 @@ export function Spinner({ label = 'Loading…' }: { label?: string }) {
   return <div className="loading"><span className="spinner" aria-hidden /> {label}</div>
 }
 
-export function EmptyState({ title, children }: { title: string; children?: ReactNode }) {
+export function EmptyState({ title, icon: Icon, children }: { title: string; icon?: LucideIcon; children?: ReactNode }) {
   return (
     <div className="empty">
+      {Icon ? <span className="empty-icon"><Icon size={20} /></span> : null}
       <strong>{title}</strong>
       {children ? <p className="muted">{children}</p> : null}
     </div>
   )
+}
+
+/** A shimmering grey block to show while something loads. */
+export function Skeleton({ height = 16, width = '100%', style }: { height?: number | string; width?: number | string; style?: React.CSSProperties }) {
+  return <div className="skeleton" style={{ height, width, ...style }} aria-hidden />
 }
 
 /** Shows loading / error / content for data from useApi. */
@@ -127,25 +147,81 @@ export function Pagination({ page, pageSize, total, onPage }: { page: number; pa
   )
 }
 
-export function StatCard({ label, value, tone }: { label: string; value: ReactNode; tone?: 'blue' | 'green' | 'amber' | 'red' }) {
+type Tone = 'blue' | 'green' | 'amber' | 'red' | 'violet' | 'sky'
+const toneColor: Record<Tone, string> = {
+  blue: chartColors[0], green: '#15803d', amber: chartColors[1], red: '#dc2626', violet: '#7c3aed', sky: chartColors[2],
+}
+
+/**
+ * A number tile for dashboards. Numbers count up when they appear.
+ *   <StatCard label="Students" value={120} icon={Users} trend={12} spark={[3, 5, 8, 7]} />
+ * `trend` is a % change (positive = up). `sample` adds a "Sample" tag for data that is not real yet.
+ */
+export function StatCard({ label, value, tone = 'blue', icon: Icon, trend, spark, suffix, sample, hint }:
+  { label: string; value: ReactNode; tone?: Tone; icon?: LucideIcon; trend?: number; spark?: number[]; suffix?: string; sample?: boolean; hint?: ReactNode }) {
   return (
-    <div className={`stat stat-${tone ?? 'blue'}`}>
-      <span className="stat-label">{label}</span>
-      <strong className="stat-value">{value}</strong>
+    <div className={`stat stat-${tone}`}>
+      <div className="stat-top">
+        <span className="stat-label">{label}</span>
+        {Icon ? <span className="stat-icon"><Icon size={17} /></span> : null}
+      </div>
+      <strong className="stat-value">{typeof value === 'number' ? <CountUp value={value} suffix={suffix} /> : value}</strong>
+      {trend !== undefined || spark || sample ? (
+        <div className="stat-foot">
+          <span style={{ display: 'flex', gap: '0.4rem', alignItems: 'center' }}>
+            {trend !== undefined ? (
+              <span className={`trend ${trend >= 0 ? 'trend-up' : 'trend-down'}`}>
+                {trend >= 0 ? <TrendingUp size={14} /> : <TrendingDown size={14} />}{Math.abs(trend)}%
+              </span>
+            ) : null}
+            {sample ? <span className="sample-tag" title="Example numbers until this module is connected">Sample</span> : null}
+          </span>
+          {spark ? <Sparkline data={spark} color={toneColor[tone]} /> : null}
+        </div>
+      ) : hint ? <div className="stat-hint">{hint}</div> : null}
     </div>
   )
 }
 
-/** Placeholder for pages a module member has not built yet. */
-export function ComingSoon({ title, owner, children }: { title: string; owner: string; children?: ReactNode }) {
+/** Small "Sample" tag for cards that show example data until the real module is connected. */
+export function SampleTag() {
+  return <span className="sample-tag" title="Example numbers until this module is connected">Sample data</span>
+}
+
+/**
+ * Placeholder for a page a module member has not built yet.
+ * `features` lists what the page must do (taken from that module's guide), so the owner knows exactly what to build.
+ *   <ComingSoon title="Question bank" owner="Module 3" icon={FileQuestionMark} features={['Create questions', …]}>Short description.</ComingSoon>
+ */
+export function ComingSoon({ title, owner, children, features, icon: Icon = Construction, ai }:
+  { title: string; owner: string; children?: ReactNode; features?: string[]; icon?: LucideIcon; ai?: boolean }) {
   return (
     <>
-      <PageHeader title={title} />
-      <Card>
-        <EmptyState title="Coming soon">
-          This page belongs to <strong>{owner}</strong>. {children}
-        </EmptyState>
-      </Card>
+      <PageHeader title={title} subtitle={children} />
+      <Stagger className="planned">
+        <StaggerItem>
+          <section className={`card planned-hero ${ai ? 'card-ai' : ''}`}>
+            <span className={`planned-icon ${ai ? 'ai' : ''}`}><Icon size={26} /></span>
+            <div>
+              <span className="badge badge-amber">Coming soon</span>
+              <h2 style={{ marginTop: '0.4rem' }}>This page is being built by <strong>{owner}</strong></h2>
+              <p className="muted">The design, menu link and page are ready. The module owner adds the real content here.</p>
+            </div>
+          </section>
+        </StaggerItem>
+        {features?.length ? (
+          <StaggerItem>
+            <section className="card">
+              <header className="card-header"><h2>What this page will have</h2><span className="muted">{features.length} features</span></header>
+              <ul className="planned-list">
+                {features.map((f, i) => (
+                  <li key={f}><span className="planned-num">{i + 1}</span>{f}</li>
+                ))}
+              </ul>
+            </section>
+          </StaggerItem>
+        ) : null}
+      </Stagger>
     </>
   )
 }

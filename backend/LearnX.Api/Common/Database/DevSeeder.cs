@@ -37,7 +37,7 @@ public static class DevSeeder
 
         var lecturerId = await store.CreateLecturerAsync("Demo Lecturer", "lecturer@learnx.local", demoPassword,
             "LEC-0001", "Department of Science", "BSc (Hons)", AccountStatus.Active, false, null);
-        await store.CreateStudentAsync(new RegisterStudentRequest("Demo Student", "student@learnx.local", "STU-0001", "LearnX Institute", demoPassword));
+        await store.CreateStudentAsync(new RegisterStudentRequest("Demo Student", "student@learnx.local", "LearnX Institute", demoPassword));
         var student = await store.FindByEmailAsync("student@learnx.local");
 
         await using var conn = await db.OpenConnectionAsync();

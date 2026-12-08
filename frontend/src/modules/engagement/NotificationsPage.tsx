@@ -1,3 +1,4 @@
+import { Bell, Check, CheckCheck } from 'lucide-react'
 import { Link } from 'react-router'
 import { Button, Card, EmptyState, Loader, PageHeader } from '../../components/ui'
 import { formatDateTime } from '../../lib/format'
@@ -5,19 +6,19 @@ import { useApi } from '../../lib/useApi'
 import { engagementApi, type Notification } from './api'
 
 function NotificationList({ items, onRead }: { items: Notification[]; onRead: (id: number) => void }) {
-  if (items.length === 0) return <EmptyState title="You're all caught up" />
+  if (items.length === 0) return <EmptyState title="You're all caught up" icon={CheckCheck} />
   return (
     <ul className="list">
       {items.map((n) => (
         <li key={n.id} className={n.isRead ? undefined : 'unread'}>
-          <div>
+          <div className="list-main">
             <strong>{n.title}</strong>
             <p className="muted">{n.message}</p>
             <small className="muted">{formatDateTime(n.createdAt)}</small>
           </div>
           <div className="page-actions">
             {n.link ? <Link to={n.link} onClick={() => !n.isRead && onRead(n.id)}>Open</Link> : null}
-            {n.isRead ? null : <Button variant="ghost" onClick={() => onRead(n.id)}>Mark read</Button>}
+            {n.isRead ? null : <Button variant="ghost" className="btn-sm" title="Mark as read" onClick={() => onRead(n.id)}><Check size={14} />Read</Button>}
           </div>
         </li>
       ))}
@@ -42,7 +43,7 @@ export function NotificationsWidget() {
   const state = useApi(engagementApi.notifications, [])
   const markRead = async (id: number) => { await engagementApi.markRead(id); state.reload() }
   return (
-    <Card title="Notifications" actions={<Link to="/notifications">See all</Link>}>
+    <Card title="Notifications" icon={Bell} actions={<Link to="/notifications">See all</Link>}>
       <Loader state={state}>{(data) => <NotificationList items={data.items.slice(0, 4)} onRead={markRead} />}</Loader>
     </Card>
   )
