@@ -43,15 +43,16 @@ function Preview({ kind }: { kind: PreviewKind }) {
  * With `preview`, it shows a faded example of the future card so the dashboard already looks complete.
  */
 export function placeholderWidget(title: string, owner: string, text: string, opts: { preview?: PreviewKind; icon?: LucideIcon } = {}) {
+  const soon = <span className="soon-tag" title={text}><Hourglass size={12} />Soon · {owner.replace('Module ', 'M')}</span>
   const Widget = () => (
-    <Card title={title} icon={opts.icon}>
+    <Card title={title} icon={opts.icon} actions={soon}>
       {opts.preview ? (
         <div className="preview" title={text}>
           <div className="preview-body" aria-hidden><Preview kind={opts.preview} /></div>
-          <div className="preview-note"><span>Coming soon · {owner}</span></div>
+          <p className="preview-caption">{text}</p>
         </div>
       ) : (
-        <EmptyState title="Coming soon" icon={Hourglass}>{text} <br /><small>({owner})</small></EmptyState>
+        <EmptyState title="Coming soon" icon={Hourglass}>{text}</EmptyState>
       )}
     </Card>
   )

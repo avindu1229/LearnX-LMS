@@ -12,7 +12,8 @@ const M = 'Module 3'
 export const assessmentModule: AppModule = {
   name: 'Assessment',
   number: 3,
-  section: { student: 'Exams', lecturer: 'Assessment' },
+  section: { student: 'Exams & results', lecturer: 'Exams & marking' },
+  sectionHint: { student: 'Sit exams, see marks, past papers', lecturer: 'Question bank, exams and marking' },
   sidebarOrder: { student: 20, lecturer: 20 },
   routes: [
     {

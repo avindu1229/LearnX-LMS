@@ -12,7 +12,8 @@ const M = 'Module 2'
 export const coursesModule: AppModule = {
   name: 'Courses',
   number: 2,
-  section: { student: 'Learning', lecturer: 'Teaching', admin: 'Courses' },
+  section: { student: 'Learn', lecturer: 'Teach', admin: 'Courses' },
+  sectionHint: { student: 'Courses, AI tutor and practice', lecturer: 'Your courses, materials and AI flashcards', admin: 'Every course on LearnX' },
   sidebarOrder: { student: 10, lecturer: 10, admin: 20 },
   routes: [
     { path: '/courses', element: <MyCoursesPage />, roles: ['student', 'lecturer'] },

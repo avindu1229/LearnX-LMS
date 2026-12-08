@@ -48,6 +48,8 @@ export interface AppModule {
   number?: number
   /** Sidebar section title. Can differ per role, e.g. { student: 'My progress', lecturer: 'Class analytics' }. */
   section?: string | Partial<Record<Role, string>>
+  /** One short line under the section title that tells a newcomer what is inside, e.g. 'Courses, AI tutor and practice'. Can differ per role. */
+  sectionHint?: string | Partial<Record<Role, string>>
   /** Where this module's section sits in the sidebar for each role (lower = higher up). Default 50. */
   sidebarOrder?: Partial<Record<Role, number>>
   routes: ModuleRoute[]

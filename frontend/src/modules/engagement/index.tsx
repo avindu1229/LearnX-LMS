@@ -13,7 +13,8 @@ const M = 'Module 5'
 export const engagementModule: AppModule = {
   name: 'Engagement',
   number: 5,
-  section: { student: 'Engagement', lecturer: 'Communication', admin: 'Payments & communication' },
+  section: { student: 'Enrol & rewards', lecturer: 'Messages', admin: 'Payments & news' },
+  sectionHint: { student: 'Join courses, payments, badges and news', lecturer: 'Announcements and notifications', admin: 'Payments, engagement and announcements' },
   sidebarOrder: { student: 40, lecturer: 40, admin: 30 },
   routes: [
     { path: '/notifications', element: <NotificationsPage />, roles: ['student', 'lecturer', 'admin'] },

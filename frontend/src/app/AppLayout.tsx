@@ -110,10 +110,14 @@ function SideSection({ section, collapsed, pathname }: { section: Section; colla
 
   return (
     <div className="nav-group">
-      <button className="nav-group-label" onClick={toggle} aria-expanded={shown}>
-        {section.number ? <span className="mod-chip">M{section.number}</span> : null}
-        <span className="nav-group-title">{section.title}</span>
-        <motion.span className="nav-chevron" animate={{ rotate: shown ? 0 : -90 }} transition={{ duration: 0.2 }}><ChevronDown size={14} /></motion.span>
+      <button className="nav-group-label" onClick={toggle} aria-expanded={shown}
+        title={[section.hint, section.number ? `Built by the Module ${section.number} team` : null].filter(Boolean).join(' · ') || undefined}>
+        <span className="nav-group-head">
+          <span className="nav-group-title">{section.title}</span>
+          {section.number ? <span className="mod-chip">M{section.number}</span> : null}
+          <motion.span className="nav-chevron" animate={{ rotate: shown ? 0 : -90 }} transition={{ duration: 0.2 }}><ChevronDown size={14} /></motion.span>
+        </span>
+        {section.hint ? <span className="nav-group-hint">{section.hint}</span> : null}
       </button>
       <AnimatePresence initial={false}>
         {shown ? (

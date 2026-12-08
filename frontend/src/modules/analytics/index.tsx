@@ -12,7 +12,8 @@ const M = 'Module 4'
 export const analyticsModule: AppModule = {
   name: 'Analytics',
   number: 4,
-  section: { student: 'My progress', lecturer: 'Class analytics' },
+  section: { student: 'My progress', lecturer: 'Class insights' },
+  sectionHint: { student: 'Scores, study plan and exam readiness', lecturer: 'How your students are doing' },
   sidebarOrder: { student: 30, lecturer: 30 },
   routes: [
     {
@@ -70,7 +71,7 @@ export const analyticsModule: AppModule = {
     { label: 'Student insights', to: '/lecturer/student-insights', roles: ['lecturer'], icon: UserSearch },
   ],
   widgets: [
-    { id: 'study-now', roles: ['student'], component: placeholderWidget('What should I study now?', M, 'Personal study suggestions based on your results.', { preview: 'area', icon: Target }), order: 5 },
+    { id: 'study-now', roles: ['student'], component: placeholderWidget('What to study next', M, 'Personal study suggestions based on your results.', { preview: 'area', icon: Target }), order: 5 },
     { id: 'class-insights', roles: ['lecturer'], component: placeholderWidget('Class insights', M, 'Weak topics across your courses.', { preview: 'bar', icon: ChartColumn }), order: 30 },
   ],
 }

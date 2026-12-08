@@ -18,8 +18,8 @@ export function ModuleTilesWidget() {
     <section className="card">
       <header className="card-header">
         <div>
-          <h2>Your modules</h2>
-          <p className="muted" style={{ fontSize: '0.88rem' }}>Everything in your {user.role} panel, grouped by project module.</p>
+          <h2>Everything in one place</h2>
+          <p className="muted" style={{ fontSize: '0.88rem' }}>Every page in your {user.role} panel. The small M-number shows which team module builds it.</p>
         </div>
       </header>
       <div className="mod-tiles">
@@ -35,6 +35,7 @@ export function ModuleTilesWidget() {
               <span className="mod-tile-num">M{s.number}</span>
               <strong>{s.title}</strong>
             </div>
+            {s.hint ? <p className="mod-tile-hint">{s.hint}</p> : null}
             <ul>
               {s.items.map((item) => {
                 const Icon = item.icon

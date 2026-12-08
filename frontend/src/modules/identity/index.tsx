@@ -15,7 +15,8 @@ import {
 export const identityModule: AppModule = {
   name: 'Identity',
   number: 1,
-  section: { student: 'Account', lecturer: 'Account', admin: 'Users & security' },
+  section: { student: 'My account', lecturer: 'My account', admin: 'People & security' },
+  sectionHint: { student: 'Profile and password', lecturer: 'Profile and sign-in history', admin: 'Users, approvals and sign-in logs' },
   sidebarOrder: { student: 90, lecturer: 90, admin: 10 },
   routes: [
     { path: '/profile', element: <ProfilePage />, roles: ['student', 'lecturer', 'admin'] },

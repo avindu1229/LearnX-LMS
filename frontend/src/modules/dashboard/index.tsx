@@ -6,7 +6,8 @@ import { WeeklyGoalWidget, LecturerKpis, SignInsWidget, StudentKpis } from './wi
 
 export const dashboardModule: AppModule = {
   name: 'Dashboard',
-  section: 'Overview',
+  section: 'Home',
+  sectionHint: { student: 'Your day at a glance', lecturer: 'Your classes at a glance', admin: 'The whole platform at a glance' },
   sidebarOrder: { student: 0, lecturer: 0, admin: 0 },
   routes: [
     { path: '/student/dashboard', element: <DashboardPage />, roles: ['student'] },

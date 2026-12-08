@@ -1,5 +1,5 @@
 import { motion } from 'motion/react'
-import { BookOpen, CalendarDays, ClipboardCheck, CreditCard, ShieldCheck, Sparkles, Trophy, Users, type LucideIcon } from 'lucide-react'
+import { ArrowRight, BookOpen, CalendarDays, ClipboardCheck, CreditCard, ShieldCheck, Sparkles, Trophy, Users, type LucideIcon } from 'lucide-react'
 import { Link } from 'react-router'
 import { useCurrentUser } from '../../app/AuthContext'
 import type { Role } from '../../app/types'
@@ -28,12 +28,12 @@ const text: Record<Role, { line: string; actions: { label: string; to: string; k
   },
 }
 
-const chips: Record<Role, { icon: LucideIcon; label: string }[]> = {
-  student: [{ icon: BookOpen, label: 'Lessons' }, { icon: Trophy, label: 'Badges' }, { icon: Sparkles, label: 'AI help' }],
-  lecturer: [{ icon: BookOpen, label: 'Courses' }, { icon: ClipboardCheck, label: 'Exams' }, { icon: Sparkles, label: 'AI drafts' }],
-  admin: [{ icon: Users, label: 'Users' }, { icon: CreditCard, label: 'Payments' }, { icon: ShieldCheck, label: 'Security' }],
+/** Three quick links on the right of the banner. */
+const chips: Record<Role, { icon: LucideIcon; label: string; to: string }[]> = {
+  student: [{ icon: BookOpen, label: 'My courses', to: '/courses' }, { icon: Trophy, label: 'My badges', to: '/student/achievements' }, { icon: Sparkles, label: 'AI tutor', to: '/ai-tutor' }],
+  lecturer: [{ icon: BookOpen, label: 'Materials', to: '/lecturer/materials' }, { icon: ClipboardCheck, label: 'Exams', to: '/lecturer/exams' }, { icon: Sparkles, label: 'AI questions', to: '/lecturer/questions/ai' }],
+  admin: [{ icon: Users, label: 'Users', to: '/admin/users' }, { icon: CreditCard, label: 'Payments', to: '/admin/payments' }, { icon: ShieldCheck, label: 'Security', to: '/admin/activity' }],
 }
-const chipPlaces: React.CSSProperties[] = [{ left: 0, top: 6 }, { right: 0, top: 44 }, { left: 22, bottom: 0 }]
 
 function greeting(hour: number) {
   if (hour < 12) return 'Good morning'
@@ -70,21 +70,14 @@ export function DashboardHero() {
         </div>
       </div>
 
-      <div className="hero-art" aria-hidden>
+      <nav className="hero-art" aria-label="Quick links">
         {chips[user.role].map((c, i) => (
-          <FloatingChip key={c.label} icon={<c.icon size={16} />} label={c.label} style={chipPlaces[i]} delay={i * 0.6} />
+          <motion.div key={c.label} initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }}
+            transition={{ delay: 0.3 + i * 0.1, duration: 0.45, ease: [0.22, 1, 0.36, 1] }}>
+            <Link to={c.to} className="hero-chip"><c.icon size={16} /><strong>{c.label}</strong><ArrowRight size={14} className="hero-chip-go" /></Link>
+          </motion.div>
         ))}
-      </div>
+      </nav>
     </motion.section>
-  )
-}
-
-function FloatingChip({ icon, label, style, delay }: { icon: React.ReactNode; label: string; style: React.CSSProperties; delay: number }) {
-  return (
-    <motion.div className="hero-chip" style={{ position: 'absolute', ...style }}
-      initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1, y: [0, -6, 0] }}
-      transition={{ opacity: { delay: 0.3 + delay / 3 }, scale: { delay: 0.3 + delay / 3 }, y: { duration: 4, repeat: Infinity, ease: 'easeInOut', delay } }}>
-      {icon}<strong>{label}</strong>
-    </motion.div>
   )
 }

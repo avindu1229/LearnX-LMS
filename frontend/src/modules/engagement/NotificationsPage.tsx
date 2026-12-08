@@ -1,4 +1,4 @@
-import { Bell, CheckCheck } from 'lucide-react'
+import { Bell, Check, CheckCheck } from 'lucide-react'
 import { Link } from 'react-router'
 import { Button, Card, EmptyState, Loader, PageHeader } from '../../components/ui'
 import { formatDateTime } from '../../lib/format'
@@ -11,14 +11,14 @@ function NotificationList({ items, onRead }: { items: Notification[]; onRead: (i
     <ul className="list">
       {items.map((n) => (
         <li key={n.id} className={n.isRead ? undefined : 'unread'}>
-          <div>
+          <div className="list-main">
             <strong>{n.title}</strong>
             <p className="muted">{n.message}</p>
             <small className="muted">{formatDateTime(n.createdAt)}</small>
           </div>
           <div className="page-actions">
             {n.link ? <Link to={n.link} onClick={() => !n.isRead && onRead(n.id)}>Open</Link> : null}
-            {n.isRead ? null : <Button variant="ghost" onClick={() => onRead(n.id)}>Mark read</Button>}
+            {n.isRead ? null : <Button variant="ghost" className="btn-sm" title="Mark as read" onClick={() => onRead(n.id)}><Check size={14} />Read</Button>}
           </div>
         </li>
       ))}
