@@ -55,10 +55,6 @@ export function AppLayout() {
           </nav>
         )}
         <div className="sidebar-foot">
-          <div className="sidebar-card">
-            <strong>Tip</strong>
-            Press <kbd style={{ marginLeft: 0 }}>Ctrl</kbd> <kbd style={{ marginLeft: 0 }}>K</kbd> to jump to any page.
-          </div>
           <button className="collapse-btn" onClick={() => setCollapsed((c) => !c)} aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}>
             {collapsed ? <PanelLeftOpen size={17} /> : <PanelLeftClose size={17} />}
             <span className="collapse-label">Collapse</span>
