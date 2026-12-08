@@ -13,7 +13,9 @@ The shared look lives in a few files. Use them instead of writing your own style
 | Icons | `lucide-react` | `import { BookOpen } from 'lucide-react'` – browse at https://lucide.dev/icons |
 
 ## Colour rules
-- **Teal** is the brand colour (buttons, links, active items). **Amber** is for highlights.
+- **Blue** (`--brand`) is the brand colour: buttons, links, active items. It says trust.
+- **Saffron/amber** (`--accent`) is energy: streaks, badges, competitions, celebrations.
+- The **blue→cyan gradient** (`--brand-gradient`) is the LearnX signature: use it only for big brand moments.
 - **Violet is ONLY for AI features** (AI tutor, AI-drafted questions). Use `<Card ai>` and `btn btn-ai`.
 - Charts get their colours automatically, in a fixed order checked for colour-blind users. Do not pass your own colours.
 

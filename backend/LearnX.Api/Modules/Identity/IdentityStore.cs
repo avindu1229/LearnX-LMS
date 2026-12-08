@@ -51,13 +51,6 @@ public sealed class IdentityStore(NpgsqlDataSource db)
             "SELECT EXISTS (SELECT 1 FROM users WHERE lower(email) = lower(@email))", new { email });
     }
 
-    public async Task<bool> StudentNumberExistsAsync(string number)
-    {
-        await using var conn = await db.OpenConnectionAsync();
-        return await conn.ExecuteScalarAsync<bool>(
-            "SELECT EXISTS (SELECT 1 FROM student_profiles WHERE lower(student_number) = lower(@number))", new { number });
-    }
-
     public async Task<bool> LecturerNumberExistsAsync(string number)
     {
         await using var conn = await db.OpenConnectionAsync();
@@ -65,19 +58,22 @@ public sealed class IdentityStore(NpgsqlDataSource db)
             "SELECT EXISTS (SELECT 1 FROM lecturer_profiles WHERE lower(lecturer_number) = lower(@number))", new { number });
     }
 
-    /// <summary>Creates USER + STUDENT_PROFILE in one transaction. Returns null if a unique value was taken.</summary>
-    public async Task<int?> CreateStudentAsync(RegisterStudentRequest r)
+    /// <summary>
+    /// Creates USER + STUDENT_PROFILE in one transaction. The database picks the student number (e.g. 001A).
+    /// Returns null if the email was taken.
+    /// </summary>
+    public async Task<(int Id, string StudentNumber)?> CreateStudentAsync(RegisterStudentRequest r)
     {
         await using var conn = await db.OpenConnectionAsync();
         await using var tx = await conn.BeginTransactionAsync();
         try
         {
             var id = await InsertUserAsync(conn, tx, r.FullName, r.Email, PasswordHasher.Hash(r.Password), Roles.Student, AccountStatus.Active, false);
-            await conn.ExecuteAsync(
-                "INSERT INTO student_profiles (user_id, student_number, institution) VALUES (@id, @StudentNumber, @Institution)",
-                new { id, r.StudentNumber, Institution = Clean(r.Institution) }, tx);
+            var number = await conn.ExecuteScalarAsync<string>(
+                "INSERT INTO student_profiles (user_id, student_number, institution) VALUES (@id, next_student_number(), @Institution) RETURNING student_number",
+                new { id, Institution = Clean(r.Institution) }, tx);
             await tx.CommitAsync();
-            return id;
+            return (id, number!);
         }
         catch (PostgresException e) when (e.SqlState == PostgresErrorCodes.UniqueViolation)
         {

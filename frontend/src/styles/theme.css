@@ -2,39 +2,43 @@
  * LearnX design tokens — the ONE place for colours, fonts, radius and shadows.
  * Every page and component reads these variables, so a change here restyles the whole app.
  *
- * Palette (agreed in the team roadmap):
- *   Ink  #0B1220  – sidebar and headings
- *   Paper #FAF8F4 – page background
- *   Teal #0F766E  – primary brand colour (buttons, links, active states)
- *   Saffron #F59E0B – accent / highlights / "celebrate" moments
- *   Violet #7C3AED – ONLY for AI features (AI tutor, AI drafts), so users learn "violet = AI"
+ * What each colour communicates:
+ *   Trust        Ink navy #0A1433 + LearnX Blue #2F54EB  – sidebar, buttons, links (calm, secure, professional)
+ *   Intelligence Violet #7C3AED                           – ONLY for AI features, so users learn "violet = AI"
+ *   Energy       Saffron #F59E0B                           – streaks, badges, competitions, the "X" in the logo
+ *   Simplicity   Cool paper #F6F7FB + soft borders         – easy on the eyes for long study sessions
+ *   Uniqueness   Blue→cyan signature gradient + saffron X  – brand moments (logo, banners, landing page)
  */
 :root {
   --font: 'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Sinhala', sans-serif;
 
   /* Brand */
-  --brand: #0f766e;
-  --brand-hover: #115e59;
-  --brand-strong: #134e4a;
-  --brand-soft: #e6f4f1;
-  --brand-ring: rgb(15 118 110 / 0.25);
+  --brand: #2f54eb;
+  --brand-hover: #2343c9;
+  --brand-strong: #1c36a6;
+  --brand-soft: #eef2ff;
+  --brand-ring: rgb(47 84 235 / 0.22);
+  --brand-light: #5b7cff;
+  --brand-cyan: #06b6d4;
+  --brand-gradient: linear-gradient(135deg, #2f54eb 0%, #3b82f6 50%, #06b6d4 100%);
   --accent: #f59e0b;
   --accent-soft: #fef3c7;
   --ai: #7c3aed;
   --ai-soft: #f1ebff;
 
   /* Surfaces & text */
-  --bg: #faf8f4;
+  --bg: #f6f7fb;
   --surface: #ffffff;
-  --surface-2: #f6f3ee;
-  --border: #e9e4da;
-  --border-strong: #d9d2c5;
-  --text: #0b1220;
-  --text-muted: #5b6475;
+  --surface-2: #f1f3f9;
+  --surface-hover: #f8f9fd;
+  --border: #e4e8f1;
+  --border-strong: #cfd6e4;
+  --text: #0a1433;
+  --text-muted: #5a6582;
 
   /* Sidebar (ink) */
-  --sidebar-bg: #0b1220;
-  --sidebar-text: #a7b1c4;
+  --sidebar-bg: #0a1433;
+  --sidebar-text: #a9b4d0;
   --sidebar-active: rgb(255 255 255 / 0.06);
   --sidebar-border: rgb(255 255 255 / 0.07);
 
@@ -42,24 +46,24 @@
   --green: #15803d;   --green-soft: #dcfce7;
   --amber: #b45309;   --amber-soft: #fef3c7;
   --red: #dc2626;     --red-soft: #fee2e2;
-  --blue: #0369a1;    --blue-soft: #e0f2fe;
+  --blue: #1d4ed8;    --blue-soft: #e0e9ff;
   --violet: #7c3aed;  --violet-soft: #f1ebff;
   --slate: #334155;   --slate-soft: #e2e8f0;
   --gray: #64748b;    --gray-soft: #f1f5f9;
 
   /* Chart series colours, always used in this order (via components/charts.tsx).
      Checked for colour-blind safety and contrast: do not change one without re-checking all. */
-  --chart-1: #0d9488;
+  --chart-1: #2f54eb;
   --chart-2: #d97706;
-  --chart-3: #0284c7;
+  --chart-3: #0891b2;
   --chart-4: #db2777;
   --chart-5: #4d7c0f;
 
   /* Shape & depth */
   --radius: 10px;
   --radius-lg: 16px;
-  --shadow: 0 1px 2px rgb(11 18 32 / 0.04), 0 2px 8px rgb(11 18 32 / 0.05);
-  --shadow-lg: 0 4px 12px rgb(11 18 32 / 0.06), 0 16px 40px rgb(11 18 32 / 0.08);
+  --shadow: 0 1px 2px rgb(10 20 51 / 0.04), 0 2px 8px rgb(10 20 51 / 0.05);
+  --shadow-lg: 0 4px 12px rgb(10 20 51 / 0.06), 0 16px 40px rgb(10 20 51 / 0.09);
   --sidebar-width: 256px;
   --sidebar-collapsed: 76px;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);

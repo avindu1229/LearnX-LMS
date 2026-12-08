@@ -1,3 +1,4 @@
+import { IdCard } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { Alert, Button, TextField } from '../../../components/ui'
@@ -9,7 +10,7 @@ import { PasswordFields, passwordProblem } from '../components/PasswordFields'
 export function RegisterStudentPage() {
   const navigate = useNavigate()
   const config = useApi(identityApi.config, [])
-  const [form, setForm] = useState({ fullName: '', email: '', studentNumber: '', institution: '' })
+  const [form, setForm] = useState({ fullName: '', email: '', institution: '' })
   const [password, setPassword] = useState('')
   const [confirm, setConfirm] = useState('')
   const [error, setError] = useState<string | null>(null)
@@ -24,7 +25,7 @@ export function RegisterStudentPage() {
     setError(null)
     try {
       const result = await identityApi.registerStudent({ ...form, password })
-      navigate('/login', { state: { message: result.message } })
+      navigate('/login', { state: { message: result.studentNumber ? `${result.message} Your student ID is ${result.studentNumber}.` : result.message } })
     } catch (err) {
       setError(errorMessage(err))
       setBusy(false)
@@ -32,17 +33,22 @@ export function RegisterStudentPage() {
   }
 
   return (
-    <AuthShell title="Create a student account" subtitle="It only takes a minute." wide>
+    <AuthShell title="Create your account" subtitle="Join LearnX free. It only takes a minute." wide
+      topLink={<>Already have an account? <Link to="/login">Sign in</Link></>}>
       <form className="form" onSubmit={onSubmit}>
         {error ? <Alert>{error}</Alert> : null}
-        <TextField label="Full name" name="fullName" required minLength={2} maxLength={100} value={form.fullName} onChange={set('fullName')} />
+        <TextField label="Full name" name="fullName" required minLength={2} maxLength={100} placeholder="e.g. Nethmi Perera"
+          value={form.fullName} onChange={set('fullName')} />
         <div className="form-row">
-          <TextField label="Email" name="email" type="email" autoComplete="email" required maxLength={254} value={form.email} onChange={set('email')} />
-          <TextField label="Student / registration number" name="studentNumber" required minLength={3} maxLength={30}
-            value={form.studentNumber} onChange={set('studentNumber')} />
+          <TextField label="Email" name="email" type="email" autoComplete="email" required maxLength={254} placeholder="you@example.com"
+            value={form.email} onChange={set('email')} />
+          <TextField label="School / institution" name="institution" maxLength={150} value={form.institution} onChange={set('institution')} />
         </div>
-        <TextField label="School / institution" name="institution" maxLength={150} value={form.institution} onChange={set('institution')} />
         <PasswordFields password={password} confirm={confirm} onPassword={setPassword} onConfirm={setConfirm} />
+        <div className="id-note">
+          <IdCard size={18} />
+          <span>Your <strong>student ID</strong> (like 001A) is created for you automatically. You will see it after sign-up and on your profile.</span>
+        </div>
         <Button type="submit" className="btn-block" loading={busy}>Create account</Button>
         <div className="auth-links">
           <span>Already registered? <Link to="/login">Sign in</Link></span>

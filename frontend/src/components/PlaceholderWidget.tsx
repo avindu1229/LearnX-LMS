@@ -1,11 +1,11 @@
 import type { LucideIcon } from 'lucide-react'
-import { Hourglass } from 'lucide-react'
+import { Award, Hourglass, Lock } from 'lucide-react'
 import { AreaTrend, BarCompare } from './charts'
-import { sampleMarkingQueue, sampleStudyWeek, sampleTopicScores, sampleUpcomingExams } from './sampleData'
+import { sampleBadges, sampleLeaderboard, sampleMarkingQueue, sampleStudyWeek, sampleTopicScores, sampleUpcomingExams } from './sampleData'
 import { Card, EmptyState } from './ui'
 
 /** What a placeholder card shows behind the "Coming soon" note. */
-export type PreviewKind = 'area' | 'bar' | 'exams' | 'queue'
+export type PreviewKind = 'area' | 'bar' | 'exams' | 'queue' | 'leaderboard' | 'badges'
 
 function Preview({ kind }: { kind: PreviewKind }) {
   switch (kind) {
@@ -16,6 +16,24 @@ function Preview({ kind }: { kind: PreviewKind }) {
     )
     case 'queue': return (
       <ul className="list">{sampleMarkingQueue.map((q) => <li key={q.title}>{q.title}<span className="badge badge-amber">{q.count} to mark</span></li>)}</ul>
+    )
+    case 'leaderboard': return (
+      <ol className="list leaderboard">
+        {sampleLeaderboard.map((p, i) => (
+          <li key={p.name} className={'me' in p ? 'me' : undefined}>
+            <span className={`rank rank-${i + 1}`}>{i + 1}</span><strong style={{ flex: 1 }}>{p.name}</strong><span className="muted">{p.xp.toLocaleString()} XP</span>
+          </li>
+        ))}
+      </ol>
+    )
+    case 'badges': return (
+      <div className="badge-grid">
+        {sampleBadges.map((b) => (
+          <div key={b.label} className={`badge-tile ${b.earned ? 'earned' : ''}`}>
+            <span className="badge-medal">{b.earned ? <Award size={20} /> : <Lock size={16} />}</span>{b.label}
+          </div>
+        ))}
+      </div>
     )
   }
 }

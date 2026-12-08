@@ -1,4 +1,5 @@
-import { Bell, CreditCard, Megaphone, ShoppingCart } from 'lucide-react'
+import { Award, Bell, CreditCard, Megaphone, ShoppingCart, Trophy } from 'lucide-react'
+import { placeholderWidget } from '../../components/PlaceholderWidget'
 import type { AppModule } from '../../app/types'
 import { ComingSoon } from '../../components/ui'
 import { NotificationsPage, NotificationsWidget } from './NotificationsPage'
@@ -20,5 +21,7 @@ export const engagementModule: AppModule = {
   ],
   widgets: [
     { id: 'notifications', roles: ['student', 'lecturer', 'admin'], component: NotificationsWidget, order: 30 },
+    { id: 'leaderboard', roles: ['student'], component: placeholderWidget('Leaderboard', 'Module 5', 'Top students by XP in your courses.', { preview: 'leaderboard', icon: Trophy }), order: 25 },
+    { id: 'badges', roles: ['student'], component: placeholderWidget('My badges', 'Module 5', 'Badges you earn by learning.', { preview: 'badges', icon: Award }), order: 35 },
   ],
 }

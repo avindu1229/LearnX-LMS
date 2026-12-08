@@ -31,3 +31,13 @@ export const sampleSignIns = [
   { day: 'Fri', students: 155, lecturers: 22 }, { day: 'Sat', students: 98, lecturers: 9 },
   { day: 'Sun', students: 87, lecturers: 6 },
 ]
+
+export const sampleLeaderboard = [
+  { name: 'Nethmi P.', xp: 1840 }, { name: 'Kasun R.', xp: 1715 }, { name: 'You', xp: 1590, me: true },
+  { name: 'Dilini S.', xp: 1420 }, { name: 'Ashan M.', xp: 1310 },
+]
+
+export const sampleBadges = [
+  { label: 'First lesson', earned: true }, { label: '7-day streak', earned: true }, { label: 'Quiz master', earned: true },
+  { label: 'Top 3', earned: false }, { label: 'AI explorer', earned: false }, { label: 'Perfect score', earned: false },
+]

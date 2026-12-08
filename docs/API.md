@@ -21,7 +21,7 @@ All endpoints are under `/api`. Swagger lists them all at http://localhost:5296/
 | Method & path | Who | Body | Result |
 |---|---|---|---|
 | `GET /auth/config` | anyone | – | `{ lecturerSelfRegistration }` |
-| `POST /auth/register/student` | anyone | `fullName, email, studentNumber, institution?, password` | 201 |
+| `POST /auth/register/student` | anyone | `fullName, email, institution?, password` | 201, returns `{ message, studentNumber }` (number is auto-generated, e.g. `001A`) |
 | `POST /auth/register/lecturer` | anyone (only if enabled) | `fullName, email, lecturerNumber, department, qualification?, password` | 201, account PENDING |
 | `POST /auth/login` | anyone | `email, password` | `UserDto` and the session cookie |
 | `POST /auth/logout` | signed in | – | 204; the session is revoked |

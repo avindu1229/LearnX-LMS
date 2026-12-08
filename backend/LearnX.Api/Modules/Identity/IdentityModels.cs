@@ -63,10 +63,10 @@ public sealed record LoginRequest(
     [Required, EmailAddress, StringLength(254)] string Email,
     [Required, StringLength(200)] string Password);
 
+/// <summary>Student sign-up. The student number is created by the system (see 101_student_number_auto.sql).</summary>
 public sealed record RegisterStudentRequest(
     [Required, StringLength(100, MinimumLength = 2)] string FullName,
     [Required, EmailAddress, StringLength(254)] string Email,
-    [Required, StringLength(30, MinimumLength = 3), RegularExpression("^[A-Za-z0-9/_-]+$", ErrorMessage = "Student number may contain letters, numbers, / _ and - only.")] string StudentNumber,
     [StringLength(150)] string? Institution,
     [Required, StrongPassword] string Password);
 

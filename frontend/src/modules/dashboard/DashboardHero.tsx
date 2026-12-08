@@ -44,7 +44,7 @@ export function DashboardHero() {
   return (
     <motion.section className={`hero-banner role-${user.role}`} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}>
-      <motion.span className="hero-orb" style={{ width: 260, height: 260, background: '#14b8a6', right: -60, top: -120 }}
+      <motion.span className="hero-orb" style={{ width: 260, height: 260, background: '#06b6d4', right: -60, top: -120 }}
         animate={{ x: [0, 20, 0], y: [0, 15, 0] }} transition={{ duration: 9, repeat: Infinity, ease: 'easeInOut' }} />
       <motion.span className="hero-orb" style={{ width: 180, height: 180, background: '#f59e0b', right: 180, bottom: -120, opacity: 0.35 }}
         animate={{ x: [0, -18, 0] }} transition={{ duration: 11, repeat: Infinity, ease: 'easeInOut' }} />

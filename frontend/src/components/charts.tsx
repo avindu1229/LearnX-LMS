@@ -8,7 +8,7 @@
  *   <ProgressRing value={72} label="of weekly goal" />
  *   <Sparkline data={[3, 5, 4, 8]} />
  *
- * Colours: series get chartColors[0], [1], … in order (teal, amber, blue, pink, green).
+ * Colours: series get chartColors[0], [1], … in order (blue, amber, cyan, pink, green).
  * These were checked for colour-blind safety; don't pick your own colours.
  */
 import { motion } from 'motion/react'
@@ -19,7 +19,7 @@ import {
 } from 'recharts'
 
 /** Same values as --chart-1 … --chart-5 in theme.css. */
-export const chartColors = ['#0d9488', '#d97706', '#0284c7', '#db2777', '#4d7c0f'] as const
+export const chartColors = ['#2f54eb', '#d97706', '#0891b2', '#db2777', '#4d7c0f'] as const
 
 export interface Series { key: string; label: string }
 type Row = Record<string, string | number>
@@ -67,10 +67,10 @@ export function AreaTrend({ data, xKey, series, height = 220, unit }: { data: Ro
               </linearGradient>
             ))}
           </defs>
-          <CartesianGrid vertical={false} stroke="#eee9df" />
+          <CartesianGrid vertical={false} stroke="#e9edf5" />
           <XAxis dataKey={xKey} {...axis} />
           <YAxis {...axis} allowDecimals={false} />
-          <Tooltip content={<ChartTooltip unit={unit} />} cursor={{ stroke: '#cfc8ba', strokeDasharray: '4 4' }} />
+          <Tooltip content={<ChartTooltip unit={unit} />} cursor={{ stroke: '#c3cbe0', strokeDasharray: '4 4' }} />
           {series.map((s, i) => (
             <Area key={s.key} type="monotone" dataKey={s.key} name={s.label} stroke={chartColors[i]} strokeWidth={2}
               fill={`url(#${id}-${i})`} activeDot={{ r: 5, strokeWidth: 2, stroke: '#fff' }} animationDuration={900} />
@@ -88,7 +88,7 @@ export function BarCompare({ data, xKey, series, height = 220, unit, horizontal 
       <ChartLegend series={series} />
       <ResponsiveContainer width="100%" height={height}>
         <BarChart data={data} layout={horizontal ? 'vertical' : 'horizontal'} barGap={2} margin={{ top: 8, right: 8, left: horizontal ? 8 : -18, bottom: 0 }}>
-          <CartesianGrid vertical={!!horizontal} horizontal={!horizontal} stroke="#eee9df" />
+          <CartesianGrid vertical={!!horizontal} horizontal={!horizontal} stroke="#e9edf5" />
           {horizontal ? (
             <>
               <XAxis type="number" {...axis} />
@@ -100,7 +100,7 @@ export function BarCompare({ data, xKey, series, height = 220, unit, horizontal 
               <YAxis {...axis} allowDecimals={false} />
             </>
           )}
-          <Tooltip content={<ChartTooltip unit={unit} />} cursor={{ fill: 'rgb(15 118 110 / 0.06)' }} />
+          <Tooltip content={<ChartTooltip unit={unit} />} cursor={{ fill: 'rgb(47 84 235 / 0.06)' }} />
           {series.map((s, i) => (
             <Bar key={s.key} dataKey={s.key} name={s.label} fill={chartColors[i]} radius={horizontal ? [0, 4, 4, 0] : [4, 4, 0, 0]}
               maxBarSize={28} animationDuration={900} />
@@ -156,7 +156,7 @@ export function ProgressRing({ value, size = 132, label, color = chartColors[0] 
   return (
     <div style={{ position: 'relative', width: size, height: size }} role="img" aria-label={`${pct}% ${label ?? ''}`}>
       <svg width={size} height={size} style={{ transform: 'rotate(-90deg)' }}>
-        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#f0ece4" strokeWidth={stroke} />
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#e9edf5" strokeWidth={stroke} />
         <motion.circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={color} strokeWidth={stroke} strokeLinecap="round"
           strokeDasharray={c} initial={{ strokeDashoffset: c }} animate={{ strokeDashoffset: c * (1 - pct / 100) }}
           transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1] }} />

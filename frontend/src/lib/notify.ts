@@ -16,6 +16,6 @@ export const notify = {
 
 export function celebrate() {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-  const colors = ['#0d9488', '#f59e0b', '#14b8a6', '#fcd34d']
+  const colors = ['#2f54eb', '#f59e0b', '#06b6d4', '#fcd34d']
   confetti({ particleCount: 90, spread: 75, origin: { y: 0.7 }, colors })
 }

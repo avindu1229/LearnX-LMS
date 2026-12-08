@@ -31,14 +31,12 @@ public sealed class AuthController(
     {
         if (await store.EmailExistsAsync(request.Email))
             return this.Error(409, "This email is already registered.");
-        if (await store.StudentNumberExistsAsync(request.StudentNumber))
-            return this.Error(409, "This student number is already registered.");
+        var created = await store.CreateStudentAsync(request);
+        if (created is null) return this.Error(409, "This email is already registered.");
 
-        var id = await store.CreateStudentAsync(request);
-        if (id is null) return this.Error(409, "This email or student number is already registered.");
-
-        await activity.LogAsync(id, ActivityTypes.AccountCreated, "Student account registered");
-        return StatusCode(201, new { message = "Account created. You can sign in now." });
+        var (id, studentNumber) = created.Value;
+        await activity.LogAsync(id, ActivityTypes.AccountCreated, $"Student account registered ({studentNumber})");
+        return StatusCode(201, new { message = "Account created. You can sign in now.", studentNumber });
     }
 
     /// <summary>

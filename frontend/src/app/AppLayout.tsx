@@ -157,7 +157,7 @@ function UserMenu() {
             {user.mustChangePassword ? null : (
               <>
                 <Link to="/profile" role="menuitem"><UserRound size={16} /> My profile</Link>
-                <Link to="/activity" role="menuitem"><Clock size={16} /> Account activity</Link>
+                {user.role === 'student' ? null : <Link to="/activity" role="menuitem"><Clock size={16} /> Account activity</Link>}
                 <hr />
               </>
             )}
