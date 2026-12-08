@@ -2,7 +2,8 @@
  * System-level dashboard cards (owned by the group lead). Module cards live in each module's own folder.
  * Tiles marked `sample` show example numbers until the owning module provides a real API.
  */
-import { Bell, BookOpen, ClipboardCheck, Flame, GraduationCap, LogIn, PenLine, Trophy } from 'lucide-react'
+import { Link } from 'react-router'
+import { Bell, BookOpen, Clock, ClipboardCheck, Flame, GraduationCap, LogIn, PenLine, Trophy } from 'lucide-react'
 import { AreaTrend, ProgressRing } from '../../components/charts'
 import { sampleSignIns } from '../../components/sampleData'
 import { Card, SampleTag, StatCard } from '../../components/ui'
@@ -19,11 +20,12 @@ function useCounts() {
 const dash = '—'
 
 export function StudentKpis() {
-  const { courses, unread } = useCounts()
+  const { courses } = useCounts()
   return (
     <div className="stats">
-      <StatCard label="Enrolled courses" value={courses ?? dash} icon={BookOpen} />
-      <StatCard label="Unread notifications" value={unread ?? dash} icon={Bell} tone="sky" />
+      <StatCard label="Enrolled courses" value={courses ?? dash} icon={BookOpen}
+        hint={courses === 0 ? <Link to="/student/register-courses">Find your first course →</Link> : undefined} />
+      <StatCard label="Study hours this week" value={15} suffix=" h" icon={Clock} tone="sky" trend={12} spark={[1.5, 2.2, 1.1, 2.8, 2.1, 3.4, 2.6]} sample />
       <StatCard label="Study streak" value={6} suffix=" days" icon={Flame} tone="amber" spark={[1, 2, 2, 3, 4, 5, 6]} sample />
       <StatCard label="Average score" value={72} suffix="%" icon={Trophy} tone="green" trend={5} spark={[61, 64, 63, 68, 70, 72]} sample />
     </div>

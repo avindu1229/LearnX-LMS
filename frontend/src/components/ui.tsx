@@ -157,8 +157,8 @@ const toneColor: Record<Tone, string> = {
  *   <StatCard label="Students" value={120} icon={Users} trend={12} spark={[3, 5, 8, 7]} />
  * `trend` is a % change (positive = up). `sample` adds a "Sample" tag for data that is not real yet.
  */
-export function StatCard({ label, value, tone = 'blue', icon: Icon, trend, spark, suffix, sample }:
-  { label: string; value: ReactNode; tone?: Tone; icon?: LucideIcon; trend?: number; spark?: number[]; suffix?: string; sample?: boolean }) {
+export function StatCard({ label, value, tone = 'blue', icon: Icon, trend, spark, suffix, sample, hint }:
+  { label: string; value: ReactNode; tone?: Tone; icon?: LucideIcon; trend?: number; spark?: number[]; suffix?: string; sample?: boolean; hint?: ReactNode }) {
   return (
     <div className={`stat stat-${tone}`}>
       <div className="stat-top">
@@ -178,7 +178,7 @@ export function StatCard({ label, value, tone = 'blue', icon: Icon, trend, spark
           </span>
           {spark ? <Sparkline data={spark} color={toneColor[tone]} /> : null}
         </div>
-      ) : null}
+      ) : hint ? <div className="stat-hint">{hint}</div> : null}
     </div>
   )
 }

@@ -33,6 +33,15 @@ function runs(widgets: DashboardWidget[]) {
   return out
 }
 
+/** Moves the soft light on whichever card the mouse is over (see `.spot` in app.css). */
+function spotlight(e: React.PointerEvent) {
+  const el = (e.target as HTMLElement).closest<HTMLElement>('.card, .stat')
+  if (!el) return
+  const r = el.getBoundingClientRect()
+  el.style.setProperty('--mx', `${e.clientX - r.left}px`)
+  el.style.setProperty('--my', `${e.clientY - r.top}px`)
+}
+
 /**
  * One dashboard for every role: a welcome banner, then cards from each module's `widgets` list.
  * Members add their dashboard card in their own module file — not here.
@@ -52,7 +61,7 @@ export function DashboardPage() {
   return (
     <>
       <DashboardHero />
-      <div ref={ref}>
+      <div ref={ref} className="spot" onPointerMove={spotlight}>
         <Stagger className="widgets">
           {runs(widgets).map((run, r) => {
             if ('wide' in run) {
