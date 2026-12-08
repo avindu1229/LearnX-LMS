@@ -1,5 +1,5 @@
 import { motion } from 'motion/react'
-import { BookOpen, CalendarDays, Sparkles, Trophy, Users } from 'lucide-react'
+import { BookOpen, CalendarDays, ClipboardCheck, CreditCard, ShieldCheck, Sparkles, Trophy, Users, type LucideIcon } from 'lucide-react'
 import { Link } from 'react-router'
 import { useCurrentUser } from '../../app/AuthContext'
 import type { Role } from '../../app/types'
@@ -16,7 +16,7 @@ const text: Record<Role, { line: string; actions: { label: string; to: string; k
     line: 'See how your classes are doing, what needs marking and which topics need attention.',
     actions: [
       { label: 'My courses', to: '/courses', kind: 'primary' },
-      { label: 'Marking queue', to: '/lecturer/exams', kind: 'secondary' },
+      { label: 'Marking queue', to: '/lecturer/marking', kind: 'secondary' },
     ],
   },
   admin: {
@@ -27,6 +27,13 @@ const text: Record<Role, { line: string; actions: { label: string; to: string; k
     ],
   },
 }
+
+const chips: Record<Role, { icon: LucideIcon; label: string }[]> = {
+  student: [{ icon: BookOpen, label: 'Lessons' }, { icon: Trophy, label: 'Badges' }, { icon: Sparkles, label: 'AI help' }],
+  lecturer: [{ icon: BookOpen, label: 'Courses' }, { icon: ClipboardCheck, label: 'Exams' }, { icon: Sparkles, label: 'AI drafts' }],
+  admin: [{ icon: Users, label: 'Users' }, { icon: CreditCard, label: 'Payments' }, { icon: ShieldCheck, label: 'Security' }],
+}
+const chipPlaces: React.CSSProperties[] = [{ left: 0, top: 6 }, { right: 0, top: 44 }, { left: 22, bottom: 0 }]
 
 function greeting(hour: number) {
   if (hour < 12) return 'Good morning'
@@ -64,10 +71,9 @@ export function DashboardHero() {
       </div>
 
       <div className="hero-art" aria-hidden>
-        <FloatingChip icon={<BookOpen size={16} />} label="Lessons" style={{ left: 0, top: 6 }} delay={0} />
-        <FloatingChip icon={<Trophy size={16} />} label="Badges" style={{ right: 0, top: 44 }} delay={0.6} />
-        <FloatingChip icon={user.role === 'admin' ? <Users size={16} /> : <Sparkles size={16} />} label={user.role === 'admin' ? 'Users' : 'AI help'}
-          style={{ left: 22, bottom: 0 }} delay={1.2} />
+        {chips[user.role].map((c, i) => (
+          <FloatingChip key={c.label} icon={<c.icon size={16} />} label={c.label} style={chipPlaces[i]} delay={i * 0.6} />
+        ))}
       </div>
     </motion.section>
   )
