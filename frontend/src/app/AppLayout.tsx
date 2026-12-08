@@ -104,9 +104,16 @@ export function AppLayout() {
 function SideSection({ section, collapsed, pathname }: { section: Section; collapsed: boolean; pathname: string }) {
   const storageKey = `learnx:nav:${section.key}`
   const [open, setOpen] = useState(() => localStorage.getItem(storageKey) !== 'closed')
+  // The page you are on keeps its section open, unless you fold it yourself while on that page.
+  const [foldedOn, setFoldedOn] = useState<string | null>(null)
   const hasActive = section.items.some((i) => i.to === pathname)
-  const shown = open || hasActive || collapsed
-  const toggle = () => { setOpen(!shown); localStorage.setItem(storageKey, shown ? 'closed' : 'open') }
+  const shown = collapsed || (hasActive ? foldedOn !== pathname : open)
+  const toggle = () => {
+    const next = !shown
+    setOpen(next)
+    setFoldedOn(next ? null : pathname)
+    localStorage.setItem(storageKey, next ? 'open' : 'closed')
+  }
 
   return (
     <div className="nav-group">
