@@ -1,6 +1,8 @@
+import { AlertTriangle, BookOpen, GraduationCap, LogIn, ShieldAlert, ShieldCheck, UserCheck, UserRound, Users, Zap } from 'lucide-react'
 import { Link } from 'react-router'
 import { useCurrentUser } from '../../app/AuthContext'
-import { Badge, Card, EmptyState, Loader, StatCard } from '../../components/ui'
+import { Donut } from '../../components/charts'
+import { Badge, Card, EmptyState, Loader, Skeleton, StatCard } from '../../components/ui'
 import { formatDateTime, humanize } from '../../lib/format'
 import { useApi } from '../../lib/useApi'
 import { identityApi } from './api'
@@ -8,7 +10,7 @@ import { identityApi } from './api'
 export function AccountWidget() {
   const user = useCurrentUser()
   return (
-    <Card title="My account" actions={<Link to="/profile">Edit profile</Link>}>
+    <Card title="My account" icon={UserRound} actions={<Link to="/profile">Edit profile</Link>}>
       <dl className="details">
         <dt>Name</dt><dd>{user.fullName}</dd>
         <dt>Email</dt><dd>{user.email}</dd>
@@ -22,9 +24,9 @@ export function AccountWidget() {
 export function RecentActivityWidget() {
   const state = useApi(() => identityApi.myActivity(1), [])
   return (
-    <Card title="Recent security activity" actions={<Link to="/activity">See all</Link>}>
+    <Card title="Recent security activity" icon={ShieldCheck} actions={<Link to="/activity">See all</Link>}>
       <Loader state={state}>
-        {(data) => data.items.length === 0 ? <EmptyState title="No activity yet" /> : (
+        {(data) => data.items.length === 0 ? <EmptyState title="No activity yet" icon={ShieldCheck} /> : (
           <ul className="list">
             {data.items.slice(0, 5).map((a) => (
               <li key={a.id}>
@@ -41,28 +43,49 @@ export function RecentActivityWidget() {
 
 export function AdminStatsWidget() {
   const state = useApi(identityApi.stats, [])
+  if (state.loading && !state.data) {
+    return <div className="stats">{[0, 1, 2, 3].map((i) => <Skeleton key={i} height={118} style={{ borderRadius: 16 }} />)}</div>
+  }
   return (
     <Loader state={state}>
       {(s) => (
         <div className="stats">
-          <StatCard label="Students" value={s.students} />
-          <StatCard label="Lecturers" value={s.lecturers} tone="green" />
-          <StatCard label="Courses" value={s.courses} />
-          <StatCard label="Sign-ins today" value={s.loginsToday} tone="green" />
-          <StatCard label="Pending lecturers" value={s.pendingLecturers} tone="amber" />
-          <StatCard label="Suspended / deactivated" value={s.suspended + s.deactivated} tone="red" />
+          <StatCard label="Students" value={s.students} icon={GraduationCap} />
+          <StatCard label="Lecturers" value={s.lecturers} icon={Users} tone="sky" />
+          <StatCard label="Courses" value={s.courses} icon={BookOpen} tone="green" />
+          <StatCard label="Sign-ins today" value={s.loginsToday} icon={LogIn} tone="green" />
+          <StatCard label="Pending lecturers" value={s.pendingLecturers} icon={UserCheck} tone="amber" />
+          <StatCard label="Suspended / deactivated" value={s.suspended + s.deactivated} icon={AlertTriangle} tone="red" />
         </div>
       )}
     </Loader>
   )
 }
 
+/** Donut of users by role, from the real /admin/stats numbers. */
+export function UsersByRoleWidget() {
+  const state = useApi(identityApi.stats, [])
+  return (
+    <Card title="Users by role" icon={Users}>
+      <Loader state={state}>
+        {(s) => (
+          <Donut centerLabel="users" data={[
+            { name: 'Students', value: s.students },
+            { name: 'Lecturers', value: s.lecturers },
+            { name: 'Admins', value: s.admins },
+          ]} />
+        )}
+      </Loader>
+    </Card>
+  )
+}
+
 export function FailedSignInsWidget() {
   const state = useApi(() => identityApi.activity({ type: 'LOGIN_FAILED', page: 1 }), [])
   return (
-    <Card title="Recent failed sign-ins" actions={<Link to="/admin/activity?type=LOGIN_FAILED">See all</Link>}>
+    <Card title="Recent failed sign-ins" icon={ShieldAlert} actions={<Link to="/admin/activity?type=LOGIN_FAILED">See all</Link>}>
       <Loader state={state}>
-        {(data) => data.items.length === 0 ? <EmptyState title="No failed sign-ins" /> : (
+        {(data) => data.items.length === 0 ? <EmptyState title="No failed sign-ins" icon={ShieldCheck} /> : (
           <ul className="list">
             {data.items.slice(0, 5).map((a) => (
               <li key={a.id}>
@@ -79,7 +102,7 @@ export function FailedSignInsWidget() {
 
 export function QuickAdminActionsWidget() {
   return (
-    <Card title="Quick actions">
+    <Card title="Quick actions" icon={Zap}>
       <div className="form">
         <Link className="btn btn-primary" to="/admin/lecturers/new">+ Create lecturer account</Link>
         <Link className="btn btn-secondary" to="/admin/users?status=SUSPENDED">{humanize('SUSPENDED')} accounts</Link>

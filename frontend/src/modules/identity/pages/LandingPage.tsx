@@ -1,3 +1,4 @@
+import { Logo } from '../../../components/Logo'
 import { Link } from 'react-router'
 
 const features = [
@@ -12,7 +13,7 @@ export function LandingPage() {
     <div className="public">
       <div className="landing">
         <nav className="landing-nav">
-          <span className="brand"><span className="brand-mark">L</span> LearnX</span>
+          <span className="brand"><Logo /></span>
           <div className="page-actions">
             <Link className="btn btn-secondary" to="/login">Sign in</Link>
             <Link className="btn btn-primary" to="/register">Create account</Link>

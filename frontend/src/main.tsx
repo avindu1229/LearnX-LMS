@@ -1,14 +1,21 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import { MotionConfig } from 'motion/react'
 import { RouterProvider } from 'react-router'
+import { Toaster } from 'sonner'
+import '@fontsource-variable/inter'
 import { AuthProvider } from './app/AuthContext'
 import { router } from './app/router'
 import './styles/app.css'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <AuthProvider>
-      <RouterProvider router={router} />
-    </AuthProvider>
+    {/* reducedMotion="user": no movement for people who turned on "reduce motion" in their OS */}
+    <MotionConfig reducedMotion="user">
+      <AuthProvider>
+        <RouterProvider router={router} />
+      </AuthProvider>
+      <Toaster position="bottom-right" richColors closeButton />
+    </MotionConfig>
   </StrictMode>,
 )

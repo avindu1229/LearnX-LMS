@@ -1,4 +1,5 @@
 import type { ComponentType, ReactNode } from 'react'
+import type { LucideIcon } from 'lucide-react'
 
 export type Role = 'student' | 'lecturer' | 'admin'
 export type AccountStatus = 'PENDING' | 'ACTIVE' | 'SUSPENDED' | 'DEACTIVATED'
@@ -19,12 +20,19 @@ export interface ModuleRoute {
   roles: Role[]
 }
 
-/** A sidebar link. */
+/** Sidebar sections, shown in this order. */
+export type NavGroup = 'Overview' | 'Learning' | 'Teaching' | 'Manage' | 'Account'
+
+/** A sidebar link. `icon` is a lucide-react icon (https://lucide.dev/icons). */
 export interface NavItem {
   label: string
   to: string
   roles: Role[]
-  icon?: string
+  icon?: LucideIcon
+  /** Which sidebar section the link goes in. Default: 'Learning'. */
+  group?: NavGroup
+  /** Marks an AI feature: the link is shown in violet with an "AI" tag. */
+  ai?: boolean
 }
 
 /** A card on a dashboard. Lower `order` comes first; `wide` spans two columns. */

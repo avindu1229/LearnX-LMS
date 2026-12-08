@@ -1,3 +1,4 @@
+import { Bell, CreditCard, Megaphone, ShoppingCart } from 'lucide-react'
 import type { AppModule } from '../../app/types'
 import { ComingSoon } from '../../components/ui'
 import { NotificationsPage, NotificationsWidget } from './NotificationsPage'
@@ -12,10 +13,10 @@ export const engagementModule: AppModule = {
     { path: '/admin/payments', element: <ComingSoon title="Payment verification" owner="Module 5">Check payment slips and activate enrolments.</ComingSoon>, roles: ['admin'] },
   ],
   nav: [
-    { label: 'Course registration', to: '/student/register-courses', roles: ['student'], icon: '🛒' },
-    { label: 'Announcements', to: '/lecturer/announcements', roles: ['lecturer'], icon: '📣' },
-    { label: 'Payments', to: '/admin/payments', roles: ['admin'], icon: '💳' },
-    { label: 'Notifications', to: '/notifications', roles: ['student', 'lecturer', 'admin'], icon: '🔔' },
+    { label: 'Course registration', to: '/student/register-courses', roles: ['student'], icon: ShoppingCart, group: 'Learning' },
+    { label: 'Announcements', to: '/lecturer/announcements', roles: ['lecturer'], icon: Megaphone, group: 'Teaching' },
+    { label: 'Payments', to: '/admin/payments', roles: ['admin'], icon: CreditCard, group: 'Manage' },
+    { label: 'Notifications', to: '/notifications', roles: ['student', 'lecturer', 'admin'], icon: Bell, group: 'Account' },
   ],
   widgets: [
     { id: 'notifications', roles: ['student', 'lecturer', 'admin'], component: NotificationsWidget, order: 30 },

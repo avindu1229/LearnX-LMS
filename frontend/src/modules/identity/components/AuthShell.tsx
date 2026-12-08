@@ -1,3 +1,4 @@
+import { Logo } from '../../../components/Logo'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 
@@ -6,7 +7,7 @@ export function AuthShell({ title, subtitle, wide, children }: { title: string; 
   return (
     <div className="public">
       <div className={`card auth-card ${wide ? 'wide' : ''}`}>
-        <Link to="/" className="brand"><span className="brand-mark">L</span> LearnX</Link>
+        <Link to="/" className="brand"><Logo /></Link>
         <h1>{title}</h1>
         {subtitle ? <p className="muted" style={{ marginBottom: '1.25rem' }}>{subtitle}</p> : null}
         {children}

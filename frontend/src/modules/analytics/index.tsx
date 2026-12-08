@@ -1,3 +1,4 @@
+import { ChartColumn, Target, TrendingUp } from 'lucide-react'
 import type { AppModule } from '../../app/types'
 import { ComingSoon } from '../../components/ui'
 import { placeholderWidget } from '../../components/PlaceholderWidget'
@@ -10,11 +11,11 @@ export const analyticsModule: AppModule = {
     { path: '/lecturer/insights', element: <ComingSoon title="Class insights" owner="Module 4">Which topics your class finds hardest.</ComingSoon>, roles: ['lecturer'] },
   ],
   nav: [
-    { label: 'My progress', to: '/student/progress', roles: ['student'], icon: '📈' },
-    { label: 'Class insights', to: '/lecturer/insights', roles: ['lecturer'], icon: '📊' },
+    { label: 'My progress', to: '/student/progress', roles: ['student'], icon: TrendingUp, group: 'Learning' },
+    { label: 'Class insights', to: '/lecturer/insights', roles: ['lecturer'], icon: ChartColumn, group: 'Teaching' },
   ],
   widgets: [
-    { id: 'study-now', roles: ['student'], component: placeholderWidget('What should I study now?', 'Module 4', 'Personal study suggestions based on your results.'), order: 5 },
-    { id: 'class-insights', roles: ['lecturer'], component: placeholderWidget('Class insights', 'Module 4', 'Weak topics across your courses.'), order: 30 },
+    { id: 'study-now', roles: ['student'], component: placeholderWidget('What should I study now?', 'Module 4', 'Personal study suggestions based on your results.', { preview: 'area', icon: Target }), order: 5 },
+    { id: 'class-insights', roles: ['lecturer'], component: placeholderWidget('Class insights', 'Module 4', 'Weak topics across your courses.', { preview: 'bar', icon: ChartColumn }), order: 30 },
   ],
 }

@@ -1,4 +1,8 @@
+import { motion } from 'motion/react'
+import { BookOpen, ChevronRight, Sparkles } from 'lucide-react'
+import { Link } from 'react-router'
 import { useCurrentUser } from '../../app/AuthContext'
+import { chartColors } from '../../components/charts'
 import { Badge, Card, EmptyState, Loader, PageHeader } from '../../components/ui'
 import { useApi } from '../../lib/useApi'
 import { coursesApi, type CourseSummary } from './api'
@@ -37,19 +41,46 @@ export function MyCoursesPage() {
   )
 }
 
+/** Course colour: picked from the course id so a course always has the same colour. */
+const courseColor = (id: number) => chartColors[id % chartColors.length]
+
 export function MyCoursesWidget() {
   const state = useApi(coursesApi.mine, [])
   return (
-    <Card title="My courses">
+    <Card title="My courses" icon={BookOpen} actions={<Link to="/courses">See all</Link>}>
       <Loader state={state}>
-        {(courses) => courses.length === 0 ? <EmptyState title="No courses yet" /> : (
-          <ul className="list">
-            {courses.slice(0, 5).map((c) => (
-              <li key={c.id}><span><strong>{c.courseCode}</strong> {c.title}</span><Badge value={c.status} /></li>
+        {(courses) => courses.length === 0 ? <EmptyState title="No courses yet" icon={BookOpen}>Courses you join will show up here.</EmptyState> : (
+          <div className="course-list">
+            {courses.slice(0, 5).map((c, i) => (
+              <motion.div key={c.id} className="course-item" initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.05 }}>
+                <span className="course-icon" style={{ background: courseColor(c.id) }}>{c.courseCode.slice(0, 3)}</span>
+                <div style={{ minWidth: 0 }}>
+                  <strong>{c.title}</strong>
+                  <small>{c.courseCode} · {c.lecturerName}</small>
+                </div>
+                <Badge value={c.status} />
+              </motion.div>
             ))}
-          </ul>
+          </div>
         )}
       </Loader>
+    </Card>
+  )
+}
+
+/** Student dashboard teaser for the AI tutor (violet = AI). */
+export function AiTutorWidget() {
+  const prompts = ['Explain this week’s lesson simply', 'Quiz me on my weak topic', 'මේ පාඩම සිංහලෙන් පැහැදිලි කරන්න']
+  return (
+    <Card title="AI tutor" icon={Sparkles} ai actions={<span className="badge badge-violet">Beta</span>}>
+      <p className="muted" style={{ marginBottom: '0.75rem' }}>Ask questions about your course materials, in English or Sinhala.</p>
+      <div className="list" style={{ gap: '0.4rem' }}>
+        {prompts.map((p) => (
+          <Link key={p} to="/ai-tutor" className="course-item" style={{ gridTemplateColumns: '1fr auto', color: 'var(--text)', textDecoration: 'none' }}>
+            <span>{p}</span><ChevronRight size={16} color="var(--ai)" />
+          </Link>
+        ))}
+      </div>
     </Card>
   )
 }
