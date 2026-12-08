@@ -1,15 +1,15 @@
 import { AnimatePresence, motion } from 'motion/react'
-import { ChevronRight, Clock, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Search, UserRound } from 'lucide-react'
+import { ChevronDown, ChevronRight, Clock, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Search, UserRound } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 import { useAuth, useCurrentUser } from './AuthContext'
 import { CommandPalette } from './CommandPalette'
-import { modules } from './modules'
-import type { NavGroup, NavItem } from './types'
+import { sectionsFor, type Section } from './sections'
+import type { NavItem, Role } from './types'
 import { Logo } from '../components/Logo'
 import { NotificationBell } from '../modules/engagement/NotificationBell'
 
-const groupOrder: NavGroup[] = ['Overview', 'Learning', 'Teaching', 'Manage', 'Account']
+const roleTitle: Record<Role, string> = { student: 'Student panel', lecturer: 'Lecturer panel', admin: 'Admin panel' }
 
 /**
  * Sidebar + top bar around every signed-in page. Links come from each module's `nav`,
@@ -18,10 +18,8 @@ const groupOrder: NavGroup[] = ['Overview', 'Learning', 'Teaching', 'Manage', 'A
 export function AppLayout() {
   const user = useCurrentUser()
   const { pathname } = useLocation()
-  const links = modules.flatMap((m) => m.nav).filter((item) => item.roles.includes(user.role))
-  const groups = groupOrder
-    .map((g) => ({ name: g, items: links.filter((l) => (l.group ?? 'Learning') === g) }))
-    .filter((g) => g.items.length > 0)
+  const sections = sectionsFor(user.role)
+  const links = sections.flatMap((g) => g.items)
   const current = links.find((l) => l.to === pathname)
 
   const [collapsed, setCollapsed] = useState(() => localStorage.getItem('learnx:sidebar') === 'collapsed')
@@ -47,15 +45,13 @@ export function AppLayout() {
   return (
     <div className={`app ${collapsed ? 'collapsed' : ''} ${mobileOpen ? 'mobile-open' : ''}`}>
       <aside className="sidebar">
-        <Link to="/" className="brand"><Logo /></Link>
+        <div style={{ display: 'grid', gap: '0.7rem' }}>
+          <Link to="/" className="brand"><Logo /></Link>
+          <span className={`role-pill role-pill-${user.role}`}><span className="role-dot" />{roleTitle[user.role]}</span>
+        </div>
         {locked ? null : (
           <nav className="nav" aria-label="Main">
-            {groups.map((g) => (
-              <div className="nav-group" key={g.name}>
-                <div className="nav-group-label">{g.name}</div>
-                {g.items.map((item) => <SideLink key={item.to} item={item} collapsed={collapsed} />)}
-              </div>
-            ))}
+            {sections.map((g) => <SideSection key={g.key} section={g} collapsed={collapsed} pathname={pathname} />)}
           </nav>
         )}
         <div className="sidebar-foot">
@@ -100,6 +96,33 @@ export function AppLayout() {
         </main>
       </div>
       <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} links={links} />
+    </div>
+  )
+}
+
+/** One module's section in the sidebar. Click the title to fold it away; it opens again by itself when you visit one of its pages. */
+function SideSection({ section, collapsed, pathname }: { section: Section; collapsed: boolean; pathname: string }) {
+  const storageKey = `learnx:nav:${section.key}`
+  const [open, setOpen] = useState(() => localStorage.getItem(storageKey) !== 'closed')
+  const hasActive = section.items.some((i) => i.to === pathname)
+  const shown = open || hasActive || collapsed
+  const toggle = () => { setOpen(!shown); localStorage.setItem(storageKey, shown ? 'closed' : 'open') }
+
+  return (
+    <div className="nav-group">
+      <button className="nav-group-label" onClick={toggle} aria-expanded={shown}>
+        {section.number ? <span className="mod-chip">M{section.number}</span> : null}
+        <span className="nav-group-title">{section.title}</span>
+        <motion.span className="nav-chevron" animate={{ rotate: shown ? 0 : -90 }} transition={{ duration: 0.2 }}><ChevronDown size={14} /></motion.span>
+      </button>
+      <AnimatePresence initial={false}>
+        {shown ? (
+          <motion.div className="nav-group-items" initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }} style={{ overflow: 'hidden' }}>
+            {section.items.map((item) => <SideLink key={item.to} item={item} collapsed={collapsed} />)}
+          </motion.div>
+        ) : null}
+      </AnimatePresence>
     </div>
   )
 }

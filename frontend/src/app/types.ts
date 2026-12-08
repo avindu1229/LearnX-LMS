@@ -20,19 +20,16 @@ export interface ModuleRoute {
   roles: Role[]
 }
 
-/** Sidebar sections, shown in this order. */
-export type NavGroup = 'Overview' | 'Learning' | 'Teaching' | 'Manage' | 'Account'
-
 /** A sidebar link. `icon` is a lucide-react icon (https://lucide.dev/icons). */
 export interface NavItem {
   label: string
   to: string
   roles: Role[]
   icon?: LucideIcon
-  /** Which sidebar section the link goes in. Default: 'Learning'. */
-  group?: NavGroup
   /** Marks an AI feature: the link is shown in violet with an "AI" tag. */
   ai?: boolean
+  /** Filled in by the layout with the module's section name. Do not set it yourself. */
+  group?: string
 }
 
 /** A card on a dashboard. Lower `order` comes first; `wide` spans two columns. */
@@ -47,6 +44,12 @@ export interface DashboardWidget {
 /** What each module gives the app. Edit ONLY your own module's file. */
 export interface AppModule {
   name: string
+  /** Module number from the project plan (1–5). Shown as "M2" etc. in the sidebar. Leave out for system pages. */
+  number?: number
+  /** Sidebar section title. Can differ per role, e.g. { student: 'My progress', lecturer: 'Class analytics' }. */
+  section?: string | Partial<Record<Role, string>>
+  /** Where this module's section sits in the sidebar for each role (lower = higher up). Default 50. */
+  sidebarOrder?: Partial<Record<Role, number>>
   routes: ModuleRoute[]
   nav: NavItem[]
   widgets: DashboardWidget[]

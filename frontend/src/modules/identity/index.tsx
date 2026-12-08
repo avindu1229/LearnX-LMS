@@ -1,4 +1,4 @@
-import { Clock, ShieldCheck, UserCheck, UserRound, Users } from 'lucide-react'
+import { Clock, ShieldCheck, UserCheck, UserPlus, UserRound, Users } from 'lucide-react'
 import type { AppModule } from '../../app/types'
 import { CreateLecturerPage } from './admin/CreateLecturerPage'
 import { LecturerApprovalsPage } from './admin/LecturerApprovalsPage'
@@ -11,9 +11,12 @@ import {
   AccountWidget, AdminStatsWidget, FailedSignInsWidget, QuickAdminActionsWidget, RecentActivityWidget, UsersByRoleWidget,
 } from './widgets'
 
-/** Module 1 — User & Platform Management. Public pages (login, register…) are in app/router.tsx. */
+/** Module 1 — User & Platform Management (owner: M1). Public pages (login, register…) are in app/router.tsx. */
 export const identityModule: AppModule = {
   name: 'Identity',
+  number: 1,
+  section: { student: 'Account', lecturer: 'Account', admin: 'Users & security' },
+  sidebarOrder: { student: 90, lecturer: 90, admin: 10 },
   routes: [
     { path: '/profile', element: <ProfilePage />, roles: ['student', 'lecturer', 'admin'] },
     { path: '/activity', element: <MyActivityPage />, roles: ['lecturer', 'admin'] },
@@ -24,11 +27,12 @@ export const identityModule: AppModule = {
     { path: '/admin/activity', element: <SecurityActivityPage />, roles: ['admin'] },
   ],
   nav: [
-    { label: 'Users', to: '/admin/users', roles: ['admin'], icon: Users, group: 'Manage' },
-    { label: 'Lecturer approvals', to: '/admin/lecturers/pending', roles: ['admin'], icon: UserCheck, group: 'Manage' },
-    { label: 'Security activity', to: '/admin/activity', roles: ['admin'], icon: ShieldCheck, group: 'Manage' },
-    { label: 'My profile', to: '/profile', roles: ['student', 'lecturer', 'admin'], icon: UserRound, group: 'Account' },
-    { label: 'Account activity', to: '/activity', roles: ['lecturer'], icon: Clock, group: 'Account' },
+    { label: 'Users', to: '/admin/users', roles: ['admin'], icon: Users },
+    { label: 'Create lecturer', to: '/admin/lecturers/new', roles: ['admin'], icon: UserPlus },
+    { label: 'Lecturer approvals', to: '/admin/lecturers/pending', roles: ['admin'], icon: UserCheck },
+    { label: 'Security activity', to: '/admin/activity', roles: ['admin'], icon: ShieldCheck },
+    { label: 'My profile', to: '/profile', roles: ['student', 'lecturer', 'admin'], icon: UserRound },
+    { label: 'Account activity', to: '/activity', roles: ['lecturer'], icon: Clock },
   ],
   widgets: [
     { id: 'admin-stats', roles: ['admin'], component: AdminStatsWidget, order: 0, wide: true },
