@@ -175,12 +175,13 @@ Files in `backend/LearnX.Api/Sql/` run once, in name order. Never edit a merged 
 
 | Range | Owner | Planned files |
 |---|---|---|
-| 001–009, 100–199 | M1 | `102_student_language.sql` |
-| 002, 200–299 | M2 | `200_course_materials.sql`, `201_material_sections.sql`, `210_ai_conversations.sql`, `211_ai_usage.sql`, `220_practice.sql`, `230_flashcards.sql`, `240_material_progress.sql` |
+| 001–009, 100–199 | M1 | `102_student_language.sql`, `103_lecturer_review_reason.sql` |
+| 002, 200–299 | M2 | `200_course_materials.sql`, `201_material_sections.sql`, `210_ai_conversations.sql`, `211_ai_usage.sql`, `220_practice.sql`, `230_flashcards.sql`, `240_material_progress.sql`, `250_enrollment_source.sql` |
 | 300–399 | M3 | `300_question_bank.sql`, `310_exams.sql`, `320_attempts.sql`, `330_results.sql`, `340_attempt_events.sql`, `350_past_papers.sql`, `390_views_for_m4.sql` |
 | 400–499 | M4 | `400_analytics_settings.sql`, `410_performance.sql`, `420_recommendations.sql`, `430_study_plans.sql`, `440_exam_readiness.sql` |
-| 003, 500–599 | M5 | `500_notifications_v2.sql`, `510_announcements.sql`, `520_engagement.sql`, `530_badges_seed.sql`, `540_pricing_cart.sql`, `550_registrations_payments.sql` |
-| 900–999 | Lead | Shared fixes only (`900_files.sql` for the file table) |
+| 003, 500–599 | M5 | `500_notifications_v2.sql`, `510_announcements.sql`, `520_engagement.sql`, `530_badges_seed.sql`, `540_pricing_cart.sql`, `550_registrations_payments.sql`, `560_exam_reminders.sql` |
+| 010–099 | Lead | Shared tables others reference: `010_files.sql` (`stored_files`). Must run before 200+ because files run in name order |
+| 900–999 | Lead | Later shared fixes only |
 
 Dev-only sample data goes in `backend/LearnX.Api/Sql/dev/` and runs only when `SEED_DEMO_DATA=true` (the lead adds this to `DbMigrator` in Phase 1).
 
@@ -189,18 +190,18 @@ Only the owner writes to a table. Others **read** it (with SQL joins) or call th
 
 | Tables | Owner | Others may |
 |---|---|---|
-| `users`, `student_profiles`, `lecturer_profiles`, `user_sessions`, `account_activity` | M1 | read names/numbers for display (`users.full_name`, `student_profiles.student_number`) |
+| `users`, `student_profiles`, `lecturer_profiles`, `user_sessions`, `password_reset_tokens`, `account_activity` | M1 | read names/numbers for display (`users.full_name`, `student_profiles.student_number`) |
 | `subjects`, `courses`, `course_topics`, `enrollments` | M2 | read; **M5 inserts/updates `enrollments`** through `IEnrollmentService` (5.6) |
 | `course_materials`, `material_sections`, `ai_*`, `practice_*`, `flashcard_*`, `material_progress` | M2 | M4 reads through `ILearningResources` (5.7) and view `v_practice_outcomes` |
-| `questions`, `question_options`, `exams`, `exam_*`, `exam_attempts`, `attempt_answers`, `results`, `attempt_events`, `past_papers` | M3 | M4 reads **only** the views in 4.3 |
-| `analytics_settings`, `topic_performance`, `question_performance`, `recommendations`, `study_plans`, `study_plan_items`, `exam_readiness` | M4 | – |
-| `notifications`, `notification_preferences`, `announcements`, `point_transactions`, `badges`, `student_badges`, `streaks`, `learning_days`, `course_pricing`, `carts`, `cart_items`, `course_registrations`, `payments`, `payment_slips` | M5 | – |
+| `questions`, `question_options`, `question_versions`, `exams`, `exam_questions`, `exam_attempts`, `attempt_answers`, `attempt_uploads`, `results`, `attempt_events`, `past_papers` | M3 | M4 and M5 read **only** the views in 4.3; M2 reads PUBLISHED `past_papers` for `ILearningResources` |
+| `analytics_settings`, `topic_performance`, `student_performance`, `topic_performance_history`, `recommendations`, `study_plans`, `study_plan_items`, `exam_readiness` | M4 | – |
+| `notifications`, `notification_preferences`, `announcements`, `point_transactions`, `badges`, `student_badges`, `streaks`, `learning_days`, `exam_reminders`, `course_pricing`, `carts`, `cart_items`, `course_registrations`, `payments`, `payment_slips`, `payment_history` | M5 | – |
 | `stored_files` | Lead (`IFileStorage`) | every module stores its file id |
 
 ### 4.3 Views M3 and M2 provide for M4 (contract; M3 creates them in `390_views_for_m4.sql`)
 
 ```sql
--- One row per answered question in a RELEASED result.
+-- One row per exam question in a RELEASED result (unanswered questions count, with 0 marks).
 v_question_outcomes(
   student_id int, course_id int, topic_id int, question_id int, exam_id int, attempt_id int, result_id int,
   language varchar, difficulty varchar, question_type varchar,
@@ -223,7 +224,7 @@ M2 provides (in `220_practice.sql`):
 v_practice_outcomes(student_id int, course_id int, topic_id int, practice_question_id int,
   difficulty varchar, is_correct boolean, checked_at timestamptz)
 ```
-Until M3's views exist, M4 creates **dev-only tables with the same names and columns** in `Sql/dev/` so its code runs. They are dropped when the real views arrive (the lead coordinates).
+Until M3's views exist, M4 creates **dev-only tables with the same names and columns** in `Sql/dev/400_m4_sample_outcomes.sql` (guarded with `to_regclass`, so it does nothing once the views exist). M3's `390_views_for_m4.sql` starts with `DROP TABLE IF EXISTS` for the three names, then creates the views.
 
 ### 4.4 Changes to shared tables (agreed)
 
@@ -340,9 +341,20 @@ public static class LearningActivity
 public interface IEngagementService
 {
     // Idempotent: the same (studentId, activity, sourceType, sourceId) is counted only once.
-    Task RecordActivityAsync(int studentId, string activity, string sourceType, int sourceId);
+    // courseId lets M5 build course leaderboards; pass it whenever the activity belongs to a course.
+    Task RecordActivityAsync(int studentId, string activity, string sourceType, int sourceId, int? courseId = null);
 }
 ```
+
+| Activity | Caller | `sourceType` | `sourceId` | `courseId` |
+|---|---|---|---|---|
+| `LESSON_COMPLETED` | M2 | `MATERIAL` | material id | material's course |
+| `PRACTICE_COMPLETED` | M2 | `PRACTICE_SET` | practice set id | set's course |
+| `FLASHCARDS_REVIEWED` | M2 | `FLASHCARDS_yyyyMMdd` (e.g. `FLASHCARDS_20261209`, so it counts once per set per day) | flashcard set id | set's course |
+| `TUTOR_QUESTION` | M2 | `AI_MESSAGE` | message id | conversation's course, if any |
+| `EXAM_SUBMITTED` | M3 | `EXAM_ATTEMPT` | attempt id | exam's course |
+| `STUDY_PLAN_ITEM_DONE` | M4 | `STUDY_PLAN_ITEM` | item id | plan's course, if any |
+| `RECOMMENDATION_DONE` | M4 | `RECOMMENDATION` | recommendation id | recommendation's course |
 M5 turns these into XP, streak days and badges. Logging in alone never counts.
 
 ### 5.5 Result-release handlers: `Common/Events` (owner: lead)
@@ -384,41 +396,46 @@ public interface ILearningResources
 
 ## 6. M1: Identity & platform
 
-All ✅ exist (see `docs/API.md` for bodies) except where marked.
+All ✅ routes exist on `dev` (bodies also in `docs/API.md`). Additions are marked.
 
 | Method & path | Who | Request | Response |
 |---|---|---|---|
 | `GET /auth/config` ✅ | anyone | – | `{ lecturerSelfRegistration: boolean }` |
-| `POST /auth/register/student` ✅ **+ `preferredLanguage?`** | anyone | `{ fullName, email, institution?, password, preferredLanguage? ('EN' default) }` | `201 { message, studentNumber }` |
-| `POST /auth/register/lecturer` ✅ | anyone (if enabled) | `{ fullName, email, lecturerNumber, department, qualification?, password }` | `201 { message }` |
-| `POST /auth/login` ✅ | anyone | `{ email, password }` | `UserDto` + cookie |
-| `POST /auth/logout` ✅ | signed in | – | `204` |
+| `POST /auth/register/student` ✅ **+ `preferredLanguage?`** | anyone | `{ fullName 2–100, email, institution? ≤150, password, preferredLanguage? 'EN'\|'SI'\|'BI' (default 'EN') }` | `201 { message, studentNumber }`; `409` duplicate email |
+| `POST /auth/register/lecturer` ✅ | anyone (404 when turned off) | `{ fullName, email, lecturerNumber 3–30 [A-Za-z0-9/_-], department, qualification?, password }` | `201 { message }` (account PENDING); `409` duplicate email or lecturer number |
+| `POST /auth/login` ✅ | anyone | `{ email, password }` | `UserDto` + cookie. `401` wrong email/password (one generic message); `403` PENDING / SUSPENDED / DEACTIVATED / rejected lecturer (message says which, only after the right password); `429` locked or rate-limited |
+| `POST /auth/logout` ✅ | signed in | – | `204` (session revoked) |
 | `GET /auth/me` ✅ | signed in | – | `UserDto` |
-| `POST /auth/change-password` ✅ | signed in | `{ currentPassword, newPassword }` | `204` |
-| `POST /auth/forgot-password` ✅ | anyone | `{ email }` | `200 { message }` |
-| `POST /auth/reset-password` ✅ | anyone | `{ token, newPassword }` | `200 { message }` |
+| `POST /auth/change-password` ✅ | signed in | `{ currentPassword, newPassword }` | `204`; other sessions revoked; `400` wrong current password |
+| `POST /auth/forgot-password` ✅ | anyone | `{ email }` | `200 { message }` (always the same) |
+| `POST /auth/reset-password` ✅ | anyone | `{ token, newPassword }` | `200 { message }`; all sessions revoked; `400` invalid/expired |
 | `GET /profile` ✅ | signed in | – | `Profile` |
-| `PUT /profile` ✅ **+ `preferredLanguage`** | signed in | `{ fullName, institution?, department?, qualification?, preferredLanguage? }` | `Profile` |
-| `GET /profile/activity?page` ✅ | signed in | – | `Paged<Activity>` |
-| `GET /profile/sessions` (optional) | signed in | – | `{ id, createdAt, lastSeenAt, ipAddress, userAgent, isCurrent }[]` |
-| `DELETE /profile/sessions/{id}` (optional) | signed in | – | `204` |
-| `GET /admin/stats` ✅ | admin | – | counts |
+| `PUT /profile` ✅ **+ `preferredLanguage`** | signed in | `{ fullName, institution? (student), department + qualification? (lecturer), preferredLanguage? (student) }` | `Profile`; role, status, email are never changed here |
+| `GET /profile/activity?page&pageSize` ✅ | signed in (student, lecturer, admin) | – | `Paged<Activity>` (own rows only) |
+| `GET /profile/security-summary` **new** | signed in | – | `{ lastSignInAt?, lastSignInIp?, failedSinceLastSignIn, activeSessions, passwordChangedAt? }` |
+| `GET /profile/sessions` **new** | signed in | – | `{ createdAt, expiresAt, ipAddress?, device, isCurrent }[]` (never session ids) |
+| `POST /profile/sessions/sign-out-others` **new** | signed in | – | `204` |
+| `GET /admin/stats` ✅ **+ fields** | admin | – | `{ students, lecturers, admins, pendingLecturers, suspended, deactivated, courses, loginsToday, failedLoginsToday, activeSessions, newUsersThisWeek }` |
+| `GET /admin/health` **new** | admin | – | `{ database: 'OK'\|'ERROR', databaseLatencyMs, migrationsApplied, activeSessions, emailConfigured, serverTime }` |
 | `GET /admin/users?search&role&status&page&pageSize` ✅ | admin | – | `Paged<UserSummary>` |
-| `GET /admin/users/{id}` ✅ | admin | – | `{ profile, recentActivity }` |
-| `POST /admin/lecturers` ✅ | admin | `{ fullName, email, lecturerNumber, department, qualification?, temporaryPassword }` | `201` |
-| `GET /admin/lecturers/pending` ✅ | admin | – | list |
-| `POST /admin/lecturers/{id}/approve` · `/reject` ✅ | admin | `{ reason? }` | `204` |
-| `POST /admin/users/{id}/status` ✅ | admin | `{ status, reason? }` | `204` |
-| `GET /admin/activity?userId&type&page` ✅ | admin | – | `Paged<Activity>` |
+| `GET /admin/users/{id}` ✅ | admin | – | `{ profile: Profile, recentActivity: Activity[] }` |
+| `POST /admin/lecturers` ✅ | admin | `{ fullName, email, lecturerNumber, department, qualification?, temporaryPassword }` | `201 Profile` (ACTIVE, must change password) |
+| `GET /admin/lecturers/pending` ✅ | admin | – | `Profile[]` waiting for approval |
+| `POST /admin/lecturers/{id}/approve` · `/reject` ✅ | admin | `{ reason? ≤300 }` | `200 Profile`; `409` if already reviewed. Approve → ACTIVE + APPROVED; reject → DEACTIVATED + REJECTED |
+| `POST /admin/users/{id}/status` ✅ **+ rules** | admin | `{ status: 'ACTIVE'\|'SUSPENDED'\|'DEACTIVATED', reason? ≤300 }` | `200 Profile`. `400` own account; `409` invalid change, last active admin, or lecturer not approved |
+| `GET /admin/activity?userId&type&page&pageSize` ✅ | admin | – | `Paged<Activity>` |
 
 ```ts
 type Role = 'student' | 'lecturer' | 'admin'
 type UserDto = { id: number; fullName: string; email: string; role: Role; status: string; mustChangePassword: boolean }
-type Profile = UserDto & {
-  studentNumber?: string; institution?: string; preferredLanguage?: 'EN' | 'SI' | 'BI'   // student
-  lecturerNumber?: string; department?: string; qualification?: string                 // lecturer
-  createdAt: string }
+type Profile = { id: number; fullName: string; email: string; role: Role; status: 'PENDING' | 'ACTIVE' | 'SUSPENDED' | 'DEACTIVATED'; createdAt: string
+  studentNumber?: string; institution?: string; preferredLanguage?: 'EN' | 'SI' | 'BI'                        // student
+  lecturerNumber?: string; department?: string; qualification?: string; approvalStatus?: 'PENDING' | 'APPROVED' | 'REJECTED' } // lecturer
+type Activity = { id: number; userId?: number; userName?: string; activityType: string; description?: string
+  actorName?: string; ipAddress?: string; userAgent?: string; createdAt: string }
 ```
+
+Status changes allowed: `ACTIVE → SUSPENDED | DEACTIVATED`, `SUSPENDED → ACTIVE | DEACTIVATED`, `DEACTIVATED → ACTIVE`; `PENDING` only through approve/reject. Any change away from ACTIVE revokes all the user's sessions.
 
 ---
 
@@ -624,7 +641,7 @@ type ResultDetail = { id: number; examId: number; examTitle: string; courseTitle
 | `POST /exams/{examId}/attempts` | ACTIVE student | – | `201 Attempt` new, or `200` the existing IN_PROGRESS attempt. Rules: phase OPEN, attempts left, `expiresAt = min(now + duration, endsAt)`; randomisation saved per attempt. `409 invalid_state` otherwise |
 | `GET /attempts/{attemptId}` | owner student | – | `Attempt` (expired IN_PROGRESS attempts are auto-submitted first) |
 | `PUT /attempts/{attemptId}/answers/{questionId}` | owner student | `{ optionId?, text? ≤10 000, flagged? }` | `{ savedAt }`; `409 attempt_closed` after submit/expiry (a 30-second grace for network delay) |
-| `POST /attempts/{attemptId}/events` | owner student | `{ events: { type, questionId?, at, metadata? }[] ≤50 }` types: `START VIEW SAVE CHANGE FLAG UNFLAG FOCUS_LOST FOCUS_BACK SUBMIT` | `204` |
+| `POST /attempts/{attemptId}/events` | owner student | `{ events: { type, questionId?, at, metadata? }[] ≤50 }` types the browser may send: `VIEW FOCUS_LOST FOCUS_BACK` (others ignored; the server writes `START SAVE CHANGE FLAG UNFLAG SUBMIT AUTO_SUBMIT` itself) | `204` |
 | `POST /attempts/{attemptId}/uploads` | owner student | multipart `file`, `questionId?` (exam must allow it; until `expiresAt` + 10 min) | `201 { id, fileName, uploadedAt }` |
 | `POST /attempts/{attemptId}/submit` | owner student | – | `{ status: 'SUBMITTED', submittedAt }`; objective questions marked at once; records `EXAM_SUBMITTED` |
 | `GET /me/results?courseId` | student | – | `{ id, examId, examTitle, courseTitle, score, totalMarks, percentage, releasedAt }[]` (RELEASED only) |
@@ -655,7 +672,7 @@ Integrity rule (configurable): `REVIEW_RECOMMENDED` when focus losses ≥ 5, or 
 | `GET /courses/{courseId}/past-papers` | can view course | – | `{ id, title, year, term?, language, hasMarkingScheme, status, uploadedAt }[]`; students see PUBLISHED |
 | `GET /me/past-papers?courseId` | student | – | same, across ACTIVE courses |
 | `POST /courses/{courseId}/past-papers` | owner | multipart `file`, `markingScheme?` (second PDF field), `title ≤150`, `year 2000–2100`, `term? ≤30`, `language`, `publish` | `201` |
-| `PUT /past-papers/{id}` | owner | `{ title, year, term?, language, status }` | item |
+| `PUT /past-papers/{id}` | owner | `{ title, year, term?, language, status, schemeVisible }` | item |
 | `DELETE /past-papers/{id}` | owner | – | `204` (ARCHIVED) |
 | `GET /past-papers/{id}/download?part=paper\|scheme` | can view course (scheme: owner, or students only if `schemeVisible`) | – | file |
 
@@ -714,6 +731,7 @@ Recommendation priority: `HIGH` if WEAK and an exam on that topic within 7 days,
 | `GET /lecturer/students/{studentId}/insight?courseId` | owner of `courseId` where the student is ACTIVE (else 404) | – | `{ student: { id, fullName, studentNumber }, performance, topics: TopicPerformance[], recommendations: Recommendation[] }` for that course only |
 | `GET /lecturer/courses/{courseId}/progress` | owner, admin | – | `{ points: { date, classAverage }[] }` |
 | `GET /admin/analytics/settings` · `PUT` | admin | `{ weakMax: 49, needsImprovementMax: 69, goodMax: 84, readinessWeights: { topic, recent, practice, weakPenalty } }` | settings |
+| `POST /admin/analytics/recalculate` | admin | – | `{ students: number }`; rebuilds every snapshot from the views (after seeding or a settings change) |
 
 `TopicSummary = { topicId, topicName, classPercentage }`.
 
@@ -780,7 +798,7 @@ type Badge = { id: number; code: string; name: string; description: string; icon
 | `GET /lecturer/courses/{courseId}/engagement` | owner | – | `{ activeThisWeek, averageStreak, xpThisWeek, topBadges: { name, count }[] }` |
 | `GET /admin/engagement/overview` | admin | – | `{ activeLearnersWeek, xpAwardedWeek, badgesAwardedWeek, streakBuckets: { label, count }[], topBadges }` |
 
-Badges seeded in `530_badges_seed.sql`: `FIRST_STEP` (first activity), `SEVEN_DAY_LEARNER` (7-day streak, +30 XP), `QUIZ_MASTER` (3 released results ≥ 80%), `COURSE_EXPLORER` (2 active courses), `IMPROVING_STUDENT` (a topic moved up one status), `FLASHCARD_FAN` (100 card reviews).
+Badges seeded in `530_badges_seed.sql`: `FIRST_STEP` (first activity), `SEVEN_DAY_LEARNER` (7-day streak, +30 XP), `QUIZ_MASTER` (3 released results ≥ 80%), `COURSE_EXPLORER` (2 active courses), `IMPROVING_STUDENT` (a course result 10 points higher than the previous one), `FLASHCARD_FAN` (flashcards reviewed on 10 different days).
 
 ### 10.5 Catalogue, pricing, cart, registration
 
@@ -832,15 +850,16 @@ Only `PENDING` payments can be approved or rejected (`409 invalid_state`). The b
 | Study-plan item / recommendation done | M4 | `RecordActivityAsync` |
 | Badge earned, 7-day streak | M5 | notify (`ACHIEVEMENT`) |
 | Payment slip submitted / approved / rejected | M5 | notify verifiers / student (`PAYMENT`, email) |
-| Password changed, account suspended | M1 ✅ | activity log (+ `SECURITY` notification after M5's v2) |
-| Lecturer account approved | M1 ✅ | email |
+| Password changed or reset, account suspended or re-activated | M1 | activity log ✅; `SECURITY` notification + email (M1 step 7, after M5 step 1) |
+| Lecturer applies / is approved / is rejected / is created by admin | M1 | emails (M1 step 1); `SYSTEM` notification to admins for a new application |
 
 ## 12. Dashboard widget data sources
 
-The dashboard widgets already exist with sample data (`components/sampleData.ts`). When the endpoint is ready, the owner swaps the sample for real data and deletes the sample entry.
+The dashboards (frame owned by M1) already show these cards with sample data (`components/sampleData.ts`). When the endpoint is ready, the owning module moves the card into its own `modules/<module>/widgets.tsx`, registers it in its own `index.tsx` with the same `id`, swaps the sample for real data and deletes the sample entry.
 
 | Widget | Role | Endpoint | Owner |
 |---|---|---|---|
+| Hero greeting, My account card | student, lecturer | `/auth/me`, `/profile`, `/profile/security-summary` | M1 |
 | Hero ring (level, XP, streak, week dots) | student | `GET /me/engagement`, `GET /me/streak?days=7` | M5 |
 | KPI row (courses, study hours, streak, average) | student | `/courses/mine`, `/me/streak`, `/me/performance` | M2, M5, M4 |
 | Continue learning | student | `GET /me/learning/continue` | M2 |
@@ -853,8 +872,9 @@ The dashboard widgets already exist with sample data (`components/sampleData.ts`
 | Quick create | lecturer | links only | – |
 | Class activity / topic heatmap | lecturer | `/lecturer/courses/{id}/analytics`, `/heatmap` | M4 |
 | Needs attention | admin | `/admin/lecturers/pending` (M1), `/admin/payments?status=PENDING` (M5) | M1, M5 |
-| Live activity | admin | `/admin/activity` | M1 |
-| Platform health | admin | `/admin/stats`, `/admin/ai/status` | M1, M2 |
+| Live activity | admin | `/admin/activity?pageSize=8` | M1 |
+| Platform stats, users by role, failed sign-ins | admin | `/admin/stats`, `/admin/activity?type=LOGIN_FAILED` | M1 |
+| Platform health | admin | `/admin/health`, `/admin/ai/status` | M1, M2 |
 
 ## 13. Frontend routes
 
@@ -862,7 +882,8 @@ Routes already exist as "Coming soon". Keep the paths; replace the element.
 
 | Module | Student | Lecturer | Admin |
 |---|---|---|---|
-| M1 ✅ | `/profile`, `/activity` | same | `/admin/users`, `/admin/users/:id`, `/admin/lecturers/new`, `/admin/lecturers/pending`, `/admin/activity` |
+| M1 | `/student/dashboard` ✅, `/profile` ✅, `/activity` (open it to students, linked from the profile page) | `/lecturer/dashboard` ✅, `/profile` ✅, `/activity` ✅ | `/admin/dashboard` ✅, `/profile` ✅, `/activity` ✅, `/admin/users` ✅, `/admin/users/:id` ✅, `/admin/lecturers/new` ✅, `/admin/lecturers/pending` ✅, `/admin/activity` ✅ |
+| M1 public | `/`, `/login`, `/register`, `/register/lecturer`, `/forgot-password`, `/reset-password`, `/change-password` ✅ | | |
 | M2 | `/courses` ✅, `/courses/:courseId` (new), `/ai-tutor`, `/ask-my-course`, `/practice`, `/flashcards` | `/courses`, `/courses/:courseId` (manage tabs: topics, materials, students, pricing link), `/lecturer/materials`, `/lecturer/flashcards` | `/admin/courses` (+ subjects tab) |
 | M3 | `/student/exams`, `/student/exams/:examId/take` (new, full-screen), `/student/results`, `/student/results/:resultId` (new), `/student/past-papers` | `/lecturer/questions`, `/lecturer/questions/ai`, `/lecturer/exams`, `/lecturer/exams/:examId` (new), `/lecturer/marking`, `/lecturer/marking/:attemptId` (new) | – |
 | M4 | `/student/progress`, `/student/progress/topics/:topicId` (new), `/student/study-plan`, `/student/readiness`, `/student/assistant` | `/lecturer/insights`, `/lecturer/heatmap`, `/lecturer/student-insights` | `/admin/analytics` (settings, optional) |
