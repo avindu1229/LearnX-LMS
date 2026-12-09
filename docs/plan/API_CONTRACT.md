@@ -45,7 +45,7 @@ Contents: [1. Conventions](#1-conventions) · [2. Roles and access](#2-roles-and
 - Every endpoint requires a signed-in user unless it has `[AllowAnonymous]` (only M1 auth endpoints and `GET /api/catalog/...` may be anonymous).
 - The account status is checked on **every** request. A suspended user gets `401` at once.
 - CSRF: the backend rejects `POST/PUT/DELETE` that do not come from our own site (Origin / Sec-Fetch-Site check). Always call the API through `frontend/src/lib/api.ts`; never with raw `fetch`.
-- If the user must change a temporary password, every endpoint except auth/profile returns `403` with `code: "password_change_required"`.
+- If the user must change a temporary password, every endpoint outside `/api/auth/` returns `403` with `code: "password_change_required"`.
 
 ### 1.4 Paging, sorting, filtering
 
