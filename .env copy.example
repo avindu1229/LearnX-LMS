@@ -1,0 +1,19 @@
+# Copy this file to .env and fill in your own values. NEVER commit .env.
+
+# Database
+POSTGRES_DB=learnx
+POSTGRES_USER=learnx
+POSTGRES_PASSWORD=LearnX@B24
+
+# First admin account (created when the backend starts).
+# Password: 8–72 characters with at least one letter and one number.
+ADMIN_EMAIL=admin24@gamil.com
+ADMIN_PASSWORD=LearnX@LMS
+
+# Demo data for development: a demo student, lecturer, courses and topics.
+# Accounts: student@learnx.local and lecturer@learnx.local, both with DEMO_PASSWORD.
+SEED_DEMO_DATA=true
+DEMO_PASSWORD=LearnX@Demo
+
+# Let lecturers register themselves (PENDING until an admin approves). Default: admin creates them.
+LECTURER_SELF_REGISTRATION=false

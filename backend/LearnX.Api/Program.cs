@@ -15,6 +15,7 @@ using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Mvc;
 using Npgsql;
+using LearnX.Api.Modules.Analytics;
 
 var builder = WebApplication.CreateBuilder(args);
 var config = builder.Configuration;
@@ -43,6 +44,7 @@ builder.Services.AddScoped<CourseAccess>();
 
 // ---------- Module services (add yours here) ----------
 builder.Services.AddScoped<IdentityStore>();      // M1
+builder.Services.AddSingleton<AnalyticsSettingsReader>();   // M4
 
 // ---------- Controllers: errors are always { "error": "..." } ----------
 builder.Services.AddControllers().ConfigureApiBehaviorOptions(options =>
