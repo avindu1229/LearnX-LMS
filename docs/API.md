@@ -1,10 +1,12 @@
 # API reference
 
+> **The full agreed API for all five modules is [`docs/plan/API_CONTRACT.md`](plan/API_CONTRACT.md).** It wins wherever it differs from this page. This page lists only the endpoints that are already built.
+
 All endpoints are under `/api`. Swagger lists them all at http://localhost:5296/swagger.
 
 **Conventions**
 - **Authentication:** the session cookie `learnx_session` is set by `POST /api/auth/login`. Browsers send it automatically.
-- **Errors:** always `{ "error": "Message for the user" }`. Validation errors also include `errors: { field: [messages] }`.
+- **Errors:** always `{ "error": "Message for the user" }`, sometimes with a `code` such as `ai_limit_reached` (contract §1.5). Validation errors also include `errors: { field: [messages] }`.
 - **Status codes:**
 
   | Code | Meaning |
@@ -14,7 +16,9 @@ All endpoints are under `/api`. Swagger lists them all at http://localhost:5296/
   | `403` | Not allowed, or a temporary password must be changed first (`code: "password_change_required"`) |
   | `404` | Not found |
   | `409` | Conflict, for example a duplicate or an invalid status change |
-  | `429` | Too many attempts |
+  | `413` / `415` | Uploaded file too big / file type not allowed |
+  | `429` | Too many attempts, or the daily AI limit is used up |
+  | `503` | The AI is not available |
 
 ## M1: Authentication (`/api/auth`)
 
