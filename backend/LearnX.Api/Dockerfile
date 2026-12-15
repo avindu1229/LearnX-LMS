@@ -10,8 +10,8 @@ WORKDIR /app
 COPY --from=build /app/publish .
 ENV ASPNETCORE_HTTP_PORTS=8080
 EXPOSE 8080
-# Folder for login-cookie keys (a Docker volume), writable by the app user.
-RUN mkdir -p /app/keys && chown $APP_UID /app/keys
+# Folders for login-cookie keys and uploaded files (Docker volumes), writable by the app user.
+RUN mkdir -p /app/keys /app/storage && chown $APP_UID /app/keys /app/storage
 # Run as the image's built-in non-root user (least privilege).
 USER $APP_UID
 ENTRYPOINT ["dotnet", "LearnX.Api.dll"]

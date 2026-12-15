@@ -4,6 +4,7 @@ using LearnX.Api.Common.Activity;
 using LearnX.Api.Common.Config;
 using LearnX.Api.Common.Database;
 using LearnX.Api.Common.Email;
+using LearnX.Api.Common.Files;
 using LearnX.Api.Common.Notifications;
 using LearnX.Api.Common.Security;
 using LearnX.Api.Common.Web;
@@ -40,12 +41,14 @@ builder.Services.AddScoped<IActivityLogger, ActivityLogger>();
 builder.Services.AddScoped<INotificationService, NotificationService>();
 builder.Services.AddScoped<IEmailSender, SmtpEmailSender>();
 builder.Services.AddScoped<CourseAccess>();
+builder.Services.AddSingleton<IFileStorage, LocalFileStorage>();          // uploads (FILE_STORAGE_PATH)
 
 // ---------- Module services (add yours here) ----------
 builder.Services.AddScoped<IdentityStore>();      // M1
 
 // ---------- Controllers: errors are always { "error": "..." } ----------
-builder.Services.AddControllers().ConfigureApiBehaviorOptions(options =>
+builder.Services.AddControllers(options => options.Filters.Add<FileRejectedFilter>()) // bad upload -> 413/415
+    .ConfigureApiBehaviorOptions(options =>
 {
     options.InvalidModelStateResponseFactory = context =>
     {
