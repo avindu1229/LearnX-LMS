@@ -5,6 +5,8 @@ using LearnX.Api.Common.Ai;
 using LearnX.Api.Common.Config;
 using LearnX.Api.Common.Database;
 using LearnX.Api.Common.Email;
+using LearnX.Api.Common.Engagement;
+using LearnX.Api.Common.Events;
 using LearnX.Api.Common.Files;
 using LearnX.Api.Common.Notifications;
 using LearnX.Api.Common.Security;
@@ -44,6 +46,11 @@ builder.Services.AddScoped<IEmailSender, SmtpEmailSender>();
 builder.Services.AddScoped<CourseAccess>();
 builder.Services.AddSingleton<IFileStorage, LocalFileStorage>();          // uploads (FILE_STORAGE_PATH)
 builder.Services.AddLearnXAi(config);                                    // IAiService: Gemini, or the mock when no key
+builder.Services.AddScoped<ResultsReleasedPublisher>();                  // M3 → M4/M5 "results released" event
+builder.Services.AddScoped<IEngagementService, NoOpEngagementService>(); // STUB: M5 replaces with the real service
+builder.Services.AddScoped<IEnrollmentService, EnrollmentService>();     // M2 (M5 calls it after payment)
+builder.Services.AddScoped<ILearningResources, LearningResources>();     // M2 → M4 (empty until M2 step 8)
+// Result-release handlers: M4 and M5 add theirs here, e.g. builder.Services.AddScoped<IResultsReleasedHandler, AnalyticsOnResults>();
 
 // ---------- Module services (add yours here) ----------
 builder.Services.AddScoped<IdentityStore>();      // M1

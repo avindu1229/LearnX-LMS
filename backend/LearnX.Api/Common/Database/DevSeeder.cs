@@ -53,7 +53,7 @@ public static class DevSeeder
                        SELECT c1.id, x.name, x.n FROM c1, (VALUES ('Photosynthesis', 1), ('Electricity', 2), ('Matter', 3)) AS x(name, n)
                        UNION ALL
                        SELECT c2.id, x.name, x.n FROM c2, (VALUES ('Algebra', 1), ('Geometry', 2)) AS x(name, n))
-            INSERT INTO enrollments (student_id, course_id, status) SELECT @studentId, id, 'ACTIVE' FROM c1
+            INSERT INTO enrollments (student_id, course_id, status, source) SELECT @studentId, id, 'ACTIVE', 'SEED' FROM c1
             """, new { lecturerId, studentId = student!.Id });
         await conn.ExecuteAsync(
             "INSERT INTO notifications (user_id, title, message, link) VALUES (@id, 'Welcome to LearnX', 'This is a demo notification.', '/notifications')",
