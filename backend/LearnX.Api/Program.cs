@@ -1,6 +1,7 @@
 using System.Threading.RateLimiting;
 using Dapper;
 using LearnX.Api.Common.Activity;
+using LearnX.Api.Common.Ai;
 using LearnX.Api.Common.Config;
 using LearnX.Api.Common.Database;
 using LearnX.Api.Common.Email;
@@ -42,12 +43,17 @@ builder.Services.AddScoped<INotificationService, NotificationService>();
 builder.Services.AddScoped<IEmailSender, SmtpEmailSender>();
 builder.Services.AddScoped<CourseAccess>();
 builder.Services.AddSingleton<IFileStorage, LocalFileStorage>();          // uploads (FILE_STORAGE_PATH)
+builder.Services.AddLearnXAi(config);                                    // IAiService: Gemini, or the mock when no key
 
 // ---------- Module services (add yours here) ----------
 builder.Services.AddScoped<IdentityStore>();      // M1
 
 // ---------- Controllers: errors are always { "error": "..." } ----------
-builder.Services.AddControllers(options => options.Filters.Add<FileRejectedFilter>()) // bad upload -> 413/415
+builder.Services.AddControllers(options =>
+    {
+        options.Filters.Add<FileRejectedFilter>(); // bad upload -> 413/415
+        options.Filters.Add<AiExceptionFilter>();  // AI limit -> 429, AI down -> 503
+    })
     .ConfigureApiBehaviorOptions(options =>
 {
     options.InvalidModelStateResponseFactory = context =>
@@ -86,14 +92,24 @@ builder.Services.AddAuthorization(options =>
 if (config["KEYS_PATH"] is { Length: > 0 } keysPath)
     builder.Services.AddDataProtection().PersistKeysToFileSystem(new DirectoryInfo(keysPath)).SetApplicationName("LearnX");
 
-// ---------- Brute-force protection: 20 requests a minute per IP on sign-in/sign-up/reset ----------
+// ---------- Rate limits (API_CONTRACT.md §1.7). Use [EnableRateLimiting("ai")] / ("upload") on an endpoint ----------
+//   auth:   20 a minute per IP   (sign-in, sign-up, password reset: brute-force protection)
+//   ai:     10 a minute per user (every endpoint that calls the AI)
+//   upload: 20 a minute per user (every file upload)
 builder.Services.AddRateLimiter(options =>
 {
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
-    options.OnRejected = (ctx, _) => new ValueTask(ctx.HttpContext.Response.WriteAsJsonAsync(new { error = "Too many requests. Please wait a minute." }));
-    options.AddPolicy("auth", http => RateLimitPartition.GetFixedWindowLimiter(
-        http.Connection.RemoteIpAddress?.ToString() ?? "unknown",
-        _ => new FixedWindowRateLimiterOptions { PermitLimit = 20, Window = TimeSpan.FromMinutes(1) }));
+    options.OnRejected = (ctx, _) => new ValueTask(ctx.HttpContext.Response.WriteAsJsonAsync(
+        new { error = "Too many requests. Please wait a minute.", code = ErrorCodes.RateLimited }));
+    options.AddPolicy("auth", http => PerMinute(http.Connection.RemoteIpAddress?.ToString() ?? "unknown", 20));
+    options.AddPolicy("ai", http => PerMinute("ai:" + UserKey(http), 10));
+    options.AddPolicy("upload", http => PerMinute("upload:" + UserKey(http), 20));
+
+    static RateLimitPartition<string> PerMinute(string key, int limit) => RateLimitPartition.GetFixedWindowLimiter(
+        key, _ => new FixedWindowRateLimiterOptions { PermitLimit = limit, Window = TimeSpan.FromMinutes(1) });
+    // Signed-in user id (the limiter runs after authentication), or the IP address as a fallback.
+    static string UserKey(HttpContext http) =>
+        http.User.Identity?.IsAuthenticated == true ? "u" + http.User.GetUserId() : "ip" + http.Connection.RemoteIpAddress;
 });
 
 // The frontend's nginx forwards the real client IP (used by rate limiting and Account Activity).
@@ -129,8 +145,8 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseSameOriginCheck();
-app.UseRateLimiter();
 app.UseAuthentication();
+app.UseRateLimiter();        // after authentication, so the "ai" and "upload" limits can count per user
 app.UseMustChangePasswordGate();
 app.UseAuthorization();
 
