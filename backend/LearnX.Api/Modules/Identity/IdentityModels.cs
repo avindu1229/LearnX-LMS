@@ -52,8 +52,6 @@ public sealed class ActivityRow
 
 public sealed record UserDto(int Id, string FullName, string Email, string Role, string Status, bool MustChangePassword);
 
-public sealed record PagedResult<T>(IReadOnlyList<T> Items, int Total, int Page, int PageSize);
-
 public sealed record AdminStats(
     int Students, int Lecturers, int Admins, int PendingLecturers, int Suspended, int Deactivated, int Courses, int LoginsToday);
 

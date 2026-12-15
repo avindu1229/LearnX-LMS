@@ -2,6 +2,7 @@ using System.Security.Cryptography;
 using System.Text;
 using Dapper;
 using LearnX.Api.Common.Security;
+using LearnX.Api.Common.Web;
 using Npgsql;
 
 namespace LearnX.Api.Modules.Identity;
