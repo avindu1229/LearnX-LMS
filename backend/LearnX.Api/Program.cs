@@ -134,6 +134,9 @@ var app = builder.Build();
 await DbMigrator.MigrateAsync(app.Services.GetRequiredService<NpgsqlDataSource>(),
     Path.Combine(AppContext.BaseDirectory, "Sql"), app.Logger);
 await DevSeeder.SeedAsync(app.Services, config, app.Logger);
+if (config.GetValue<bool>("SEED_DEMO_DATA"))   // sample rows from Sql/dev/*.sql (development only)
+    await DbMigrator.RunDevScriptsAsync(app.Services.GetRequiredService<NpgsqlDataSource>(),
+        Path.Combine(AppContext.BaseDirectory, "Sql"), app.Logger);
 
 // ---------- HTTP pipeline ----------
 app.UseForwardedHeaders();
