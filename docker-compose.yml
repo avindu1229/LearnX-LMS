@@ -47,8 +47,17 @@ services:
       SMTP_PORT: "1025"
       APP_BASE_URL: http://localhost:3000
       KEYS_PATH: /app/keys
+      FILE_STORAGE_PATH: /app/storage
+      AI_PROVIDER: ${AI_PROVIDER:-gemini}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-}
+      GEMINI_FALLBACK_MODEL: ${GEMINI_FALLBACK_MODEL:-}
+      AI_DAILY_LIMIT_STUDENT: ${AI_DAILY_LIMIT_STUDENT:-30}
+      AI_DAILY_LIMIT_LECTURER: ${AI_DAILY_LIMIT_LECTURER:-60}
+      AI_TIMEOUT_SECONDS: ${AI_TIMEOUT_SECONDS:-30}
     volumes:
       - app-keys:/app/keys
+      - storage:/app/storage   # uploaded files (materials, papers, slips); kept between restarts
     depends_on:
       db:
         condition: service_healthy
@@ -65,3 +74,4 @@ services:
 volumes:
   db-data:
   app-keys:
+  storage:
