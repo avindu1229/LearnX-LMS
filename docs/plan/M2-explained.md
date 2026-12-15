@@ -177,6 +177,10 @@ dotnet build backend/LearnX.Api        # backend compiles?
 dotnet test backend/LearnX.Tests       # tests still pass?
 cd frontend && npm run lint && npm run build   # frontend OK?
 ```
+If Windows blocks `dotnet test` (Smart App Control), run the tests inside Docker instead (PowerShell, from the LearnX-LMS folder):
+```
+docker run --rm -v "${PWD}:/repo:ro" mcr.microsoft.com/dotnet/sdk:10.0 sh -c "mkdir /w && cd /repo && tar --exclude='*/bin' --exclude='*/obj' -cf - backend | tar -xf - -C /w && cd /w && dotnet test backend/LearnX.Tests"
+```
 
 ---
 
