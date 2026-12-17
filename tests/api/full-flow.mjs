@@ -572,7 +572,32 @@ async function part6() {
   check('owner can download their slip', r.status === 200)
 }
 
-const parts = { part1, part2, part3, part4, part5, part6 }
+async function part7() {
+  part('Part 7 · Real dashboards for students, lecturers and admins')
+  let r = await student2.get('/dashboard/student')
+  check('student dashboard: XP, level, streak and week', r.status === 200 && r.data.level.xp > 0 && r.data.level.level >= 1 && r.data.week.length === 7)
+  check('student dashboard: average score from released results', r.data.kpis.averageScore !== null && r.data.kpis.courses >= 1)
+  check('student dashboard: 16-week heatmap and weekly goal', r.data.heatmap.weeks.length === 16 && r.data.heatmap.weeks.every((w) => w.length === 7) && r.data.weeklyGoal.lessons.target > 0)
+  r = await student.get('/dashboard/lecturer')
+  check('SECURITY: a student cannot open the lecturer dashboard (403)', r.status === 403)
+  r = await student.get('/dashboard/admin')
+  check('SECURITY: a student cannot open the admin dashboard (403)', r.status === 403)
+  r = await lecturer.get('/dashboard/admin')
+  check('SECURITY: a lecturer cannot open the admin dashboard (403)', r.status === 403)
+  r = await anon.get('/dashboard/student')
+  check('SECURITY: dashboards need sign-in (401)', r.status === 401)
+  r = await lecturer.get('/dashboard/lecturer')
+  check('lecturer dashboard: own courses, students and class average', r.status === 200 && r.data.kpis.courses >= 1 && r.data.kpis.activeStudents >= 1 && r.data.kpis.classAverage !== null)
+  check('lecturer dashboard: marking %, today list and class activity', typeof r.data.hero.markedPercent === 'number' && Array.isArray(r.data.today) && r.data.activity.weeks.length === 16)
+  const l2 = await lecturer2.get('/dashboard/lecturer'), l2Courses = await lecturer2.get('/courses/mine')
+  check('PRIVACY: a second lecturer only counts their own courses', l2.status === 200 && l2.data.kpis.courses === l2Courses.data.filter((x) => x.status !== 'ARCHIVED').length && l2.data.kpis.courses < r.data.kpis.courses)
+  r = await admin.get('/dashboard/admin')
+  check('admin dashboard: attention list, 7 days of sign-ins, health', r.status === 200 && r.data.attention.length === 4 && r.data.signIns.length === 7 && r.data.health.database === 'OK')
+  const text = JSON.stringify(r.data)
+  check('PRIVACY: admin live feed shows short names only, no emails or keys', r.data.live.every((e) => /^\S+( \S\.)?$/.test(e.who)) && !text.includes('@') && !/key|password|hash/i.test(text))
+}
+
+const parts = { part1, part2, part3, part4, part5, part6, part7 }
 const only = process.argv[2]
 for (const [name, fn] of Object.entries(parts)) {
   if (only && !only.split(',').includes(name) && !(ctx.ready)) { /* run all parts in order; they depend on each other */ }

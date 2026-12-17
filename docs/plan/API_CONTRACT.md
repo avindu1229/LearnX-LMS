@@ -855,7 +855,7 @@ Only `PENDING` payments can be approved or rejected (`409 invalid_state`). The b
 
 ## 12. Dashboard widget data sources
 
-The dashboards (frame owned by M1) already show these cards with sample data (`components/sampleData.ts`). When the endpoint is ready, the owning module moves the card into its own `modules/<module>/widgets.tsx`, registers it in its own `index.tsx` with the same `id`, swaps the sample for real data and deletes the sample entry.
+All cards now show real data. Shared cards read `GET /api/dashboard/student`, `GET /api/dashboard/lecturer` or `GET /api/dashboard/admin` (one call per role, `Modules/Dashboard/DashboardController.cs`); module cards live in `modules/<module>/widgets.tsx` and call the endpoints below.
 
 | Widget | Role | Endpoint | Owner |
 |---|---|---|---|

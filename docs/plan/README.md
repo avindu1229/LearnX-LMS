@@ -69,7 +69,7 @@ backend/LearnX.Api/
   Sql/                    numbered migrations; Sql/dev/ = demo data (runs only when SEED_DEMO_DATA=true)
 frontend/src/
   app/                    router, layout, sidebar, guards, auth context (shared)
-  components/             shared UI: ui.tsx, charts.tsx, motion.tsx, sampleData.ts (shared)
+  components/             shared UI: ui.tsx, charts.tsx, motion.tsx, Modal.tsx (shared)
   lib/                    api.ts, useApi.ts, format.ts, notify.ts (shared)
   modules/identity/       M1      modules/dashboard/  M1 (role dashboards)
   modules/courses/        M2      modules/assessment/ M3
@@ -111,7 +111,7 @@ Files run in **name order**, so a table must be created in a lower number than a
 - Use the shared building blocks (`PageHeader`, `Card`, `Button`, `TextField`, `SelectField`, `Badge`, `StatCard`, `EmptyState`, `Pagination`, charts, motion) and CSS variables. Never hard-code colours. Violet is only for AI features (`<Card ai>`, `btn btn-ai`).
 - Show success and errors with `notify.success(...)` / `notify.error(errorMessage(err))`.
 - Pages must work at phone width (≤ 520 px).
-- Replace the `ComingSoon` element of a route when you build the real page (keep the path). Replace "Sample" dashboard data with real data and delete it from `sampleData.ts`.
+- Replace the `ComingSoon` element of a route when you build the real page (keep the path).
 
 ### Naming
 | Thing | Style | Example |

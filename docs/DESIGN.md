@@ -50,7 +50,8 @@ export const assessmentModule: AppModule = {
 | M4 Analytics | My performance, study plan, exam readiness, AI assistant | Class analytics, topic heatmap, student insights | – |
 | M5 Engagement | Marketplace, cart, payments, achievements, leaderboard, announcements, notifications | Announcements, notifications | Payment verification, engagement, announcements, notifications |
 
-## Sample data
-Some dashboard cards show **example numbers** (they carry a "Sample" tag) until the owning module has a real API.
-They live in `frontend/src/components/sampleData.ts`. When your API is ready, swap the sample for `useApi(...)`
-and delete the sample from that file. Faded "Coming soon" cards come from `placeholderWidget(...)` in your module's `index.tsx`.
+## Dashboard data
+Every dashboard card shows **real data**. The shared cards (KPIs, hero panel, today, heatmaps, weekly goal, admin attention,
+live activity, sign-ins) read one call per role: `GET /api/dashboard/student|lecturer|admin`
+(backend `Modules/Dashboard/DashboardController.cs`, frontend `modules/dashboard/api.ts`). Module cards call their own module's API.
+For a lively local demo, `Sql/dev/900_demo_class_activity.sql` adds a small class with results and XP history (only when `SEED_DEMO_DATA=true`).

@@ -5,7 +5,8 @@ import { Link } from 'react-router'
 import { useCurrentUser } from '../../app/AuthContext'
 import type { Role } from '../../app/types'
 import { CountUp } from '../../components/motion'
-import { sampleHealth, sampleLevel, sampleWeekDays } from '../../components/sampleData'
+import { useApi } from '../../lib/useApi'
+import { dashboardApi } from './api'
 
 const text: Record<Role, { lines: string[]; actions: { label: string; to: string; kind: 'primary' | 'secondary' | 'ai' }[] }> = {
   student: {
@@ -106,7 +107,6 @@ export function DashboardHero() {
 
       <motion.aside className="hero-panel" initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.25, duration: 0.6, ease: [0.22, 1, 0.36, 1] }}>
         {user.role === 'student' ? <StudentPanel /> : user.role === 'lecturer' ? <LecturerPanel /> : <AdminPanel />}
-        <span className="hero-panel-sample" title="Example numbers until this module is connected">Sample</span>
       </motion.aside>
     </motion.section>
   )
@@ -134,20 +134,23 @@ function HeroRing({ value, children }: { value: number; children: React.ReactNod
 }
 
 function StudentPanel() {
-  const pct = Math.round((sampleLevel.xp / sampleLevel.next) * 100)
+  const { data } = useApi(dashboardApi.student, [])
+  if (!data) return <PanelSkeleton />
+  const { level, streak, week } = data
+  const pct = Math.round((level.current / level.target) * 100)
   return (
     <>
       <div className="hero-panel-row">
-        <HeroRing value={pct}><small>Level</small><strong>{sampleLevel.level}</strong></HeroRing>
+        <HeroRing value={pct}><small>Level</small><strong>{level.level}</strong></HeroRing>
         <div className="hero-panel-stats">
-          <div><Zap size={15} className="hp-ico hp-amber" /><span><strong><CountUp value={sampleLevel.xp} /></strong> / {sampleLevel.next.toLocaleString()} XP</span></div>
-          <div><Flame size={15} className="hp-ico hp-flame" /><span><strong>{sampleLevel.streak}-day</strong> streak</span></div>
-          <small>{(sampleLevel.next - sampleLevel.xp).toLocaleString()} XP to level {sampleLevel.level + 1}</small>
+          <div><Zap size={15} className="hp-ico hp-amber" /><span><strong><CountUp value={level.xp} /></strong> XP in total</span></div>
+          <div><Flame size={15} className="hp-ico hp-flame" /><span><strong>{streak.current}-day</strong> streak</span></div>
+          <small>{level.target - level.current} XP to level {level.level + 1}</small>
         </div>
       </div>
       <div className="hero-week">
-        {sampleWeekDays.map((d, i) => (
-          <motion.span key={i} className={`hero-day ${d.done ? 'done' : ''} ${d.today ? 'today' : ''}`} title={d.done ? 'Studied' : 'Not yet'}
+        {week.map((d, i) => (
+          <motion.span key={d.date} className={`hero-day ${d.done ? 'done' : ''} ${d.today ? 'today' : ''}`} title={d.done ? 'Studied' : 'Not yet'}
             initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: 0.6 + i * 0.06, type: 'spring', stiffness: 400, damping: 18 }}>
             <i>{d.done ? '✓' : ''}</i>{d.day}
           </motion.span>
@@ -157,27 +160,42 @@ function StudentPanel() {
   )
 }
 
+function PanelSkeleton() {
+  return <div className="hero-panel-row" aria-hidden><HeroRing value={0}><small>…</small></HeroRing><div className="hero-panel-stats"><small>Loading…</small></div></div>
+}
+
 function LecturerPanel() {
+  const { data } = useApi(dashboardApi.lecturer, [])
+  if (!data) return <PanelSkeleton />
+  const { hero, kpis } = data
   return (
     <div className="hero-panel-row">
-      <HeroRing value={64}><small>Marked</small><strong>64%</strong></HeroRing>
+      <HeroRing value={hero.markedPercent}><small>Marked</small><strong>{hero.markedPercent}%</strong></HeroRing>
       <div className="hero-panel-stats">
-        <div><span className="hp-dot hp-dot-cyan" /><span><strong>2</strong> classes today</span></div>
-        <div><span className="hp-dot hp-dot-amber" /><span><strong>28</strong> answers to mark</span></div>
-        <div><span className="hp-dot hp-dot-violet" /><span><strong>5</strong> student questions</span></div>
+        <div><span className="hp-dot hp-dot-cyan" /><span><strong>{hero.examsToday}</strong> exam(s) today</span></div>
+        <div><span className="hp-dot hp-dot-amber" /><span><strong>{kpis.answersToMark}</strong> answers to mark</span></div>
+        <div><span className="hp-dot hp-dot-violet" /><span><strong>{hero.draftQuestions}</strong> draft questions to review</span></div>
       </div>
     </div>
   )
 }
 
 function AdminPanel() {
+  const { data } = useApi(dashboardApi.admin, [])
+  if (!data) return <PanelSkeleton />
+  const h = data.health
+  const hours = h.uptimeHours
+  const rows: { name: string; note: string; ok: boolean }[] = [
+    { name: 'Database', note: `${h.databaseLatencyMs} ms`, ok: h.database === 'OK' },
+    { name: 'AI', note: h.aiConfigured ? `${h.aiCallsToday} calls today` : 'practice mode (no key)', ok: h.aiFailuresToday === 0 },
+    { name: 'Email', note: h.emailConfigured ? 'ready' : 'not set up', ok: h.emailConfigured },
+  ]
   return (
     <div className="hero-panel-row">
-      <HeroRing value={99.9}><small>Uptime</small><strong>99.9%</strong></HeroRing>
+      <HeroRing value={100}><small>Running</small><strong>{hours < 48 ? `${hours}h` : `${Math.round(hours / 24)}d`}</strong></HeroRing>
       <div className="hero-panel-stats">
-        {sampleHealth.map((h) => (
-          <div key={h.name}><span className={`hp-pulse hp-${h.state}`} /><span><strong>{h.name}</strong> {h.note}</span></div>
-        ))}
+        {rows.map((r) => <div key={r.name}><span className={`hp-pulse hp-${r.ok ? 'ok' : 'warn'}`} /><span><strong>{r.name}</strong> {r.note}</span></div>)}
+        <small>{h.activeSessions} people signed in</small>
       </div>
     </div>
   )

@@ -151,7 +151,7 @@ export const assessmentModule: AppModule = {
 - **Forms:** use `TextField`, `SelectField`, `TextArea`, `Button` and `Alert` from `components/ui.tsx`. Show errors with `errorMessage(err)`.
 - **Who is signed in:** `const user = useCurrentUser()` gives you `user.role`, `user.fullName` and so on.
 - **Styling:** use the existing classes (`card`, `form`, `form-row`, `table-wrap`, `toolbar`, `list`, `stats`) and the CSS variables in `styles/theme.css`. Do not hard-code colours.
-- Replace the `ComingSoon` and `placeholderWidget` entries in your module with real pages as you build them.
+- Replace any `ComingSoon` entry in your module with the real page as you build it.
 
 ---
 
