@@ -1,7 +1,7 @@
 import { IdCard } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
-import { Alert, Button, TextField } from '../../../components/ui'
+import { Alert, Button, SelectField, TextField } from '../../../components/ui'
 import { errorMessage, useApi } from '../../../lib/useApi'
 import { identityApi } from '../api'
 import { AuthShell } from '../components/AuthShell'
@@ -10,7 +10,7 @@ import { PasswordFields, passwordProblem } from '../components/PasswordFields'
 export function RegisterStudentPage() {
   const navigate = useNavigate()
   const config = useApi(identityApi.config, [])
-  const [form, setForm] = useState({ fullName: '', email: '', institution: '' })
+  const [form, setForm] = useState({ fullName: '', email: '', institution: '', preferredLanguage: 'EN' })
   const [password, setPassword] = useState('')
   const [confirm, setConfirm] = useState('')
   const [error, setError] = useState<string | null>(null)
@@ -43,6 +43,11 @@ export function RegisterStudentPage() {
           <TextField label="Email" name="email" type="email" autoComplete="email" required maxLength={254} placeholder="you@example.com"
             value={form.email} onChange={set('email')} />
           <TextField label="School / institution" name="institution" maxLength={150} value={form.institution} onChange={set('institution')} />
+          <SelectField label="I want to learn in" name="preferredLanguage" value={form.preferredLanguage} onChange={set('preferredLanguage')}>
+            <option value="EN">English</option>
+            <option value="SI">සිංහල (Sinhala)</option>
+            <option value="BI">Singlish (Sinhala + English)</option>
+          </SelectField>
         </div>
         <PasswordFields password={password} confirm={confirm} onPassword={setPassword} onConfirm={setConfirm} />
         <div className="id-note">

@@ -17,7 +17,7 @@ public sealed class IdentityStore(NpgsqlDataSource db)
 
     private const string ProfileSelect = """
         SELECT u.id, u.full_name, u.email, u.role, u.status, u.created_at,
-               sp.student_number, sp.institution,
+               sp.student_number, sp.institution, sp.preferred_language,
                lp.lecturer_number, lp.department, lp.qualification, lp.approval_status
         FROM users u
         LEFT JOIN student_profiles sp ON sp.user_id = u.id
@@ -71,8 +71,8 @@ public sealed class IdentityStore(NpgsqlDataSource db)
         {
             var id = await InsertUserAsync(conn, tx, r.FullName, r.Email, PasswordHasher.Hash(r.Password), Roles.Student, AccountStatus.Active, false);
             var number = await conn.ExecuteScalarAsync<string>(
-                "INSERT INTO student_profiles (user_id, student_number, institution) VALUES (@id, next_student_number(), @Institution) RETURNING student_number",
-                new { id, Institution = Clean(r.Institution) }, tx);
+                "INSERT INTO student_profiles (user_id, student_number, institution, preferred_language) VALUES (@id, next_student_number(), @Institution, @Lang) RETURNING student_number",
+                new { id, Institution = Clean(r.Institution), Lang = r.PreferredLanguage ?? "EN" }, tx);
             await tx.CommitAsync();
             return (id, number!);
         }
@@ -135,8 +135,8 @@ public sealed class IdentityStore(NpgsqlDataSource db)
         await conn.ExecuteAsync("UPDATE users SET full_name = @name, updated_at = now() WHERE id = @id",
             new { id, name = r.FullName.Trim() }, tx);
         if (role == Roles.Student)
-            await conn.ExecuteAsync("UPDATE student_profiles SET institution = @inst WHERE user_id = @id",
-                new { id, inst = Clean(r.Institution) }, tx);
+            await conn.ExecuteAsync("UPDATE student_profiles SET institution = @inst, preferred_language = COALESCE(@lang, preferred_language) WHERE user_id = @id",
+                new { id, inst = Clean(r.Institution), lang = r.PreferredLanguage }, tx);
         if (role == Roles.Lecturer && !string.IsNullOrWhiteSpace(r.Department))
             await conn.ExecuteAsync("UPDATE lecturer_profiles SET department = @dept, qualification = @qual WHERE user_id = @id",
                 new { id, dept = r.Department.Trim(), qual = Clean(r.Qualification) }, tx);
@@ -314,8 +314,43 @@ public sealed class IdentityStore(NpgsqlDataSource db)
               (SELECT count(*)::int FROM users WHERE status = 'DEACTIVATED')          AS deactivated,
               (SELECT count(*)::int FROM courses)                                     AS courses,
               (SELECT count(*)::int FROM account_activity
-                 WHERE activity_type = 'LOGIN_SUCCESS' AND created_at >= date_trunc('day', now())) AS loginstoday
+                 WHERE activity_type = 'LOGIN_SUCCESS' AND created_at >= date_trunc('day', now())) AS loginstoday,
+              (SELECT count(*)::int FROM account_activity
+                 WHERE activity_type IN ('LOGIN_FAILED', 'LOGIN_BLOCKED') AND created_at >= date_trunc('day', now())) AS failedloginstoday,
+              (SELECT count(*)::int FROM user_sessions WHERE revoked_at IS NULL AND expires_at > now()) AS activesessions,
+              (SELECT count(*)::int FROM users WHERE created_at >= now() - interval '7 days') AS newusersthisweek
             """);
+    }
+
+    /// <summary>Security summary for the signed-in user (no session ids, no other users).</summary>
+    public async Task<SecuritySummary> GetSecuritySummaryAsync(int userId)
+    {
+        await using var conn = await db.OpenConnectionAsync();
+        return await conn.QuerySingleAsync<SecuritySummary>("""
+            WITH last_ok AS (
+                SELECT created_at, ip_address FROM account_activity
+                WHERE user_id = @userId AND activity_type = 'LOGIN_SUCCESS'
+                ORDER BY created_at DESC OFFSET 1 LIMIT 1)
+            SELECT (SELECT created_at FROM last_ok) AS last_sign_in_at,
+                   (SELECT ip_address FROM last_ok) AS last_sign_in_ip,
+                   (SELECT count(*)::int FROM account_activity
+                      WHERE user_id = @userId AND activity_type IN ('LOGIN_FAILED', 'LOGIN_BLOCKED')
+                        AND created_at > COALESCE((SELECT created_at FROM last_ok), '-infinity')) AS failed_since_last_sign_in,
+                   (SELECT count(*)::int FROM user_sessions
+                      WHERE user_id = @userId AND revoked_at IS NULL AND expires_at > now()) AS active_sessions,
+                   (SELECT max(created_at) FROM account_activity
+                      WHERE user_id = @userId AND activity_type IN ('PASSWORD_CHANGED', 'PASSWORD_RESET')) AS password_changed_at
+            """, new { userId });
+    }
+
+    public async Task<IReadOnlyList<SessionRow>> GetSessionsAsync(int userId)
+    {
+        await using var conn = await db.OpenConnectionAsync();
+        return (await conn.QueryAsync<SessionRow>("""
+            SELECT id, created_at, expires_at, ip_address, user_agent FROM user_sessions
+            WHERE user_id = @userId AND revoked_at IS NULL AND expires_at > now()
+            ORDER BY created_at DESC
+            """, new { userId })).AsList();
     }
 
     // ---------- Helpers ----------

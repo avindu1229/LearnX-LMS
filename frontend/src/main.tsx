@@ -9,6 +9,7 @@ import '@fontsource/noto-sans-sinhala/600.css'
 import { AuthProvider } from './app/AuthContext'
 import { router } from './app/router'
 import './styles/app.css'
+import './styles/features.css'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

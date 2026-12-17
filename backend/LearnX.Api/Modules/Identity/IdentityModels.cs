@@ -29,6 +29,7 @@ public sealed class ProfileRow
     public DateTime CreatedAt { get; init; }
     public string? StudentNumber { get; init; }
     public string? Institution { get; init; }
+    public string? PreferredLanguage { get; init; }
     public string? LecturerNumber { get; init; }
     public string? Department { get; init; }
     public string? Qualification { get; init; }
@@ -53,7 +54,29 @@ public sealed class ActivityRow
 public sealed record UserDto(int Id, string FullName, string Email, string Role, string Status, bool MustChangePassword);
 
 public sealed record AdminStats(
-    int Students, int Lecturers, int Admins, int PendingLecturers, int Suspended, int Deactivated, int Courses, int LoginsToday);
+    int Students, int Lecturers, int Admins, int PendingLecturers, int Suspended, int Deactivated, int Courses, int LoginsToday,
+    int FailedLoginsToday, int ActiveSessions, int NewUsersThisWeek);
+
+public sealed class SecuritySummary
+{
+    public DateTime? LastSignInAt { get; init; }
+    public string? LastSignInIp { get; init; }
+    public int FailedSinceLastSignIn { get; init; }
+    public int ActiveSessions { get; init; }
+    public DateTime? PasswordChangedAt { get; init; }
+}
+
+/// <summary>Internal row: the session id is used only to mark "this device" and is never sent to the browser.</summary>
+public sealed class SessionRow
+{
+    public Guid Id { get; init; }
+    public DateTime CreatedAt { get; init; }
+    public DateTime ExpiresAt { get; init; }
+    public string? IpAddress { get; init; }
+    public string? UserAgent { get; init; }
+}
+
+public sealed record SessionDto(DateTime CreatedAt, DateTime ExpiresAt, string? IpAddress, string Device, bool IsCurrent);
 
 // ---------- Requests (validated automatically by [ApiController]) ----------
 
@@ -66,7 +89,8 @@ public sealed record RegisterStudentRequest(
     [Required, StringLength(100, MinimumLength = 2)] string FullName,
     [Required, EmailAddress, StringLength(254)] string Email,
     [StringLength(150)] string? Institution,
-    [Required, StrongPassword] string Password);
+    [Required, StrongPassword] string Password,
+    [RegularExpression("^(EN|SI|BI)$", ErrorMessage = "Language must be EN, SI or BI.")] string? PreferredLanguage = null);
 
 public sealed record RegisterLecturerRequest(
     [Required, StringLength(100, MinimumLength = 2)] string FullName,
@@ -91,7 +115,8 @@ public sealed record UpdateProfileRequest(
     [Required, StringLength(100, MinimumLength = 2)] string FullName,
     [StringLength(150)] string? Institution,
     [StringLength(150)] string? Department,
-    [StringLength(200)] string? Qualification);
+    [StringLength(200)] string? Qualification,
+    [RegularExpression("^(EN|SI|BI)$", ErrorMessage = "Language must be EN, SI or BI.")] string? PreferredLanguage = null);
 
 public sealed record ChangeStatusRequest(
     [Required, RegularExpression("^(ACTIVE|SUSPENDED|DEACTIVATED)$")] string Status,
