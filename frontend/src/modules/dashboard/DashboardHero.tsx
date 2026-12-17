@@ -192,7 +192,7 @@ function AdminPanel() {
   ]
   return (
     <div className="hero-panel-row">
-      <HeroRing value={100}><small>Running</small><strong>{hours < 48 ? `${hours}h` : `${Math.round(hours / 24)}d`}</strong></HeroRing>
+      <HeroRing value={100}><small>Running</small><strong>{hours < 1 ? '<1h' : hours < 48 ? `${hours}h` : `${Math.round(hours / 24)}d`}</strong></HeroRing>
       <div className="hero-panel-stats">
         {rows.map((r) => <div key={r.name}><span className={`hp-pulse hp-${r.ok ? 'ok' : 'warn'}`} /><span><strong>{r.name}</strong> {r.note}</span></div>)}
         <small>{h.activeSessions} people signed in</small>
