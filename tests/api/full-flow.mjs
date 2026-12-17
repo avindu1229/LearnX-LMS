@@ -148,7 +148,73 @@ async function part2() {
   check('a topic with materials cannot be deleted (409)', r.status === 409)
 }
 
-const parts = { part1, part2 }
+
+async function part3() {
+  part('Part 3 · AI learning (M2)')
+  let r = await student2.post('/ai/conversations', { mode: 'COURSE', courseId: ctx.courseId, language: 'EN' })
+  check('student starts an Ask My Course chat', r.status === 201)
+  const conv = r.data.id
+  r = await student2.post(`/ai/conversations/${conv}/messages`, { content: 'What is Newton second law about force and acceleration?' })
+  check('answer comes from the course PDF with sources', r.status === 200 && r.data.assistantMessage.sources.length > 0 && r.data.assistantMessage.sources[0].materialId === ctx.pdfMaterial, JSON.stringify(r.data).slice(0, 300))
+  r = await student2.post(`/ai/conversations/${conv}/messages`, { content: 'zzqx unrelated gibberish' })
+  check('no match: says it is not in the materials (no sources)', r.status === 200 && r.data.assistantMessage.sources.length === 0 && r.data.assistantMessage.content.includes("couldn't find"))
+  r = await student.get(`/ai/conversations/${conv}`)
+  check('SECURITY: another student cannot read this chat (404)', r.status === 404)
+  r = await admin.get(`/ai/conversations/${conv}`)
+  check('SECURITY: even an admin cannot read a student chat (404)', r.status === 404)
+  r = await student.post('/ai/conversations', { mode: 'COURSE', courseId: ctx.courseId, language: 'EN' })
+  check('SECURITY: a student cannot open an AI chat for a course they are not in (404)', r.status === 404)
+  r = await student2.post('/ai/conversations', { mode: 'TUTOR', language: 'SI' })
+  r = await student2.post(`/ai/conversations/${r.data.id}/messages`, { content: 'Explain photosynthesis simply' })
+  check('AI tutor answers a general question', r.status === 200 && r.data.assistantMessage.content.length > 10)
+  r = await student2.get('/ai/usage')
+  check('AI usage counts today\'s questions', r.status === 200 && r.data.usedToday >= 3 && r.data.dailyLimit > 0)
+  r = await admin.get('/admin/ai/status')
+  check('admin AI status shows provider, never the key', r.status === 200 && r.data.provider && !JSON.stringify(r.data).toLowerCase().includes('key'))
+
+  r = await student2.post('/ai/summary', { courseId: ctx.courseId, materialId: ctx.pdfMaterial, length: 'SHORT', language: 'EN' })
+  check('AI summary of a material', r.status === 200 && r.data.summary.length > 0 && r.data.cached === false)
+  r = await student2.post('/ai/summary', { courseId: ctx.courseId, materialId: ctx.pdfMaterial, length: 'SHORT', language: 'EN' })
+  check('the same summary is served from the cache', r.status === 200 && r.data.cached === true)
+
+  r = await student2.post('/ai/practice', { courseId: ctx.courseId, topicId: ctx.topic1, questionType: 'MCQ', difficulty: 'EASY', count: 3, language: 'EN' })
+  check('AI practice set is created', r.status === 201 && r.data.questions.length > 0)
+  check('SECURITY: practice answers are hidden before checking', r.data.questions.every((q) => q.correctAnswer === null && q.isCorrect === null))
+  const set = r.data
+  const answers = set.questions.map((q) => q.type === 'MCQ' ? { questionId: q.id, optionId: 2 } : q.type === 'TRUE_FALSE' ? { questionId: q.id, text: 'TRUE' } : { questionId: q.id, text: 'chlorophyll' })
+  r = await student2.post(`/ai/practice/${set.id}/check`, { answers })
+  check('practice is marked by the server', r.status === 200 && r.data.total === set.questions.length && typeof r.data.score === 'number')
+  r = await student2.post(`/ai/practice/${set.id}/check`, { answers })
+  check('a practice set can only be checked once (409)', r.status === 409)
+  r = await student.get(`/ai/practice/${set.id}`)
+  check('SECURITY: another student cannot see this practice set (404)', r.status === 404)
+
+  r = await student2.post('/flashcard-sets/generate', { courseId: ctx.courseId, topicId: ctx.topic1, count: 5, language: 'EN' })
+  check('student generates private AI flashcards', r.status === 201 && r.data.visibility === 'PRIVATE' && r.data.cards.length > 0)
+  const privateSet = r.data
+  r = await student2.post(`/flashcard-sets/${privateSet.id}/review`, { cardId: privateSet.cards[0].id, rating: 'GOOD' })
+  check('flashcard review schedules the next date (Leitner)', r.status === 200 && new Date(r.data.nextDueAt) > new Date())
+  r = await lecturer.get(`/flashcard-sets/${privateSet.id}`)
+  check('SECURITY: lecturer cannot see a student\'s private flashcards (404)', r.status === 404)
+
+  r = await lecturer.post('/flashcard-sets/generate', { courseId: ctx.courseId, topicId: ctx.topic1, count: 5, language: 'EN', title: 'Newton laws cards' })
+  check('lecturer AI flashcards start as a DRAFT', r.status === 201 && r.data.status === 'DRAFT' && r.data.visibility === 'SHARED')
+  const shared = r.data
+  r = await student2.get(`/flashcard-sets/${shared.id}`)
+  check('SECURITY: students cannot see unreviewed AI drafts (404)', r.status === 404)
+  r = await lecturer.put(`/flashcard-sets/${shared.id}`, { title: 'Newton laws cards', language: 'EN', cards: [...shared.cards.map((c) => ({ id: c.id, front: c.front, back: c.back })), { front: 'F = ?', back: 'm × a' }] })
+  check('lecturer reviews and edits the cards', r.status === 200 && r.data.cards.length === shared.cards.length + 1)
+  r = await lecturer.post(`/flashcard-sets/${shared.id}/publish`)
+  check('lecturer publishes the set', r.status === 200 && r.data.status === 'PUBLISHED')
+  r = await student2.get(`/courses/${ctx.courseId}/flashcard-sets`)
+  check('student now sees the shared set and their own', r.status === 200 && r.data.some((s) => s.id === shared.id) && r.data.some((s) => s.id === privateSet.id))
+  r = await student2.get('/me/flashcards/due')
+  check('due cards list for revision', r.status === 200 && r.data.length > 0)
+  r = await student2.get(`/topics/${ctx.topic1}/resources?language=EN`)
+  check('learning resources for a topic (used by M4)', r.status === 200 && r.data.some((x) => x.kind === 'MATERIAL') && r.data.some((x) => x.kind === 'FLASHCARD_SET'))
+}
+
+const parts = { part1, part2, part3 }
 const only = process.argv[2]
 for (const [name, fn] of Object.entries(parts)) {
   if (only && !only.split(',').includes(name) && !(ctx.ready)) { /* run all parts in order; they depend on each other */ }

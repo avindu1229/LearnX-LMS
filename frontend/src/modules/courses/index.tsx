@@ -1,12 +1,12 @@
 import { BookOpen, BrainCircuit, FileText, Layers, Library, ListChecks, MessageCircleQuestionMark, Sparkles } from 'lucide-react'
 import type { AppModule } from '../../app/types'
-import { ComingSoon } from '../../components/ui'
 import { AiTutorWidget, MyCoursesPage, MyCoursesWidget } from './MyCoursesPage'
 import { AdminCoursesPage } from './pages/AdminCoursesPage'
 import { CourseDetailPage } from './pages/CourseDetailPage'
 import { LecturerMaterialsPage } from './pages/LecturerMaterialsPage'
-
-const M = 'Module 2'
+import { AiChatPage } from './pages/AiChatPage'
+import { FlashcardsPage } from './pages/FlashcardsPage'
+import { PracticePage } from './pages/PracticePage'
 
 /**
  * Module 2 — Course & AI Learning (owner: M2).
@@ -21,42 +21,12 @@ export const coursesModule: AppModule = {
   routes: [
     { path: '/courses', element: <MyCoursesPage />, roles: ['student', 'lecturer'] },
     { path: '/courses/:courseId', element: <CourseDetailPage />, roles: ['student', 'lecturer', 'admin'] },
-    {
-      path: '/ai-tutor', roles: ['student'],
-      element: <ComingSoon title="AI tutor" owner={M} icon={Sparkles} ai features={[
-        'Chat with an AI learning assistant', 'Answers in English, සිංහල or Singlish', 'Explain a topic simply, step by step',
-        'Keeps the chat history for this course', 'Safe: never shows other students’ data',
-      ]}>Your personal AI learning assistant.</ComingSoon>,
-    },
-    {
-      path: '/ask-my-course', roles: ['student'],
-      element: <ComingSoon title="Ask my course" owner={M} icon={MessageCircleQuestionMark} ai features={[
-        'Ask a question about one course', 'Answer uses only that course’s materials', 'Shows which material the answer came from',
-        'Says clearly when the answer is not in the materials',
-      ]}>Questions answered from your own course materials.</ComingSoon>,
-    },
-    {
-      path: '/practice', roles: ['student'],
-      element: <ComingSoon title="Practice questions" owner={M} icon={ListChecks} ai features={[
-        'Choose topic, question type, difficulty, count and language', 'AI generates practice questions',
-        'Answer them and see instant feedback', 'AI summaries of a topic or material (short / detailed)',
-      ]}>Generate practice questions and summaries for any topic.</ComingSoon>,
-    },
-    {
-      path: '/flashcards', roles: ['student'],
-      element: <ComingSoon title="Flashcards" owner={M} icon={Layers} ai features={[
-        'Generate a flashcard set from a topic or material', 'Study mode: flip cards, previous / next',
-        'Track study progress', 'Use flashcards shared by your lecturer',
-      ]}>Smart revision cards.</ComingSoon>,
-    },
+    { path: '/ai-tutor', roles: ['student'], element: <AiChatPage mode="TUTOR" /> },
+    { path: '/ask-my-course', roles: ['student'], element: <AiChatPage mode="COURSE" /> },
+    { path: '/practice', roles: ['student'], element: <PracticePage /> },
+    { path: '/flashcards', roles: ['student'], element: <FlashcardsPage /> },
     { path: '/lecturer/materials', roles: ['lecturer'], element: <LecturerMaterialsPage /> },
-    {
-      path: '/lecturer/flashcards', roles: ['lecturer'],
-      element: <ComingSoon title="Flashcards & AI review" owner={M} icon={BrainCircuit} ai features={[
-        'Create shared flashcard sets', 'Generate flashcards with AI', 'Review, edit, approve or reject AI content',
-        'Publish approved sets to students',
-      ]}>Create and review learning content.</ComingSoon>,
-    },
+    { path: '/lecturer/flashcards', roles: ['lecturer'], element: <FlashcardsPage /> },
     { path: '/admin/courses', roles: ['admin'], element: <AdminCoursesPage /> },
   ],
   nav: [

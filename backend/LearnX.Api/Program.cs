@@ -56,6 +56,7 @@ builder.Services.AddScoped<ILearningResources, LearningResources>();     // M2 â
 builder.Services.AddScoped<IdentityStore>();      // M1
 builder.Services.AddScoped<CourseStore>();        // M2
 builder.Services.AddScoped<MaterialIndexer>();    // M2: text extraction for search and AI
+builder.Services.AddScoped<CourseSearch>();       // M2: full-text search in course materials (Ask My Course)
 
 // ---------- Controllers: errors are always { "error": "..." } ----------
 builder.Services.AddControllers(options =>
