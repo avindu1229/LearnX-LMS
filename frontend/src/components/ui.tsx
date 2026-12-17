@@ -14,7 +14,7 @@ type Variant = 'primary' | 'secondary' | 'danger' | 'ghost' | 'ai'
 export function Button({ variant = 'primary', loading, children, className = '', ...props }:
   ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant; loading?: boolean }) {
   return (
-    <button className={`btn btn-${variant} ${className}`} disabled={loading || props.disabled} {...props}>
+    <button {...props} className={`btn btn-${variant} ${className}`} disabled={loading || props.disabled}>
       {loading ? <span className="spinner spinner-sm" aria-hidden /> : null}
       {children}
     </button>
@@ -101,6 +101,8 @@ const badgeTone: Record<string, string> = {
   PENDING: 'amber', PENDING_PAYMENT: 'amber', DRAFT: 'amber',
   SUSPENDED: 'red', REJECTED: 'red', LOGIN_FAILED: 'red', LOGIN_BLOCKED: 'red',
   DEACTIVATED: 'gray', ARCHIVED: 'gray', CANCELLED: 'gray',
+  SCHEDULED: 'blue', UPCOMING: 'blue', OPEN: 'green', CLOSED: 'gray', IN_PROGRESS: 'amber', SUBMITTED: 'blue', AUTO_SUBMITTED: 'blue',
+  VERIFIED: 'teal', RELEASED: 'green', NORMAL: 'green', REVIEW_RECOMMENDED: 'amber', AI: 'violet', EASY: 'green', MEDIUM: 'amber', HARD: 'red',
   student: 'teal', lecturer: 'blue', admin: 'slate',
 }
 

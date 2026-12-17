@@ -214,7 +214,149 @@ async function part3() {
   check('learning resources for a topic (used by M4)', r.status === 200 && r.data.some((x) => x.kind === 'MATERIAL') && r.data.some((x) => x.kind === 'FLASHCARD_SET'))
 }
 
-const parts = { part1, part2, part3 }
+async function part4() {
+  part('Part 4 · Question bank, exams, marking and results (M3)')
+  const c = ctx.courseId
+  const q = (body) => lecturer.post(`/courses/${c}/questions`, { topicId: ctx.topic1, difficulty: 'EASY', language: 'EN', ...body })
+  let r = await q({ type: 'MCQ', marks: 2, text: 'Which law says F = m × a?', options: [{ text: 'First law', isCorrect: false }, { text: 'Second law', isCorrect: true }, { text: 'Third law', isCorrect: false }] })
+  check('lecturer adds an MCQ question (DRAFT)', r.status === 201 && r.data.status === 'DRAFT' && r.data.options.length === 3, JSON.stringify(r.data))
+  const mcq = r.data
+  r = await q({ type: 'TRUE_FALSE', marks: 1, text: 'Every action has an equal and opposite reaction.', correctAnswer: 'TRUE' })
+  const tf = r.data
+  r = await q({ type: 'FILL_BLANK', marks: 1, text: 'The unit of force is the ____.', acceptedAnswers: ['newton', 'N'] })
+  const fb = r.data
+  r = await q({ type: 'SHORT_ANSWER', marks: 3, text: 'Explain inertia with an example.', modelAnswer: 'Objects keep their state of motion unless a force acts. Example: passengers lurch forward when a bus brakes.' })
+  check('true/false, fill-the-blank and short-answer questions are added', tf?.id && fb?.id && r.status === 201)
+  const sa = r.data
+  r = await q({ type: 'MCQ', marks: 1, text: 'Bad question', options: [{ text: 'A', isCorrect: true }, { text: 'B', isCorrect: true }] })
+  check('an MCQ with two correct answers is rejected (400)', r.status === 400)
+  r = await lecturer2.get(`/courses/${c}/questions`)
+  check('SECURITY: another lecturer cannot see this question bank (404)', r.status === 404)
+  r = await student2.get(`/courses/${c}/questions`)
+  check('SECURITY: students cannot open the question bank (403)', r.status === 403)
+  r = await lecturer.post(`/courses/${c}/questions/ai-generate`, { topicId: ctx.topic1, difficulty: 'MEDIUM', count: 3, language: 'EN' })
+  check('AI drafts questions, all saved as DRAFT for review', r.status === 201 && r.data.questions.length > 0 && r.data.questions.every((x) => x.status === 'DRAFT' && x.source === 'AI'), JSON.stringify(r.data).slice(0, 300))
+  const aiDraft = r.data.questions?.[0]
+  r = await lecturer.post(`/courses/${c}/questions/bulk-status`, { questionIds: [mcq.id, tf.id, fb.id, sa.id], status: 'APPROVED' })
+  check('lecturer approves the four questions', r.status === 200 && r.data.updated === 4)
+  r = await lecturer.put(`/questions/${tf.id}`, { topicId: ctx.topic1, type: 'TRUE_FALSE', difficulty: 'EASY', marks: 1, language: 'EN', text: 'Every action has an equal and opposite reaction (Newton 3).', correctAnswer: 'TRUE' })
+  check('editing keeps a version and sends the question back to DRAFT', r.status === 200 && r.data.version === 2 && r.data.status === 'DRAFT')
+  await lecturer.post(`/questions/${tf.id}/status`, { status: 'APPROVED' })
+  r = await lecturer.get(`/questions/${tf.id}/versions`)
+  check('version history is kept', r.status === 200 && r.data.length === 1)
+
+  r = await lecturer.post(`/courses/${c}/exams`, { title: 'Quiz 1: Newton laws', examType: 'QUIZ', durationMinutes: 1, allowedAttempts: 1, shuffleQuestions: true, shuffleOptions: true, passPercentage: 50, instructions: 'Answer all questions.' })
+  check('lecturer creates an exam (DRAFT)', r.status === 201 && r.data.status === 'DRAFT')
+  const exam = r.data
+  if (aiDraft) {
+    r = await lecturer.put(`/exams/${exam.id}/questions`, { questions: [{ questionId: aiDraft.id }] })
+    check('a DRAFT (unreviewed) question cannot go into an exam (400)', r.status === 400)
+  }
+  r = await lecturer.put(`/exams/${exam.id}/questions`, { questions: [mcq, tf, fb, sa].map((x) => ({ questionId: x.id })) })
+  check('approved questions are added; total marks = 7', r.status === 200 && r.data.questionCount === 4 && Number(r.data.totalMarks) === 7, JSON.stringify(r.data))
+  r = await lecturer.post(`/exams/${exam.id}/questions/suggest`, { count: 3, distribution: { EASY: 100, MEDIUM: 0, HARD: 0 } })
+  check('auto-pick suggests approved questions by difficulty', r.status === 200 && r.data.questions.length === 3)
+  r = await lecturer.post(`/exams/${exam.id}/schedule`, { startsAt: new Date(Date.now() - 60000).toISOString(), endsAt: new Date(Date.now() + 600000).toISOString() })
+  check('scheduling in the past is rejected (400)', r.status === 400)
+  r = await lecturer.post(`/exams/${exam.id}/schedule`, { startsAt: new Date(Date.now() + 3000).toISOString(), endsAt: new Date(Date.now() + 600000).toISOString() })
+  check('exam is scheduled (UPCOMING)', r.status === 200 && r.data.status === 'SCHEDULED' && r.data.phase === 'UPCOMING', JSON.stringify(r.data))
+  r = await lecturer.put(`/exams/${exam.id}`, { title: 'Changed', examType: 'QUIZ', durationMinutes: 5, allowedAttempts: 1, shuffleQuestions: false, shuffleOptions: false })
+  check('a scheduled exam cannot be edited (409)', r.status === 409)
+  r = await student2.get('/me/exams')
+  check('enrolled student sees the upcoming exam', r.status === 200 && r.data.some((e) => e.id === exam.id && e.phase === 'UPCOMING' && !e.canStart))
+  r = await student2.post(`/exams/${exam.id}/attempts`)
+  check('cannot start before the exam opens (409)', r.status === 409)
+  r = await student.get(`/me/exams/${exam.id}`)
+  check('SECURITY: a student not in the course cannot see the exam (404)', r.status === 404)
+  r = await student2.get('/notifications')
+  check('students are notified that the exam was scheduled', JSON.stringify(r.data).includes('Exam scheduled'))
+
+  await new Promise((res) => setTimeout(res, 3500))
+  r = await student2.post(`/exams/${exam.id}/attempts`)
+  check('student starts the exam when it opens (201)', r.status === 201 && r.data.questions.length === 4, JSON.stringify(r.data))
+  const attempt = r.data
+  const text = JSON.stringify(attempt)
+  check('SECURITY: no correct answers are sent to the exam page', !/isCorrect|correctAnswer|acceptedAnswers|modelAnswer|explanation/.test(text))
+  check('server timer: expiresAt = start + 1 minute', Math.abs(new Date(attempt.expiresAt) - new Date(attempt.startedAt) - 60000) < 2000)
+  r = await student2.post(`/exams/${exam.id}/attempts`)
+  check('starting again resumes the same attempt (200)', r.status === 200 && r.data.id === attempt.id)
+  r = await student.get(`/attempts/${attempt.id}`)
+  check('SECURITY: another student cannot open this attempt (404)', r.status === 404)
+
+  const correctOption = mcq.options.find((o) => o.isCorrect).id
+  r = await student2.put(`/attempts/${attempt.id}/answers/${mcq.id}`, { optionId: 999999 })
+  check('an option from another question is rejected (400)', r.status === 400)
+  r = await student2.put(`/attempts/${attempt.id}/answers/${mcq.id}`, { optionId: mcq.options.find((o) => !o.isCorrect).id })
+  r = await student2.put(`/attempts/${attempt.id}/answers/${mcq.id}`, { optionId: correctOption })
+  check('autosave works (answer changed once)', r.status === 200 && r.data.savedAt)
+  await student2.put(`/attempts/${attempt.id}/answers/${tf.id}`, { text: 'FALSE', flagged: true })
+  await student2.put(`/attempts/${attempt.id}/answers/${fb.id}`, { text: '  Newton. ' })
+  await student2.put(`/attempts/${attempt.id}/answers/${sa.id}`, { text: 'Inertia means a body keeps moving or stays still unless a force acts, like a passenger in a braking bus.' })
+  r = await student2.post(`/attempts/${attempt.id}/events`, { events: [{ type: 'VIEW', questionId: mcq.id }, { type: 'FOCUS_LOST' }, { type: 'FOCUS_BACK' }, { type: 'SUBMIT' }] })
+  check('browser events are recorded (only allowed types)', r.status === 204)
+  r = await student2.get(`/attempts/${attempt.id}`)
+  check('reloading the exam keeps saved answers and flags', r.data.questions.find((x) => x.questionId === tf.id).flagged === true && r.data.questions.find((x) => x.questionId === mcq.id).answer?.optionId === correctOption)
+  r = await student2.post(`/attempts/${attempt.id}/submit`)
+  check('student submits the exam', r.status === 200 && r.data.status === 'SUBMITTED')
+  r = await student2.put(`/attempts/${attempt.id}/answers/${mcq.id}`, { optionId: correctOption })
+  check('answers cannot change after submitting (409 attempt_closed)', r.status === 409 && r.data.code === 'attempt_closed')
+  r = await student2.post(`/exams/${exam.id}/attempts`)
+  check('no attempts left (409)', r.status === 409)
+  r = await student2.get('/me/results')
+  check('SECURITY: result is hidden until released', r.status === 200 && !r.data.some((x) => x.examId === exam.id))
+
+  r = await lecturer.get(`/exams/${exam.id}/attempts`)
+  const row = r.data?.find((x) => x.attemptId === attempt.id)
+  check('lecturer sees the attempt: auto score 3, one answer to mark', r.status === 200 && Number(row?.autoScore) === 3 && row?.pendingManual === 1, JSON.stringify(r.data))
+  r = await lecturer.get(`/attempts/${attempt.id}/marking`)
+  check('marking view shows the model answer and the student answer', r.status === 200 && r.data.answers.some((a) => a.modelAnswer && a.studentAnswer))
+  r = await lecturer.post(`/exams/${exam.id}/results/verify`, {})
+  check('cannot verify while marking is pending (skipped)', r.status === 200 && r.data.verified === 0 && r.data.skipped === 1)
+  r = await lecturer.put(`/attempts/${attempt.id}/marks`, { marks: [{ questionId: sa.id, marksAwarded: 5 }] })
+  check('marks above the maximum are rejected (400)', r.status === 400)
+  r = await lecturer2.put(`/attempts/${attempt.id}/marks`, { marks: [{ questionId: sa.id, marksAwarded: 2 }] })
+  check('SECURITY: another lecturer cannot mark this attempt (404)', r.status === 404)
+  r = await lecturer.put(`/attempts/${attempt.id}/marks`, { marks: [{ questionId: sa.id, marksAwarded: 2, feedback: 'Good example; define inertia more clearly.' }], overallFeedback: 'Well done.' })
+  check('lecturer marks the written answer: score 5 / 7', r.status === 200 && Number(r.data.score) === 5 && Number(r.data.totalMarks) === 7, JSON.stringify(r.data))
+  r = await lecturer.post(`/exams/${exam.id}/results/verify`, {})
+  check('result verified', r.data.verified === 1)
+  r = await lecturer.post(`/exams/${exam.id}/results/release`, {})
+  check('result released', r.data.released === 1)
+  r = await student2.get('/me/results')
+  const mine = r.data.find((x) => x.examId === exam.id)
+  check('student sees the released result (71.43%, passed)', Number(mine?.percentage) === 71.43 && mine?.passed === true, JSON.stringify(r.data))
+  r = await student2.get(`/me/results/${mine.id}`)
+  check('result detail shows correct answers and feedback after release', r.status === 200 && r.data.questions.length === 4 && r.data.questions.some((x) => x.correctAnswer) && r.data.feedback === 'Well done.')
+  r = await student.get(`/me/results/${mine.id}`)
+  check('SECURITY: another student cannot open this result (404)', r.status === 404)
+  r = await lecturer.put(`/attempts/${attempt.id}/marks`, { marks: [{ questionId: sa.id, marksAwarded: 3 }] })
+  check('marks cannot change after release (409)', r.status === 409)
+  r = await lecturer.get(`/exams/${exam.id}/integrity`)
+  check('integrity report lists the attempt (never says cheated)', r.status === 200 && r.data[0].focusLosses === 1 && !JSON.stringify(r.data).toLowerCase().includes('cheat'))
+  r = await lecturer.get(`/exams/${exam.id}/results`)
+  check('exam statistics', r.status === 200 && r.data.stats.submitted === 1 && Number(r.data.stats.passRate) === 100)
+  r = await student2.get('/notifications')
+  check('student is notified that the result is ready', JSON.stringify(r.data).includes('Result released'))
+
+  r = await lecturer.post(`/courses/${c}/exams`, { title: 'Midterm', examType: 'MIDTERM', durationMinutes: 30, allowedAttempts: 1, shuffleQuestions: false, shuffleOptions: false })
+  const mid = r.data
+  await lecturer.put(`/exams/${mid.id}/questions`, { questions: [{ questionId: mcq.id, marks: 5 }] })
+  const tomorrow = Date.now() + 86400000
+  r = await lecturer.post(`/exams/${mid.id}/schedule`, { startsAt: new Date(tomorrow).toISOString(), endsAt: new Date(tomorrow + 600000).toISOString() })
+  check('window shorter than the duration is rejected (400)', r.status === 400)
+  r = await lecturer.post(`/exams/${mid.id}/schedule`, { startsAt: new Date(tomorrow).toISOString(), endsAt: new Date(tomorrow + 3600000).toISOString() })
+  r = await lecturer.post(`/exams/${mid.id}/unschedule`)
+  check('lecturer can unschedule before it starts', r.status === 200 && r.data.status === 'DRAFT')
+  await lecturer.post(`/exams/${mid.id}/schedule`, { startsAt: new Date(tomorrow).toISOString(), endsAt: new Date(tomorrow + 3600000).toISOString() })
+  r = await lecturer.post(`/exams/${mid.id}/cancel`, { reason: 'Moved to next week' })
+  check('lecturer cancels an exam; students see the reason', r.status === 200 && r.data.status === 'CANCELLED' && (await student2.get('/me/exams')).data.some((e) => e.id === mid.id && e.cancelReason === 'Moved to next week'))
+  r = await lecturer.post(`/courses/${c}/exams`, { title: 'Scratch', examType: 'MOCK', durationMinutes: 10, allowedAttempts: 2, shuffleQuestions: false, shuffleOptions: false })
+  r = await lecturer.del(`/exams/${r.data.id}`)
+  check('a draft exam can be deleted', r.status === 204)
+  ctx.exam = exam; ctx.questions = { mcq, tf, fb, sa }
+}
+
+const parts = { part1, part2, part3, part4 }
 const only = process.argv[2]
 for (const [name, fn] of Object.entries(parts)) {
   if (only && !only.split(',').includes(name) && !(ctx.ready)) { /* run all parts in order; they depend on each other */ }
