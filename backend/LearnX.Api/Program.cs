@@ -1,3 +1,4 @@
+using LearnX.Api.Modules.Analytics;
 using LearnX.Api.Modules.Assessment;
 using System.Threading.RateLimiting;
 using Dapper;
@@ -60,6 +61,8 @@ builder.Services.AddScoped<MaterialIndexer>();    // M2: text extraction for sea
 builder.Services.AddScoped<CourseSearch>();       // M2: full-text search in course materials (Ask My Course)
 builder.Services.AddScoped<AssessmentStore>();     // M3: exams, attempts, marking
 builder.Services.AddHostedService<AttemptExpiryService>(); // M3: auto-submits attempts whose time ran out
+builder.Services.AddScoped<AnalyticsService>();   // M4: performance, recommendations, study plans
+builder.Services.AddScoped<IResultsReleasedHandler, AnalyticsOnResults>(); // M4 refreshes recommendations after results are released
 
 // ---------- Controllers: errors are always { "error": "..." } ----------
 builder.Services.AddControllers(options =>

@@ -356,7 +356,102 @@ async function part4() {
   ctx.exam = exam; ctx.questions = { mcq, tf, fb, sa }
 }
 
-const parts = { part1, part2, part3, part4 }
+async function part5() {
+  part('Part 5 · Analytics, recommendations, study plans and readiness (M4)')
+  const c = ctx.courseId
+  // A second released exam on topic 2 where student2 does badly, so topic 2 becomes WEAK.
+  const mk = async (body) => (await lecturer.post(`/courses/${c}/questions`, { topicId: ctx.topic2, difficulty: 'MEDIUM', language: 'EN', marks: 2, ...body })).data
+  const q1 = await mk({ type: 'MCQ', text: 'Momentum is mass times ...', options: [{ text: 'velocity', isCorrect: true }, { text: 'time', isCorrect: false }] })
+  const q2 = await mk({ type: 'TRUE_FALSE', text: 'Momentum is a scalar.', correctAnswer: 'FALSE' })
+  await lecturer.post(`/courses/${c}/questions/bulk-status`, { questionIds: [q1.id, q2.id], status: 'APPROVED' })
+  let r = await lecturer.post(`/courses/${c}/exams`, { title: 'Quiz 2: Momentum', examType: 'QUIZ', durationMinutes: 5, allowedAttempts: 1, shuffleQuestions: false, shuffleOptions: false, passPercentage: 50 })
+  const quiz2 = r.data
+  await lecturer.put(`/exams/${quiz2.id}/questions`, { questions: [{ questionId: q1.id }, { questionId: q2.id }] })
+  await lecturer.post(`/exams/${quiz2.id}/schedule`, { startsAt: new Date(Date.now() + 2500).toISOString(), endsAt: new Date(Date.now() + 900000).toISOString() })
+  // An upcoming exam in 3 days on topic 2 (for readiness, plan and HIGH priority).
+  r = await lecturer.post(`/courses/${c}/exams`, { title: 'Term test', examType: 'MIDTERM', durationMinutes: 60, allowedAttempts: 1, shuffleQuestions: true, shuffleOptions: true, passPercentage: 50 })
+  const term = r.data
+  await lecturer.put(`/exams/${term.id}/questions`, { questions: [{ questionId: q1.id }, { questionId: ctx.questions.mcq.id }] })
+  const in3 = Date.now() + 3 * 86400000
+  await lecturer.post(`/exams/${term.id}/schedule`, { startsAt: new Date(in3).toISOString(), endsAt: new Date(in3 + 7200000).toISOString() })
+  await new Promise((res) => setTimeout(res, 3000))
+  const att = (await student2.post(`/exams/${quiz2.id}/attempts`)).data
+  await student2.put(`/attempts/${att.id}/answers/${q1.id}`, { optionId: q1.options.find((o) => !o.isCorrect).id })
+  await student2.put(`/attempts/${att.id}/answers/${q2.id}`, { text: 'TRUE' })
+  await student2.post(`/attempts/${att.id}/submit`)
+  await lecturer.post(`/exams/${quiz2.id}/results/verify`, {})
+  r = await lecturer.post(`/exams/${quiz2.id}/results/release`, {})
+  check('second exam (all objective) is marked, verified and released', r.data?.released === 1)
+
+  r = await student2.get('/me/performance')
+  check('performance: 2 results, trend DECLINING (71% then 0%)', r.status === 200 && r.data.assessmentCount === 2 && r.data.trend === 'DECLINING', JSON.stringify(r.data))
+  r = await student2.get(`/me/topics?courseId=${c}`)
+  check('topics are ranked weakest first: topic 2 WEAK, topic 1 GOOD', r.status === 200 && r.data[0].topicId === ctx.topic2 && r.data[0].status === 'WEAK' && r.data[1].status === 'GOOD', JSON.stringify(r.data))
+  r = await student2.get(`/me/topics/${ctx.topic2}`)
+  check('topic detail: mistakes, by difficulty and study resources', r.status === 200 && r.data.recentMistakes.length === 2 && r.data.byDifficulty.length > 0 && Array.isArray(r.data.resources))
+  r = await student.get(`/me/topics/${ctx.topic2}`)
+  check('SECURITY: a student not in the course cannot open topic analytics (404)', r.status === 404)
+  r = await student.get('/me/performance')
+  check('a new student simply has no data yet (no errors)', r.status === 200 && r.data.assessmentCount === 0 && r.data.trend === 'NOT_ENOUGH_DATA')
+
+  r = await student2.get('/me/recommendations')
+  const revise = r.data?.find((x) => x.topicId === ctx.topic2 && x.type === 'REVISE')
+  check('recommendation to revise the weak topic, HIGH priority (exam soon)', r.status === 200 && revise?.priority === 'HIGH', JSON.stringify(r.data))
+  r = await student2.get('/me/next-action')
+  check('"What should I study now?" points to the weak topic', r.status === 200 && r.data.action?.topicId === ctx.topic2 && r.data.action.steps.length === 4)
+  r = await student.post(`/me/recommendations/${revise.id}/status`, { status: 'DONE' })
+  check('SECURITY: another student cannot change this recommendation (404)', r.status === 404)
+  r = await student2.post(`/me/recommendations/${revise.id}/status`, { status: 'DONE' })
+  check('student marks a recommendation as done', r.status === 200 && r.data.status === 'DONE')
+  r = await student2.post(`/me/recommendations/${revise.id}/status`, { status: 'DONE' })
+  check('a closed recommendation cannot change again (409)', r.status === 409)
+
+  r = await student2.post('/me/study-plan', { examId: term.id, days: 7, minutesPerDay: 60, useAi: false })
+  const plan = r.data
+  check('study plan for the term test: weak topic first, mock exam the day before', r.status === 201 && plan.items.some((i) => i.activityType === 'MOCK_EXAM') && plan.items[0].topicId === ctx.topic2, JSON.stringify(r.data).slice(0, 400))
+  r = await student2.put(`/me/study-plan/items/${plan.items[0].id}`, { status: 'DONE' })
+  check('student ticks a plan task as done', r.status === 200 && r.data.items[0].status === 'DONE')
+  r = await student.put(`/me/study-plan/items/${plan.items[0].id}`, { status: 'DONE' })
+  check('SECURITY: another student cannot touch this plan (404)', r.status === 404)
+  r = await student2.post('/me/study-plan', { courseId: c, days: 30, minutesPerDay: 60, useAi: false })
+  check('plan length is limited (400)', r.status === 400)
+  r = await student2.get(`/me/exam-readiness/${term.id}`)
+  check('exam readiness is a number 0-100 with a level and advice', r.status === 200 && r.data.readiness >= 0 && r.data.readiness <= 100 && ['NOT_READY', 'ALMOST_READY', 'READY'].includes(r.data.level) && r.data.advice.length > 0, JSON.stringify(r.data).slice(0, 300))
+  r = await student.get(`/me/exam-readiness/${term.id}`)
+  check('SECURITY: readiness for an exam outside your courses (404)', r.status === 404)
+  r = await student2.post('/me/assistant', { question: 'How am I doing and what should I focus on?' })
+  check('AI assistant answers about the student\'s own results', r.status === 200 && r.data.answer.length > 0 && r.data.basedOn.length > 0)
+
+  r = await lecturer.get(`/lecturer/courses/${c}/analytics`)
+  check('class analytics: average, distribution, weakest topics', r.status === 200 && r.data.assessedCount >= 1 && r.data.distribution.length === 4 && r.data.weakestTopics.length > 0, JSON.stringify(r.data).slice(0, 300))
+  r = await lecturer.get(`/lecturer/courses/${c}/heatmap`)
+  const row = r.data?.students?.find((s) => s.fullName === 'Nimali Silva')
+  check('heatmap shows each student per topic (no emails)', r.status === 200 && row?.cells.some((x) => x.status === 'WEAK') && !JSON.stringify(r.data).includes('@'))
+  r = await lecturer.get(`/lecturer/courses/${c}/questions`)
+  check('question statistics per question', r.status === 200 && r.data.length >= 4 && typeof r.data[0].correctRate === 'number')
+  r = await lecturer.get(`/lecturer/courses/${c}/students`)
+  check('student list with weak topic counts, weakest first', r.status === 200 && r.data.some((s) => s.weakTopics >= 1))
+  r = await lecturer.get(`/lecturer/students/${student2.user.id}/insight?courseId=${c}`)
+  check('lecturer opens one student\'s insight', r.status === 200 && r.data.topics.length === 2 && r.data.performance.assessmentCount === 2)
+  r = await lecturer.get(`/lecturer/students/${student.user.id}/insight?courseId=${c}`)
+  check('SECURITY: insight for a student not in the course (404)', r.status === 404)
+  r = await lecturer2.get(`/lecturer/courses/${c}/analytics`)
+  check('SECURITY: another lecturer cannot see this class (404)', r.status === 404)
+  r = await student2.get(`/lecturer/courses/${c}/analytics`)
+  check('SECURITY: students cannot open class analytics (403)', r.status === 403)
+  r = await lecturer.get('/lecturer/overview')
+  check('lecturer overview lists courses with struggling students', r.status === 200 && r.data.some((x) => x.courseId === c && x.strugglingStudents >= 1))
+
+  r = await admin.put('/admin/analytics/settings', { weakMax: 49, needsImprovementMax: 69, goodMax: 84, readinessWeights: { topic: 0.5, recent: 0.5, practice: 0.5, weakPenalty: 5 } })
+  check('settings: weights that do not add up to 1 are rejected (400)', r.status === 400)
+  r = await admin.put('/admin/analytics/settings', { weakMax: 49, needsImprovementMax: 69, goodMax: 84, readinessWeights: { topic: 0.5, recent: 0.3, practice: 0.2, weakPenalty: 5 } })
+  check('admin saves analytics settings', r.status === 200 && r.data.weakMax === 49)
+  r = await admin.post('/admin/analytics/recalculate')
+  check('admin recalculates recommendations', r.status === 200 && r.data.students >= 1)
+  ctx.termExam = term
+}
+
+const parts = { part1, part2, part3, part4, part5 }
 const only = process.argv[2]
 for (const [name, fn] of Object.entries(parts)) {
   if (only && !only.split(',').includes(name) && !(ctx.ready)) { /* run all parts in order; they depend on each other */ }
