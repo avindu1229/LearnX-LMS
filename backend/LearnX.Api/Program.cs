@@ -54,6 +54,8 @@ builder.Services.AddScoped<ILearningResources, LearningResources>();     // M2 â
 
 // ---------- Module services (add yours here) ----------
 builder.Services.AddScoped<IdentityStore>();      // M1
+builder.Services.AddScoped<CourseStore>();        // M2
+builder.Services.AddScoped<MaterialIndexer>();    // M2: text extraction for search and AI
 
 // ---------- Controllers: errors are always { "error": "..." } ----------
 builder.Services.AddControllers(options =>

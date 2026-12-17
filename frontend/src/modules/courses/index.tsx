@@ -2,6 +2,9 @@ import { BookOpen, BrainCircuit, FileText, Layers, Library, ListChecks, MessageC
 import type { AppModule } from '../../app/types'
 import { ComingSoon } from '../../components/ui'
 import { AiTutorWidget, MyCoursesPage, MyCoursesWidget } from './MyCoursesPage'
+import { AdminCoursesPage } from './pages/AdminCoursesPage'
+import { CourseDetailPage } from './pages/CourseDetailPage'
+import { LecturerMaterialsPage } from './pages/LecturerMaterialsPage'
 
 const M = 'Module 2'
 
@@ -17,6 +20,7 @@ export const coursesModule: AppModule = {
   sidebarOrder: { student: 10, lecturer: 10, admin: 20 },
   routes: [
     { path: '/courses', element: <MyCoursesPage />, roles: ['student', 'lecturer'] },
+    { path: '/courses/:courseId', element: <CourseDetailPage />, roles: ['student', 'lecturer', 'admin'] },
     {
       path: '/ai-tutor', roles: ['student'],
       element: <ComingSoon title="AI tutor" owner={M} icon={Sparkles} ai features={[
@@ -45,13 +49,7 @@ export const coursesModule: AppModule = {
         'Track study progress', 'Use flashcards shared by your lecturer',
       ]}>Smart revision cards.</ComingSoon>,
     },
-    {
-      path: '/lecturer/materials', roles: ['lecturer'],
-      element: <ComingSoon title="Topics & materials" owner={M} icon={FileText} features={[
-        'Create, edit and reorder topics', 'Upload materials (PDF, slides, notes) to a topic',
-        'View, replace and remove materials', 'Materials are checked and indexed for the AI',
-      ]}>Organise your course content.</ComingSoon>,
-    },
+    { path: '/lecturer/materials', roles: ['lecturer'], element: <LecturerMaterialsPage /> },
     {
       path: '/lecturer/flashcards', roles: ['lecturer'],
       element: <ComingSoon title="Flashcards & AI review" owner={M} icon={BrainCircuit} ai features={[
@@ -59,13 +57,7 @@ export const coursesModule: AppModule = {
         'Publish approved sets to students',
       ]}>Create and review learning content.</ComingSoon>,
     },
-    {
-      path: '/admin/courses', roles: ['admin'],
-      element: <ComingSoon title="Subjects & courses" owner={M} icon={Library} features={[
-        'Create and edit subjects', 'Create course offerings under a subject', 'Assign lecturers to courses',
-        'Publish, archive or hide courses',
-      ]}>The academic structure: Subject → Course → Topic → Material.</ComingSoon>,
-    },
+    { path: '/admin/courses', roles: ['admin'], element: <AdminCoursesPage /> },
   ],
   nav: [
     { label: 'My courses', to: '/courses', roles: ['student', 'lecturer'], icon: BookOpen },
