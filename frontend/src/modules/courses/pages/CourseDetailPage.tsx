@@ -3,6 +3,7 @@ import { useState, type FormEvent } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router'
 import { useCurrentUser } from '../../../app/AuthContext'
 import { Modal, Tabs } from '../../../components/Modal'
+import { PricingPanel } from '../../engagement/RegistrationPages'
 import { Alert, Badge, Button, Card, EmptyState, Loader, PageHeader, Pagination, SelectField, TextArea, TextField } from '../../../components/ui'
 import { formatDate, formatLkr } from '../../../lib/format'
 import { notify } from '../../../lib/notify'
@@ -19,7 +20,7 @@ export function CourseDetailPage() {
   return <Loader state={course}>{(c) => <CourseView course={c} onChange={course.reload} />}</Loader>
 }
 
-type Tab = 'content' | 'students'
+type Tab = 'content' | 'students' | 'pricing'
 
 function CourseView({ course, onChange }: { course: CourseDetail; onChange: () => void }) {
   const user = useCurrentUser()
@@ -55,8 +56,8 @@ function CourseView({ course, onChange }: { course: CourseDetail; onChange: () =
       </div>
       {course.description ? <Card><p style={{ margin: 0 }}>{course.description}</p></Card> : null}
       <div className="mt" />
-      {manage ? <Tabs value={tab} onChange={setTab} tabs={[{ value: 'content', label: 'Topics & materials' }, { value: 'students', label: `Students (${course.studentCount})` }]} /> : null}
-      {tab === 'content' ? <ContentTab course={course} manage={manage} onChange={onChange} /> : <StudentsTab courseId={course.id} />}
+      {manage ? <Tabs value={tab} onChange={setTab} tabs={[{ value: 'content', label: 'Topics & materials' }, { value: 'students', label: `Students (${course.studentCount})` }, { value: 'pricing', label: 'Monthly prices' }]} /> : null}
+      {tab === 'content' ? <ContentTab course={course} manage={manage} onChange={onChange} /> : tab === 'students' ? <StudentsTab courseId={course.id} /> : <PricingPanel courseId={course.id} />}
       <Modal open={editing} title="Edit course" onClose={() => setEditing(false)} wide>
         <CourseForm course={course} admin={user.role === 'admin'} onSaved={() => { setEditing(false); notify.success('Course saved.'); onChange() }} />
       </Modal>

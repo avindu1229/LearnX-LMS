@@ -1,3 +1,4 @@
+using LearnX.Api.Modules.Engagement;
 using LearnX.Api.Modules.Analytics;
 using LearnX.Api.Modules.Assessment;
 using System.Threading.RateLimiting;
@@ -49,10 +50,12 @@ builder.Services.AddScoped<CourseAccess>();
 builder.Services.AddSingleton<IFileStorage, LocalFileStorage>();          // uploads (FILE_STORAGE_PATH)
 builder.Services.AddLearnXAi(config);                                    // IAiService: Gemini, or the mock when no key
 builder.Services.AddScoped<ResultsReleasedPublisher>();                  // M3 → M4/M5 "results released" event
-builder.Services.AddScoped<IEngagementService, NoOpEngagementService>(); // STUB: M5 replaces with the real service
+builder.Services.AddScoped<IEngagementService, EngagementService>(); // M5: XP, streaks, badges (replaced the Phase 1 no-op)
 builder.Services.AddScoped<IEnrollmentService, EnrollmentService>();     // M2 (M5 calls it after payment)
 builder.Services.AddScoped<ILearningResources, LearningResources>();     // M2 → M4 (empty until M2 step 8)
 // Result-release handlers: M4 and M5 add theirs here, e.g. builder.Services.AddScoped<IResultsReleasedHandler, AnalyticsOnResults>();
+builder.Services.AddScoped<IResultsReleasedHandler, EngagementOnResults>(); // M5 checks result badges
+builder.Services.AddHostedService<ExamReminderService>(); // M5: 24-hour exam reminders
 
 // ---------- Module services (add yours here) ----------
 builder.Services.AddScoped<IdentityStore>();      // M1

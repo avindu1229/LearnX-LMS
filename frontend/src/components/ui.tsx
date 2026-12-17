@@ -102,6 +102,7 @@ const badgeTone: Record<string, string> = {
   SUSPENDED: 'red', REJECTED: 'red', LOGIN_FAILED: 'red', LOGIN_BLOCKED: 'red',
   DEACTIVATED: 'gray', ARCHIVED: 'gray', CANCELLED: 'gray',
   SCHEDULED: 'blue', UPCOMING: 'blue', OPEN: 'green', CLOSED: 'gray', IN_PROGRESS: 'amber', SUBMITTED: 'blue', AUTO_SUBMITTED: 'blue',
+  IMPORTANT: 'amber', URGENT: 'red', AWAITING_SLIP: 'amber',
   VERIFIED: 'teal', RELEASED: 'green', NORMAL: 'green', REVIEW_RECOMMENDED: 'amber', AI: 'violet', EASY: 'green', MEDIUM: 'amber', HARD: 'red',
   student: 'teal', lecturer: 'blue', admin: 'slate',
 }

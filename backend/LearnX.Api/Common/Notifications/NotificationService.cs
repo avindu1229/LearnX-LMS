@@ -32,18 +32,15 @@ public interface INotificationService
 }
 
 /// <summary>
-/// Basic version. The three NotificationRequest overloads were added by the team lead in Phase 1 and simply
-/// forward to the basic insert; M5 replaces them with categories, preferences and email.
+/// Module 5 version: saves the category and reference, and skips users who turned that category off
+/// (SECURITY can never be turned off). Email delivery is planned for later; Email=true is accepted and ignored for now.
 /// </summary>
 public sealed class NotificationService(NpgsqlDataSource db) : INotificationService
 {
-    public async Task NotifyAsync(int userId, string title, string message, string? link = null)
-    {
-        await using var conn = await db.OpenConnectionAsync();
-        await conn.ExecuteAsync(
-            "INSERT INTO notifications (user_id, title, message, link) VALUES (@userId, @title, @message, @link)",
-            new { userId, title, message, link });
-    }
+    public static readonly string[] Categories = ["EXAM", "RESULT", "COURSE", "MATERIAL", "RECOMMENDATION", "ACHIEVEMENT", "ANNOUNCEMENT", "SYSTEM", "SECURITY", "PAYMENT"];
+
+    public Task NotifyAsync(int userId, string title, string message, string? link = null) =>
+        NotifyManyAsync([userId], new NotificationRequest("SYSTEM", title, message, link));
 
     public Task NotifyAsync(int userId, NotificationRequest request) => NotifyManyAsync([userId], request);
 
@@ -52,18 +49,32 @@ public sealed class NotificationService(NpgsqlDataSource db) : INotificationServ
         var ids = userIds.Distinct().ToArray();
         if (ids.Length == 0) return;
         await using var conn = await db.OpenConnectionAsync();
-        await conn.ExecuteAsync("""
-            INSERT INTO notifications (user_id, title, message, link)
-            SELECT id, @Title, @Message, @Link FROM unnest(@ids) AS id
-            """, new { ids, request.Title, request.Message, request.Link });
+        await conn.ExecuteAsync(Insert + " FROM unnest(@ids) AS u(id)" + Allowed, Params(request, new { ids }));
     }
 
+    /// <summary>Every student with an ACTIVE enrolment in the course.</summary>
     public async Task NotifyCourseStudentsAsync(int courseId, NotificationRequest request)
     {
         await using var conn = await db.OpenConnectionAsync();
-        await conn.ExecuteAsync("""
-            INSERT INTO notifications (user_id, title, message, link)
-            SELECT student_id, @Title, @Message, @Link FROM enrollments WHERE course_id = @courseId AND status = 'ACTIVE'
-            """, new { courseId, request.Title, request.Message, request.Link });
+        await conn.ExecuteAsync(Insert + " FROM (SELECT student_id AS id FROM enrollments WHERE course_id = @courseId AND status = 'ACTIVE') u" + Allowed,
+            Params(request, new { courseId }));
+    }
+
+    private const string Insert = """
+        INSERT INTO notifications (user_id, title, message, link, category, reference_type, reference_id)
+        SELECT u.id, left(@Title, 150), left(@Message, 1000), @Link, @Category, @ReferenceType, @ReferenceId
+        """;
+
+    /// <summary>Skip users who switched this category off in their preferences (SECURITY always goes through).</summary>
+    private const string Allowed = """
+         WHERE @Category = 'SECURITY' OR NOT EXISTS (SELECT 1 FROM notification_preferences p
+                                                     WHERE p.user_id = u.id AND p.category = @Category AND NOT p.in_app_enabled)
+        """;
+
+    private static DynamicParameters Params(NotificationRequest r, object extra)
+    {
+        var p = new DynamicParameters(extra);
+        p.AddDynamicParams(new { r.Title, r.Message, r.Link, Category = Categories.Contains(r.Category) ? r.Category : "SYSTEM", r.ReferenceType, r.ReferenceId });
+        return p;
     }
 }

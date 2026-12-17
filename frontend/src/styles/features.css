@@ -115,3 +115,20 @@
 .exam-card.open { border-color: var(--green); box-shadow: 0 0 0 3px color-mix(in srgb, var(--green-soft) 70%, transparent); }
 .save-state { font-size: 0.78rem; color: var(--text-muted); }
 .score-ring { display: grid; place-items: center; }
+
+/* Module 5: engagement */
+.leaderboard { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+.leaderboard li { display: flex; align-items: center; gap: 0.75rem; padding: 0.55rem 0.8rem; border: 1px solid var(--border); border-radius: var(--radius); }
+.leaderboard .xp { margin-left: auto; font-weight: 700; color: var(--violet); }
+.avatar-sm { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 0.75rem; font-weight: 700; background: var(--brand-soft); color: var(--brand); }
+.badge-earned { color: #b45309; }
+.badge-grid.compact .badge-tile small.muted { display: none; }
+.mini-bar { position: relative; width: 100%; height: 8px; border-radius: 99px; background: var(--surface-2); overflow: hidden; margin-top: 0.35rem; }
+.mini-bar > span { position: absolute; inset: 0 auto 0 0; background: linear-gradient(90deg, var(--brand), #0891b2); border-radius: 99px; transition: width 0.6s; }
+.mini-bar > small { position: absolute; right: 4px; top: -16px; font-size: 0.7rem; }
+.badge-tile .mini-bar { margin-top: 1.1rem; }
+.streak-grid { display: grid; grid-template-rows: repeat(7, 14px); grid-auto-flow: column; grid-auto-columns: 14px; gap: 3px; margin-bottom: 0.5rem; }
+.streak-cell { border-radius: 3px; background: var(--surface-2); }
+.streak-cell.l1 { background: #fde68a; }
+.streak-cell.l2 { background: #f59e0b; }
+.streak-cell.l3 { background: #b45309; }
