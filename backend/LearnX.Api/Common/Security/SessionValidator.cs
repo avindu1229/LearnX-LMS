@@ -1,0 +1,39 @@
+using Dapper;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Npgsql;
+
+namespace LearnX.Api.Common.Security;
+
+/// <summary>
+/// Runs on EVERY authenticated request. It rejects the cookie when the session was revoked
+/// (logout, password change) or the account is no longer ACTIVE (suspended, deactivated),
+/// so admin actions take effect immediately instead of when the cookie expires.
+/// </summary>
+public static class SessionValidator
+{
+    public const string MustChangePasswordItem = "MustChangePassword";
+
+    public static async Task ValidateAsync(CookieValidatePrincipalContext context)
+    {
+        var principal = context.Principal;
+        if (principal?.Identity?.IsAuthenticated != true) return;
+
+        var db = context.HttpContext.RequestServices.GetRequiredService<NpgsqlDataSource>();
+        await using var conn = await db.OpenConnectionAsync();
+        var row = await conn.QuerySingleOrDefaultAsync<(string Role, string Status, bool MustChangePassword)>("""
+            SELECT u.role, u.status, u.must_change_password
+            FROM user_sessions s JOIN users u ON u.id = s.user_id
+            WHERE s.id = @sid AND s.user_id = @uid AND s.revoked_at IS NULL AND s.expires_at > now()
+            """, new { sid = principal.GetSessionId(), uid = principal.GetUserId() });
+
+        if (row.Role is null || row.Status != AccountStatus.Active || row.Role != principal.GetRole())
+        {
+            context.RejectPrincipal();
+            await context.HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+            return;
+        }
+
+        context.HttpContext.Items[MustChangePasswordItem] = row.MustChangePassword;
+    }
+}

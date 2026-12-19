@@ -1,0 +1,38 @@
+using System.Net.Mail;
+
+namespace LearnX.Api.Common.Email;
+
+public interface IEmailSender
+{
+    Task SendAsync(string to, string subject, string body);
+}
+
+/// <summary>
+/// Sends plain-text email over SMTP. In Docker the SMTP server is Mailpit, which catches
+/// every message so you can read it at http://localhost:8025 (nothing really leaves your PC).
+/// </summary>
+public sealed class SmtpEmailSender(IConfiguration config, ILogger<SmtpEmailSender> logger) : IEmailSender
+{
+    public async Task SendAsync(string to, string subject, string body)
+    {
+        var host = config["SMTP_HOST"];
+        if (string.IsNullOrEmpty(host))
+        {
+            // Never log the body: it can contain a password-reset link.
+            logger.LogWarning("SMTP_HOST is not set; email \"{Subject}\" was not sent.", subject);
+            return;
+        }
+
+        try
+        {
+            using var client = new SmtpClient(host, int.Parse(config["SMTP_PORT"] ?? "1025"));
+            var from = config["SMTP_FROM"] ?? "no-reply@learnx.local";
+            await client.SendMailAsync(new MailMessage(from, to, subject, body));
+        }
+        catch (Exception e) when (e is SmtpException or IOException or System.Net.Sockets.SocketException or InvalidOperationException)
+        {
+            // Never log the body: it can contain a password-reset link.
+            logger.LogError("Could not send email \"{Subject}\": {Error}. Is Mailpit running?", subject, e.Message);
+        }
+    }
+}
