@@ -7,7 +7,7 @@
 | Spec section | Feature | Where |
 |---|---|---|
 | 4.1 | Student registration (institution; student number auto-generated as 001A, 002A…); duplicate email check | `AuthController.RegisterStudent`, `/register` |
-| 4.2 | Lecturer accounts: **admin creates them** with a temporary password, which the lecturer must change at first sign-in. Self-registration with PENDING → approve/reject is also built; turn it on with `LECTURER_SELF_REGISTRATION=true` | `AdminController.CreateLecturer`, `/admin/lecturers/new`, `/admin/lecturers/pending` |
+| 4.2 | Lecturer accounts: a lecturer **applies** at `/register/lecturer` and an admin approves or rejects with a reason (sent by email), or an admin **creates** the account with a temporary password. Turn applications off with `LECTURER_SELF_REGISTRATION=false`. The **super admin** creates other admins | `AdminController.CreateLecturer`, `/admin/lecturers/new`, `/admin/lecturers/pending` |
 | 4.3 | Login and logout. The status is checked at login; failed logins are recorded; a server-side session is revoked at logout | `AuthController.Login/Logout` |
 | 4.4 | Forgot / reset password: random 256-bit token, only its SHA-256 hash stored, 30-minute expiry, single use, no account enumeration | `/forgot-password`, `/reset-password` |
 | 4.5 | Change password; other sessions are signed out | `/change-password` |

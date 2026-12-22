@@ -16,9 +16,12 @@ Every file in one line. The text comes from the comment at the top of each file.
 |---|---|
 | `AccountReviewStore.cs` | Account status, lecturer approval and the admin numbers. |
 | `AccountStatusController.cs` | Activate, suspend or deactivate an account. |
+| `AccountStatusRules.cs` | Who may change an account's status, and which changes are possible. |
+| `AdminAccountsController.cs` | Create admin accounts. Only a super admin may do this. |
 | `AdminLecturersController.cs` | Create lecturers, and approve or reject lecturers who signed up. |
 | `AdminStatsController.cs` | Numbers and system health for the admin. |
 | `AdminUsersController.cs` | All users: search and open an account, and see what happened in it. |
+| `CreateAdminRequest.cs` | What a super admin fills in for a new admin account. |
 | `CreateLecturerRequest.cs` | What an admin fills in for a new lecturer account. |
 | `UserSearchStore.cs` | User list and account activity for the admin. |
 
@@ -34,8 +37,10 @@ Every file in one line. The text comes from the comment at the top of each file.
 
 | File | What it does |
 |---|---|
-| `AccountCreator.cs` | Creates student and admin accounts. |
+| `AccountCreator.cs` | Creates student accounts. |
+| `AdminCreator.cs` | Creates admin accounts. |
 | `IdentityDtos.cs` | The shape of the data: `UserDto`, `AdminStats`, `SecuritySummary`, `SessionDto`. |
+| `IdentityEmails.cs` | The emails about a lecturer application. |
 | `IdentityRows.cs` | The shape of the data: `UserRow`, `ProfileRow`, `ActivityRow`, `SessionRow`. |
 | `LecturerCreator.cs` | Creates lecturer accounts. |
 | `ProfileRequests.cs` | The shape of the data: `UpdateProfileRequest`, `ChangeStatusRequest`, `ReviewLecturerRequest`. |
@@ -46,6 +51,7 @@ Every file in one line. The text comes from the comment at the top of each file.
 
 | File | What it does |
 |---|---|
+| `ClosedAccountText.cs` | The message a user gets when the password is right but the account cannot be used. |
 | `LoginController.cs` | Sign in, sign out and "who am I?". |
 | `PasswordController.cs` | Change a password, or reset a forgotten one by email. |
 | `PasswordStore.cs` | Saves new passwords and one-time reset codes. Only the hash is stored, never the password. |
@@ -67,13 +73,15 @@ Every file in one line. The text comes from the comment at the top of each file.
 
 | File | What it does |
 |---|---|
+| `CreateAdminPage.tsx` | For the super admin: make an account for another admin. |
 | `CreateLecturerFields.tsx` | What the admin types in the form. |
 | `CreateLecturerPage.tsx` | For the admin: make an account for a lecturer. |
 | `CreatedNotice.tsx` | Shows the sign-in details once, after the account is made. |
-| `LecturerApprovalsPage.tsx` | Lecturers who registered themselves (only when self-registration is turned on). |
+| `LecturerApprovalsPage.tsx` | Lecturers who applied for an account and wait for an answer. |
+| `LecturerReviewButtons.tsx` | Approve or reject a lecturer. |
 | `SecurityActivityPage.tsx` | Page where the admin sees sign-ins and account changes, with filters. |
 | `TemporaryPassword.tsx` | The first password. The lecturer must change it. |
-| `UserActionsCard.tsx` | Activate, suspend or deactivate the account. |
+| `UserActionsCard.tsx` | Approve, activate, suspend or deactivate the account. |
 | `UserDetailsPage.tsx` | For the admin: one account, its details and its activity. |
 | `UserFilters.tsx` | Search by name, role and status. |
 | `UserProfileCard.tsx` | The details of the account. |
@@ -133,15 +141,17 @@ Every file in one line. The text comes from the comment at the top of each file.
 
 | File | What it does |
 |---|---|
+| `AccountTypeChoice.tsx` | Two cards at the top of the sign-up pages: student or lecturer. |
 | `AuthChips.tsx` | Three small cards that float: AI tutor, streak and badge. |
 | `AuthShell.tsx` | Frame for the public sign-in / sign-up pages: a brand panel on the left with rotating highlights, and the form on the right. On phones only the form is shown. |
 | `AuthSidePanel.tsx` | The coloured panel on the left. |
 | `AuthSlides.tsx` | Short texts about LearnX that change by themselves. |
 | `ForgotPasswordPage.tsx` | Ask for an email with a link to set a new password. |
 | `LecturerDetails.tsx` | What a lecturer types in the form. |
+| `LecturerSignUpClosed.tsx` | Shown when lecturers cannot apply by themselves. |
 | `LoginPage.tsx` | The sign-in page. |
 | `PasswordInput.tsx` | The password box, with an eye button to show the password. |
-| `RegisterLecturerPage.tsx` | Only reachable when the backend has Features:LecturerSelfRegistration = true. |
+| `RegisterLecturerPage.tsx` | Apply for a lecturer account. An admin checks the details before the account opens. |
 | `RegisterStudentPage.tsx` | Sign up as a student. |
 | `ResetPasswordPage.tsx` | Set a new password with the link from the email. |
 | `StudentDetails.tsx` | Email, school and learning language. |

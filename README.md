@@ -42,7 +42,7 @@ docker compose up --build
 
 The first time it starts, the backend:
 - creates all tables from `backend/LearnX.Api/Sql/*.sql`;
-- creates the admin account from `ADMIN_EMAIL` / `ADMIN_PASSWORD`;
+- creates the admin account from `ADMIN_EMAIL` / `ADMIN_PASSWORD` and makes it the super admin;
 - if `SEED_DEMO_DATA=true`, creates demo data.
 
 ### Demo accounts (when `SEED_DEMO_DATA=true`)

@@ -40,6 +40,7 @@ Every file in one line. The text comes from the comment at the top of each file.
 | `DbMigrator.cs` | Runs every Sql/*.sql file once, in file-name order, and remembers which ones ran (table schema_migrations). |
 | `DemoCourses.cs` | Demo subjects, courses and topics, so a new database is not empty (development only). |
 | `DevSeeder.cs` | Creates the first admin, and (only when SEED_DEMO_DATA=true) demo accounts and courses so that every member can start on their module without waiting for the others. |
+| `FirstAdmin.cs` | Makes sure there is a super admin, so that somebody can create the other admins. |
 
 ### Email
 
@@ -127,6 +128,7 @@ Every file in one line. The text comes from the comment at the top of each file.
 
 | File | What it does |
 |---|---|
+| `AccountRulesTests.cs` | Module 1 rules: who may change an account, and what a closed account is told. |
 | `AnalyticsRulesTests.cs` | Module 4 rules: topic status bands, trend, readiness formula, priorities and study plans. |
 | `AssessmentRulesTests.cs` | Module 3 rules: question checks, automatic marking, exam phase, integrity and shuffling. |
 | `EngagementRulesTests.cs` | Module 5 rules: XP per activity, levels, streaks and privacy-safe leaderboard names. |

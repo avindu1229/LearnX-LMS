@@ -180,6 +180,7 @@ Every file in one line. The text comes from the comment at the top of each file.
 | `mock-window.css` | Landing page: the small picture of the product. |
 | `public-small-screens.css` | Public pages on tablets and phones. |
 | `sign-in-fields.css` | Sign-in pages: the password box, notes and the "or" line. |
+| `account-type.css` | Sign-up: the two cards "Student" and "Lecturer". |
 | `sign-in-form.css` | Sign-in pages: the form side. |
 | `sign-in-side.css` | Sign-in pages: the coloured side panel. |
 | `sign-in-slides.css` | Sign-in pages: the text slides and labels on the side panel. |

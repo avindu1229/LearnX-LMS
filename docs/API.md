@@ -51,8 +51,9 @@ All endpoints are under `/api`. Swagger lists them all at http://localhost:5296/
 | `GET /admin/users/{id}` | `{ profile, recentActivity }` |
 | `POST /admin/lecturers` | `fullName, email, lecturerNumber, department, qualification?, temporaryPassword`. Creates an ACTIVE lecturer who must change the password |
 | `GET /admin/lecturers/pending` | Self-registered lecturers waiting for approval |
-| `POST /admin/lecturers/{id}/approve` · `/reject` | `{ reason? }` |
-| `POST /admin/users/{id}/status` | `{ status: ACTIVE\|SUSPENDED\|DEACTIVATED, reason? }`. Invalid changes return 409 |
+| `POST /admin/lecturers/{id}/approve` · `/reject` | `{ reason? }`. A reason is required to reject. The lecturer gets an email with the answer |
+| `POST /admin/admins` | Super admin only. `fullName, email, temporaryPassword`. Creates an admin who must change the password |
+| `POST /admin/users/{id}/status` | `{ status: ACTIVE\|SUSPENDED\|DEACTIVATED, reason? }`. Invalid changes return 409. Only a super admin may change an admin account |
 | `GET /admin/activity?userId=&type=&page=` | Security activity for the whole platform |
 
 ## M2 starter
