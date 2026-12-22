@@ -3,44 +3,21 @@ namespace LearnX.Api.Modules.Identity;
 /// <summary>Creates lecturer accounts.</summary>
 public sealed class LecturerCreator(NpgsqlDataSource db)
 {
-    /// <summary>Creates USER + LECTURER_PROFILE. Returns null if a unique value was taken.</summary>
-    public async Task<int?> CreateLecturerAsync(
-        string fullName, string email, string password, string lecturerNumber, string department,
-        string? qualification, string status, bool mustChangePassword, int? approvedBy
-    )
+    /// <summary>
+    /// Creates the user and the lecturer profile. The database picks the lecturer ID (e.g. LEC-0001).
+    /// Returns null if the email was taken.
+    /// </summary>
+    public async Task<int?> CreateLecturerAsync(NewLecturer lecturer)
     {
         await using var conn = await db.OpenConnectionAsync();
         await using var tx = await conn.BeginTransactionAsync();
         try
         {
             var id = await UserInsert.InsertUserAsync(
-                conn,
-                tx,
-                fullName,
-                email,
-                PasswordHasher.Hash(password),
-                Roles.Lecturer,
-                status,
-                mustChangePassword
+                conn, tx, lecturer.FullName, lecturer.Email, lecturer.Phone,
+                PasswordHasher.Hash(lecturer.Password), Roles.Lecturer, lecturer.Status, lecturer.MustChangePassword
             );
-            await conn.ExecuteAsync(
-                """
-                INSERT INTO lecturer_profiles (user_id, lecturer_number, department, qualification,
-                    approval_status, reviewed_by, reviewed_at)
-                VALUES (@id, @lecturerNumber, @department, @qualification, @approval, @approvedBy,
-                    CASE WHEN @approvedBy IS NULL THEN NULL ELSE now() END)
-                """,
-                new
-                {
-                    id,
-                    lecturerNumber,
-                    department,
-                    qualification = TextInput.Clean(qualification),
-                    approvedBy,
-                    approval = approvedBy is null ? "PENDING" : "APPROVED",
-                },
-                tx
-            );
+            await InsertProfileAsync(conn, tx, id, lecturer);
             await tx.CommitAsync();
             return id;
         }
@@ -49,4 +26,31 @@ public sealed class LecturerCreator(NpgsqlDataSource db)
             return null;
         }
     }
+
+    /// <summary>Saves the teaching details.</summary>
+    private static Task InsertProfileAsync(NpgsqlConnection conn, NpgsqlTransaction tx, int id, NewLecturer lecturer) =>
+        conn.ExecuteAsync(
+            """
+            INSERT INTO lecturer_profiles (user_id, lecturer_number, department, workplace, qualification_level,
+                qualification, years_experience, about_teaching, profile_link,
+                approval_status, reviewed_by, reviewed_at)
+            VALUES (@id, next_lecturer_number(), @Department, @Workplace, @QualificationLevel,
+                @Qualification, @YearsExperience, @AboutTeaching, @ProfileLink,
+                @approval, @ApprovedBy, CASE WHEN @ApprovedBy IS NULL THEN NULL ELSE now() END)
+            """,
+            new
+            {
+                id,
+                Department = lecturer.Department.Trim(),
+                Workplace = TextInput.Clean(lecturer.Workplace),
+                lecturer.QualificationLevel,
+                Qualification = TextInput.Clean(lecturer.Qualification),
+                lecturer.YearsExperience,
+                AboutTeaching = TextInput.Clean(lecturer.AboutTeaching),
+                ProfileLink = TextInput.Clean(lecturer.ProfileLink),
+                lecturer.ApprovedBy,
+                approval = lecturer.ApprovedBy is null ? ApprovalStatus.Pending : ApprovalStatus.Approved,
+            },
+            tx
+        );
 }

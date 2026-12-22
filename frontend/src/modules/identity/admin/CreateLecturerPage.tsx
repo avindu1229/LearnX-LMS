@@ -10,7 +10,7 @@ import { usersApi } from '../api/usersApi'
 import { type CreatedAccount, CreatedNotice } from './CreatedNotice'
 import {
   DepartmentAndQualification,
-  EmailAndNumber,
+  EmailAndPhone,
   empty,
   type LecturerFields,
 } from './CreateLecturerFields'
@@ -71,7 +71,7 @@ export function CreateLecturerPage() {
             value={form.fullName}
             onChange={set('fullName')}
           />
-          <EmailAndNumber form={form} change={set} />
+          <EmailAndPhone form={form} change={set} />
           <DepartmentAndQualification form={form} change={set} />
           <TemporaryPassword
             temporaryPassword={temporaryPassword}

@@ -18,6 +18,7 @@ public sealed class AccountCreator(NpgsqlDataSource db)
                 tx,
                 r.FullName,
                 r.Email,
+                r.Phone,
                 PasswordHasher.Hash(r.Password),
                 Roles.Student,
                 AccountStatus.Active,

@@ -1,15 +1,17 @@
 import { IdCard } from 'lucide-react'
 import { SelectField, TextField } from '../../../components/FormFields'
+import { PhoneField } from '../shared/PhoneField'
 
 /** What a student types in the form. */
 export type StudentFields = {
   fullName: string
   email: string
+  phone: string
   institution: string
   preferredLanguage: string
 }
 
-/** Email, school and learning language. */
+/** Email, phone, school and learning language. */
 export function StudentDetails({
   form,
   change,
@@ -30,6 +32,7 @@ export function StudentDetails({
         value={form.email}
         onChange={change('email')}
       />
+      <PhoneField value={form.phone} onChange={change('phone')} />
       <TextField
         label="School / institution"
         name="institution"

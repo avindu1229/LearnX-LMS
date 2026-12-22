@@ -1,19 +1,20 @@
 import { TextField } from '../../../components/FormFields'
+import { PhoneField } from '../shared/PhoneField'
 
 /** What the admin types in the form. */
 export type LecturerFields = {
   fullName: string
   email: string
-  lecturerNumber: string
+  phone: string
   department: string
   qualification: string
 }
 
 /** An empty form. */
-export const empty = { fullName: '', email: '', lecturerNumber: '', department: '', qualification: '' }
+export const empty = { fullName: '', email: '', phone: '', department: '', qualification: '' }
 
-/** The email and the lecturer ID. */
-export function EmailAndNumber({
+/** The email and the phone number. */
+export function EmailAndPhone({
   form,
   change,
 }: {
@@ -31,15 +32,7 @@ export function EmailAndNumber({
         value={form.email}
         onChange={change('email')}
       />
-      <TextField
-        label="Lecturer ID"
-        name="lecturerNumber"
-        required
-        minLength={3}
-        maxLength={30}
-        value={form.lecturerNumber}
-        onChange={change('lecturerNumber')}
-      />
+      <PhoneField value={form.phone} onChange={change('phone')} />
     </div>
   )
 }
@@ -55,7 +48,7 @@ export function DepartmentAndQualification({
   return (
     <div className="form-row">
       <TextField
-        label="Department"
+        label="Department or subject area"
         name="department"
         required
         maxLength={150}

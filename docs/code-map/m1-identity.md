@@ -43,6 +43,7 @@ Every file in one line. The text comes from the comment at the top of each file.
 | `IdentityEmails.cs` | The emails about a lecturer application. |
 | `IdentityRows.cs` | The shape of the data: `UserRow`, `ProfileRow`, `ActivityRow`, `SessionRow`. |
 | `LecturerCreator.cs` | Creates lecturer accounts. |
+| `NewLecturer.cs` | Everything that LecturerCreator needs to make one lecturer account. |
 | `ProfileRequests.cs` | The shape of the data: `UpdateProfileRequest`, `ChangeStatusRequest`, `ReviewLecturerRequest`. |
 | `UserInsert.cs` | Adds one row to the users table. Student and lecturer accounts both use it. |
 | `UserStore.cs` | Finds users and changes their profile. |
@@ -56,9 +57,10 @@ Every file in one line. The text comes from the comment at the top of each file.
 | `PasswordController.cs` | Change a password, or reset a forgotten one by email. |
 | `PasswordStore.cs` | Saves new passwords and one-time reset codes. Only the hash is stored, never the password. |
 | `RegisterController.cs` | Sign up as a student or as a lecturer. |
+| `RegisterLecturerRequest.cs` | What a lecturer fills in to apply. |
 | `SessionStore.cs` | Sign-in sessions and the lock after too many wrong passwords. |
 | `SignInCookie.cs` | Creates the secure cookie that keeps a user signed in. |
-| `SignInRequests.cs` | The shape of the data: `LoginRequest`, `RegisterStudentRequest`, `RegisterLecturerRequest`, `ChangePasswordRequest`, `ForgotPasswordRequest`, `ResetPasswordRequest`. |
+| `SignInRequests.cs` | The shape of the data: `LoginRequest`, `RegisterStudentRequest`, `ChangePasswordRequest`, `ForgotPasswordRequest`, `ResetPasswordRequest`. |
 | `UserMapper.cs` | Turns a user row into the safe user data for the browser (without the password hash). |
 
 ## Frontend: `frontend/src/modules/identity/`
@@ -78,6 +80,7 @@ Every file in one line. The text comes from the comment at the top of each file.
 | `CreateLecturerPage.tsx` | For the admin: make an account for a lecturer. |
 | `CreatedNotice.tsx` | Shows the sign-in details once, after the account is made. |
 | `LecturerApprovalsPage.tsx` | Lecturers who applied for an account and wait for an answer. |
+| `LecturerDetailsCard.tsx` | For the admin: what the lecturer wrote about the qualifications and the teaching. |
 | `LecturerReviewButtons.tsx` | Approve or reject a lecturer. |
 | `SecurityActivityPage.tsx` | Page where the admin sees sign-ins and account changes, with filters. |
 | `TemporaryPassword.tsx` | The first password. The lecturer must change it. |
@@ -136,6 +139,8 @@ Every file in one line. The text comes from the comment at the top of each file.
 |---|---|
 | `ActivityTable.tsx` | Account Activity rows. `showUser` adds the account column (admin view). |
 | `PasswordFields.tsx` | New password and "type it again". |
+| `PhoneField.tsx` | The phone number box. |
+| `qualificationLevels.ts` | The highest qualification a lecturer can pick. |
 
 ### signIn
 
@@ -147,14 +152,17 @@ Every file in one line. The text comes from the comment at the top of each file.
 | `AuthSidePanel.tsx` | The coloured panel on the left. |
 | `AuthSlides.tsx` | Short texts about LearnX that change by themselves. |
 | `ForgotPasswordPage.tsx` | Ask for an email with a link to set a new password. |
-| `LecturerDetails.tsx` | What a lecturer types in the form. |
+| `LecturerContactFields.tsx` | Part 1 of the application: who you are and how we can reach you. |
+| `LecturerQualificationFields.tsx` | Part 2 of the application: what you studied. |
 | `LecturerSignUpClosed.tsx` | Shown when lecturers cannot apply by themselves. |
+| `LecturerTeachingFields.tsx` | Part 3 of the application: what you teach and your experience. |
+| `lecturerForm.ts` | What a lecturer types in the application form. |
 | `LoginPage.tsx` | The sign-in page. |
 | `PasswordInput.tsx` | The password box, with an eye button to show the password. |
 | `RegisterLecturerPage.tsx` | Apply for a lecturer account. An admin checks the details before the account opens. |
 | `RegisterStudentPage.tsx` | Sign up as a student. |
 | `ResetPasswordPage.tsx` | Set a new password with the link from the email. |
-| `StudentDetails.tsx` | Email, school and learning language. |
+| `StudentDetails.tsx` | Email, phone, school and learning language. |
 
 ### widgets
 

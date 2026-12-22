@@ -1,7 +1,6 @@
 import { type FormEvent, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { Button } from '../../../components/Button'
-import { TextField } from '../../../components/FormFields'
 import { Spinner } from '../../../components/Loader'
 import { Alert } from '../../../components/Messages'
 import { errorMessage, useApi } from '../../../lib/useApi'
@@ -9,20 +8,17 @@ import { signInApi } from '../api/signInApi'
 import { PasswordFields, passwordProblem } from '../shared/PasswordFields'
 import { AccountTypeChoice } from './AccountTypeChoice'
 import { AuthShell } from './AuthShell'
-import { LecturerEmailAndNumber, type LecturerFields, LecturerWork } from './LecturerDetails'
+import { LecturerContactFields } from './LecturerContactFields'
+import { emptyLecturer, type LecturerFields } from './lecturerForm'
+import { LecturerQualificationFields } from './LecturerQualificationFields'
 import { LecturerSignUpClosed } from './LecturerSignUpClosed'
+import { LecturerTeachingFields } from './LecturerTeachingFields'
 
 /** Apply for a lecturer account. An admin checks the details before the account opens. */
 export function RegisterLecturerPage() {
   const navigate = useNavigate()
   const config = useApi(signInApi.config, [])
-  const [form, setForm] = useState<LecturerFields>({
-    fullName: '',
-    email: '',
-    lecturerNumber: '',
-    department: '',
-    qualification: '',
-  })
+  const [form, setForm] = useState<LecturerFields>(emptyLecturer)
   const [password, setPassword] = useState('')
   const [confirm, setConfirm] = useState('')
   const [error, setError] = useState<string | null>(null)
@@ -45,7 +41,11 @@ export function RegisterLecturerPage() {
     setBusy(true)
     setError(null)
     try {
-      const result = await signInApi.registerLecturer({ ...form, password })
+      const result = await signInApi.registerLecturer({
+        ...form,
+        yearsExperience: Number(form.yearsExperience),
+        password,
+      })
       navigate('/login', { state: { message: result.message } })
     } catch (err) {
       setError(errorMessage(err))
@@ -55,24 +55,17 @@ export function RegisterLecturerPage() {
 
   return (
     <AuthShell
-      title="Register as a lecturer"
-      subtitle="An administrator will review your application before you can sign in."
+      title="Apply as a lecturer"
+      subtitle="An admin checks these details. We email you the answer, and then you can sign in."
       wide
     >
       <AccountTypeChoice selected="lecturer" />
       <form className="form" onSubmit={onSubmit}>
         {error ? <Alert>{error}</Alert> : null}
-        <TextField
-          label="Full name"
-          name="fullName"
-          required
-          minLength={2}
-          maxLength={100}
-          value={form.fullName}
-          onChange={set('fullName')}
-        />
-        <LecturerEmailAndNumber form={form} change={set} />
-        <LecturerWork form={form} change={set} />
+        <LecturerContactFields form={form} change={set} />
+        <LecturerQualificationFields form={form} change={set} />
+        <LecturerTeachingFields form={form} change={set} />
+        <h2 className="form-part">4. Your password</h2>
         <PasswordFields
           password={password}
           confirm={confirm}

@@ -30,11 +30,21 @@ public static class DevSeeder
             return;
 
         var lecturerId = await lecturers.CreateLecturerAsync(
-            "Demo Lecturer", "lecturer@learnx.local", demoPassword, "LEC-0001", "Department of Science",
-            "BSc (Hons)", AccountStatus.Active, false, null
+            new NewLecturer
+            {
+                FullName = "Demo Lecturer",
+                Email = "lecturer@learnx.local",
+                Phone = "0771234567",
+                Password = demoPassword,
+                Status = AccountStatus.Active,
+                Department = "Department of Science",
+                Qualification = "BSc (Hons)",
+            }
         );
         await accounts.CreateStudentAsync(
-            new RegisterStudentRequest("Demo Student", "student@learnx.local", "LearnX Institute", demoPassword)
+            new RegisterStudentRequest(
+                "Demo Student", "student@learnx.local", "0777654321", "LearnX Institute", demoPassword
+            )
         );
         var student = await users.FindByEmailAsync("student@learnx.local");
 

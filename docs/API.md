@@ -25,8 +25,8 @@ All endpoints are under `/api`. Swagger lists them all at http://localhost:5296/
 | Method & path | Who | Body | Result |
 |---|---|---|---|
 | `GET /auth/config` | anyone | – | `{ lecturerSelfRegistration }` |
-| `POST /auth/register/student` | anyone | `fullName, email, institution?, password` | 201, returns `{ message, studentNumber }` (number is auto-generated, e.g. `001A`) |
-| `POST /auth/register/lecturer` | anyone (only if enabled) | `fullName, email, lecturerNumber, department, qualification?, password` | 201, account PENDING |
+| `POST /auth/register/student` | anyone | `fullName, email, phone, institution?, password` | 201, returns `{ message, studentNumber }` (number is auto-generated, e.g. `001A`) |
+| `POST /auth/register/lecturer` | anyone (only if enabled) | `fullName, email, phone, department, workplace?, qualificationLevel, qualification, yearsExperience, aboutTeaching, profileLink?, password` | 201, account PENDING. The lecturer ID is auto-generated, e.g. `LEC-0001` |
 | `POST /auth/login` | anyone | `email, password` | `UserDto` and the session cookie |
 | `POST /auth/logout` | signed in | – | 204; the session is revoked |
 | `GET /auth/me` | signed in | – | `UserDto { id, fullName, email, role, status, mustChangePassword }` |
@@ -39,7 +39,7 @@ All endpoints are under `/api`. Swagger lists them all at http://localhost:5296/
 | Method & path | Who | Notes |
 |---|---|---|
 | `GET /profile` | signed in | Own profile, with student or lecturer fields |
-| `PUT /profile` | signed in | `fullName`; plus `institution` (student) or `department, qualification` (lecturer) |
+| `PUT /profile` | signed in | `fullName, phone?`; plus `institution` (student) or `department, qualification` (lecturer) |
 | `GET /profile/activity?page=` | signed in | Own Account Activity, paged |
 
 ## M1: Admin (`/api/admin`, admin only)
@@ -49,7 +49,7 @@ All endpoints are under `/api`. Swagger lists them all at http://localhost:5296/
 | `GET /admin/stats` | Counts for the dashboard |
 | `GET /admin/users?search=&role=&status=&page=&pageSize=` | Search and filter users |
 | `GET /admin/users/{id}` | `{ profile, recentActivity }` |
-| `POST /admin/lecturers` | `fullName, email, lecturerNumber, department, qualification?, temporaryPassword`. Creates an ACTIVE lecturer who must change the password |
+| `POST /admin/lecturers` | `fullName, email, phone, department, qualification?, temporaryPassword`. Creates an ACTIVE lecturer who must change the password |
 | `GET /admin/lecturers/pending` | Self-registered lecturers waiting for approval |
 | `POST /admin/lecturers/{id}/approve` · `/reject` | `{ reason? }`. A reason is required to reject. The lecturer gets an email with the answer |
 | `POST /admin/admins` | Super admin only. `fullName, email, temporaryPassword`. Creates an admin who must change the password |

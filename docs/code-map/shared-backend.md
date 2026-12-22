@@ -97,6 +97,7 @@ Every file in one line. The text comes from the comment at the top of each file.
 |---|---|
 | `ApiError.cs` | Error bodies are always { "error": "message" } (plus an optional "code") so the frontend can show them. return this.Error(409, "This email is already registered."); return this.Error(409, "This topic still has materials.", ErrorCodes.InUse); |
 | `PagedResult.cs` | One page of a long list. Every list endpoint that can grow returns this shape: { "items": [...], "total": 57, "page": 1, "pageSize": 20 } |
+| `PhoneNumber.cs` | The rules for a phone number. |
 | `SecurityMiddleware.cs` | Extra safety for every request: safe headers and a check that the request came from our own website. |
 | `TextInput.cs` | Small helper for text that people type into forms. |
 | `WebJson.cs` | One shared JSON setting, so JSON saved in the database looks the same as JSON sent to the browser. |
@@ -123,6 +124,7 @@ Every file in one line. The text comes from the comment at the top of each file.
 | `FileRulesTests.cs` | Upload rules: the real first bytes of a file must match its extension (API_CONTRACT.md §1.6). |
 | `GeminiFormatTests.cs` | Checks how requests are written for Gemini and how its answers are read. The real AI is not called. |
 | `PageQueryTests.cs` | Checks how lists are cut into pages. |
+| `PhoneNumberTests.cs` | Checks which phone numbers are accepted. |
 
 ### Modules
 

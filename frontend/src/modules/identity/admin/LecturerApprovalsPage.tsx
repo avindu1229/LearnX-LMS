@@ -30,8 +30,9 @@ export function LecturerApprovalsPage() {
                     <tr>
                       <th>Name</th>
                       <th>Email</th>
-                      <th>Lecturer ID</th>
-                      <th>Department</th>
+                      <th>Phone</th>
+                      <th>Subject area</th>
+                      <th>Experience</th>
                       <th>Applied</th>
                       <th />
                     </tr>
@@ -43,8 +44,9 @@ export function LecturerApprovalsPage() {
                           <strong>{l.fullName}</strong>
                         </td>
                         <td>{l.email}</td>
-                        <td>{l.lecturerNumber}</td>
+                        <td>{l.phone ?? '—'}</td>
                         <td>{l.department}</td>
+                        <td>{l.yearsExperience == null ? '—' : `${l.yearsExperience} yrs`}</td>
                         <td className="muted">{formatDate(l.createdAt)}</td>
                         <td>
                           <Link to={`/admin/users/${l.id}`}>Review</Link>

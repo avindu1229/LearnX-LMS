@@ -1,11 +1,13 @@
 import type { AccountStatus, Role } from '../../../app/types'
 import { api, query } from '../../../lib/api'
+import type { QualificationLevel } from '../shared/qualificationLevels'
 
 /** A user with the student or lecturer details. */
 export interface Profile {
   id: number
   fullName: string
   email: string
+  phone?: string | null
   role: Role
   status: AccountStatus
   createdAt: string
@@ -15,6 +17,11 @@ export interface Profile {
   lecturerNumber?: string | null
   department?: string | null
   qualification?: string | null
+  qualificationLevel?: QualificationLevel | null
+  workplace?: string | null
+  yearsExperience?: number | null
+  aboutTeaching?: string | null
+  profileLink?: string | null
   approvalStatus?: 'PENDING' | 'APPROVED' | 'REJECTED' | null
   /** Why the admin approved or rejected this lecturer. */
   reviewReason?: string | null
@@ -65,6 +72,7 @@ export const profileApi = {
   profile: () => api.get<Profile>('/profile'),
   updateProfile: (body: {
     fullName: string
+    phone?: string
     institution?: string
     department?: string
     qualification?: string

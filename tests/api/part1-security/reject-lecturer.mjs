@@ -1,6 +1,7 @@
 import { check } from '../lib/checks.mjs'
 import { Client } from '../lib/client.mjs'
 import { admin, anon, run } from '../lib/users.mjs'
+import { lecturerDetails } from './sign-up-checks.mjs'
 
 /** The admin rejects a lecturer with a reason, and approves the same person later. */
 export async function rejectLecturer() {
@@ -10,8 +11,7 @@ export async function rejectLecturer() {
   await anon.post('/auth/register/lecturer', {
     fullName: 'Amal Fernando',
     email,
-    lecturerNumber: `R-${run}`,
-    department: 'History',
+    ...lecturerDetails,
     password,
   })
   const { id } = (await admin.get('/admin/lecturers/pending')).data.find((p) => p.email === email)

@@ -52,7 +52,7 @@ export const usersApi = {
   createLecturer: (body: {
     fullName: string
     email: string
-    lecturerNumber: string
+    phone: string
     department: string
     qualification: string
     temporaryPassword: string

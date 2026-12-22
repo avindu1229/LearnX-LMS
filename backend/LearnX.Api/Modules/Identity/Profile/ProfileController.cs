@@ -17,7 +17,7 @@ public sealed class ProfileController(UserStore userStore, IActivityLogger activ
         return profile is null ? NotFound() : Ok(profile);
     }
 
-    /// <summary>Students can change name and institution; lecturers name, department and qualification.</summary>
+    /// <summary>Saves my name, phone and the details of my role (school, or department and qualification).</summary>
     [HttpPut]
     public async Task<IActionResult> Update(UpdateProfileRequest request)
     {
@@ -33,6 +33,8 @@ public sealed class ProfileController(UserStore userStore, IActivityLogger activ
         var changed = new List<string>();
         if (before?.FullName != after?.FullName)
             changed.Add("name");
+        if (before?.Phone != after?.Phone)
+            changed.Add("phone number");
         if (before?.Institution != after?.Institution)
             changed.Add("institution");
         if (before?.Department != after?.Department)

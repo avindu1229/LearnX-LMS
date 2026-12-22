@@ -10,6 +10,8 @@ export function ProfileCard({ profile: p }: { profile: Profile }) {
       <dl className="details">
         <dt>Email</dt>
         <dd>{p.email}</dd>
+        <dt>Phone</dt>
+        <dd>{p.phone ?? '—'}</dd>
         <dt>Role</dt>
         <dd>
           <Badge value={p.role} label={p.isSuperAdmin ? 'Super admin' : undefined} />
@@ -34,18 +36,6 @@ export function ProfileCard({ profile: p }: { profile: Profile }) {
           <>
             <dt>Lecturer ID</dt>
             <dd>{p.lecturerNumber}</dd>
-          </>
-        ) : null}
-        {p.department ? (
-          <>
-            <dt>Department</dt>
-            <dd>{p.department}</dd>
-          </>
-        ) : null}
-        {p.qualification ? (
-          <>
-            <dt>Qualification</dt>
-            <dd>{p.qualification}</dd>
           </>
         ) : null}
         {p.approvalStatus ? (

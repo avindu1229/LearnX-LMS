@@ -49,22 +49,10 @@ public sealed class RegisterController(
             return NotFound();
         if (await userStore.EmailExistsAsync(request.Email))
             return this.Error(409, "This email is already registered.");
-        if (await userStore.LecturerNumberExistsAsync(request.LecturerNumber))
-            return this.Error(409, "This lecturer number is already registered.");
 
-        var id = await lecturerCreator.CreateLecturerAsync(
-            request.FullName,
-            request.Email,
-            request.Password,
-            request.LecturerNumber,
-            request.Department,
-            request.Qualification,
-            AccountStatus.Pending,
-            mustChangePassword: false,
-            approvedBy: null
-        );
+        var id = await lecturerCreator.CreateLecturerAsync(request.ToNewLecturer());
         if (id is null)
-            return this.Error(409, "This email or lecturer number is already registered.");
+            return this.Error(409, "This email is already registered.");
 
         await activity.LogAsync(id, ActivityTypes.AccountCreated, "Lecturer registered; waiting for admin approval");
         await emails.SendApplicationReceivedAsync(request.Email.Trim(), request.FullName.Trim());

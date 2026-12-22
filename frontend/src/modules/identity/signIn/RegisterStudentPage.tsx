@@ -17,6 +17,7 @@ export function RegisterStudentPage() {
   const [form, setForm] = useState<StudentFields>({
     fullName: '',
     email: '',
+    phone: '',
     institution: '',
     preferredLanguage: 'EN',
   })

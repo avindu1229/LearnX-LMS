@@ -69,7 +69,10 @@ export function SelectField({
   const fieldId = id ?? props.name
   return (
     <div className="field">
-      <label htmlFor={fieldId}>{label}</label>
+      <label htmlFor={fieldId}>
+        {label}
+        {props.required ? <span className="required"> *</span> : null}
+      </label>
       <select id={fieldId} {...props}>
         {children}
       </select>

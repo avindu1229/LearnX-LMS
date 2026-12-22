@@ -3,6 +3,7 @@ import { SelectField, TextField } from '../../../components/FormFields'
 /** What the person can change on the profile page. */
 export type ProfileFields = {
   fullName: string
+  phone: string
   institution: string
   department: string
   qualification: string
@@ -51,7 +52,7 @@ export function LecturerProfileFields({
   return (
     <>
       <TextField
-        label="Department"
+        label="Department or subject area"
         name="department"
         required
         maxLength={150}

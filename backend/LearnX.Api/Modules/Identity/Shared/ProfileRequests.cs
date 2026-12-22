@@ -7,6 +7,7 @@ namespace LearnX.Api.Modules.Identity;
 /// <summary>Only these fields can be edited by the user. Role, status and approval are not here on purpose.</summary>
 public sealed record UpdateProfileRequest(
     [Required, StringLength(100, MinimumLength = 2)] string FullName,
+    [ValidPhone] string? Phone,
     [StringLength(150)] string? Institution,
     [StringLength(150)] string? Department,
     [StringLength(200)] string? Qualification,

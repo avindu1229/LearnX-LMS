@@ -5,6 +5,7 @@ import { PageHeader } from '../../../components/PageHeader'
 import { useApi } from '../../../lib/useApi'
 import { usersApi } from '../api/usersApi'
 import { ActivityTable } from '../shared/ActivityTable'
+import { LecturerDetailsCard } from './LecturerDetailsCard'
 import { ActionsCard } from './UserActionsCard'
 import { ProfileCard } from './UserProfileCard'
 
@@ -29,6 +30,7 @@ export function UserDetailsPage() {
               <ProfileCard profile={data.profile} />
               <ActionsCard profile={data.profile} onChanged={state.reload} />
             </div>
+            {data.profile.role === 'lecturer' ? <LecturerDetailsCard profile={data.profile} /> : null}
             <Card title="Recent activity" actions={<Link to={`/admin/activity?userId=${id}`}>See all</Link>}>
               <ActivityTable items={data.recentActivity} />
             </Card>

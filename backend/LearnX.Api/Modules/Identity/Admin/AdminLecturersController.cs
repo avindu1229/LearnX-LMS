@@ -20,23 +20,24 @@ public sealed class AdminLecturersController(
     {
         if (await userStore.EmailExistsAsync(request.Email))
             return this.Error(409, "This email is already registered.");
-        if (await userStore.LecturerNumberExistsAsync(request.LecturerNumber))
-            return this.Error(409, "This lecturer number is already registered.");
 
         var adminId = User.GetUserId();
         var id = await lecturerCreator.CreateLecturerAsync(
-            request.FullName,
-            request.Email,
-            request.TemporaryPassword,
-            request.LecturerNumber,
-            request.Department,
-            request.Qualification,
-            AccountStatus.Active,
-            mustChangePassword: true,
-            approvedBy: adminId
+            new NewLecturer
+            {
+                FullName = request.FullName,
+                Email = request.Email,
+                Phone = request.Phone,
+                Password = request.TemporaryPassword,
+                Status = AccountStatus.Active,
+                MustChangePassword = true,
+                ApprovedBy = adminId,
+                Department = request.Department,
+                Qualification = request.Qualification,
+            }
         );
         if (id is null)
-            return this.Error(409, "This email or lecturer number is already registered.");
+            return this.Error(409, "This email is already registered.");
 
         await activity.LogAsync(id, ActivityTypes.AccountCreated, "Lecturer account created by admin", adminId);
         return StatusCode(201, await userStore.GetProfileAsync(id.Value));

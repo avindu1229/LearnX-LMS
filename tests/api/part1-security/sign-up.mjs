@@ -12,6 +12,7 @@ import {
   ctx,
   run,
 } from '../lib/users.mjs'
+import { lecturerDetails, signUpChecks } from './sign-up-checks.mjs'
 
 /** Students and a lecturer sign up, and the admin approves the lecturer. */
 export async function signUp() {
@@ -23,6 +24,7 @@ export async function signUp() {
   let r = await anon.post('/auth/register/student', {
     fullName: 'Kasun Perera',
     email,
+    phone: '077 123 4567',
     password: 'Student123',
     preferredLanguage: 'SI',
   })
@@ -34,6 +36,7 @@ export async function signUp() {
   await student.login(email, 'Student123')
   r = await student.get('/profile')
   check('profile shows the learning language', r.data.preferredLanguage === 'SI')
+  check('phone number is saved without spaces', r.data.phone === '0771234567')
   r = await student.put('/profile', {
     fullName: 'Kasun Perera',
     institution: 'Royal College',
@@ -50,22 +53,30 @@ export async function signUp() {
   await anon.post('/auth/register/student', {
     fullName: 'Nimali Silva',
     email: email2,
+    phone: '0712345678',
     password: 'Student123',
   })
   await student2.login(email2, 'Student123')
+  await signUpChecks()
 
   const lemail = `lec-${run}@test.local`
   r = await anon.post('/auth/register/lecturer', {
     fullName: 'Ruwan Jayasinghe',
     email: lemail,
-    lecturerNumber: `L-${run}`,
-    department: 'Maths',
+    ...lecturerDetails,
     password: 'Lecturer123',
   })
   check('lecturer applies (account pending)', r.status === 201)
   r = await lecturer2.post('/auth/login', { email: lemail, password: 'Lecturer123' })
   check('pending lecturer cannot sign in yet (403)', r.status === 403)
   const pending = (await admin.get('/admin/lecturers/pending')).data.find((p) => p.email === lemail)
+  check(
+    'admin sees the phone, the details and an automatic lecturer ID',
+    pending.phone === lecturerDetails.phone &&
+      pending.yearsExperience === 5 &&
+      pending.aboutTeaching === lecturerDetails.aboutTeaching &&
+      /^LEC-\d{4,}$/.test(pending.lecturerNumber),
+  )
   r = await admin.post(`/admin/lecturers/${pending.id}/approve`, {})
   check('admin approves the lecturer', r.status === 200)
   await lecturer2.login(lemail, 'Lecturer123')

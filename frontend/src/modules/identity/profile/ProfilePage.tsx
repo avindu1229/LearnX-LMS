@@ -34,6 +34,7 @@ function ProfileView({ profile, onSaved }: { profile: Profile; onSaved: (p: Prof
   const { refresh } = useAuth()
   const [form, setForm] = useState<ProfileFields>({
     fullName: profile.fullName,
+    phone: profile.phone ?? '',
     institution: profile.institution ?? '',
     department: profile.department ?? '',
     qualification: profile.qualification ?? '',

@@ -3,6 +3,7 @@ import { Button } from '../../../components/Button'
 import { TextField } from '../../../components/FormFields'
 import { Alert } from '../../../components/Messages'
 import type { Profile } from '../api/profileApi'
+import { PhoneField } from '../shared/PhoneField'
 import { LecturerProfileFields, type ProfileFields, StudentProfileFields } from './RoleProfileFields'
 
 /** What EditProfileForm needs. */
@@ -39,6 +40,7 @@ export function EditProfileForm({
         value={form.fullName}
         onChange={change('fullName')}
       />
+      {profile.role === 'admin' ? null : <PhoneField value={form.phone} onChange={change('phone')} />}
       {profile.role === 'student' ? <StudentProfileFields form={form} change={change} /> : null}
       {profile.role === 'lecturer' ? <LecturerProfileFields form={form} change={change} /> : null}
       <div className="form-actions">

@@ -23,6 +23,7 @@ public sealed class ProfileRow
     public int Id { get; init; }
     public string FullName { get; init; } = "";
     public string Email { get; init; } = "";
+    public string? Phone { get; init; }
     public string Role { get; init; } = "";
     public string Status { get; init; } = "";
     public DateTime CreatedAt { get; init; }
@@ -32,6 +33,11 @@ public sealed class ProfileRow
     public string? LecturerNumber { get; init; }
     public string? Department { get; init; }
     public string? Qualification { get; init; }
+    public string? QualificationLevel { get; init; }
+    public string? Workplace { get; init; }
+    public int? YearsExperience { get; init; }
+    public string? AboutTeaching { get; init; }
+    public string? ProfileLink { get; init; }
     public string? ApprovalStatus { get; init; }
     public string? ReviewReason { get; init; }
     public bool IsSuperAdmin { get; init; }

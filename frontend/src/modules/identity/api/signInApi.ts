@@ -7,6 +7,7 @@ export const signInApi = {
   registerStudent: (body: {
     fullName: string
     email: string
+    phone: string
     institution: string
     password: string
     preferredLanguage?: string
@@ -14,9 +15,14 @@ export const signInApi = {
   registerLecturer: (body: {
     fullName: string
     email: string
-    lecturerNumber: string
+    phone: string
     department: string
+    workplace: string
+    qualificationLevel: string
     qualification: string
+    yearsExperience: number
+    aboutTeaching: string
+    profileLink: string
     password: string
   }) => api.post<{ message: string }>('/auth/register/lecturer', body),
   forgotPassword: (email: string) => api.post<{ message: string }>('/auth/forgot-password', { email }),
