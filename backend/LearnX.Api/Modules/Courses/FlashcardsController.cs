@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.Text.Json.Nodes;
 using Dapper;
 using LearnX.Api.Common.Ai;
 using LearnX.Api.Common.Engagement;
@@ -122,55 +123,18 @@ public sealed class FlashcardsController(
         var (ok, error) = await CanCreateAsync(input.CourseId, input.TopicId, me);
         if (!ok)
             return error!;
-        if (input.MaterialId is int mid)
-        {
-            await using var c = await db.OpenConnectionAsync();
-            if (
-                !await c.ExecuteScalarAsync<bool>(
-                    "SELECT EXISTS (SELECT 1 FROM course_materials WHERE id = @mid AND topic_id = @TopicId AND status = 'PUBLISHED')",
-                    new { mid, input.TopicId }
-                )
-            )
-                return this.Error(400, "Choose a published material of this topic.");
-        }
-        var (text, _) = await search.TextForAsync(
-            input.MaterialId,
-            input.MaterialId is null ? input.TopicId : null,
-            8000
-        );
+        if (input.MaterialId is int materialId && !await IsPublishedMaterialAsync(materialId, input.TopicId))
+            return this.Error(400, "Choose a published material of this topic.");
+
         await using var conn = await db.OpenConnectionAsync();
         var topicName = await conn.ExecuteScalarAsync<string>(
             "SELECT name FROM course_topics WHERE id = @TopicId",
             new { input.TopicId }
         );
-        var result = await ai.RunAsync(
-            me,
-            User.GetRole(),
-            new AiRequest(
-                AiFeature.Flashcards,
-                AiPrompts.Flashcards(input.Language),
-                $"Make {input.Count} flashcards about \"{topicName}\".",
-                text.Length > 0 ? text : null,
-                JsonOutput: true,
-                MaxOutputTokens: 2000
-            )
-        );
-        var cards = (AiJson.Parse(result.Text)?["cards"] as System.Text.Json.Nodes.JsonArray ?? [])
-            .Select(c => (Front: AiJson.Str(c, "front", 300), Back: AiJson.Str(c, "back", 1000)))
-            .Where(c => c.Front is not null && c.Back is not null)
-            .Take(input.Count)
-            .Select(c => new CardInput(null, c.Front!, c.Back!))
-            .ToArray();
-        if (cards.Length == 0)
-            throw new AiUnavailableException("The AI did not return usable flashcards. Please try again.");
+        var cards = await AskAiForCardsAsync(input, topicName, me, User.GetRole());
+        var title = input.Title ?? $"{topicName}: AI flashcards";
         var id = await SaveNewAsync(
-            input.CourseId,
-            input.TopicId,
-            me,
-            input.Title ?? $"{topicName}: AI flashcards",
-            input.Language,
-            "AI",
-            cards
+            input.CourseId, input.TopicId, me, User.IsInRole(Roles.Student), title, input.Language, "AI", cards
         );
         return StatusCode(201, await LoadDetailAsync(id, me));
     }
@@ -183,7 +147,8 @@ public sealed class FlashcardsController(
         if (!ok)
             return error!;
         var id = await SaveNewAsync(
-            input.CourseId, input.TopicId, me, input.Title.Trim(), input.Language, "MANUAL", input.Cards
+            input.CourseId, input.TopicId, me, User.IsInRole(Roles.Student), input.Title.Trim(),
+            input.Language, "MANUAL", input.Cards
         );
         return StatusCode(201, await LoadDetailAsync(id, me));
     }
@@ -212,29 +177,7 @@ public sealed class FlashcardsController(
             new { id, Title = input.Title.Trim(), input.Language },
             tx
         );
-        var keep = input.Cards.Where(c => c.Id is not null).Select(c => c.Id!.Value).ToArray();
-        await conn.ExecuteAsync(
-            "DELETE FROM flashcards WHERE set_id = @id AND NOT (id = ANY(@keep))",
-            new { id, keep },
-            tx
-        );
-        var n = 0;
-        foreach (var c in input.Cards)
-        {
-            n++;
-            if (c.Id is int cardId)
-                await conn.ExecuteAsync(
-                    "UPDATE flashcards SET front = @Front, back = @Back, order_no = @n WHERE id = @cardId AND set_id = @id",
-                    new { c.Front, c.Back, n, cardId, id },
-                    tx
-                );
-            else
-                await conn.ExecuteAsync(
-                    "INSERT INTO flashcards (set_id, front, back, order_no) VALUES (@id, @Front, @Back, @n)",
-                    new { id, c.Front, c.Back, n },
-                    tx
-                );
-        }
+        await ReplaceCardsAsync(conn, tx, id, input.Cards);
         await tx.CommitAsync();
         return Ok(await LoadDetailAsync(id, me));
     }
@@ -318,31 +261,8 @@ public sealed class FlashcardsController(
             new { me, input.CardId }
         ) ?? 0;
         var (newBox, due) = Leitner.Next(box, input.Rating, DateTime.UtcNow);
-        await conn.ExecuteAsync(
-            """
-            INSERT INTO flashcard_reviews (student_id, flashcard_id, box, next_due_at, last_rating, review_count, last_reviewed_at)
-            VALUES (@me, @CardId, @newBox, @due, @Rating, 1, now())
-            ON CONFLICT (student_id, flashcard_id) DO UPDATE
-               SET box = @newBox, next_due_at = @due, last_rating = @Rating, review_count = flashcard_reviews.review_count + 1, last_reviewed_at = now()
-            """,
-            new { me, input.CardId, newBox, due, input.Rating }
-        );
-        var today = await conn.ExecuteScalarAsync<int>(
-            """
-            SELECT count(*)::int FROM flashcard_reviews WHERE student_id = @me
-              AND last_reviewed_at >= date_trunc('day', now() AT TIME ZONE 'Asia/Colombo') AT TIME ZONE 'Asia/Colombo'
-            """,
-            new { me }
-        );
-        if (today >= 10)
-        {
-            var day = int.Parse(
-                TimeZoneInfo.ConvertTimeBySystemTimeZoneId(DateTime.UtcNow, "Asia/Colombo").ToString("yyyyMMdd")
-            );
-            await engagement.RecordActivityAsync(
-                me, LearningActivity.FlashcardsReviewed, "FLASHCARD_DAY", day, set.CourseId
-            );
-        }
+        await SaveReviewAsync(conn, me, input, newBox, due);
+        await GiveDailyXpAsync(conn, me, set.CourseId);
         return Ok(new { nextDueAt = due });
     }
 
@@ -398,13 +318,13 @@ public sealed class FlashcardsController(
         int courseId,
         int topicId,
         int me,
+        bool student,
         string title,
         string language,
         string source,
         CardInput[] cards
     )
     {
-        var student = User.IsInRole(Roles.Student);
         await using var conn = await db.OpenConnectionAsync();
         await using var tx = await conn.BeginTransactionAsync();
         var id = await conn.ExecuteScalarAsync<int>(
@@ -496,6 +416,96 @@ public sealed class FlashcardsController(
             r.DueCount,
             r.CreatedAt
         );
+
+    /// <summary>True when the material belongs to this topic and students can already see it.</summary>
+    private async Task<bool> IsPublishedMaterialAsync(int materialId, int topicId)
+    {
+        await using var conn = await db.OpenConnectionAsync();
+        return await conn.ExecuteScalarAsync<bool>(
+            """
+            SELECT EXISTS (SELECT 1 FROM course_materials
+                           WHERE id = @materialId AND topic_id = @topicId AND status = 'PUBLISHED')
+            """,
+            new { materialId, topicId }
+        );
+    }
+
+    /// <summary>The AI writes the cards from the material or topic text. Cards with an empty side are dropped.</summary>
+    private async Task<CardInput[]> AskAiForCardsAsync(
+        GenerateFlashcardsInput input, string? topicName, int me, string role
+    )
+    {
+        var topicId = input.MaterialId is null ? input.TopicId : (int?)null;
+        var (text, _) = await search.TextForAsync(input.MaterialId, topicId, 8000);
+        var request = new AiRequest(
+            AiFeature.Flashcards,
+            AiPrompts.Flashcards(input.Language),
+            $"Make {input.Count} flashcards about \"{topicName}\".",
+            text.Length > 0 ? text : null,
+            JsonOutput: true,
+            MaxOutputTokens: 2000
+        );
+        var result = await ai.RunAsync(me, role, request);
+        var cards = (AiJson.Parse(result.Text)?["cards"] as JsonArray ?? [])
+            .Select(c => (Front: AiJson.Str(c, "front", 300), Back: AiJson.Str(c, "back", 1000)))
+            .Where(c => c.Front is not null && c.Back is not null)
+            .Take(input.Count)
+            .Select(c => new CardInput(null, c.Front!, c.Back!))
+            .ToArray();
+        if (cards.Length == 0)
+            throw new AiUnavailableException("The AI did not return usable flashcards. Please try again.");
+        return cards;
+    }
+
+    /// <summary>Remembers the new box and the next review date for this student and card.</summary>
+    private static Task SaveReviewAsync(NpgsqlConnection conn, int me, ReviewInput input, int newBox, DateTime due) =>
+        conn.ExecuteAsync(
+            """
+            INSERT INTO flashcard_reviews (student_id, flashcard_id, box, next_due_at, last_rating, review_count, last_reviewed_at)
+            VALUES (@me, @CardId, @newBox, @due, @Rating, 1, now())
+            ON CONFLICT (student_id, flashcard_id) DO UPDATE
+               SET box = @newBox, next_due_at = @due, last_rating = @Rating,
+                   review_count = flashcard_reviews.review_count + 1, last_reviewed_at = now()
+            """,
+            new { me, input.CardId, newBox, due, input.Rating }
+        );
+
+    /// <summary>10 reviewed cards in one day (Sri Lanka time) earn XP. The day number makes sure it counts once.</summary>
+    private async Task GiveDailyXpAsync(NpgsqlConnection conn, int me, int courseId)
+    {
+        var today = await conn.ExecuteScalarAsync<int>(
+            """
+            SELECT count(*)::int FROM flashcard_reviews WHERE student_id = @me
+              AND last_reviewed_at >= date_trunc('day', now() AT TIME ZONE 'Asia/Colombo') AT TIME ZONE 'Asia/Colombo'
+            """,
+            new { me }
+        );
+        if (today < 10)
+            return;
+        var now = TimeZoneInfo.ConvertTimeBySystemTimeZoneId(DateTime.UtcNow, "Asia/Colombo");
+        var day = int.Parse(now.ToString("yyyyMMdd"));
+        await engagement.RecordActivityAsync(me, LearningActivity.FlashcardsReviewed, "FLASHCARD_DAY", day, courseId);
+    }
+
+    /// <summary>Updates the cards that still exist, adds the new ones and deletes the ones that were removed.</summary>
+    private static async Task ReplaceCardsAsync(NpgsqlConnection conn, NpgsqlTransaction tx, int setId, CardInput[] cards)
+    {
+        var keep = cards.Where(c => c.Id is not null).Select(c => c.Id!.Value).ToArray();
+        await conn.ExecuteAsync(
+            "DELETE FROM flashcards WHERE set_id = @setId AND NOT (id = ANY(@keep))",
+            new { setId, keep },
+            tx
+        );
+        var orderNo = 0;
+        foreach (var c in cards)
+        {
+            orderNo++;
+            var sql = c.Id is null
+                ? "INSERT INTO flashcards (set_id, front, back, order_no) VALUES (@setId, @Front, @Back, @orderNo)"
+                : "UPDATE flashcards SET front = @Front, back = @Back, order_no = @orderNo WHERE id = @Id AND set_id = @setId";
+            await conn.ExecuteAsync(sql, new { setId, c.Id, c.Front, c.Back, orderNo }, tx);
+        }
+    }
 }
 
 public sealed record FlashcardSetDto(

@@ -141,25 +141,7 @@ public sealed class MaterialIndexer(NpgsqlDataSource db, IFileStorage files, ILo
         if (m == default)
             return;
 
-        IReadOnlyList<TextSection> sections = [];
-        var status = "NO_TEXT";
-        try
-        {
-            if (m.Kind == "NOTE" && m.NoteText is not null)
-                sections = TextExtractor.FromNote(m.NoteText);
-            else if (m.Kind == "FILE" && m.FileId is int fileId && await files.OpenAsync(fileId) is { } opened)
-            {
-                await using var stream = opened.Content;
-                sections = TextExtractor.FromFile(stream, opened.Info.OriginalName);
-            }
-            if (sections.Count > 0)
-                status = "INDEXED";
-        }
-        catch (Exception e)
-        {
-            logger.LogWarning(e, "Text extraction failed for material {MaterialId}", materialId); // never logs file content
-            status = "FAILED";
-        }
+        var (status, sections) = await ReadTextAsync(materialId, m.Kind, m.FileId, m.NoteText);
 
         await using var tx = await conn.BeginTransactionAsync();
         await conn.ExecuteAsync(
@@ -191,5 +173,30 @@ public sealed class MaterialIndexer(NpgsqlDataSource db, IFileStorage files, ILo
             tx
         );
         await tx.CommitAsync();
+    }
+
+    /// <summary>Reads the text of a note or a file. Status: INDEXED (has text), NO_TEXT, or FAILED (file could not be read).</summary>
+    private async Task<(string Status, IReadOnlyList<TextSection> Sections)> ReadTextAsync(
+        int materialId, string kind, int? file, string? note
+    )
+    {
+        IReadOnlyList<TextSection> sections = [];
+        try
+        {
+            if (kind == "NOTE" && note is not null)
+                sections = TextExtractor.FromNote(note);
+            else if (kind == "FILE" && file is int fileId && await files.OpenAsync(fileId) is { } opened)
+            {
+                await using var stream = opened.Content;
+                sections = TextExtractor.FromFile(stream, opened.Info.OriginalName);
+            }
+            return (sections.Count > 0 ? "INDEXED" : "NO_TEXT", sections);
+        }
+        catch (Exception e)
+        {
+            // Only the id is logged, never the content of the file.
+            logger.LogWarning(e, "Text extraction failed for material {MaterialId}", materialId);
+            return ("FAILED", sections);
+        }
     }
 }

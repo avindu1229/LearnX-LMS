@@ -175,116 +175,11 @@ public sealed class AiController(
             return this.Error(400, "Choose a topic of this course.");
 
         var lang = input.Language ?? conv.Language;
-        await using var conn = await db.OpenConnectionAsync();
-        var history = (
-            await conn.QueryAsync<MessageRow>(
-                "SELECT role, content FROM ai_messages WHERE conversation_id = @id ORDER BY id DESC LIMIT 6",
-                new { id }
-            )
-        )
-            .Reverse()
-            .ToList();
-        var historyText =
-            history.Count == 0
-                ? ""
-                : "Earlier in this chat:\n"
-                    + string.Join(
-                        "\n",
-                        history.Select(h => $"{(h.Role == "USER" ? "Student" : "Tutor")}: {Trim(h.Content, 600)}")
-                    )
-                    + "\n\n";
-
-        string answer;
-        var sources = new List<SourceDto>();
-        if (conv.Mode == "COURSE")
-        {
-            var hits = await search.SearchAsync(conv.CourseId!.Value, input.Content, input.TopicId);
-            if (hits.Count == 0)
-            {
-                var hint = await ai.RunAsync(
-                    me,
-                    role,
-                    new AiRequest(
-                        AiFeature.AskCourse,
-                        AiPrompts.Tutor(lang),
-                        $"{historyText}The student's question could not be found in the course materials. Say that briefly, then give one short general hint.\nQuestion: {input.Content}",
-                        MaxOutputTokens: 400
-                    )
-                );
-                answer = "I couldn't find this in the course materials.\n\n" + hint.Text;
-            }
-            else
-            {
-                var result = await ai.RunAsync(
-                    me,
-                    role,
-                    new AiRequest(
-                        AiFeature.AskCourse,
-                        AiPrompts.AskCourse(lang),
-                        $"{historyText}Question: {input.Content}",
-                        CourseSearch.Numbered(hits),
-                        MaxOutputTokens: 800
-                    )
-                );
-                answer = result.Text;
-                sources = hits.Select(CourseSearch.ToSource).ToList();
-            }
-        }
-        else
-        {
-            var context = "";
-            if (conv.CourseId is int cid)
-            {
-                // Tutor mode only gets the course title and topic names, never other people's data.
-                var info = await conn.QuerySingleAsync<(string Title, string? Topics)>(
-                    """
-                    SELECT c.title, string_agg(t.name, ', ' ORDER BY t.order_no) FROM courses c LEFT JOIN course_topics t ON t.course_id = c.id
-                    WHERE c.id = @cid GROUP BY c.title
-                    """,
-                    new { cid }
-                );
-                context = $"The student is studying the course \"{info.Title}\" (topics: {info.Topics}).\n";
-            }
-            var result = await ai.RunAsync(
-                me,
-                role,
-                new AiRequest(
-                    AiFeature.Tutor,
-                    AiPrompts.Tutor(lang),
-                    $"{context}{historyText}Question: {input.Content}",
-                    MaxOutputTokens: 800
-                )
-            );
-            answer = result.Text;
-        }
-
-        await using var tx = await conn.BeginTransactionAsync();
-        var userMsg = await conn.QuerySingleAsync<MessageRow>(
-            "INSERT INTO ai_messages (conversation_id, role, content) VALUES (@id, 'USER', @c) RETURNING id, role, content, sources::text AS sources, created_at",
-            new { id, c = input.Content.Trim() },
-            tx
-        );
-        var aiMsg = await conn.QuerySingleAsync<MessageRow>(
-            """
-            INSERT INTO ai_messages (conversation_id, role, content, sources) VALUES (@id, 'ASSISTANT', @c, @s::jsonb)
-            RETURNING id, role, content, sources::text AS sources, created_at
-            """,
-            new
-            {
-                id,
-                c = answer,
-                s = JsonSerializer.Serialize(sources, Json),
-            },
-            tx
-        );
-        await conn.ExecuteAsync(
-            """
-            UPDATE ai_conversations SET updated_at = now(), title = CASE WHEN title = 'New chat' THEN left(@t, 100) ELSE title END WHERE id = @id
-            """,
-            new { id, t = input.Content.Trim() },
-            tx
-        );
-        await tx.CommitAsync();
+        var history = await HistoryTextAsync(id);
+        var (answer, sources) = conv.Mode == "COURSE"
+            ? await AnswerFromCourseAsync(me, role, conv.CourseId!.Value, lang, history, input)
+            : await AnswerAsTutorAsync(me, role, conv.CourseId, lang, history, input.Content);
+        var (userMsg, aiMsg) = await SaveMessagesAsync(id, input.Content.Trim(), answer, sources);
 
         if (role == Roles.Student)
             await engagement.RecordActivityAsync(
@@ -331,35 +226,14 @@ public sealed class AiController(
             return this.Error(400, "Choose a material or a topic.");
         if (!await access.CanViewCourseAsync(input.CourseId, me, User.GetRole()))
             return NotFound();
-        await using var conn = await db.OpenConnectionAsync();
-        var belongs = input.MaterialId is int mid
-            ? await conn.ExecuteScalarAsync<bool>(
-                "SELECT EXISTS (SELECT 1 FROM course_materials WHERE id = @mid AND course_id = @CourseId AND status = 'PUBLISHED')",
-                new { mid, input.CourseId }
-            )
-            : await conn.ExecuteScalarAsync<bool>(
-                "SELECT EXISTS (SELECT 1 FROM course_topics WHERE id = @TopicId AND course_id = @CourseId)",
-                new { input.TopicId, input.CourseId }
-            );
-        if (!belongs)
+        if (!await BelongsToCourseAsync(input))
             return NotFound();
 
-        var cached = await conn.QuerySingleOrDefaultAsync<(string Summary, string Sources)?>(
-            """
-            SELECT summary, sources::text FROM ai_summaries
-            WHERE (material_id = @MaterialId OR topic_id = @TopicId) AND length = @Length AND language = @Language
-            """,
-            new { input.MaterialId, input.TopicId, input.Length, input.Language }
-        );
-        if (cached is { } c)
-            return Ok(
-                new
-                {
-                    summary = c.Summary,
-                    sources = JsonSerializer.Deserialize<List<SourceDto>>(c.Sources, Json),
-                    cached = true,
-                }
-            );
+        if (await FindSavedAsync(input) is { } saved)
+        {
+            var savedSources = JsonSerializer.Deserialize<List<SourceDto>>(saved.Sources, Json);
+            return Ok(new { summary = saved.Summary, sources = savedSources, cached = true });
+        }
 
         var (text, sections) = await search.TextForAsync(input.MaterialId, input.TopicId);
         if (text.Length == 0)
@@ -376,21 +250,7 @@ public sealed class AiController(
             )
         );
         var sources = sections.Take(5).Select(CourseSearch.ToSource).ToList();
-        await conn.ExecuteAsync(
-            """
-            INSERT INTO ai_summaries (material_id, topic_id, length, language, summary, sources) VALUES (@MaterialId, @TopicId, @Length, @Language, @s, @src::jsonb)
-            ON CONFLICT DO NOTHING
-            """,
-            new
-            {
-                input.MaterialId,
-                input.TopicId,
-                input.Length,
-                input.Language,
-                s = result.Text,
-                src = JsonSerializer.Serialize(sources, Json),
-            }
-        );
+        await SaveSummaryAsync(input, result.Text, sources);
         return Ok(new { summary = result.Text, sources, cached = false });
     }
 
@@ -410,4 +270,163 @@ public sealed class AiController(
         new(m.Id, m.Role, m.Content, JsonSerializer.Deserialize<List<SourceDto>>(m.Sources, Json) ?? [], m.CreatedAt);
 
     private static string Trim(string s, int max) => s.Length > max ? s[..max] + "…" : s;
+
+    /// <summary>The last 6 messages as plain text, so the AI remembers what was said before.</summary>
+    private async Task<string> HistoryTextAsync(int conversationId)
+    {
+        await using var conn = await db.OpenConnectionAsync();
+        var newestFirst = await conn.QueryAsync<MessageRow>(
+            "SELECT role, content FROM ai_messages WHERE conversation_id = @conversationId ORDER BY id DESC LIMIT 6",
+            new { conversationId }
+        );
+        var lines = newestFirst
+            .Reverse()
+            .Select(m => $"{(m.Role == "USER" ? "Student" : "Tutor")}: {Trim(m.Content, 600)}")
+            .ToList();
+        return lines.Count == 0 ? "" : "Earlier in this chat:\n" + string.Join("\n", lines) + "\n\n";
+    }
+
+    /// <summary>
+    /// Ask My Course: search the materials first, then let the AI answer only from what was found.
+    /// When nothing is found we say so honestly and give a short general hint.
+    /// </summary>
+    private async Task<(string Answer, List<SourceDto> Sources)> AnswerFromCourseAsync(
+        int me, string role, int courseId, string lang, string history, NewMessageInput input
+    )
+    {
+        var hits = await search.SearchAsync(courseId, input.Content, input.TopicId);
+        if (hits.Count == 0)
+        {
+            var hintPrompt =
+                $"{history}The student's question could not be found in the course materials. "
+                + $"Say that briefly, then give one short general hint.\nQuestion: {input.Content}";
+            var hint = await ai.RunAsync(
+                me,
+                role,
+                new AiRequest(AiFeature.AskCourse, AiPrompts.Tutor(lang), hintPrompt, MaxOutputTokens: 400)
+            );
+            return ("I couldn't find this in the course materials.\n\n" + hint.Text, []);
+        }
+
+        var request = new AiRequest(
+            AiFeature.AskCourse,
+            AiPrompts.AskCourse(lang),
+            $"{history}Question: {input.Content}",
+            CourseSearch.Numbered(hits),
+            MaxOutputTokens: 800
+        );
+        var result = await ai.RunAsync(me, role, request);
+        return (result.Text, hits.Select(CourseSearch.ToSource).ToList());
+    }
+
+    /// <summary>AI tutor: a general teacher. It has no sources because it does not read the materials.</summary>
+    private async Task<(string Answer, List<SourceDto> Sources)> AnswerAsTutorAsync(
+        int me, string role, int? courseId, string lang, string history, string question
+    )
+    {
+        var context = courseId is int id ? await CourseContextAsync(id) : "";
+        var request = new AiRequest(
+            AiFeature.Tutor,
+            AiPrompts.Tutor(lang),
+            $"{context}{history}Question: {question}",
+            MaxOutputTokens: 800
+        );
+        var result = await ai.RunAsync(me, role, request);
+        return (result.Text, []);
+    }
+
+    /// <summary>Tutor mode only gets the course title and topic names, never other people's data.</summary>
+    private async Task<string> CourseContextAsync(int courseId)
+    {
+        await using var conn = await db.OpenConnectionAsync();
+        var info = await conn.QuerySingleAsync<(string Title, string? Topics)>(
+            """
+            SELECT c.title, string_agg(t.name, ', ' ORDER BY t.order_no)
+            FROM courses c LEFT JOIN course_topics t ON t.course_id = c.id
+            WHERE c.id = @courseId GROUP BY c.title
+            """,
+            new { courseId }
+        );
+        return $"The student is studying the course \"{info.Title}\" (topics: {info.Topics}).\n";
+    }
+
+    /// <summary>Saves the question and the answer together. The first question becomes the chat title.</summary>
+    private async Task<(MessageRow Question, MessageRow Answer)> SaveMessagesAsync(
+        int id, string question, string answer, List<SourceDto> sources
+    )
+    {
+        await using var conn = await db.OpenConnectionAsync();
+        await using var tx = await conn.BeginTransactionAsync();
+        var questionRow = await conn.QuerySingleAsync<MessageRow>(
+            """
+            INSERT INTO ai_messages (conversation_id, role, content) VALUES (@id, 'USER', @question)
+            RETURNING id, role, content, sources::text AS sources, created_at
+            """,
+            new { id, question },
+            tx
+        );
+        var answerRow = await conn.QuerySingleAsync<MessageRow>(
+            """
+            INSERT INTO ai_messages (conversation_id, role, content, sources) VALUES (@id, 'ASSISTANT', @answer, @json::jsonb)
+            RETURNING id, role, content, sources::text AS sources, created_at
+            """,
+            new { id, answer, json = JsonSerializer.Serialize(sources, Json) },
+            tx
+        );
+        await conn.ExecuteAsync(
+            """
+            UPDATE ai_conversations SET updated_at = now(),
+                   title = CASE WHEN title = 'New chat' THEN left(@question, 100) ELSE title END
+            WHERE id = @id
+            """,
+            new { id, question },
+            tx
+        );
+        await tx.CommitAsync();
+        return (questionRow, answerRow);
+    }
+
+    /// <summary>True when the material (published) or the topic is really part of this course.</summary>
+    private async Task<bool> BelongsToCourseAsync(SummaryInput input)
+    {
+        await using var conn = await db.OpenConnectionAsync();
+        var sql = input.MaterialId is not null
+            ? """
+              SELECT EXISTS (SELECT 1 FROM course_materials
+                             WHERE id = @MaterialId AND course_id = @CourseId AND status = 'PUBLISHED')
+              """
+            : "SELECT EXISTS (SELECT 1 FROM course_topics WHERE id = @TopicId AND course_id = @CourseId)";
+        return await conn.ExecuteScalarAsync<bool>(sql, new { input.MaterialId, input.TopicId, input.CourseId });
+    }
+
+    /// <summary>A summary we already made for the same text, length and language; null if there is none.</summary>
+    private async Task<(string Summary, string Sources)?> FindSavedAsync(SummaryInput input)
+    {
+        await using var conn = await db.OpenConnectionAsync();
+        return await conn.QuerySingleOrDefaultAsync<(string Summary, string Sources)?>(
+            """
+            SELECT summary, sources::text FROM ai_summaries
+            WHERE (material_id = @MaterialId OR topic_id = @TopicId) AND length = @Length AND language = @Language
+            """,
+            new { input.MaterialId, input.TopicId, input.Length, input.Language }
+        );
+    }
+
+    /// <summary>Keeps the summary, so the next student gets it without using the AI again.</summary>
+    private async Task SaveSummaryAsync(SummaryInput input, string summary, List<SourceDto> sources)
+    {
+        await using var conn = await db.OpenConnectionAsync();
+        await conn.ExecuteAsync(
+            """
+            INSERT INTO ai_summaries (material_id, topic_id, length, language, summary, sources)
+            VALUES (@MaterialId, @TopicId, @Length, @Language, @summary, @json::jsonb)
+            ON CONFLICT DO NOTHING
+            """,
+            new
+            {
+                input.MaterialId, input.TopicId, input.Length, input.Language, summary,
+                json = JsonSerializer.Serialize(sources, Json),
+            }
+        );
+    }
 }
