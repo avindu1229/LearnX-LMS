@@ -8,6 +8,8 @@ export const roles = [
     label: 'Students',
     short: 'Learn, practise and grow',
     title: 'Everything you need to study well',
+    link: '/register',
+    button: 'Create a student account',
     items: [
       'Your courses, lessons and materials',
       'AI tutor in English and Sinhala',
@@ -23,6 +25,8 @@ export const roles = [
     label: 'Lecturers',
     short: 'Teach and track your class',
     title: 'Teach more, mark less',
+    link: '/register/lecturer',
+    button: 'Apply as a lecturer',
     items: [
       'Upload lessons and materials',
       'Question bank with AI drafts',
@@ -38,6 +42,8 @@ export const roles = [
     label: 'Administrators',
     short: 'Run the whole platform',
     title: 'Full control, at a glance',
+    link: '/login',
+    button: 'Sign in',
     items: [
       'Users and lecturer approvals',
       'Courses and subjects',

@@ -1,6 +1,6 @@
 namespace LearnX.Api.Modules.Identity;
 
-/// <summary>Creates student and admin accounts.</summary>
+/// <summary>Creates student accounts.</summary>
 public sealed class AccountCreator(NpgsqlDataSource db)
 {
     /// <summary>
@@ -43,25 +43,5 @@ public sealed class AccountCreator(NpgsqlDataSource db)
         {
             return null;
         }
-    }
-
-    /// <summary>Creates the first admin. Does nothing if the email already exists.</summary>
-    public async Task<int?> CreateAdminIfMissingAsync(string fullName, string email, string password)
-    {
-        await using var conn = await db.OpenConnectionAsync();
-        return await conn.ExecuteScalarAsync<int?>(
-            """
-            INSERT INTO users (full_name, email, password_hash, role, status)
-            VALUES (@fullName, @email, @hash, 'admin', 'ACTIVE')
-            ON CONFLICT ((lower(email))) DO NOTHING
-            RETURNING id
-            """,
-            new
-            {
-                fullName,
-                email,
-                hash = PasswordHasher.Hash(password),
-            }
-        );
     }
 }

@@ -5,9 +5,9 @@ public sealed class UserStore(NpgsqlDataSource db)
 {
     /// <summary>The first part of every profile query.</summary>
     public const string ProfileSelect = """
-        SELECT u.id, u.full_name, u.email, u.role, u.status, u.created_at,
+        SELECT u.id, u.full_name, u.email, u.role, u.status, u.created_at, u.is_super_admin,
                sp.student_number, sp.institution, sp.preferred_language,
-               lp.lecturer_number, lp.department, lp.qualification, lp.approval_status
+               lp.lecturer_number, lp.department, lp.qualification, lp.approval_status, lp.review_reason
         FROM users u
         LEFT JOIN student_profiles sp ON sp.user_id = u.id
         LEFT JOIN lecturer_profiles lp ON lp.user_id = u.id

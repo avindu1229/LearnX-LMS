@@ -16,6 +16,9 @@ export interface Profile {
   department?: string | null
   qualification?: string | null
   approvalStatus?: 'PENDING' | 'APPROVED' | 'REJECTED' | null
+  /** Why the admin approved or rejected this lecturer. */
+  reviewReason?: string | null
+  isSuperAdmin: boolean
 }
 
 /** One line of the activity log. */

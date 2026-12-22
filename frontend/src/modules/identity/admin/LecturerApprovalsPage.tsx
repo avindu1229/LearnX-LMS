@@ -7,7 +7,7 @@ import { formatDate } from '../../../lib/format'
 import { useApi } from '../../../lib/useApi'
 import { usersApi } from '../api/usersApi'
 
-/** Lecturers who registered themselves (only when self-registration is turned on). */
+/** Lecturers who applied for an account and wait for an answer. */
 export function LecturerApprovalsPage() {
   const state = useApi(usersApi.pendingLecturers, [])
   return (

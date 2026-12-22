@@ -54,9 +54,9 @@ export function RoleTabs() {
             <Link
               className="btn btn-primary"
               style={{ marginTop: '1.25rem' }}
-              to={role.key === 'student' ? '/register' : '/login'}
+              to={role.link}
             >
-              {role.key === 'student' ? 'Create a student account' : 'Sign in'} <ArrowRight size={16} />
+              {role.button} <ArrowRight size={16} />
             </Link>
           </motion.div>
         </AnimatePresence>

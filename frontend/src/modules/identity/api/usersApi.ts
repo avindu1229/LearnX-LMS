@@ -57,6 +57,8 @@ export const usersApi = {
     qualification: string
     temporaryPassword: string
   }) => api.post<Profile>('/admin/lecturers', body),
+  createAdmin: (body: { fullName: string; email: string; temporaryPassword: string }) =>
+    api.post<Profile>('/admin/admins', body),
   pendingLecturers: () => api.get<Profile[]>('/admin/lecturers/pending'),
   reviewLecturer: (id: number, approve: boolean, reason?: string) =>
     api.post<Profile>(`/admin/lecturers/${id}/${approve ? 'approve' : 'reject'}`, { reason }),

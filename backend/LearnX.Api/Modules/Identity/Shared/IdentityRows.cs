@@ -11,6 +11,7 @@ public sealed class UserRow
     public string Role { get; init; } = "";
     public string Status { get; init; } = "";
     public bool MustChangePassword { get; init; }
+    public bool IsSuperAdmin { get; init; }
     public int FailedLoginCount { get; init; }
     public DateTime? LockedUntil { get; init; }
     public DateTime CreatedAt { get; init; }
@@ -32,6 +33,8 @@ public sealed class ProfileRow
     public string? Department { get; init; }
     public string? Qualification { get; init; }
     public string? ApprovalStatus { get; init; }
+    public string? ReviewReason { get; init; }
+    public bool IsSuperAdmin { get; init; }
 }
 
 /// <summary>One line of the activity log.</summary>

@@ -3,7 +3,7 @@ import { Button } from '../../../components/Button'
 import { TextField } from '../../../components/FormFields'
 import { PASSWORD_RULE } from '../shared/PasswordFields'
 
-/** A strong random password the admin can hand to the lecturer. */
+/** A strong random password the admin can hand to the new user. */
 export function generatePassword(): string {
   const letters = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ'
   const digits = '23456789'
@@ -15,7 +15,7 @@ export function generatePassword(): string {
   return chars.join('')
 }
 
-/** The first password. The lecturer must change it. */
+/** The first password. The new user must change it. */
 export function TemporaryPassword({
   temporaryPassword,
   setTemporaryPassword,

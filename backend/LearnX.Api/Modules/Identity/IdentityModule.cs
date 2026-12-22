@@ -10,6 +10,8 @@ public static class IdentityModule
         services.AddScoped<UserStore>();
         services.AddScoped<AccountCreator>();
         services.AddScoped<LecturerCreator>();
+        services.AddScoped<AdminCreator>();
+        services.AddScoped<IdentityEmails>();
 
         // SignIn
         services.AddScoped<SessionStore>();

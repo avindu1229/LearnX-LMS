@@ -85,7 +85,7 @@ export function LoginPage() {
         </Button>
         <div className="or">New here?</div>
         <Link className="btn btn-secondary btn-block" to="/register">
-          Create a free student account
+          Create a free account
         </Link>
       </form>
     </AuthShell>

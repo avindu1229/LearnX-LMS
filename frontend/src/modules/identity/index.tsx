@@ -1,5 +1,6 @@
-import { Clock, ShieldCheck, UserCheck, UserPlus, UserRound, Users } from 'lucide-react'
+import { Clock, ShieldCheck, ShieldPlus, UserCheck, UserPlus, UserRound, Users } from 'lucide-react'
 import type { AppModule } from '../../app/types'
+import { CreateAdminPage } from './admin/CreateAdminPage'
 import { CreateLecturerPage } from './admin/CreateLecturerPage'
 import { LecturerApprovalsPage } from './admin/LecturerApprovalsPage'
 import { SecurityActivityPage } from './admin/SecurityActivityPage'
@@ -32,12 +33,14 @@ export const identityModule: AppModule = {
     { path: '/admin/users/:id', element: <UserDetailsPage />, roles: ['admin'] },
     { path: '/admin/lecturers/new', element: <CreateLecturerPage />, roles: ['admin'] },
     { path: '/admin/lecturers/pending', element: <LecturerApprovalsPage />, roles: ['admin'] },
+    { path: '/admin/admins/new', element: <CreateAdminPage />, roles: ['admin'], superAdminOnly: true },
     { path: '/admin/activity', element: <SecurityActivityPage />, roles: ['admin'] },
   ],
   nav: [
     { label: 'Users', to: '/admin/users', roles: ['admin'], icon: Users },
     { label: 'Create lecturer', to: '/admin/lecturers/new', roles: ['admin'], icon: UserPlus },
     { label: 'Lecturer approvals', to: '/admin/lecturers/pending', roles: ['admin'], icon: UserCheck },
+    { label: 'Add admin', to: '/admin/admins/new', roles: ['admin'], icon: ShieldPlus, superAdminOnly: true },
     { label: 'Security activity', to: '/admin/activity', roles: ['admin'], icon: ShieldCheck },
     { label: 'My profile', to: '/profile', roles: ['student', 'lecturer', 'admin'], icon: UserRound },
     { label: 'Account activity', to: '/activity', roles: ['lecturer'], icon: Clock },

@@ -40,7 +40,7 @@ function UserRow({ user }: { user: Profile }) {
       <td>{user.email}</td>
       <td className="muted">{user.studentNumber ?? user.lecturerNumber ?? '—'}</td>
       <td>
-        <Badge value={user.role} />
+        <Badge value={user.role} label={user.isSuperAdmin ? 'Super admin' : undefined} />
       </td>
       <td>
         <Badge value={user.status} />

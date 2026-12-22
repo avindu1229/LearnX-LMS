@@ -50,7 +50,8 @@ public sealed class LoginController(UserStore userStore, IActivityLogger activit
         if (user.Status != AccountStatus.Active)
         {
             await activity.LogAsync(user.Id, ActivityTypes.LoginBlocked, $"Account is {user.Status}");
-            return this.Error(403, ClosedAccountMessage(user.Status));
+            var account = await userStore.GetProfileAsync(user.Id);
+            return this.Error(403, ClosedAccountText.For(account!));
         }
 
         await sessionStore.ClearFailedLoginsAsync(user.Id);
@@ -60,15 +61,6 @@ public sealed class LoginController(UserStore userStore, IActivityLogger activit
 
         return Ok(UserMapper.ToDto(user));
     }
-
-    /// <summary>Tells the user why the account cannot be used.</summary>
-    private static string ClosedAccountMessage(string status) =>
-        status switch
-        {
-            AccountStatus.Pending => "Your account is waiting for admin approval.",
-            AccountStatus.Suspended => "Your account is suspended. Please contact the administrator.",
-            _ => "Your account is deactivated. Please contact the administrator.",
-        };
 
     /// <summary>Ends the session and removes the cookie.</summary>
     [HttpPost("logout")]

@@ -4,5 +4,6 @@ namespace LearnX.Api.Modules.Identity;
 public static class UserMapper
 {
     /// <summary>Leaves out private fields such as the password hash.</summary>
-    public static UserDto ToDto(UserRow u) => new(u.Id, u.FullName, u.Email, u.Role, u.Status, u.MustChangePassword);
+    public static UserDto ToDto(UserRow u) =>
+        new(u.Id, u.FullName, u.Email, u.Role, u.Status, u.MustChangePassword, u.IsSuperAdmin);
 }

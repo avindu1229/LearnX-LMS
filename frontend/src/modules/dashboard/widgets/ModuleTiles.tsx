@@ -13,7 +13,7 @@ const tone: Record<number, string> = { 1: '#64748b', 2: '#2f54eb', 3: '#0891b2',
  */
 export function ModuleTilesWidget() {
   const user = useCurrentUser()
-  const sections = sectionsFor(user.role).filter((s) => s.number)
+  const sections = sectionsFor(user).filter((s) => s.number)
 
   return (
     <section className="card">

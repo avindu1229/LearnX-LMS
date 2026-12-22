@@ -11,15 +11,6 @@ public sealed class AccountStatusController(
     IActivityLogger activity
 ) : ControllerBase
 {
-    // Allowed account-status changes. Anything else is rejected (spec edge case: invalid transition).
-    private static readonly Dictionary<string, string[]> Transitions = new()
-    {
-        [AccountStatus.Active] = [AccountStatus.Suspended, AccountStatus.Deactivated],
-        [AccountStatus.Suspended] = [AccountStatus.Active, AccountStatus.Deactivated],
-        [AccountStatus.Deactivated] = [AccountStatus.Active],
-        [AccountStatus.Pending] = [], // use approve / reject instead
-    };
-
     /// <summary>Changes the status, if this step is allowed.</summary>
     [HttpPost("users/{id:int}/status")]
     public async Task<IActionResult> ChangeStatus(int id, ChangeStatusRequest request)
@@ -28,11 +19,15 @@ public sealed class AccountStatusController(
         if (id == adminId)
             return this.Error(400, "You cannot change the status of your own account.");
 
-        var user = await userStore.FindByIdAsync(id);
+        var user = await userStore.GetProfileAsync(id);
         if (user is null)
             return NotFound();
-        if (!Transitions[user.Status].Contains(request.Status))
-            return this.Error(409, $"An account that is {user.Status} cannot be changed to {request.Status}.");
+        var me = await userStore.FindByIdAsync(adminId);
+        if (!AccountStatusRules.MayChange(user.Role, me is { IsSuperAdmin: true }))
+            return this.Error(403, "Only a super admin can change an admin account.");
+        var problem = AccountStatusRules.FindProblem(user.Status, request.Status, user.ApprovalStatus);
+        if (problem is not null)
+            return this.Error(409, problem);
 
         await accountReviewStore.SetStatusAsync(id, request.Status);
         if (request.Status != AccountStatus.Active)

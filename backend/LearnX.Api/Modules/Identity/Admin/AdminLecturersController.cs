@@ -8,7 +8,7 @@ namespace LearnX.Api.Modules.Identity;
 [Authorize(Roles = Roles.Admin)]
 public sealed class AdminLecturersController(
     UserStore userStore, LecturerCreator lecturerCreator, IActivityLogger activity,
-    AccountReviewStore accountReviewStore
+    AccountReviewStore accountReviewStore, IdentityEmails emails
 ) : ControllerBase
 {
     /// <summary>
@@ -46,13 +46,16 @@ public sealed class AdminLecturersController(
     [HttpGet("lecturers/pending")]
     public async Task<IActionResult> PendingLecturers() => Ok(await accountReviewStore.GetPendingLecturersAsync());
 
-    /// <summary>Approves a lecturer, so they can sign in.</summary>
+    /// <summary>Approves a lecturer, so they can sign in. A rejected lecturer can still be approved later.</summary>
     [HttpPost("lecturers/{id:int}/approve")]
     public Task<IActionResult> Approve(int id, ReviewLecturerRequest request) => Review(id, true, request.Reason);
 
-    /// <summary>Rejects a lecturer.</summary>
+    /// <summary>Rejects a lecturer. The reason is needed, because the lecturer gets it by email.</summary>
     [HttpPost("lecturers/{id:int}/reject")]
-    public Task<IActionResult> Reject(int id, ReviewLecturerRequest request) => Review(id, false, request.Reason);
+    public async Task<IActionResult> Reject(int id, ReviewLecturerRequest request) =>
+        string.IsNullOrWhiteSpace(request.Reason)
+            ? this.Error(400, "Write a reason. The lecturer will get it by email.")
+            : await Review(id, false, request.Reason);
 
     /// <summary>The shared steps of approve and reject.</summary>
     private async Task<IActionResult> Review(int id, bool approve, string? reason)
@@ -60,17 +63,25 @@ public sealed class AdminLecturersController(
         var profile = await userStore.GetProfileAsync(id);
         if (profile is null || profile.Role != Roles.Lecturer)
             return NotFound();
-        if (profile.ApprovalStatus != "PENDING")
+        var canReview =
+            profile.ApprovalStatus == ApprovalStatus.Pending
+            || (approve && profile.ApprovalStatus == ApprovalStatus.Rejected);
+        if (!canReview)
             return this.Error(409, "This application was already reviewed.");
 
+        reason = TextInput.Clean(reason);
         var adminId = User.GetUserId();
-        await accountReviewStore.ReviewLecturerAsync(id, approve, adminId);
+        await accountReviewStore.ReviewLecturerAsync(id, approve, reason, adminId);
         await activity.LogAsync(
             id,
             approve ? ActivityTypes.LecturerApproved : ActivityTypes.LecturerRejected,
             reason,
             adminId
         );
+        if (approve)
+            await emails.SendApprovedAsync(profile.Email, profile.FullName);
+        else
+            await emails.SendRejectedAsync(profile.Email, profile.FullName, reason!);
         return Ok(await userStore.GetProfileAsync(id));
     }
 }

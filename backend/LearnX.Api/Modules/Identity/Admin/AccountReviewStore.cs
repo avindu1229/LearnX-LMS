@@ -26,21 +26,22 @@ public sealed class AccountReviewStore(NpgsqlDataSource db)
     }
 
     /// <summary>Saves the admin's decision about a lecturer.</summary>
-    public async Task ReviewLecturerAsync(int userId, bool approve, int adminId)
+    public async Task ReviewLecturerAsync(int userId, bool approve, string? reason, int adminId)
     {
         await using var conn = await db.OpenConnectionAsync();
         await using var tx = await conn.BeginTransactionAsync();
         await conn.ExecuteAsync(
             """
             UPDATE lecturer_profiles SET approval_status = @approval, reviewed_by = @adminId,
-                reviewed_at = now()
+                reviewed_at = now(), review_reason = @reason
             WHERE user_id = @userId
             """,
             new
             {
                 userId,
                 adminId,
-                approval = approve ? "APPROVED" : "REJECTED",
+                reason,
+                approval = approve ? ApprovalStatus.Approved : ApprovalStatus.Rejected,
             },
             tx
         );

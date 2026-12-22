@@ -42,7 +42,7 @@ services:
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
       SEED_DEMO_DATA: ${SEED_DEMO_DATA:-false}
       DEMO_PASSWORD: ${DEMO_PASSWORD:-}
-      Features__LecturerSelfRegistration: ${LECTURER_SELF_REGISTRATION:-false}
+      Features__LecturerSelfRegistration: ${LECTURER_SELF_REGISTRATION:-true}
       SMTP_HOST: mailpit
       SMTP_PORT: "1025"
       APP_BASE_URL: http://localhost:3000

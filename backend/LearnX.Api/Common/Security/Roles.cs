@@ -19,3 +19,11 @@ public static class AccountStatus
     public const string Suspended = "SUSPENDED";
     public const string Deactivated = "DEACTIVATED";
 }
+
+/// <summary>The admin's answer to a lecturer application.</summary>
+public static class ApprovalStatus
+{
+    public const string Pending = "PENDING";
+    public const string Approved = "APPROVED";
+    public const string Rejected = "REJECTED";
+}

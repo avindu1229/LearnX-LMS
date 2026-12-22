@@ -81,7 +81,11 @@ export const router = createBrowserRouter([
         .flatMap((m) => m.routes)
         .map((r) => ({
           path: r.path,
-          element: <RequireAuth roles={r.roles}>{r.element}</RequireAuth>,
+          element: (
+            <RequireAuth roles={r.roles} superAdminOnly={r.superAdminOnly}>
+              {r.element}
+            </RequireAuth>
+          ),
         })),
     ],
   },

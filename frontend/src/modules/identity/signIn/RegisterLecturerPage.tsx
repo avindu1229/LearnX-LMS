@@ -7,10 +7,12 @@ import { Alert } from '../../../components/Messages'
 import { errorMessage, useApi } from '../../../lib/useApi'
 import { signInApi } from '../api/signInApi'
 import { PasswordFields, passwordProblem } from '../shared/PasswordFields'
+import { AccountTypeChoice } from './AccountTypeChoice'
 import { AuthShell } from './AuthShell'
 import { LecturerEmailAndNumber, type LecturerFields, LecturerWork } from './LecturerDetails'
+import { LecturerSignUpClosed } from './LecturerSignUpClosed'
 
-/** Only reachable when the backend has Features:LecturerSelfRegistration = true. */
+/** Apply for a lecturer account. An admin checks the details before the account opens. */
 export function RegisterLecturerPage() {
   const navigate = useNavigate()
   const config = useApi(signInApi.config, [])
@@ -34,18 +36,7 @@ export function RegisterLecturerPage() {
         <Spinner />
       </AuthShell>
     )
-  if (!config.data?.lecturerSelfRegistration)
-    return (
-      <AuthShell title="Lecturer accounts">
-        <Alert kind="info">
-          Lecturer accounts are created by the administrator. Please contact the admin to get your sign-in
-          details.
-        </Alert>
-        <p style={{ marginTop: '1rem' }}>
-          <Link to="/login">Back to sign in</Link>
-        </p>
-      </AuthShell>
-    )
+  if (!config.data?.lecturerSelfRegistration) return <LecturerSignUpClosed />
 
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault()
@@ -68,6 +59,7 @@ export function RegisterLecturerPage() {
       subtitle="An administrator will review your application before you can sign in."
       wide
     >
+      <AccountTypeChoice selected="lecturer" />
       <form className="form" onSubmit={onSubmit}>
         {error ? <Alert>{error}</Alert> : null}
         <TextField

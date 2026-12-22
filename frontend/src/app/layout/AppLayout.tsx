@@ -14,7 +14,7 @@ import { TopBar } from './TopBar'
 export function AppLayout() {
   const user = useCurrentUser()
   const { pathname } = useLocation()
-  const sections = sectionsFor(user.role)
+  const sections = sectionsFor(user)
   const links = sections.flatMap((g) => g.items)
   const current = links.find((l) => l.to === pathname)
 

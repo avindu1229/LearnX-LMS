@@ -8,7 +8,7 @@ namespace LearnX.Api.Modules.Identity;
 [Route("api/auth")]
 public sealed class RegisterController(
     IConfiguration config, UserStore userStore, AccountCreator accountCreator, IActivityLogger activity,
-    LecturerCreator lecturerCreator
+    LecturerCreator lecturerCreator, IdentityEmails emails
 ) : ControllerBase
 {
     /// <summary>True when lecturers may sign up on their own (set in .env).</summary>
@@ -37,9 +37,8 @@ public sealed class RegisterController(
     }
 
     /// <summary>
-    /// Lecturer self-registration (account starts PENDING until an admin approves it).
-    /// Turned off by default: the team decided admins create lecturer accounts.
-    /// Set Features__LecturerSelfRegistration=true to turn it on.
+    /// A lecturer applies for an account. It stays PENDING until an admin approves it.
+    /// Set LECTURER_SELF_REGISTRATION=false in .env to turn this off.
     /// </summary>
     [HttpPost("register/lecturer")]
     [AllowAnonymous]
@@ -68,6 +67,7 @@ public sealed class RegisterController(
             return this.Error(409, "This email or lecturer number is already registered.");
 
         await activity.LogAsync(id, ActivityTypes.AccountCreated, "Lecturer registered; waiting for admin approval");
+        await emails.SendApplicationReceivedAsync(request.Email.Trim(), request.FullName.Trim());
         return StatusCode(201, new { message = "Application sent. You can sign in after an admin approves it." });
     }
 }

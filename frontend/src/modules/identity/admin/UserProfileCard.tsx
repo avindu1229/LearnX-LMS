@@ -12,7 +12,7 @@ export function ProfileCard({ profile: p }: { profile: Profile }) {
         <dd>{p.email}</dd>
         <dt>Role</dt>
         <dd>
-          <Badge value={p.role} />
+          <Badge value={p.role} label={p.isSuperAdmin ? 'Super admin' : undefined} />
         </dd>
         <dt>Status</dt>
         <dd>
@@ -54,6 +54,12 @@ export function ProfileCard({ profile: p }: { profile: Profile }) {
             <dd>
               <Badge value={p.approvalStatus} />
             </dd>
+          </>
+        ) : null}
+        {p.reviewReason ? (
+          <>
+            <dt>Reason</dt>
+            <dd>{p.reviewReason}</dd>
           </>
         ) : null}
         <dt>Joined</dt>

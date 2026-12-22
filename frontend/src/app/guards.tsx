@@ -8,7 +8,15 @@ import type { Role } from './types'
  * Hides a page from people who are signed out or have the wrong role.
  * This is for user experience only: the BACKEND must still check every request.
  */
-export function RequireAuth({ roles, children }: { roles?: Role[]; children: ReactNode }) {
+export function RequireAuth({
+  roles,
+  superAdminOnly,
+  children,
+}: {
+  roles?: Role[]
+  superAdminOnly?: boolean
+  children: ReactNode
+}) {
   const { user } = useAuth()
   const location = useLocation()
 
@@ -22,6 +30,7 @@ export function RequireAuth({ roles, children }: { roles?: Role[]; children: Rea
   if (user.mustChangePassword && location.pathname !== '/change-password')
     return <Navigate to="/change-password" replace />
   if (roles && !roles.includes(user.role)) return <Navigate to={homePath(user.role)} replace />
+  if (superAdminOnly && !user.isSuperAdmin) return <Navigate to={homePath(user.role)} replace />
   return <>{children}</>
 }
 

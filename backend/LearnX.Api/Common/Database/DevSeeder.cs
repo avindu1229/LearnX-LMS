@@ -17,7 +17,7 @@ public static class DevSeeder
         var lecturers = scope.ServiceProvider.GetRequiredService<LecturerCreator>();
         var db = scope.ServiceProvider.GetRequiredService<NpgsqlDataSource>();
 
-        await CreateAdminAsync(accounts, config, logger);
+        await FirstAdmin.CreateAsync(scope.ServiceProvider.GetRequiredService<AdminCreator>(), config, logger);
         if (!config.GetValue<bool>("SEED_DEMO_DATA"))
             return;
         var demoPassword = config["DEMO_PASSWORD"];
@@ -58,25 +58,5 @@ public static class DevSeeder
         logger.LogInformation(
             "Demo data created: student@learnx.local and lecturer@learnx.local (password = DEMO_PASSWORD)."
         );
-    }
-
-    /// <summary>Creates the first admin from the .env file. Does nothing if the admin already exists.</summary>
-    private static async Task CreateAdminAsync(AccountCreator accounts, IConfiguration config, ILogger logger)
-    {
-        var adminEmail = config["ADMIN_EMAIL"];
-        var adminPassword = config["ADMIN_PASSWORD"];
-        if (string.IsNullOrWhiteSpace(adminEmail) || string.IsNullOrEmpty(adminPassword))
-            logger.LogWarning("ADMIN_EMAIL / ADMIN_PASSWORD are not set, so no admin account was created.");
-        else if (!PasswordPolicy.IsValid(adminPassword))
-            logger.LogWarning("ADMIN_PASSWORD is too weak. {Rule}", PasswordPolicy.Message);
-        else if (
-            await accounts.CreateAdminIfMissingAsync(
-                config["ADMIN_NAME"] ?? "System Administrator",
-                adminEmail,
-                adminPassword
-            )
-            is not null
-        )
-            logger.LogInformation("Created the admin account from ADMIN_EMAIL.");
     }
 }

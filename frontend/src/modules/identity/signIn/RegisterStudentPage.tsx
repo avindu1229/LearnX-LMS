@@ -6,6 +6,7 @@ import { Alert } from '../../../components/Messages'
 import { errorMessage, useApi } from '../../../lib/useApi'
 import { signInApi } from '../api/signInApi'
 import { PasswordFields, passwordProblem } from '../shared/PasswordFields'
+import { AccountTypeChoice } from './AccountTypeChoice'
 import { AuthShell } from './AuthShell'
 import { StudentDetails, type StudentFields, StudentIdNote } from './StudentDetails'
 
@@ -58,6 +59,7 @@ export function RegisterStudentPage() {
         </>
       }
     >
+      {config.data?.lecturerSelfRegistration ? <AccountTypeChoice selected="student" /> : null}
       <form className="form" onSubmit={onSubmit}>
         {error ? <Alert>{error}</Alert> : null}
         <TextField
@@ -85,9 +87,6 @@ export function RegisterStudentPage() {
           <span>
             Already registered? <Link to="/login">Sign in</Link>
           </span>
-          {config.data?.lecturerSelfRegistration ? (
-            <Link to="/register/lecturer">Register as a lecturer</Link>
-          ) : null}
         </div>
       </form>
     </AuthShell>
