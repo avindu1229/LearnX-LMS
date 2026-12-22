@@ -1,6 +1,3 @@
-using Dapper;
-using Npgsql;
-
 namespace LearnX.Api.Common.Ai;
 
 public sealed class AiService(IAiProvider provider, AiOptions options, NpgsqlDataSource db, ILogger<AiService> logger)

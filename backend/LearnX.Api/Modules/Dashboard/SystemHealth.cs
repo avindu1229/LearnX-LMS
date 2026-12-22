@@ -1,6 +1,3 @@
-using Dapper;
-using Npgsql;
-
 namespace LearnX.Api.Modules.Dashboard;
 
 /// <summary>The "System health" card: database, sessions, AI and email. It never shows a password or key.</summary>

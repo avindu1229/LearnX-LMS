@@ -1,7 +1,3 @@
-using Dapper;
-using LearnX.Api.Common.Security;
-using Npgsql;
-
 namespace LearnX.Api.Modules.Courses;
 
 /// <summary>

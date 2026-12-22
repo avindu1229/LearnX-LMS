@@ -21,7 +21,13 @@ public static class LearningCalendar
             .Select(i =>
             {
                 var date = weekStart.AddDays(i);
-                return new { day = "MTWTFSS"[i].ToString(), date, done = days.ContainsKey(date), today = date == today };
+                return new
+                {
+                    day = "MTWTFSS"[i].ToString(),
+                    date,
+                    done = days.ContainsKey(date),
+                    today = date == today,
+                };
             })
             .ToArray();
 

@@ -1,6 +1,3 @@
-using Dapper;
-using Npgsql;
-
 namespace LearnX.Api.Common.Database;
 
 /// <summary>Demo subjects, courses and topics, so a new database is not empty (development only).</summary>

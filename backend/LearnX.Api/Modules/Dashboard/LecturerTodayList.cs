@@ -1,6 +1,3 @@
-using Dapper;
-using Npgsql;
-
 namespace LearnX.Api.Modules.Dashboard;
 
 /// <summary>The "Today" list of a lecturer: coming exams, and exams with answers to mark.</summary>
@@ -31,8 +28,12 @@ public sealed class LecturerTodayList(NpgsqlDataSource db)
         );
         var now = DateTime.UtcNow;
         return exams.Select(e => new TodayItem(
-            e.Starts, e.Title, $"{e.Course} · {e.Submitted} submitted", "exam",
-            e.Starts <= now && e.Ends > now ? "now" : "later", $"/lecturer/exams/{e.Id}"
+            e.Starts,
+            e.Title,
+            $"{e.Course} · {e.Submitted} submitted",
+            "exam",
+            e.Starts <= now && e.Ends > now ? "now" : "later",
+            $"/lecturer/exams/{e.Id}"
         ));
     }
 
@@ -51,7 +52,8 @@ public sealed class LecturerTodayList(NpgsqlDataSource db)
             new { me }
         );
         return marking.Select(m => new TodayItem(
-            null, $"Mark {m.Title}", $"{m.Course} · {m.ToMark} student(s) waiting", "task", "later", "/lecturer/marking"
+            null, $"Mark {m.Title}", $"{m.Course} · {m.ToMark} student(s) waiting", "task", "later",
+            "/lecturer/marking"
         ));
     }
 }

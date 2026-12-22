@@ -1,5 +1,3 @@
-using LearnX.Api.Common.Security;
-
 namespace LearnX.Api.Common.Web;
 
 public static class SecurityMiddleware

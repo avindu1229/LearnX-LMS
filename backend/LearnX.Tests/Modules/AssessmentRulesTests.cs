@@ -8,24 +8,24 @@ public class AssessmentRulesTests
     [Fact]
     public void Mcq_needs_exactly_one_correct_option()
     {
-        Assert.Null(AssessmentRules.ValidateQuestion("MCQ", [("A", true), ("B", false)], null, null));
-        Assert.NotNull(AssessmentRules.ValidateQuestion("MCQ", [("A", true), ("B", true)], null, null));
-        Assert.NotNull(AssessmentRules.ValidateQuestion("MCQ", [("A", true)], null, null));
-        Assert.NotNull(AssessmentRules.ValidateQuestion("TRUE_FALSE", null, "YES", null));
-        Assert.NotNull(AssessmentRules.ValidateQuestion("FILL_BLANK", null, null, ["", " "]));
-        Assert.Null(AssessmentRules.ValidateQuestion("ESSAY", null, null, null));
+        Assert.Null(QuestionRules.ValidateQuestion("MCQ", [("A", true), ("B", false)], null, null));
+        Assert.NotNull(QuestionRules.ValidateQuestion("MCQ", [("A", true), ("B", true)], null, null));
+        Assert.NotNull(QuestionRules.ValidateQuestion("MCQ", [("A", true)], null, null));
+        Assert.NotNull(QuestionRules.ValidateQuestion("TRUE_FALSE", null, "YES", null));
+        Assert.NotNull(QuestionRules.ValidateQuestion("FILL_BLANK", null, null, ["", " "]));
+        Assert.Null(QuestionRules.ValidateQuestion("ESSAY", null, null, null));
     }
 
     [Fact]
     public void Objective_answers_get_full_marks_or_zero()
     {
-        Assert.Equal(2m, AssessmentRules.AutoMark("MCQ", 2, 7, 7, null, null, null));
-        Assert.Equal(0m, AssessmentRules.AutoMark("MCQ", 2, 8, 7, null, null, null));
-        Assert.Equal(0m, AssessmentRules.AutoMark("MCQ", 2, null, 7, null, null, null));
-        Assert.Equal(1m, AssessmentRules.AutoMark("TRUE_FALSE", 1, null, null, "true", "TRUE", null));
-        Assert.Equal(1m, AssessmentRules.AutoMark("FILL_BLANK", 1, null, null, "  Newton. ", null, ["newton", "N"]));
-        Assert.Equal(0m, AssessmentRules.AutoMark("FILL_BLANK", 1, null, null, "joule", null, ["newton"]));
-        Assert.Null(AssessmentRules.AutoMark("ESSAY", 10, null, null, "text", null, null));
+        Assert.Equal(2m, AutoMarking.AutoMark("MCQ", 2, 7, 7, null, null, null));
+        Assert.Equal(0m, AutoMarking.AutoMark("MCQ", 2, 8, 7, null, null, null));
+        Assert.Equal(0m, AutoMarking.AutoMark("MCQ", 2, null, 7, null, null, null));
+        Assert.Equal(1m, AutoMarking.AutoMark("TRUE_FALSE", 1, null, null, "true", "TRUE", null));
+        Assert.Equal(1m, AutoMarking.AutoMark("FILL_BLANK", 1, null, null, "  Newton. ", null, ["newton", "N"]));
+        Assert.Equal(0m, AutoMarking.AutoMark("FILL_BLANK", 1, null, null, "joule", null, ["newton"]));
+        Assert.Null(AutoMarking.AutoMark("ESSAY", 10, null, null, "text", null, null));
     }
 
     [Fact]
@@ -42,12 +42,12 @@ public class AssessmentRulesTests
     [Fact]
     public void Integrity_says_review_recommended_never_cheated()
     {
-        Assert.Equal("NORMAL", AssessmentRules.Integrity(1, 2, 0, 10, 10).Level);
-        var (level, reasons) = AssessmentRules.Integrity(5, 0, 0, 10, 10);
+        Assert.Equal("NORMAL", IntegrityRules.Integrity(1, 2, 0, 10, 10).Level);
+        var (level, reasons) = IntegrityRules.Integrity(5, 0, 0, 10, 10);
         Assert.Equal("REVIEW_RECOMMENDED", level);
         Assert.Single(reasons);
-        Assert.Equal("REVIEW_RECOMMENDED", AssessmentRules.Integrity(0, 30, 0, 10, 10).Level);
-        Assert.Equal("REVIEW_RECOMMENDED", AssessmentRules.Integrity(0, 0, 3, 10, 10).Level);
+        Assert.Equal("REVIEW_RECOMMENDED", IntegrityRules.Integrity(0, 30, 0, 10, 10).Level);
+        Assert.Equal("REVIEW_RECOMMENDED", IntegrityRules.Integrity(0, 0, 3, 10, 10).Level);
         Assert.DoesNotContain(reasons, r => r.Contains("cheat", StringComparison.OrdinalIgnoreCase));
     }
 
@@ -55,7 +55,7 @@ public class AssessmentRulesTests
     public void Event_counting_finds_fast_answers_and_long_pauses()
     {
         var t = new DateTime(2026, 12, 20, 9, 0, 0, DateTimeKind.Utc);
-        var c = AssessmentRules.CountEvents([
+        var c = IntegrityRules.CountEvents([
             ("START", null, t),
             ("VIEW", 1, t.AddSeconds(1)),
             ("SAVE", 1, t.AddSeconds(3)),

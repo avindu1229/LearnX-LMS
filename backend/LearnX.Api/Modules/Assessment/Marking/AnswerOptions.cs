@@ -1,6 +1,3 @@
-using Dapper;
-using Npgsql;
-
 namespace LearnX.Api.Modules.Assessment;
 
 /// <summary>Reads the options of MCQ questions (used on the marking and result pages).</summary>

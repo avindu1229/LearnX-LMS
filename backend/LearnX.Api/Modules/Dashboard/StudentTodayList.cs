@@ -1,6 +1,3 @@
-using Dapper;
-using Npgsql;
-
 namespace LearnX.Api.Modules.Dashboard;
 
 /// <summary>The "Today" list of a student: exams of the next 7 days and today's study plan tasks.</summary>
@@ -30,7 +27,12 @@ public sealed class StudentTodayList(NpgsqlDataSource db)
             new { me }
         );
         return exams.Select(e => new TodayItem(
-            e.Starts, e.Title, $"{e.Course} · exam", "exam", ExamState(e.Starts, e.Ends, e.Done), "/student/exams"
+            e.Starts,
+            e.Title,
+            $"{e.Course} · exam",
+            "exam",
+            ExamState(e.Starts, e.Ends, e.Done),
+            "/student/exams"
         ));
     }
 
@@ -58,8 +60,12 @@ public sealed class StudentTodayList(NpgsqlDataSource db)
             new { me }
         );
         return tasks.Select(t => new TodayItem(
-            null, t.Activity, $"Study plan · {t.Minutes} min", t.Type == "PRACTICE" ? "ai" : "task",
-            t.Status == "DONE" ? "done" : "later", t.Link ?? "/student/study-plan"
+            null,
+            t.Activity,
+            $"Study plan · {t.Minutes} min",
+            t.Type == "PRACTICE" ? "ai" : "task",
+            t.Status == "DONE" ? "done" : "later",
+            t.Link ?? "/student/study-plan"
         ));
     }
 }

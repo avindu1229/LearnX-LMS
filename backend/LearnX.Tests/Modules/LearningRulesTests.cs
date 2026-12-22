@@ -58,9 +58,9 @@ public class LearningRulesTests
     public void Long_text_is_split_into_sections_without_losing_words()
     {
         var text = string.Join(". ", Enumerable.Range(1, 400).Select(i => $"Sentence number {i}"));
-        var parts = TextExtractor.Split(3, text);
+        var parts = TextSplitter.Split(3, text);
         Assert.True(parts.Count > 1);
-        Assert.All(parts, p => Assert.True(p.Text.Length <= TextExtractor.SectionChars));
+        Assert.All(parts, p => Assert.True(p.Text.Length <= TextSplitter.SectionChars));
         Assert.All(parts, p => Assert.Equal(3, p.PageNumber));
         Assert.Contains("Sentence number 400", parts[^1].Text);
     }

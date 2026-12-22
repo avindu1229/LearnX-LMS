@@ -1,7 +1,3 @@
-using LearnX.Api.Common.Security;
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Mvc;
-
 namespace LearnX.Api.Modules.Dashboard;
 
 /// <summary>
@@ -11,9 +7,8 @@ namespace LearnX.Api.Modules.Dashboard;
 [ApiController]
 [Route("api/dashboard")]
 [Authorize]
-public sealed class DashboardController(
-    StudentDashboard student, LecturerDashboard lecturer, AdminDashboard admin
-) : ControllerBase
+public sealed class DashboardController(StudentDashboard student, LecturerDashboard lecturer, AdminDashboard admin)
+    : ControllerBase
 {
     /// <summary>Student home: level, streak, weekly goal, today's list and heatmap.</summary>
     [HttpGet("student")]

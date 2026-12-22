@@ -1,6 +1,4 @@
-using Dapper;
 using LearnX.Api.Modules.Engagement;
-using Npgsql;
 
 namespace LearnX.Api.Modules.Dashboard;
 
@@ -26,7 +24,9 @@ public sealed class StudentDashboard(NpgsqlDataSource db, StudentWeek week, Stud
             today = await todayList.LoadAsync(me),
             heatmap = new
             {
-                weeks = LearningCalendar.Heatmap(days, weekStart), total = days.Values.Sum(), longestStreak = longest,
+                weeks = LearningCalendar.Heatmap(days, weekStart),
+                total = days.Values.Sum(),
+                longestStreak = longest,
             },
         };
     }

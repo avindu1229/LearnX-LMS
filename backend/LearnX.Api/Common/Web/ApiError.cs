@@ -1,5 +1,3 @@
-using Microsoft.AspNetCore.Mvc;
-
 namespace LearnX.Api.Common.Web;
 
 /// <summary>

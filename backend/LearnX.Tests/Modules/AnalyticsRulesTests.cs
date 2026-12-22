@@ -49,20 +49,20 @@ public class AnalyticsRulesTests
     [Fact]
     public void Readiness_formula_and_levels()
     {
-        Assert.Equal((76m, "READY"), AnalyticsRules.Readiness(80, 70, 75, 0, S)); // 40 + 21 + 15
-        Assert.Equal((66m, "ALMOST_READY"), AnalyticsRules.Readiness(80, 70, 75, 2, S));
-        Assert.Equal((0m, "NOT_READY"), AnalyticsRules.Readiness(5, null, null, 3, S)); // clamped at 0
-        Assert.Equal(80m, AnalyticsRules.Readiness(80, null, null, 0, S).Readiness); // missing parts are re-weighted
+        Assert.Equal((76m, "READY"), ReadinessRules.Readiness(80, 70, 75, 0, S)); // 40 + 21 + 15
+        Assert.Equal((66m, "ALMOST_READY"), ReadinessRules.Readiness(80, 70, 75, 2, S));
+        Assert.Equal((0m, "NOT_READY"), ReadinessRules.Readiness(5, null, null, 3, S)); // clamped at 0
+        Assert.Equal(80m, ReadinessRules.Readiness(80, null, null, 0, S).Readiness); // missing parts are re-weighted
     }
 
     [Fact]
     public void Priority_rule()
     {
-        Assert.Equal("HIGH", AnalyticsRules.Priority("WEAK", true, false));
-        Assert.Equal("HIGH", AnalyticsRules.Priority("WEAK", false, true));
-        Assert.Equal("MEDIUM", AnalyticsRules.Priority("WEAK", false, false));
-        Assert.Equal("MEDIUM", AnalyticsRules.Priority("NEEDS_IMPROVEMENT", true, true));
-        Assert.Equal("LOW", AnalyticsRules.Priority("GOOD", true, true));
+        Assert.Equal("HIGH", RecommendationRules.Priority("WEAK", true, false));
+        Assert.Equal("HIGH", RecommendationRules.Priority("WEAK", false, true));
+        Assert.Equal("MEDIUM", RecommendationRules.Priority("WEAK", false, false));
+        Assert.Equal("MEDIUM", RecommendationRules.Priority("NEEDS_IMPROVEMENT", true, true));
+        Assert.Equal("LOW", RecommendationRules.Priority("GOOD", true, true));
     }
 
     [Fact]

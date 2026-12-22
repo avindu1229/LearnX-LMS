@@ -1,5 +1,3 @@
-using LearnX.Api.Common.Web;
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 
 namespace LearnX.Api.Common.Ai;

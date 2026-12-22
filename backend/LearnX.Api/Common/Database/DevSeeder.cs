@@ -1,7 +1,4 @@
-using Dapper;
-using LearnX.Api.Common.Security;
 using LearnX.Api.Modules.Identity;
-using Npgsql;
 
 namespace LearnX.Api.Common.Database;
 
@@ -14,10 +11,11 @@ public static class DevSeeder
     public static async Task SeedAsync(IServiceProvider services, IConfiguration config, ILogger logger)
     {
         using var scope = services.CreateScope();
-        var store = scope.ServiceProvider.GetRequiredService<IdentityStore>();
+        var users = scope.ServiceProvider.GetRequiredService<UserStore>();
+        var accounts = scope.ServiceProvider.GetRequiredService<AccountCreator>();
         var db = scope.ServiceProvider.GetRequiredService<NpgsqlDataSource>();
 
-        await CreateAdminAsync(store, config, logger);
+        await CreateAdminAsync(accounts, config, logger);
         if (!config.GetValue<bool>("SEED_DEMO_DATA"))
             return;
         var demoPassword = config["DEMO_PASSWORD"];
@@ -26,17 +24,17 @@ public static class DevSeeder
             logger.LogWarning("SEED_DEMO_DATA is on but DEMO_PASSWORD is missing or too weak; demo data skipped.");
             return;
         }
-        if (await store.EmailExistsAsync("lecturer@learnx.local"))
+        if (await users.EmailExistsAsync("lecturer@learnx.local"))
             return;
 
-        var lecturerId = await store.CreateLecturerAsync(
+        var lecturerId = await accounts.CreateLecturerAsync(
             "Demo Lecturer", "lecturer@learnx.local", demoPassword, "LEC-0001", "Department of Science",
             "BSc (Hons)", AccountStatus.Active, false, null
         );
-        await store.CreateStudentAsync(
+        await accounts.CreateStudentAsync(
             new RegisterStudentRequest("Demo Student", "student@learnx.local", "LearnX Institute", demoPassword)
         );
-        var student = await store.FindByEmailAsync("student@learnx.local");
+        var student = await users.FindByEmailAsync("student@learnx.local");
 
         await using var conn = await db.OpenConnectionAsync();
         await conn.ExecuteAsync(
@@ -55,7 +53,7 @@ public static class DevSeeder
     }
 
     /// <summary>Creates the first admin from the .env file. Does nothing if the admin already exists.</summary>
-    private static async Task CreateAdminAsync(IdentityStore store, IConfiguration config, ILogger logger)
+    private static async Task CreateAdminAsync(AccountCreator accounts, IConfiguration config, ILogger logger)
     {
         var adminEmail = config["ADMIN_EMAIL"];
         var adminPassword = config["ADMIN_PASSWORD"];
@@ -64,7 +62,7 @@ public static class DevSeeder
         else if (!PasswordPolicy.IsValid(adminPassword))
             logger.LogWarning("ADMIN_PASSWORD is too weak. {Rule}", PasswordPolicy.Message);
         else if (
-            await store.CreateAdminIfMissingAsync(
+            await accounts.CreateAdminIfMissingAsync(
                 config["ADMIN_NAME"] ?? "System Administrator",
                 adminEmail,
                 adminPassword

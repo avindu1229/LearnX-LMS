@@ -1,6 +1,3 @@
-using Dapper;
-using Npgsql;
-
 namespace LearnX.Api.Common.Activity;
 
 /// <summary>Event names for Account Activity. Add new ones here so the UI can show them nicely.</summary>

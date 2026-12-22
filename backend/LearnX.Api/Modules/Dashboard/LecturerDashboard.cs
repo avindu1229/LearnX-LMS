@@ -1,6 +1,3 @@
-using Dapper;
-using Npgsql;
-
 namespace LearnX.Api.Modules.Dashboard;
 
 /// <summary>Collects everything on the lecturer home page.</summary>
@@ -16,13 +13,15 @@ public sealed class LecturerDashboard(NpgsqlDataSource db, LecturerTodayList tod
         {
             kpis = new
             {
-                courses = numbers.Courses, activeStudents = numbers.Students, newStudentsWeek = numbers.NewStudents,
-                answersToMark = numbers.ToMark, resultsToRelease = numbers.ToRelease, classAverage = numbers.Average,
+                courses = numbers.Courses, activeStudents = numbers.Students,
+                newStudentsWeek = numbers.NewStudents, answersToMark = numbers.ToMark,
+                resultsToRelease = numbers.ToRelease, classAverage = numbers.Average,
             },
             hero = new
             {
                 markedPercent = written == 0 ? 100 : (int)Math.Round(100.0 * numbers.Marked / written),
-                examsToday = numbers.ExamsToday, draftQuestions = numbers.DraftQuestions,
+                examsToday = numbers.ExamsToday,
+                draftQuestions = numbers.DraftQuestions,
             },
             today = await todayList.LoadAsync(me),
             activity = await ClassActivityAsync(conn, me),
@@ -52,7 +51,8 @@ public sealed class LecturerDashboard(NpgsqlDataSource db, LecturerTodayList tod
         );
         return new
         {
-            weeks = LearningCalendar.Heatmap(days, weekStart), total = days.Values.Sum(),
+            weeks = LearningCalendar.Heatmap(days, weekStart),
+            total = days.Values.Sum(),
             activeStudentsWeek = activeWeek,
         };
     }

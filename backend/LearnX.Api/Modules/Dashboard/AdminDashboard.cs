@@ -1,6 +1,3 @@
-using Dapper;
-using Npgsql;
-
 namespace LearnX.Api.Modules.Dashboard;
 
 /// <summary>Collects everything on the admin home page.</summary>
@@ -39,7 +36,8 @@ public sealed class AdminDashboard(NpgsqlDataSource db, SystemHealth health, Adm
     }
 
     /// <summary>One line of the "Needs attention" card: a count and the page where the admin can fix it.</summary>
-    private static object Attention(string label, int count, string to, string tone) => new { label, count, to, tone };
+    private static object Attention(string label, int count, string to, string tone) =>
+        new { label, count, to, tone };
 
     /// <summary>Sign-ins per role for each of the last 7 days (the bar chart).</summary>
     private static async Task<object> SignInsAsync(NpgsqlConnection conn)

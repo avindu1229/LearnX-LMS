@@ -1,6 +1,4 @@
-using Dapper;
 using LearnX.Api.Modules.Engagement;
-using Npgsql;
 
 namespace LearnX.Api.Modules.Dashboard;
 
@@ -30,7 +28,10 @@ public sealed class AdminLiveFeed(NpgsqlDataSource db)
         );
         return live.Select(l => new
         {
-            kind = l.Kind, who = EngagementRules.DisplayName(l.Who), what = l.What, at = l.At,
+            kind = l.Kind,
+            who = EngagementRules.DisplayName(l.Who),
+            what = l.What,
+            at = l.At,
         });
     }
 }
