@@ -1,5 +1,7 @@
 # M2: Course & AI learning
 
+> **Note:** this is the plan from before the code was written, so some file names here are different now. For today's files, see [CODE_MAP.md](../CODE_MAP.md).
+
 > **"TEACH ME."** Subjects, courses, topics, learning materials (upload, secure download, text search), AI tutor, **Ask My Course** (answers grounded in the course's own materials, with sources), AI summaries, AI practice questions, AI flashcards with smart revision, and learning in English, Sinhala or both.
 
 **Owner:** team lead (Chithusha) · **Backend:** `backend/LearnX.Api/Modules/Courses/` (AI learning features may go in `Modules/Courses/Learning/`) + shared `Common/Ai`, `Common/Files`, `Common/Events`, `Common/Web` · **Frontend:** `frontend/src/modules/courses/` · **Migrations:** `002`, `200–299` (+ lead files `010–099` and `900–999`)

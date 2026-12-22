@@ -76,7 +76,7 @@ Add a **new** file in `backend/LearnX.Api/Sql/`. Each module has its own number 
 
 ### 3.2 An endpoint
 
-Create `Modules/<YourModule>/<Thing>Controller.cs`. Copy the pattern from `Modules/Courses/CoursesController.cs` or `Modules/Engagement/NotificationsController.cs`:
+Create `Modules/<YourModule>/<Feature>/<Thing>Controller.cs`. Copy the pattern from `Modules/Courses/Courses/CoursesController.cs` or `Modules/Engagement/Notifications/NotificationsController.cs`:
 
 ```csharp
 [ApiController]
@@ -96,10 +96,10 @@ public sealed class QuestionsController(NpgsqlDataSource db, CourseAccess access
 }
 ```
 
-- Request bodies are `record`s with validation attributes, for example `Modules/Identity/IdentityModels.cs`.
+- Request bodies are `record`s with validation attributes, for example `Modules/Identity/SignIn/SignInRequests.cs`.
 - Error responses: `return this.Error(409, "Message for the user.");`. The frontend shows the message.
 - Rows: classes with `{ get; init; }` properties. `snake_case` columns map to `PascalCase` properties automatically.
-- If a store or service grows big, move the SQL into a `<Module>Store.cs` class (see `IdentityStore.cs`) and register it in `Program.cs` under "Module services".
+- Keep the SQL in a `<Thing>Store.cs` class (see `UserStore.cs`) and register it in your module's list (see `IdentityModule.cs`).
 - **Secure by default:** an endpoint without `[Authorize]` still requires a signed-in user. Use `[AllowAnonymous]` only for genuinely public endpoints, and only after asking the team lead.
 
 ### 3.3 Shared services you can inject
@@ -142,13 +142,13 @@ export const assessmentModule: AppModule = {
 }
 ```
 
-- **Calling the API:** put calls in `modules/<module>/api.ts` (see `modules/identity/api.ts`), then use `api.get` / `api.post`. Never use `fetch` directly.
+- **Calling the API:** put calls in `modules/<module>/api/` (see `modules/identity/api/profileApi.ts`), then use `api.get` / `api.post`. Never use `fetch` directly.
 - **Loading data in a page:**
   ```tsx
   const state = useApi(() => assessmentApi.questions(courseId), [courseId])
   return <Loader state={state}>{(questions) => <QuestionTable items={questions} />}</Loader>
   ```
-- **Forms:** use `TextField`, `SelectField`, `TextArea`, `Button` and `Alert` from `components/ui.tsx`. Show errors with `errorMessage(err)`.
+- **Forms:** use `TextField`, `SelectField`, `TextArea`, `Button` and `Alert` from `components/`. Show errors with `errorMessage(err)`.
 - **Who is signed in:** `const user = useCurrentUser()` gives you `user.role`, `user.fullName` and so on.
 - **Styling:** use the existing classes (`card`, `form`, `form-row`, `table-wrap`, `toolbar`, `list`, `stats`) and the CSS variables in `styles/theme.css`. Do not hard-code colours.
 - Replace any `ComingSoon` entry in your module with the real page as you build it.

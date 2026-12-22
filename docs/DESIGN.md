@@ -5,10 +5,10 @@ The shared look lives in a few files. Use them instead of writing your own style
 | What | Where | How to use |
 |---|---|---|
 | Colours, fonts, shadows | `frontend/src/styles/theme.css` | Use `var(--brand)`, `var(--text-muted)`… never hard-code a colour. |
-| Shared CSS classes | `frontend/src/styles/app.css` | `card`, `btn btn-primary`, `badge`, `list`, `stats`, `progress`… |
-| Building blocks | `frontend/src/components/ui.tsx` | `Card`, `Button`, `StatCard`, `Badge`, `EmptyState`, `Skeleton`, `PageHeader`… |
-| Charts | `frontend/src/components/charts.tsx` | `AreaTrend`, `BarCompare`, `Donut`, `ProgressRing`, `Sparkline` |
-| Animations | `frontend/src/components/motion.tsx` | `Stagger` / `StaggerItem`, `FadeIn`, `CountUp` |
+| Shared CSS classes | `frontend/src/styles/` (`app.css` lists the files) | `card`, `btn btn-primary`, `badge`, `list`, `stats`, `progress`… |
+| Building blocks | `frontend/src/components/` | `Card`, `Button`, `StatCard`, `Badge`, `EmptyState`, `Skeleton`, `PageHeader`… |
+| Charts | `frontend/src/components/charts/` | `AreaTrend`, `BarCompare`, `Donut`, `ProgressRing`, `Sparkline` |
+| Animations | `frontend/src/components/motion/` | `Stagger` / `StaggerItem`, `FadeIn`, `CountUp` |
 | Pop-ups & confetti | `frontend/src/lib/notify.ts` | `notify.success('Saved')`, `celebrate()` |
 | Icons | `lucide-react` | `import { BookOpen } from 'lucide-react'` – browse at https://lucide.dev/icons |
 

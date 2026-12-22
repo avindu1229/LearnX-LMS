@@ -1,5 +1,7 @@
 # LearnX API agreement (contract)
 
+> **Note:** this is the plan from before the code was written, so some file names here are different now. For today's files, see [CODE_MAP.md](../CODE_MAP.md).
+
 **Status:** agreed plan, version 1 (2026-12-09). Owner: team lead.
 
 This file is the promise every module makes to the others. The frontend of one module and the backend of another must be able to work **without talking to each other**, only by reading this file.

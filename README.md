@@ -88,9 +88,12 @@ Requirements:
 
 ## Project structure
 
+Looking for something? See [docs/CODE_MAP.md](docs/CODE_MAP.md). Writing code? Follow [docs/CODE_STYLE.md](docs/CODE_STYLE.md).
+
 ```
 backend/LearnX.Api/
-  Program.cs              ← wiring: database, auth cookie, security middleware, services
+  Program.cs              ← the start of the backend
+  Startup/                ← wiring: database, auth cookie, limits, services
   Common/                 ← shared by every module (do not duplicate these)
     Security/             ← Roles, CurrentUser (User.GetUserId()), password rules, session checks
     Activity/             ← IActivityLogger: security/audit log
@@ -98,16 +101,17 @@ backend/LearnX.Api/
     Database/             ← migration runner, demo data
     Email/  Web/  Config/
   Modules/
-    Identity/             ← M1 (done): auth, profile, admin
-    Courses/              ← M2 starter + CourseAccess (ownership checks)
-    Assessment/           ← M3
-    Analytics/            ← M4
-    Engagement/           ← M5 starter (notifications)
+    Identity/             ← M1: sign-in, profile, admin
+    Courses/              ← M2: courses, materials, AI, flashcards
+    Assessment/           ← M3: questions, exams, marking, results
+    Analytics/            ← M4: progress, study plans, class reports
+    Engagement/           ← M5: notifications, badges, payments
+    Dashboard/            ← the three dashboards
   Sql/                    ← numbered migrations: 001_identity.sql, 002_courses_core.sql, …
 
 frontend/src/
   app/                    ← router, layout, auth context, module registry
-  components/ui.tsx       ← Button, TextField, Card, Badge, Alert… (use these)
+  components/             ← Button, FormFields, Card, Badge, Messages… (use these)
   lib/api.ts              ← api.get/post/put: the only way to call the backend
   lib/useApi.ts           ← load data in a page
   styles/theme.css        ← colours and fonts (change here to match Figma)

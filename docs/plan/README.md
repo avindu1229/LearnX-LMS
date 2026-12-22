@@ -69,7 +69,7 @@ backend/LearnX.Api/
   Sql/                    numbered migrations; Sql/dev/ = demo data (runs only when SEED_DEMO_DATA=true)
 frontend/src/
   app/                    router, layout, sidebar, guards, auth context (shared)
-  components/             shared UI: ui.tsx, charts.tsx, motion.tsx, Modal.tsx (shared)
+  components/             shared UI: buttons, cards, forms, charts/, motion/ (shared)
   lib/                    api.ts, useApi.ts, format.ts, notify.ts (shared)
   modules/identity/       M1      modules/dashboard/  M1 (role dashboards)
   modules/courses/        M2      modules/assessment/ M3
@@ -95,9 +95,9 @@ Files run in **name order**, so a table must be created in a lower number than a
 ## 5. Coding conventions
 
 ### Backend (C#)
-- One controller per area: `Modules/<Module>/<Thing>Controller.cs`, `[ApiController]`, `[Route("api/...")]`, routes and bodies exactly as in `API_CONTRACT.md`.
-- Request bodies are `record`s with validation attributes (example: `Modules/Identity/IdentityModels.cs`). Response rows are classes with `{ get; init; }`; `snake_case` columns map to `PascalCase` automatically, JSON comes out `camelCase`.
-- SQL lives in a `<Module>Store.cs` (or `<Thing>Store.cs`) class registered in `Program.cs` under "Module services" (example: `IdentityStore.cs`). Controllers stay thin.
+- One controller per area: `Modules/<Module>/<Feature>/<Thing>Controller.cs`, `[ApiController]`, `[Route("api/...")]`, routes and bodies exactly as in `API_CONTRACT.md`.
+- Request bodies are `record`s with validation attributes (example: `Modules/Identity/SignIn/SignInRequests.cs`). Response rows are classes with `{ get; init; }`; `snake_case` columns map to `PascalCase` automatically, JSON comes out `camelCase`.
+- SQL lives in a `<Thing>Store.cs` class registered in the module's list (example: `UserStore.cs` in `IdentityModule.cs`). Controllers stay thin.
 - Business rules that can be tested without a database (marking, topic status, priority, readiness, XP) go in small pure classes.
 - Use a transaction (`BeginTransactionAsync`) whenever one action changes more than one table.
 - Errors: `return this.Error(409, "Message for the user.");`. Not found or not yours: `NotFound()`. Wrong role: the `[Authorize]` attribute returns 403 for you.
@@ -105,7 +105,7 @@ Files run in **name order**, so a table must be created in a lower number than a
 - Times are `timestamptz` in the database and UTC in C# (`DateTime.UtcNow`).
 
 ### Frontend (TypeScript/React)
-- Everything for your module in `frontend/src/modules/<module>/`: `index.tsx` (routes, sidebar links, dashboard widgets), `api.ts` (calls), `types.ts` (types copied from the contract), `pages/`, `components/`.
+- Everything for your module in `frontend/src/modules/<module>/`: `index.tsx` (routes, sidebar links, dashboard widgets), `api/` (calls and types), and one folder per feature.
 - Call the API only through `api.get/post/put/delete/upload` from `lib/api.ts`. Never use `fetch` directly.
 - Load data with `useApi(() => myApi.thing(id), [id])` and show it with `<Loader state={…}>`. Every page has loading, empty and error states.
 - Use the shared building blocks (`PageHeader`, `Card`, `Button`, `TextField`, `SelectField`, `Badge`, `StatCard`, `EmptyState`, `Pagination`, charts, motion) and CSS variables. Never hard-code colours. Violet is only for AI features (`<Card ai>`, `btn btn-ai`).

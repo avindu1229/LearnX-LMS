@@ -1,5 +1,7 @@
 # M1: User & platform management
 
+> **Note:** this is the plan from before the code was written, so some file names here are different now. For today's files, see [CODE_MAP.md](../CODE_MAP.md).
+
 > **"WHO ARE YOU, AND WHAT MAY YOU DO?"** Sign-up and sign-in for all three roles (student, lecturer, admin), the account lifecycle (PENDING → ACTIVE → SUSPENDED / DEACTIVATED), role-based access, profiles, password recovery, the admin's user management and lecturer approval, security history, and the **three role dashboards** (student, lecturer, admin) that every other module plugs its cards into.
 
 **Owner:** M1 member · **Backend:** `backend/LearnX.Api/Modules/Identity/`, `Common/Security/`, `Common/Activity/` · **Frontend:** `frontend/src/modules/identity/`, `frontend/src/modules/dashboard/`, public pages in `app/router.tsx`, `app/AuthContext.tsx`, `app/guards.tsx` · **Migrations:** `001–009`, `100–199`
