@@ -135,39 +135,18 @@ public sealed class EngagementController(NpgsqlDataSource db, CourseAccess acces
             """,
             new { me }
         );
-        var progress = await conn.QuerySingleAsync<(int Activities, int Longest, int Courses, int FlashDays, int High)>(
-            """
-            SELECT (SELECT count(*)::int FROM point_transactions WHERE student_id = @me),
-                   COALESCE((SELECT longest_streak FROM streaks WHERE student_id = @me), 0),
-                   (SELECT count(*)::int FROM enrollments WHERE student_id = @me AND status = 'ACTIVE'),
-                   (SELECT count(DISTINCT source_id)::int FROM point_transactions WHERE student_id = @me AND activity = 'FLASHCARDS_REVIEWED'),
-                   (SELECT count(*)::int FROM v_exam_results WHERE student_id = @me AND percentage >= 80)
-            """,
-            new { me }
-        );
+        var progress = await BadgeProgressAsync(conn, me);
         return Ok(
             rows.Select(b =>
             {
-                var current = b.Type switch
-                {
-                    "ACTIVITY_COUNT" => progress.Activities,
-                    "STREAK_DAYS" => progress.Longest,
-                    "ACTIVE_COURSES" => progress.Courses,
-                    "FLASHCARD_DAYS" => progress.FlashDays,
-                    "RESULTS_AT_LEAST_80" => progress.High,
-                    _ => 0,
-                };
+                // "Improved result" has no counter: it is simply done or not done.
                 var target = b.Type == "RESULT_IMPROVED_BY" ? 1 : b.Target;
+                var current = b.EarnedAt is not null ? target : Math.Min(progress.GetValueOrDefault(b.Type), target);
                 return new
                 {
-                    id = b.Id,
-                    code = b.Code,
-                    name = b.Name,
-                    description = b.Description,
-                    icon = b.Icon,
-                    earned = b.EarnedAt is not null,
-                    earnedAt = b.EarnedAt,
-                    progress = new { current = b.EarnedAt is not null ? target : Math.Min(current, target), target },
+                    id = b.Id, code = b.Code, name = b.Name, description = b.Description, icon = b.Icon,
+                    earned = b.EarnedAt is not null, earnedAt = b.EarnedAt,
+                    progress = new { current, target },
                 };
             })
         );
@@ -287,5 +266,26 @@ public sealed class EngagementController(NpgsqlDataSource db, CourseAccess acces
                 topBadges = badges.Select(b => new { name = b.Name, count = b.Count }),
             }
         );
+    }
+
+    /// <summary>How far the student is for every kind of badge rule, for example STREAK_DAYS = 5.</summary>
+    private static async Task<Dictionary<string, int>> BadgeProgressAsync(NpgsqlConnection conn, int me)
+    {
+        var rows = await conn.QueryAsync<(string Type, int Count)>(
+            """
+            SELECT 'ACTIVITY_COUNT', count(*)::int FROM point_transactions WHERE student_id = @me
+            UNION ALL
+            SELECT 'STREAK_DAYS', COALESCE((SELECT longest_streak FROM streaks WHERE student_id = @me), 0)
+            UNION ALL
+            SELECT 'ACTIVE_COURSES', count(*)::int FROM enrollments WHERE student_id = @me AND status = 'ACTIVE'
+            UNION ALL
+            SELECT 'FLASHCARD_DAYS', count(DISTINCT source_id)::int FROM point_transactions
+            WHERE student_id = @me AND activity = 'FLASHCARDS_REVIEWED'
+            UNION ALL
+            SELECT 'RESULTS_AT_LEAST_80', count(*)::int FROM v_exam_results WHERE student_id = @me AND percentage >= 80
+            """,
+            new { me }
+        );
+        return rows.ToDictionary(r => r.Type, r => r.Count);
     }
 }

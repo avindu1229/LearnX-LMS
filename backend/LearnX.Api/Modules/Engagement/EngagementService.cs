@@ -108,33 +108,7 @@ public sealed class EngagementService(
             if (added is null)
                 return; // already counted
 
-            await conn.ExecuteAsync(
-                $"""
-                INSERT INTO learning_days (student_id, day) VALUES (@studentId, {Today})
-                ON CONFLICT (student_id, day) DO UPDATE SET activities = learning_days.activities + 1
-                """,
-                new { studentId }
-            );
-            var s = await conn.QuerySingleOrDefaultAsync<(int Current, int Longest, DateOnly? Last)?>(
-                "SELECT current_streak, longest_streak, last_activity_date FROM streaks WHERE student_id = @studentId",
-                new { studentId }
-            );
-            var today = await conn.ExecuteScalarAsync<DateOnly>($"SELECT {Today}");
-            var (current, longest) = EngagementRules.NextStreak(s?.Current ?? 0, s?.Longest ?? 0, s?.Last, today);
-            await conn.ExecuteAsync(
-                """
-                INSERT INTO streaks (student_id, current_streak, longest_streak, last_activity_date) VALUES (@studentId, @current, @longest, @today)
-                ON CONFLICT (student_id) DO UPDATE SET current_streak = @current, longest_streak = @longest, last_activity_date = @today
-                """,
-                new
-                {
-                    studentId,
-                    current,
-                    longest,
-                    today = today.ToDateTime(TimeOnly.MinValue),
-                }
-            );
-
+            await UpdateStreakAsync(conn, studentId);
             await CheckBadgesAsync(conn, studentId);
         }
         catch (Exception ex)
@@ -172,32 +146,69 @@ public sealed class EngagementService(
                 "SELECT id, name FROM badges WHERE code = @code",
                 new { code }
             );
-            var inserted = await conn.ExecuteAsync(
-                "INSERT INTO student_badges (student_id, badge_id) VALUES (@studentId, @Id) ON CONFLICT DO NOTHING",
-                new { studentId, badge.Id }
-            );
-            if (inserted == 0)
-                continue;
-            if (code == "SEVEN_DAY_LEARNER")
-                await conn.ExecuteAsync(
-                    """
-                    INSERT INTO point_transactions (student_id, activity, source_type, source_id, points, description)
-                    VALUES (@studentId, 'BADGE_BONUS', 'BADGE', @Id, 30, '7-day streak bonus') ON CONFLICT DO NOTHING
-                    """,
-                    new { studentId, badge.Id }
-                );
-            await notifications.NotifyAsync(
-                studentId,
-                new NotificationRequest(
-                    "ACHIEVEMENT",
-                    "New badge!",
-                    $"You earned the \"{badge.Name}\" badge.",
-                    "/student/achievements",
-                    "BADGE",
-                    badge.Id
-                )
-            );
+            await GiveBadgeAsync(conn, studentId, code, badge.Id, badge.Name);
         }
+    }
+
+    /// <summary>Marks today as a learning day and makes the streak longer (or starts it again).</summary>
+    private static async Task UpdateStreakAsync(NpgsqlConnection conn, int studentId)
+    {
+        await conn.ExecuteAsync(
+            $"""
+            INSERT INTO learning_days (student_id, day) VALUES (@studentId, {Today})
+            ON CONFLICT (student_id, day) DO UPDATE SET activities = learning_days.activities + 1
+            """,
+            new { studentId }
+        );
+        var s = await conn.QuerySingleOrDefaultAsync<(int Current, int Longest, DateOnly? Last)?>(
+            "SELECT current_streak, longest_streak, last_activity_date FROM streaks WHERE student_id = @studentId",
+            new { studentId }
+        );
+        var today = await conn.ExecuteScalarAsync<DateOnly>($"SELECT {Today}");
+        var (current, longest) = EngagementRules.NextStreak(s?.Current ?? 0, s?.Longest ?? 0, s?.Last, today);
+        await conn.ExecuteAsync(
+            """
+            INSERT INTO streaks (student_id, current_streak, longest_streak, last_activity_date) VALUES (@studentId, @current, @longest, @today)
+            ON CONFLICT (student_id) DO UPDATE SET current_streak = @current, longest_streak = @longest, last_activity_date = @today
+            """,
+            new
+            {
+                studentId,
+                current,
+                longest,
+                today = today.ToDateTime(TimeOnly.MinValue),
+            }
+        );
+    }
+
+    /// <summary>Gives the badge once, adds bonus XP for the 7-day streak, and tells the student.</summary>
+    private async Task GiveBadgeAsync(NpgsqlConnection conn, int studentId, string code, int badgeId, string badgeName)
+    {
+        var inserted = await conn.ExecuteAsync(
+            "INSERT INTO student_badges (student_id, badge_id) VALUES (@studentId, @badgeId) ON CONFLICT DO NOTHING",
+            new { studentId, badgeId }
+        );
+        if (inserted == 0)
+            return;
+        if (code == "SEVEN_DAY_LEARNER")
+            await conn.ExecuteAsync(
+                """
+                INSERT INTO point_transactions (student_id, activity, source_type, source_id, points, description)
+                VALUES (@studentId, 'BADGE_BONUS', 'BADGE', @badgeId, 30, '7-day streak bonus') ON CONFLICT DO NOTHING
+                """,
+                new { studentId, badgeId }
+            );
+        await notifications.NotifyAsync(
+            studentId,
+            new NotificationRequest(
+                "ACHIEVEMENT",
+                "New badge!",
+                $"You earned the \"{badgeName}\" badge.",
+                "/student/achievements",
+                "BADGE",
+                badgeId
+            )
+        );
     }
 }
 

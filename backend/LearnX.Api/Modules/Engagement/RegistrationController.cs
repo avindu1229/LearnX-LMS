@@ -364,49 +364,22 @@ public sealed class RegistrationController(
         var me = User.GetUserId();
         await using var conn = await db.OpenConnectionAsync();
         await using var tx = await conn.BeginTransactionAsync();
-        var items = (
-            await conn.QueryAsync<CartRow>(
-                """
-                SELECT ci.id, p.id AS pricing_id, p.course_id, p.period, p.price, ci.price_snapshot AS snapshot
-                FROM cart_items ci JOIN course_pricing p ON p.id = ci.course_pricing_id WHERE ci.student_id = @me FOR UPDATE OF ci
-                """,
-                new { me },
-                tx
-            )
-        ).ToList();
+        var items = await LockCartAsync(conn, tx, me);
         if (items.Count == 0)
             return this.Error(409, "Your cart is empty.", ErrorCodes.InvalidState);
         if (items.Any(i => i.Price != i.Snapshot))
             return this.Error(409, "A price changed since you added it. Please check your cart.", "price_changed");
 
-        var payment = await conn.QuerySingleAsync<(int Id, string Reference)>(
-            """
-            INSERT INTO payments (student_id, reference, amount)
-            VALUES (@me, 'REG-' || to_char(now(), 'YYYY') || '-' || lpad(nextval('payment_reference_seq')::text, 5, '0'), @amount)
-            RETURNING id, reference
-            """,
-            new { me, amount = items.Sum(i => i.Price) },
-            tx
-        );
+        var payment = await CreatePaymentAsync(conn, tx, me, items.Sum(i => i.Price));
         try
         {
-            foreach (var i in items)
-                await conn.ExecuteAsync(
-                    """
-                    INSERT INTO course_registrations (student_id, course_id, course_pricing_id, period, price, payment_id)
-                    VALUES (@me, @CourseId, @PricingId, @Period, @Price, @pid)
-                    """,
-                    new { me, i.CourseId, i.PricingId, i.Period, i.Price, pid = payment.Id },
-                    tx
-                );
+            foreach (var item in items)
+                await CreateRegistrationAsync(conn, tx, me, payment.Id, item);
         }
         catch (PostgresException ex) when (ex.SqlState == PostgresErrorCodes.UniqueViolation)
         {
-            return this.Error(
-                409,
-                "You already registered for one of these courses for that month.",
-                ErrorCodes.Duplicate
-            );
+            const string message = "You already registered for one of these courses for that month.";
+            return this.Error(409, message, ErrorCodes.Duplicate);
         }
         await conn.ExecuteAsync(
             "INSERT INTO payment_history (payment_id, action, by_user) VALUES (@Id, 'CREATED', @me)",
@@ -832,4 +805,46 @@ public sealed class RegistrationController(
                 : null,
         };
     }
+
+    /// <summary>Reads the cart and locks it, so two clicks on "Checkout" cannot create two payments.</summary>
+    private static async Task<List<CartRow>> LockCartAsync(NpgsqlConnection conn, NpgsqlTransaction tx, int me)
+    {
+        var items = await conn.QueryAsync<CartRow>(
+            """
+            SELECT ci.id, p.id AS pricing_id, p.course_id, p.period, p.price, ci.price_snapshot AS snapshot
+            FROM cart_items ci JOIN course_pricing p ON p.id = ci.course_pricing_id
+            WHERE ci.student_id = @me FOR UPDATE OF ci
+            """,
+            new { me },
+            tx
+        );
+        return items.ToList();
+    }
+
+    /// <summary>Creates the payment with a unique reference such as REG-2026-00012.</summary>
+    private static Task<(int Id, string Reference)> CreatePaymentAsync(
+        NpgsqlConnection conn, NpgsqlTransaction tx, int me, decimal amount
+    ) =>
+        conn.QuerySingleAsync<(int Id, string Reference)>(
+            """
+            INSERT INTO payments (student_id, reference, amount)
+            VALUES (@me, 'REG-' || to_char(now(), 'YYYY') || '-' || lpad(nextval('payment_reference_seq')::text, 5, '0'), @amount)
+            RETURNING id, reference
+            """,
+            new { me, amount },
+            tx
+        );
+
+    /// <summary>One registration (waiting for payment) for one course and month.</summary>
+    private static Task CreateRegistrationAsync(
+        NpgsqlConnection conn, NpgsqlTransaction tx, int me, int paymentId, CartRow item
+    ) =>
+        conn.ExecuteAsync(
+            """
+            INSERT INTO course_registrations (student_id, course_id, course_pricing_id, period, price, payment_id)
+            VALUES (@me, @CourseId, @PricingId, @Period, @Price, @paymentId)
+            """,
+            new { me, item.CourseId, item.PricingId, item.Period, item.Price, paymentId },
+            tx
+        );
 }

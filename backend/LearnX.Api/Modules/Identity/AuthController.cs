@@ -114,15 +114,7 @@ public sealed class AuthController(
         if (user.Status != AccountStatus.Active)
         {
             await activity.LogAsync(user.Id, ActivityTypes.LoginBlocked, $"Account is {user.Status}");
-            return this.Error(
-                403,
-                user.Status switch
-                {
-                    AccountStatus.Pending => "Your account is waiting for admin approval.",
-                    AccountStatus.Suspended => "Your account is suspended. Please contact the administrator.",
-                    _ => "Your account is deactivated. Please contact the administrator.",
-                }
-            );
+            return this.Error(403, ClosedAccountMessage(user.Status));
         }
 
         await store.ClearFailedLoginsAsync(user.Id);
@@ -235,4 +227,13 @@ public sealed class AuthController(
     }
 
     private static UserDto ToDto(UserRow u) => new(u.Id, u.FullName, u.Email, u.Role, u.Status, u.MustChangePassword);
+
+    /// <summary>Tells the user why the account cannot be used.</summary>
+    private static string ClosedAccountMessage(string status) =>
+        status switch
+        {
+            AccountStatus.Pending => "Your account is waiting for admin approval.",
+            AccountStatus.Suspended => "Your account is suspended. Please contact the administrator.",
+            _ => "Your account is deactivated. Please contact the administrator.",
+        };
 }

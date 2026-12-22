@@ -61,38 +61,11 @@ public sealed class LocalFileStorage : IFileStorage
         var storageKey = Guid.NewGuid().ToString("N");
         var finalPath = Path.Combine(root, storageKey);
         var tempPath = finalPath + ".part";
-        string sha256;
         long size;
+        string sha256;
         try
         {
-            await using (var input = file.OpenReadStream())
-            await using (var output = new FileStream(tempPath, FileMode.CreateNew, FileAccess.Write))
-            {
-                // 3. Magic bytes: the file must really be what its name says.
-                var head = new byte[SignatureBytes];
-                var headLength = await input.ReadAtLeastAsync(head, SignatureBytes, throwOnEndOfStream: false);
-                if (!FileRules.SignatureMatches(extension, head.AsSpan(0, headLength)))
-                    throw FileRejectedException.WrongType(rule.Extensions);
-
-                using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
-                hash.AppendData(head, 0, headLength);
-                await output.WriteAsync(head.AsMemory(0, headLength));
-                size = headLength;
-
-                var buffer = new byte[81920];
-                int read;
-                while ((read = await input.ReadAsync(buffer)) > 0)
-                {
-                    size += read;
-                    if (size > rule.MaxBytes)
-                        throw FileRejectedException.TooLarge(rule.MaxBytes);
-                    hash.AppendData(buffer, 0, read);
-                    await output.WriteAsync(buffer.AsMemory(0, read));
-                }
-                if (size == 0)
-                    throw FileRejectedException.Empty();
-                sha256 = Convert.ToHexStringLower(hash.GetHashAndReset());
-            }
+            (size, sha256) = await CopyCheckedAsync(file, tempPath, extension, rule);
             File.Move(tempPath, finalPath);
         }
         catch
@@ -129,6 +102,41 @@ public sealed class LocalFileStorage : IFileStorage
             File.Delete(finalPath); // no orphan files on disk if the database insert fails
             throw;
         }
+    }
+
+    /// <summary>
+    /// Copies the upload to a temporary file. While copying it checks the first bytes (the file must really be what its
+    /// name says) and the real size, and it calculates the SHA-256 fingerprint.
+    /// </summary>
+    private static async Task<(long Size, string Sha256)> CopyCheckedAsync(
+        IFormFile file, string tempPath, string extension, FileRules.Rule rule
+    )
+    {
+        await using var input = file.OpenReadStream();
+        await using var output = new FileStream(tempPath, FileMode.CreateNew, FileAccess.Write);
+        var head = new byte[SignatureBytes];
+        var headLength = await input.ReadAtLeastAsync(head, SignatureBytes, throwOnEndOfStream: false);
+        if (!FileRules.SignatureMatches(extension, head.AsSpan(0, headLength)))
+            throw FileRejectedException.WrongType(rule.Extensions);
+
+        using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        hash.AppendData(head, 0, headLength);
+        await output.WriteAsync(head.AsMemory(0, headLength));
+        long size = headLength;
+
+        var buffer = new byte[81920];
+        int read;
+        while ((read = await input.ReadAsync(buffer)) > 0)
+        {
+            size += read;
+            if (size > rule.MaxBytes)
+                throw FileRejectedException.TooLarge(rule.MaxBytes);
+            hash.AppendData(buffer, 0, read);
+            await output.WriteAsync(buffer.AsMemory(0, read));
+        }
+        if (size == 0)
+            throw FileRejectedException.Empty();
+        return (size, Convert.ToHexStringLower(hash.GetHashAndReset()));
     }
 
     public async Task<(Stream Content, StoredFile Info)?> OpenAsync(int fileId)
