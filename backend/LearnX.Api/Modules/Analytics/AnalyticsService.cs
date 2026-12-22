@@ -160,6 +160,14 @@ public sealed class AnalyticsService(NpgsqlDataSource db, ILearningResources res
             )
             .ToList();
 
+        await SaveRecommendationsAsync(studentId, wanted);
+    }
+
+    /// <summary>Adds new recommendations, updates the old ones and removes those that are no longer needed.</summary>
+    private async Task SaveRecommendationsAsync(
+        int studentId, List<(int TopicId, int CourseId, string Type, string Reason, string Priority)> wanted
+    )
+    {
         await using var conn = await db.OpenConnectionAsync();
         await using var tx = await conn.BeginTransactionAsync();
         foreach (var w in wanted)
@@ -181,8 +189,7 @@ public sealed class AnalyticsService(NpgsqlDataSource db, ILearningResources res
             tx
         );
         await tx.CommitAsync();
-    }
-}
+    }}
 
 /// <summary>When M3 releases results, refresh the recommendations of those students (Module 4 listens to the event).</summary>
 public sealed class AnalyticsOnResults(AnalyticsService analytics, ILogger<AnalyticsOnResults> logger)

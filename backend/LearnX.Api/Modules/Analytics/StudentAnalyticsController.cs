@@ -96,14 +96,6 @@ public sealed class StudentAnalyticsController(
             "SELECT name FROM course_topics WHERE id = @topicId",
             new { topicId }
         );
-        var mistakes = await conn.QueryAsync(
-            """
-            SELECT o.question_id, left(q.question_text, 200) AS text, o.exam_id, e.title AS exam_title, o.released_at
-            FROM v_question_outcomes o JOIN questions q ON q.id = o.question_id JOIN exams e ON e.id = o.exam_id
-            WHERE o.student_id = @me AND o.topic_id = @topicId AND NOT o.is_correct ORDER BY o.released_at DESC LIMIT 5
-            """,
-            new { me, topicId }
-        );
         var (pa, pc) = await analytics.PracticeAsync(me, courseId, topicId, 3650);
         // History: the topic percentage after each released exam (cumulative).
         var history = outcomes
@@ -136,11 +128,7 @@ public sealed class StudentAnalyticsController(
                     }),
                 history,
                 practice = new { attempted = pa, correct = pc },
-                recentMistakes = mistakes.Select(m => new
-                {
-                    questionId = (int)m.question_id, text = (string)m.text,
-                    examTitle = (string)m.exam_title, date = (DateTime)m.released_at,
-                }),
+                recentMistakes = await RecentMistakesAsync(conn, me, topicId),
                 resources = await analytics.ResourcesAsync(topicId, await analytics.LanguageAsync(me)),
                 note = Note,
             }
@@ -205,33 +193,7 @@ public sealed class StudentAnalyticsController(
                     percentage = perf?.Percentage,
                     top.Priority,
                     reasons,
-                    steps = new[]
-                    {
-                        new
-                        {
-                            kind = "READ",
-                            label = "Read the topic notes",
-                            link = $"/courses/{top.CourseId}",
-                        },
-                        new
-                        {
-                            kind = "ASK_TUTOR",
-                            label = "Ask the AI tutor what is unclear",
-                            link = $"/ask-my-course?course={top.CourseId}",
-                        },
-                        new
-                        {
-                            kind = "PRACTICE",
-                            label = "Do 5 practice questions",
-                            link = $"/practice?course={top.CourseId}&topic={top.TopicId}",
-                        },
-                        new
-                        {
-                            kind = "FLASHCARDS",
-                            label = "Review flashcards",
-                            link = "/flashcards",
-                        },
-                    },
+                    steps = StepsFor(top.CourseId, top.TopicId),
                 },
             }
         );
@@ -271,83 +233,13 @@ public sealed class StudentAnalyticsController(
         if (!await access.IsEnrolledAsync(courseId.Value, me))
             return NotFound();
 
-        var settings = await analytics.SettingsAsync();
-        var perf = (await analytics.TopicsAsync(me, courseId)).ToDictionary(t => t.TopicId);
         await using var conn = await db.OpenConnectionAsync();
-        var allTopics = (
-            await conn.QueryAsync<(int Id, string Name)>(
-                "SELECT id, name FROM course_topics WHERE course_id = @courseId ORDER BY order_no",
-                new { courseId }
-            )
-        ).ToList();
-        // Topics never tested count as NEEDS_IMPROVEMENT, so they still get study time.
-        var planTopics = allTopics
-            .Select(t =>
-                perf.TryGetValue(t.Id, out var p)
-                    ? new PlanTopic(t.Id, t.Name, p.Status, p.Percentage)
-                    : new PlanTopic(t.Id, t.Name, "NEEDS_IMPROVEMENT", null)
-            )
-            .OrderBy(t => t.Percentage ?? 60)
-            .ToList();
-        if (planTopics.Count == 0)
+        var topics = await TopicsToStudyAsync(conn, me, courseId.Value);
+        if (topics.Count == 0)
             return this.Error(400, "This course has no topics yet.");
         var start = DateOnly.FromDateTime(DateTime.UtcNow);
-        var items = AnalyticsRules.BuildPlan(
-            planTopics, start, input.Days, input.MinutesPerDay, courseId.Value, examDate
-        );
-        var weak = planTopics.Where(t => t.Status == "WEAK").Select(t => t.TopicName).ToList();
-        var summary =
-            (examTitle is null ? $"{input.Days}-day plan" : $"Plan for \"{examTitle}\"")
-            + $", {input.MinutesPerDay} minutes a day. "
-            + (
-                weak.Count > 0
-                    ? $"Most time goes to your weak topics: {string.Join(", ", weak.Take(3))}."
-                    : "It rotates through every topic, starting with your lowest."
-            );
-
-        await using var tx = await conn.BeginTransactionAsync();
-        await conn.ExecuteAsync(
-            "UPDATE study_plans SET status = 'ARCHIVED' WHERE student_id = @me AND status = 'ACTIVE'",
-            new { me },
-            tx
-        );
-        var planId = await conn.ExecuteScalarAsync<int>(
-            """
-            INSERT INTO study_plans (student_id, course_id, exam_id, start_date, end_date, minutes_per_day, summary)
-            VALUES (@me, @courseId, @ExamId, @start, @end, @MinutesPerDay, @summary) RETURNING id
-            """,
-            new
-            {
-                me,
-                courseId,
-                input.ExamId,
-                start = Day(start),
-                end = Day(items.Count > 0 ? items.Max(i => i.Date) : start),
-                input.MinutesPerDay,
-                summary,
-            },
-            tx
-        );
-        foreach (var i in items)
-            await conn.ExecuteAsync(
-                """
-                INSERT INTO study_plan_items (plan_id, item_date, topic_id, activity, activity_type, duration_minutes, priority, link)
-                VALUES (@planId, @Date, @TopicId, @Activity, @ActivityType, @DurationMinutes, @Priority, @Link)
-                """,
-                new
-                {
-                    planId,
-                    Date = Day(i.Date),
-                    i.TopicId,
-                    i.Activity,
-                    i.ActivityType,
-                    i.DurationMinutes,
-                    i.Priority,
-                    i.Link,
-                },
-                tx
-            );
-        await tx.CommitAsync();
+        var items = StudyPlanRules.BuildPlan(topics, start, input.Days, input.MinutesPerDay, courseId.Value, examDate);
+        var planId = await SavePlanAsync(conn, me, courseId.Value, input, start, SummaryFor(input, examTitle, topics), items);
         return StatusCode(201, await PlanAsync(conn, planId));
     }
 
@@ -406,15 +298,7 @@ public sealed class StudentAnalyticsController(
         var weak = topics.Count(t => t.Status == "WEAK");
         var (readiness, level) = AnalyticsRules.Readiness(topicPart, recentPart, practicePart, weak, settings);
         var untested = exam.TopicIds.Length - topics.Count;
-        var advice = new List<string>();
-        foreach (var t in topics.Where(t => t.Status is "WEAK" or "NEEDS_IMPROVEMENT").Take(3))
-            advice.Add($"Revise {t.TopicName} ({t.Percentage}%) and do practice questions on it.");
-        if (untested > 0)
-            advice.Add($"{untested} topic(s) in this exam have no results yet: try practice questions on them.");
-        if (practicePart is null)
-            advice.Add("Do some practice sets: they raise your readiness and show what to revise.");
-        if (advice.Count == 0)
-            advice.Add("You look ready. Keep revising with flashcards.");
+        var advice = AdviceFor(topics, untested, hasPractice: practicePart is not null);
         return Ok(
             new
             {
@@ -444,49 +328,7 @@ public sealed class StudentAnalyticsController(
     public async Task<IActionResult> Assistant(AssistantInput input)
     {
         var me = User.GetUserId();
-        var topics = await analytics.TopicsAsync(me, input.CourseId);
-        var results = await analytics.ResultsAsync(me, input.CourseId);
-        var upcoming = (await analytics.UpcomingExamsAsync(me))
-            .Where(e => input.CourseId is null || e.CourseId == input.CourseId)
-            .Take(3)
-            .ToList();
-        var basedOn = new List<string>();
-        var facts = new List<string>();
-        if (results.Count > 0)
-        {
-            facts.Add(
-                "Recent exam results: "
-                    + string.Join(
-                        "; ",
-                        results.TakeLast(5).Select(r => $"{r.Title} {r.Percentage}% ({r.ReleasedAt:dd MMM})")
-                    )
-            );
-            basedOn.Add($"{results.Count} released results");
-        }
-        if (topics.Count > 0)
-        {
-            facts.Add(
-                "Topic performance: "
-                    + string.Join(
-                        "; ",
-                        topics
-                            .Take(10)
-                            .Select(t =>
-                                $"{t.TopicName} {t.Percentage}% {t.Status.Replace('_', ' ').ToLowerInvariant()}"
-                            )
-                    )
-            );
-            basedOn.Add($"{topics.Count} topics");
-        }
-        if (upcoming.Count > 0)
-        {
-            facts.Add(
-                "Upcoming exams: " + string.Join("; ", upcoming.Select(e => $"{e.Title} on {e.StartsAt:dd MMM}"))
-            );
-            basedOn.Add($"{upcoming.Count} upcoming exams");
-        }
-        if (facts.Count == 0)
-            facts.Add("The student has no released exam results yet.");
+        var (facts, basedOn) = await CollectFactsAsync(me, input.CourseId);
         var lang = await analytics.LanguageAsync(me);
         var system =
             "You are a friendly study coach for a Sri Lankan school student. Use only the facts given. Be encouraging and specific, "
@@ -595,5 +437,155 @@ public sealed class StudentAnalyticsController(
                 link = (string?)i.link,
             }),
         };
+    }
+
+    /// <summary>The four study steps for a topic. Each one links to the page where the student can do it.</summary>
+    private static object[] StepsFor(int courseId, int topicId) =>
+        [
+            Step("READ", "Read the topic notes", $"/courses/{courseId}"),
+            Step("ASK_TUTOR", "Ask the AI tutor what is unclear", $"/ask-my-course?course={courseId}"),
+            Step("PRACTICE", "Do 5 practice questions", $"/practice?course={courseId}&topic={topicId}"),
+            Step("FLASHCARDS", "Review flashcards", "/flashcards"),
+        ];
+
+    /// <summary>One step of the next action.</summary>
+    private static object Step(string kind, string label, string link) => new { kind, label, link };
+
+    /// <summary>All topics of the course, lowest score first. A topic that was never tested still gets study time.</summary>
+    private async Task<List<PlanTopic>> TopicsToStudyAsync(NpgsqlConnection conn, int me, int courseId)
+    {
+        var scores = (await analytics.TopicsAsync(me, courseId)).ToDictionary(t => t.TopicId);
+        var topics = await conn.QueryAsync<(int Id, string Name)>(
+            "SELECT id, name FROM course_topics WHERE course_id = @courseId ORDER BY order_no",
+            new { courseId }
+        );
+        return topics
+            .Select(t =>
+                scores.TryGetValue(t.Id, out var score)
+                    ? new PlanTopic(t.Id, t.Name, score.Status, score.Percentage)
+                    : new PlanTopic(t.Id, t.Name, "NEEDS_IMPROVEMENT", null)
+            )
+            .OrderBy(t => t.Percentage ?? 60)
+            .ToList();
+    }
+
+    /// <summary>One sentence that tells the student what the plan is about.</summary>
+    private static string SummaryFor(StudyPlanInput input, string? examTitle, List<PlanTopic> topics)
+    {
+        var title = examTitle is null ? $"{input.Days}-day plan" : $"Plan for \"{examTitle}\"";
+        var weak = topics.Where(t => t.Status == "WEAK").Select(t => t.TopicName).ToList();
+        var focus =
+            weak.Count > 0
+                ? $"Most time goes to your weak topics: {string.Join(", ", weak.Take(3))}."
+                : "It rotates through every topic, starting with your lowest.";
+        return $"{title}, {input.MinutesPerDay} minutes a day. {focus}";
+    }
+
+    /// <summary>Archives the old plan and saves the new one with its daily items, in one transaction.</summary>
+    private static async Task<int> SavePlanAsync(
+        NpgsqlConnection conn, int me, int courseId, StudyPlanInput input, DateOnly start, string summary,
+        List<PlanItem> items
+    )
+    {
+        await using var tx = await conn.BeginTransactionAsync();
+        await conn.ExecuteAsync(
+            "UPDATE study_plans SET status = 'ARCHIVED' WHERE student_id = @me AND status = 'ACTIVE'",
+            new { me },
+            tx
+        );
+        var lastDay = items.Count > 0 ? items.Max(i => i.Date) : start;
+        var planId = await conn.ExecuteScalarAsync<int>(
+            """
+            INSERT INTO study_plans (student_id, course_id, exam_id, start_date, end_date, minutes_per_day, summary)
+            VALUES (@me, @courseId, @ExamId, @start, @end, @MinutesPerDay, @summary) RETURNING id
+            """,
+            new { me, courseId, input.ExamId, start = Day(start), end = Day(lastDay), input.MinutesPerDay, summary },
+            tx
+        );
+        foreach (var i in items)
+            await conn.ExecuteAsync(
+                """
+                INSERT INTO study_plan_items
+                       (plan_id, item_date, topic_id, activity, activity_type, duration_minutes, priority, link)
+                VALUES (@planId, @Date, @TopicId, @Activity, @ActivityType, @DurationMinutes, @Priority, @Link)
+                """,
+                new
+                {
+                    planId, Date = Day(i.Date), i.TopicId, i.Activity, i.ActivityType, i.DurationMinutes,
+                    i.Priority, i.Link,
+                },
+                tx
+            );
+        await tx.CommitAsync();
+        return planId;
+    }
+
+    /// <summary>Short tips for the exam: weak topics first, then untested topics and practice.</summary>
+    private static List<string> AdviceFor(List<TopicPerformance> topics, int untested, bool hasPractice)
+    {
+        var advice = new List<string>();
+        foreach (var t in topics.Where(t => t.Status is "WEAK" or "NEEDS_IMPROVEMENT").Take(3))
+            advice.Add($"Revise {t.TopicName} ({t.Percentage}%) and do practice questions on it.");
+        if (untested > 0)
+            advice.Add($"{untested} topic(s) in this exam have no results yet: try practice questions on them.");
+        if (!hasPractice)
+            advice.Add("Do some practice sets: they raise your readiness and show what to revise.");
+        if (advice.Count == 0)
+            advice.Add("You look ready. Keep revising with flashcards.");
+        return advice;
+    }
+
+    /// <summary>Collects the student's own numbers as sentences for the AI, and a list of what they are based on.</summary>
+    private async Task<(List<string> Facts, List<string> BasedOn)> CollectFactsAsync(int me, int? courseId)
+    {
+        var results = await analytics.ResultsAsync(me, courseId);
+        var topics = await analytics.TopicsAsync(me, courseId);
+        var exams = (await analytics.UpcomingExamsAsync(me))
+            .Where(e => courseId is null || e.CourseId == courseId)
+            .Take(3)
+            .ToList();
+        var facts = new List<string>();
+        var basedOn = new List<string>();
+        if (results.Count > 0)
+        {
+            var lines = results.TakeLast(5).Select(r => $"{r.Title} {r.Percentage}% ({r.ReleasedAt:dd MMM})");
+            facts.Add("Recent exam results: " + string.Join("; ", lines));
+            basedOn.Add($"{results.Count} released results");
+        }
+        if (topics.Count > 0)
+        {
+            var lines = topics
+                .Take(10)
+                .Select(t => $"{t.TopicName} {t.Percentage}% {t.Status.Replace('_', ' ').ToLowerInvariant()}");
+            facts.Add("Topic performance: " + string.Join("; ", lines));
+            basedOn.Add($"{topics.Count} topics");
+        }
+        if (exams.Count > 0)
+        {
+            facts.Add("Upcoming exams: " + string.Join("; ", exams.Select(e => $"{e.Title} on {e.StartsAt:dd MMM}")));
+            basedOn.Add($"{exams.Count} upcoming exams");
+        }
+        if (facts.Count == 0)
+            facts.Add("The student has no released exam results yet.");
+        return (facts, basedOn);
+    }
+
+    /// <summary>The last 5 questions of this topic that the student got wrong.</summary>
+    private static async Task<object> RecentMistakesAsync(NpgsqlConnection conn, int me, int topicId)
+    {
+        var mistakes = await conn.QueryAsync(
+            """
+            SELECT o.question_id, left(q.question_text, 200) AS text, e.title AS exam_title, o.released_at
+            FROM v_question_outcomes o JOIN questions q ON q.id = o.question_id JOIN exams e ON e.id = o.exam_id
+            WHERE o.student_id = @me AND o.topic_id = @topicId AND NOT o.is_correct
+            ORDER BY o.released_at DESC LIMIT 5
+            """,
+            new { me, topicId }
+        );
+        return mistakes.Select(m => new
+        {
+            questionId = (int)m.question_id, text = (string)m.text,
+            examTitle = (string)m.exam_title, date = (DateTime)m.released_at,
+        });
     }
 }

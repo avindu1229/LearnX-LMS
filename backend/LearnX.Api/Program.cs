@@ -1,3 +1,4 @@
+using LearnX.Api.Modules.Dashboard;
 using System.Threading.RateLimiting;
 using Dapper;
 using LearnX.Api.Common.Activity;
@@ -69,6 +70,15 @@ builder.Services.AddScoped<AssessmentStore>(); // M3: exams, attempts, marking
 builder.Services.AddHostedService<AttemptExpiryService>(); // M3: auto-submits attempts whose time ran out
 builder.Services.AddScoped<AnalyticsService>(); // M4: performance, recommendations, study plans
 builder.Services.AddScoped<IResultsReleasedHandler, AnalyticsOnResults>(); // M4 refreshes recommendations after results are released
+
+builder.Services.AddScoped<StudentDashboard>();
+builder.Services.AddScoped<StudentWeek>();
+builder.Services.AddScoped<StudentTodayList>();
+builder.Services.AddScoped<LecturerDashboard>();
+builder.Services.AddScoped<LecturerTodayList>();
+builder.Services.AddScoped<AdminDashboard>();
+builder.Services.AddScoped<AdminLiveFeed>();
+builder.Services.AddScoped<SystemHealth>();
 
 // ---------- Controllers: errors are always { "error": "..." } ----------
 builder

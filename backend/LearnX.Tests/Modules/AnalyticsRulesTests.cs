@@ -70,7 +70,7 @@ public class AnalyticsRulesTests
     {
         var start = new DateOnly(2026, 12, 17);
         PlanTopic[] topics = [new(1, "Momentum", "WEAK", 20), new(2, "Forces", "GOOD", 80)];
-        var plan = AnalyticsRules.BuildPlan(topics, start, 7, 60, 9, start.AddDays(4));
+        var plan = StudyPlanRules.BuildPlan(topics, start, 7, 60, 9, start.AddDays(4));
         Assert.Equal(1, plan[0].TopicId);
         Assert.Equal("HIGH", plan[0].Priority);
         Assert.Contains(plan, i => i.ActivityType == "MOCK_EXAM" && i.Date == start.AddDays(3));

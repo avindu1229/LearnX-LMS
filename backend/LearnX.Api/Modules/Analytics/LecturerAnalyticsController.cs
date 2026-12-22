@@ -83,7 +83,6 @@ public sealed class LecturerAnalyticsController(NpgsqlDataSource db, AnalyticsSe
         var topics = await TopicSummaryAsync(conn, courseId);
         var withPass = results.Where(r => r.Pass is not null).ToList();
         var perStudent = results.GroupBy(r => r.StudentId).Select(g => g.Average(r => r.Percentage)).ToList();
-        string[] bands = ["0-49", "50-69", "70-84", "85-100"];
         return Ok(
             new
             {
@@ -111,19 +110,7 @@ public sealed class LecturerAnalyticsController(NpgsqlDataSource db, AnalyticsSe
                     .Where(t => t.ClassPercentage is not null)
                     .OrderBy(t => t.ClassPercentage)
                     .Take(3),
-                distribution = bands.Select(b => new
-                {
-                    band = b,
-                    count = perStudent.Count(p =>
-                        b switch
-                        {
-                            "0-49" => p < 50,
-                            "50-69" => p is >= 50 and < 70,
-                            "70-84" => p is >= 70 and < 85,
-                            _ => p >= 85,
-                        }
-                    ),
-                }),
+                distribution = ScoreBands(perStudent),
             }
         );
     }
@@ -393,43 +380,7 @@ public sealed class LecturerAnalyticsController(NpgsqlDataSource db, AnalyticsSe
         var list = new List<object>();
         foreach (var c in courses)
         {
-            var avg = await conn.ExecuteScalarAsync<decimal?>(
-                "SELECT round(avg(percentage), 1) FROM v_exam_results WHERE course_id = @Id",
-                new { c.Id }
-            );
-            var cells = await CellsAsync(conn, c.Id);
-            var weakTopic = cells
-                .GroupBy(x => x.TopicId)
-                .Select(g => (TopicId: g.Key, Avg: g.Average(x => x.Pct)))
-                .OrderBy(x => x.Avg)
-                .FirstOrDefault();
-            var weakName =
-                weakTopic.TopicId == 0
-                    ? null
-                    : await conn.ExecuteScalarAsync<string>(
-                        "SELECT name FROM course_topics WHERE id = @TopicId",
-                        new { weakTopic.TopicId }
-                    );
-            list.Add(
-                new
-                {
-                    courseId = c.Id,
-                    title = c.Title,
-                    students = c.Students,
-                    classAverage = avg,
-                    strugglingStudents = cells
-                        .GroupBy(x => x.StudentId)
-                        .Count(g => g.Any(x => AnalyticsRules.Status(x.Pct, settings) == "WEAK")),
-                    weakestTopic = weakName is null
-                        ? null
-                        : new
-                        {
-                            topicId = weakTopic.TopicId,
-                            name = weakName,
-                            classPercentage = Math.Round(weakTopic.Avg, 1),
-                        },
-                }
-            );
+            list.Add(await OverviewRowAsync(conn, c.Id, c.Title, c.Students, settings));
         }
         return Ok(list);
     }
@@ -489,4 +440,56 @@ public sealed class LecturerAnalyticsController(NpgsqlDataSource db, AnalyticsSe
                 weakPenalty = s.WeakPenalty,
             },
         };
+
+    /// <summary>How many students are in each score band (for the bar chart).</summary>
+    private static object ScoreBands(List<decimal> averages) =>
+        new[]
+        {
+            new { band = "0-49", count = averages.Count(p => p < 50) },
+            new { band = "50-69", count = averages.Count(p => p is >= 50 and < 70) },
+            new { band = "70-84", count = averages.Count(p => p is >= 70 and < 85) },
+            new { band = "85-100", count = averages.Count(p => p >= 85) },
+        };
+
+    /// <summary>One course on the lecturer's overview: class average, struggling students and the weakest topic.</summary>
+    private async Task<object> OverviewRowAsync(
+        NpgsqlConnection conn, int courseId, string title, int students, AnalyticsSettings settings
+    )
+    {
+        var avg = await conn.ExecuteScalarAsync<decimal?>(
+            "SELECT round(avg(percentage), 1) FROM v_exam_results WHERE course_id = @courseId",
+            new { courseId }
+        );
+        var cells = await CellsAsync(conn, courseId);
+        var weakTopic = cells
+            .GroupBy(x => x.TopicId)
+            .Select(g => (TopicId: g.Key, Avg: g.Average(x => x.Pct)))
+            .OrderBy(x => x.Avg)
+            .FirstOrDefault();
+        var weakName =
+            weakTopic.TopicId == 0
+                ? null
+                : await conn.ExecuteScalarAsync<string>(
+                    "SELECT name FROM course_topics WHERE id = @TopicId",
+                    new { weakTopic.TopicId }
+                );
+        return new
+        {
+            courseId,
+            title,
+            students,
+            classAverage = avg,
+            strugglingStudents = cells
+                .GroupBy(x => x.StudentId)
+                .Count(g => g.Any(x => AnalyticsRules.Status(x.Pct, settings) == "WEAK")),
+            weakestTopic = weakName is null
+                ? null
+                : new
+                {
+                    topicId = weakTopic.TopicId,
+                    name = weakName,
+                    classPercentage = Math.Round(weakTopic.Avg, 1),
+                },
+        };
+    }
 }
