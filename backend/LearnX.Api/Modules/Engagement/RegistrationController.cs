@@ -74,7 +74,7 @@ public sealed class RegistrationController(
             """;
         var p = new
         {
-            search = string.IsNullOrWhiteSpace(search) ? null : search.Trim(),
+            search = TextInput.Clean(search),
             subjectId,
             paging.Limit,
             paging.Offset,
@@ -505,7 +505,7 @@ public sealed class RegistrationController(
                 paymentId,
                 form.PaymentMethod,
                 date = form.PaymentDate.Date,
-                note = string.IsNullOrWhiteSpace(form.Note) ? null : form.Note.Trim(),
+                note = TextInput.Clean(form.Note),
             },
             tx
         );
@@ -597,7 +597,7 @@ public sealed class RegistrationController(
         var args = new
         {
             status = string.IsNullOrWhiteSpace(status) ? null : status,
-            search = string.IsNullOrWhiteSpace(search) ? null : search.Trim(),
+            search = TextInput.Clean(search),
             paging.Limit,
             paging.Offset,
         };

@@ -58,68 +58,20 @@ public sealed class AssessmentStore(NpgsqlDataSource db, IEngagementService enga
     /// </summary>
     public async Task<bool> FinalizeAsync(int attemptId, bool automatic)
     {
-        int examId,
-            studentId,
-            courseId;
+        ClosedRow? closed;
         await using (var conn = await db.OpenConnectionAsync())
         await using (var tx = await conn.BeginTransactionAsync())
         {
-            var closed = await conn.QuerySingleOrDefaultAsync<ClosedRow>(
-                """
-                UPDATE exam_attempts SET status = @status, submitted_at = now()
-                WHERE id = @attemptId AND status = 'IN_PROGRESS'
-                RETURNING exam_id, student_id
-                """,
-                new { attemptId, status = automatic ? "AUTO_SUBMITTED" : "SUBMITTED" },
-                tx
-            );
+            closed = await CloseAttemptAsync(conn, tx, attemptId, automatic ? "AUTO_SUBMITTED" : "SUBMITTED");
             if (closed is null)
-                return false;
-            (examId, studentId) = (closed.ExamId, closed.StudentId);
-            courseId = await conn.ExecuteScalarAsync<int>(
-                "SELECT course_id FROM exams WHERE id = @examId",
-                new { examId },
-                tx
-            );
-
-            var answers = await conn.QueryAsync<MarkingRow>(
-                """
-                SELECT aa.question_id, q.question_type, eq.marks AS max_marks, aa.selected_option_id, aa.answer_text,
-                       q.correct_answer, q.accepted_answers::text AS accepted_answers,
-                       (SELECT o.id FROM question_options o WHERE o.question_id = q.id AND o.is_correct LIMIT 1) AS correct_option_id
-                FROM attempt_answers aa
-                JOIN questions q ON q.id = aa.question_id
-                JOIN exam_questions eq ON eq.exam_id = @examId AND eq.question_id = q.id
-                WHERE aa.attempt_id = @attemptId
-                """,
-                new { attemptId, examId },
-                tx
-            );
-            foreach (var a in answers)
-            {
-                var auto = AssessmentRules.AutoMark(
-                    a.QuestionType,
-                    a.MaxMarks,
-                    a.SelectedOptionId,
-                    a.CorrectOptionId,
-                    a.AnswerText,
-                    a.CorrectAnswer,
-                    AssessmentRules.ParseList(a.AcceptedAnswers)
-                );
-                // A written question left empty gets 0 at once, so the lecturer only marks real answers.
-                if (auto is null && string.IsNullOrWhiteSpace(a.AnswerText))
-                    auto = 0;
-                if (auto is null)
-                    continue;
-                await conn.ExecuteAsync(
-                    "UPDATE attempt_answers SET auto_marks = @auto, marks_awarded = @auto WHERE attempt_id = @attemptId AND question_id = @QuestionId",
-                    new { auto, attemptId, a.QuestionId },
-                    tx
-                );
-            }
+                return false; // somebody else already closed it
+            await MarkAnswersAsync(conn, tx, attemptId, closed.ExamId);
             await conn.ExecuteAsync(
-                "INSERT INTO results (attempt_id, total_marks) SELECT @attemptId, COALESCE(sum(marks), 0) FROM exam_questions WHERE exam_id = @examId",
-                new { attemptId, examId },
+                """
+                INSERT INTO results (attempt_id, total_marks)
+                SELECT @attemptId, COALESCE(sum(marks), 0) FROM exam_questions WHERE exam_id = @ExamId
+                """,
+                new { attemptId, closed.ExamId },
                 tx
             );
             await RecomputeAsync(conn, tx, attemptId);
@@ -130,17 +82,76 @@ public sealed class AssessmentStore(NpgsqlDataSource db, IEngagementService enga
             );
             await tx.CommitAsync();
         }
+        await GiveExamXpAsync(attemptId, closed);
+        return true;
+    }
+
+    /// <summary>Changes the status only if the exam is still running. Returns null if it was already closed.</summary>
+    private static Task<ClosedRow?> CloseAttemptAsync(
+        NpgsqlConnection conn, NpgsqlTransaction tx, int attemptId, string status
+    ) =>
+        conn.QuerySingleOrDefaultAsync<ClosedRow>(
+            """
+            UPDATE exam_attempts a SET status = @status, submitted_at = now()
+            WHERE a.id = @attemptId AND a.status = 'IN_PROGRESS'
+            RETURNING a.exam_id, a.student_id, (SELECT e.course_id FROM exams e WHERE e.id = a.exam_id) AS course_id
+            """,
+            new { attemptId, status },
+            tx
+        );
+
+    /// <summary>Marks MCQ, true/false and fill-in answers now. Written answers wait for the lecturer.</summary>
+    private static async Task MarkAnswersAsync(NpgsqlConnection conn, NpgsqlTransaction tx, int attemptId, int examId)
+    {
+        var answers = await conn.QueryAsync<MarkingRow>(
+            """
+            SELECT aa.question_id, q.question_type, eq.marks AS max_marks, aa.selected_option_id, aa.answer_text,
+                   q.correct_answer, q.accepted_answers::text AS accepted_answers,
+                   (SELECT o.id FROM question_options o
+                    WHERE o.question_id = q.id AND o.is_correct LIMIT 1) AS correct_option_id
+            FROM attempt_answers aa
+            JOIN questions q ON q.id = aa.question_id
+            JOIN exam_questions eq ON eq.exam_id = @examId AND eq.question_id = q.id
+            WHERE aa.attempt_id = @attemptId
+            """,
+            new { attemptId, examId },
+            tx
+        );
+        foreach (var a in answers)
+        {
+            var marks = AssessmentRules.AutoMark(
+                a.QuestionType, a.MaxMarks, a.SelectedOptionId, a.CorrectOptionId, a.AnswerText, a.CorrectAnswer,
+                AssessmentRules.ParseList(a.AcceptedAnswers)
+            );
+            // A written question left empty gets 0 at once, so the lecturer only marks real answers.
+            if (marks is null && string.IsNullOrWhiteSpace(a.AnswerText))
+                marks = 0;
+            if (marks is null)
+                continue;
+            await conn.ExecuteAsync(
+                """
+                UPDATE attempt_answers SET auto_marks = @marks, marks_awarded = @marks
+                WHERE attempt_id = @attemptId AND question_id = @QuestionId
+                """,
+                new { marks, attemptId, a.QuestionId },
+                tx
+            );
+        }
+    }
+
+    /// <summary>Gives XP for finishing an exam. If this fails, the exam itself is still saved.</summary>
+    private async Task GiveExamXpAsync(int attemptId, ClosedRow attempt)
+    {
         try
         {
             await engagement.RecordActivityAsync(
-                studentId, LearningActivity.ExamSubmitted, "EXAM_ATTEMPT", attemptId, courseId
+                attempt.StudentId, LearningActivity.ExamSubmitted, "EXAM_ATTEMPT", attemptId, attempt.CourseId
             );
         }
         catch (Exception ex)
         {
             logger.LogWarning(ex, "Engagement failed for attempt {AttemptId}", attemptId);
         }
-        return true;
     }
 
     /// <summary>Recalculates score, percentage and objective counts of the attempt's result from the answer rows.</summary>
@@ -204,6 +215,7 @@ public sealed class AssessmentStore(NpgsqlDataSource db, IEngagementService enga
     {
         public int ExamId { get; init; }
         public int StudentId { get; init; }
+        public int CourseId { get; init; }
     }
 
     private sealed class MarkingRow

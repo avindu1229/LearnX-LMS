@@ -134,7 +134,7 @@ public sealed class MaterialsController(
             {
                 id,
                 Title = input.Title.Trim(),
-                Description = Clean(input.Description),
+                Description = TextInput.Clean(input.Description),
                 input.TopicId,
                 input.Language,
                 input.Status,
@@ -331,7 +331,6 @@ public sealed class MaterialsController(
             )
         );
 
-    private static string? Clean(string? v) => string.IsNullOrWhiteSpace(v) ? null : v.Trim();
 
     /// <summary>A new material is exactly one thing: a file, a note or a link. Returns the problem, or null if it is fine.</summary>
     private static string? CheckNewMaterial(MaterialForm form)
@@ -367,7 +366,7 @@ public sealed class MaterialsController(
                 courseId,
                 form.TopicId,
                 Title = form.Title.Trim(),
-                Description = Clean(form.Description),
+                Description = TextInput.Clean(form.Description),
                 kind,
                 fileId,
                 note = kind == "NOTE" ? form.Text!.Trim() : null,

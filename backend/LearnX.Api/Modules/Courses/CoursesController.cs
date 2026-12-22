@@ -35,7 +35,7 @@ public sealed class CoursesController(
             await using var conn = await db.OpenConnectionAsync();
             var id = await conn.ExecuteScalarAsync<int>(
                 "INSERT INTO subjects (name, description) VALUES (@Name, @Description) RETURNING id",
-                new { Name = input.Name.Trim(), Description = Clean(input.Description) }
+                new { Name = input.Name.Trim(), Description = TextInput.Clean(input.Description) }
             );
             return StatusCode(201, await store.SubjectAsync(id));
         }
@@ -58,7 +58,7 @@ public sealed class CoursesController(
                 {
                     id,
                     Name = input.Name.Trim(),
-                    Description = Clean(input.Description),
+                    Description = TextInput.Clean(input.Description),
                 }
             );
             return n == 0 ? NotFound() : Ok(await store.SubjectAsync(id));
@@ -143,9 +143,9 @@ public sealed class CoursesController(
                     lecturerId,
                     Code = input.CourseCode.Trim(),
                     Title = input.Title.Trim(),
-                    Description = Clean(input.Description),
-                    Semester = Clean(input.Semester),
-                    AcademicYear = Clean(input.AcademicYear),
+                    Description = TextInput.Clean(input.Description),
+                    Semester = TextInput.Clean(input.Semester),
+                    AcademicYear = TextInput.Clean(input.AcademicYear),
                     input.PriceLkr,
                 }
             );
@@ -190,9 +190,9 @@ public sealed class CoursesController(
                     input.SubjectId,
                     Code = input.CourseCode.Trim(),
                     Title = input.Title.Trim(),
-                    Description = Clean(input.Description),
-                    Semester = Clean(input.Semester),
-                    AcademicYear = Clean(input.AcademicYear),
+                    Description = TextInput.Clean(input.Description),
+                    Semester = TextInput.Clean(input.Semester),
+                    AcademicYear = TextInput.Clean(input.AcademicYear),
                     input.PriceLkr,
                     newLecturer,
                 }
@@ -336,7 +336,7 @@ public sealed class CoursesController(
             {
                 courseId,
                 Name = input.Name.Trim(),
-                Description = Clean(input.Description),
+                Description = TextInput.Clean(input.Description),
             }
         );
         return StatusCode(201, await store.TopicAsync(id));
@@ -356,7 +356,7 @@ public sealed class CoursesController(
             {
                 topicId,
                 Name = input.Name.Trim(),
-                Description = Clean(input.Description),
+                Description = TextInput.Clean(input.Description),
             }
         );
         return Ok(await store.TopicAsync(topicId));
@@ -446,5 +446,4 @@ public sealed class CoursesController(
         );
     }
 
-    private static string? Clean(string? v) => string.IsNullOrWhiteSpace(v) ? null : v.Trim();
 }

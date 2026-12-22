@@ -143,4 +143,22 @@ public static class AssessmentRules
 
     public static List<string> ParseList(string? json) =>
         string.IsNullOrWhiteSpace(json) ? [] : JsonSerializer.Deserialize<List<string>>(json) ?? [];
+
+    public static readonly string[] Levels = ["EASY", "MEDIUM", "HARD"];
+
+    /// <summary>Turns percentages into question counts. Example: 10 questions at 50/30/20 % gives 5 easy, 3 medium, 2 hard.</summary>
+    public static Dictionary<string, int> CountPerLevel(int total, IReadOnlyDictionary<string, int> percentages)
+    {
+        var counts = new Dictionary<string, int>();
+        var left = total;
+        foreach (var level in Levels)
+        {
+            // HARD takes what is left, so rounding never loses a question.
+            var count = level == "HARD" ? left : (int)Math.Round(total * percentages.GetValueOrDefault(level) / 100m);
+            count = Math.Min(count, left);
+            counts[level] = count;
+            left -= count;
+        }
+        return counts;
+    }
 }

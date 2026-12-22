@@ -90,7 +90,7 @@ public sealed class IdentityStore(NpgsqlDataSource db)
                 new
                 {
                     id,
-                    Institution = Clean(r.Institution),
+                    Institution = TextInput.Clean(r.Institution),
                     Lang = r.PreferredLanguage ?? "EN",
                 },
                 tx
@@ -134,7 +134,7 @@ public sealed class IdentityStore(NpgsqlDataSource db)
                     id,
                     lecturerNumber,
                     department,
-                    qualification = Clean(qualification),
+                    qualification = TextInput.Clean(qualification),
                     approvedBy,
                     approval = approvedBy is null ? "PENDING" : "APPROVED",
                 },
@@ -197,7 +197,7 @@ public sealed class IdentityStore(NpgsqlDataSource db)
                 new
                 {
                     id,
-                    inst = Clean(r.Institution),
+                    inst = TextInput.Clean(r.Institution),
                     lang = r.PreferredLanguage,
                 },
                 tx
@@ -209,7 +209,7 @@ public sealed class IdentityStore(NpgsqlDataSource db)
                 {
                     id,
                     dept = r.Department.Trim(),
-                    qual = Clean(r.Qualification),
+                    qual = TextInput.Clean(r.Qualification),
                 },
                 tx
             );
@@ -512,7 +512,6 @@ public sealed class IdentityStore(NpgsqlDataSource db)
 
     // ---------- Helpers ----------
 
-    private static string? Clean(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 
     private static string EscapeLike(string s) => s.Replace(@"\", @"\\").Replace("%", @"\%").Replace("_", @"\_");
 

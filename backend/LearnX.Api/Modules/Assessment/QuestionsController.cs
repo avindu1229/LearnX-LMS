@@ -57,11 +57,11 @@ public sealed class QuestionsController(NpgsqlDataSource db, CourseAccess access
         {
             courseId,
             topicId,
-            type = Blank(type),
-            difficulty = Blank(difficulty),
-            status = Blank(status),
-            language = Blank(language),
-            search = Blank(search),
+            type = TextInput.Clean(type),
+            difficulty = TextInput.Clean(difficulty),
+            status = TextInput.Clean(status),
+            language = TextInput.Clean(language),
+            search = TextInput.Clean(search),
             paging.Limit,
             paging.Offset,
         };
@@ -251,36 +251,11 @@ public sealed class QuestionsController(NpgsqlDataSource db, CourseAccess access
             return NotFound();
         if (await access.GetCourseIdForTopicAsync(input.TopicId) != courseId)
             return this.Error(400, "Choose a topic of this course.");
-        var (text, _) = await search.TextForAsync(null, input.TopicId, 8000);
-        await using var conn = await db.OpenConnectionAsync();
-        var topic = await conn.ExecuteScalarAsync<string>(
-            "SELECT name FROM course_topics WHERE id = @TopicId",
-            new { input.TopicId }
-        );
-        var system =
-            "You write exam questions for Sri Lankan school students. Use only facts from the reference text. "
-            + "Reply with JSON only: {\"questions\":[{\"type\":\"MCQ|TRUE_FALSE|FILL_BLANK|SHORT_ANSWER\",\"text\":\"...\",\"options\":[{\"text\":\"...\",\"isCorrect\":true}],"
-            + "\"correctAnswer\":\"TRUE|FALSE\",\"acceptedAnswers\":[\"...\"],\"modelAnswer\":\"...\",\"explanation\":\"...\",\"marks\":1}]}. MCQ: 4 options, exactly one correct. "
-            + AiPrompts.Language(input.Language);
-        var prompt =
-            $"Write {input.Count} {input.Difficulty.ToLowerInvariant()} {(input.Type ?? "mixed").Replace('_', ' ').ToLowerInvariant()} questions about \"{topic}\"."
-            + (string.IsNullOrWhiteSpace(input.Focus) ? "" : $" Focus on: {input.Focus.Trim()}");
-        var result = await ai.RunAsync(
-            me,
-            User.GetRole(),
-            new AiRequest(
-                AiFeature.QuestionDraft,
-                system,
-                prompt,
-                text.Length > 0 ? text : null,
-                JsonOutput: true,
-                MaxOutputTokens: 3000
-            )
-        );
+        var answer = await AskAiAsync(input, me, User.GetRole());
 
         var created = new List<int>();
         var rejected = 0;
-        foreach (var item in AiJson.Parse(result.Text)?["questions"] as JsonArray ?? [])
+        foreach (var item in AiJson.Parse(answer)?["questions"] as JsonArray ?? [])
         {
             var candidate = FromAi(item, input);
             if (
@@ -355,8 +330,8 @@ public sealed class QuestionsController(NpgsqlDataSource db, CourseAccess access
             i.Marks,
             i.Language,
             Text = i.Text.Trim(),
-            Explanation = Blank(i.Explanation),
-            ModelAnswer = Blank(i.ModelAnswer),
+            Explanation = TextInput.Clean(i.Explanation),
+            ModelAnswer = TextInput.Clean(i.ModelAnswer),
             correct = i.Type == "TRUE_FALSE" ? i.CorrectAnswer : null,
             accepted = i.Type == "FILL_BLANK"
                 ? JsonSerializer.Serialize(
@@ -387,8 +362,8 @@ public sealed class QuestionsController(NpgsqlDataSource db, CourseAccess access
                 Text = input.Text.Trim(),
                 source,
                 me,
-                Explanation = Blank(input.Explanation),
-                ModelAnswer = Blank(input.ModelAnswer),
+                Explanation = TextInput.Clean(input.Explanation),
+                ModelAnswer = TextInput.Clean(input.ModelAnswer),
                 correct = input.Type == "TRUE_FALSE" ? input.CorrectAnswer : null,
                 accepted = input.Type == "FILL_BLANK"
                     ? JsonSerializer.Serialize(
@@ -489,7 +464,37 @@ public sealed class QuestionsController(NpgsqlDataSource db, CourseAccess access
             q.RejectReason
         );
 
-    private static string? Blank(string? s) => string.IsNullOrWhiteSpace(s) ? null : s.Trim();
+
+    /// <summary>Tells the AI the exact JSON shape we want back.</summary>
+    private const string DraftRules =
+        "You write exam questions for Sri Lankan school students. Use only facts from the reference text. "
+        + "Reply with JSON only: {\"questions\":[{\"type\":\"MCQ|TRUE_FALSE|FILL_BLANK|SHORT_ANSWER\",\"text\":\"...\","
+        + "\"options\":[{\"text\":\"...\",\"isCorrect\":true}],"
+        + "\"correctAnswer\":\"TRUE|FALSE\",\"acceptedAnswers\":[\"...\"],\"modelAnswer\":\"...\",\"explanation\":\"...\",\"marks\":1}]}. "
+        + "MCQ: 4 options, exactly one correct. ";
+
+    /// <summary>Sends the topic's text and the wishes of the lecturer to the AI. Returns the raw answer.</summary>
+    private async Task<string> AskAiAsync(AiQuestionsInput input, int me, string role)
+    {
+        var (text, _) = await search.TextForAsync(null, input.TopicId, 8000);
+        await using var conn = await db.OpenConnectionAsync();
+        var topic = await conn.ExecuteScalarAsync<string>(
+            "SELECT name FROM course_topics WHERE id = @TopicId",
+            new { input.TopicId }
+        );
+        var difficulty = input.Difficulty.ToLowerInvariant();
+        var type = (input.Type ?? "mixed").Replace('_', ' ').ToLowerInvariant();
+        var focus = string.IsNullOrWhiteSpace(input.Focus) ? "" : $" Focus on: {input.Focus.Trim()}";
+        var request = new AiRequest(
+            AiFeature.QuestionDraft,
+            DraftRules + AiPrompts.Language(input.Language),
+            $"Write {input.Count} {difficulty} {type} questions about \"{topic}\".{focus}",
+            text.Length > 0 ? text : null,
+            JsonOutput: true,
+            MaxOutputTokens: 3000
+        );
+        return (await ai.RunAsync(me, role, request)).Text;
+    }
 }
 
 public sealed record QuestionOptionDto(int Id, string Text, bool IsCorrect, int OrderNo);

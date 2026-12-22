@@ -107,63 +107,20 @@ public sealed class MarkingController(
             """,
             new { attempt.StudentId }
         );
-        var answers = (
-            await conn.QueryAsync<AnswerRow>(
-                """
-                SELECT aa.question_id, q.question_type, q.question_text, t.name AS topic_name, eq.marks AS max_marks, aa.selected_option_id, aa.answer_text,
-                       aa.flagged, aa.auto_marks, aa.marks_awarded, aa.feedback, q.correct_answer, q.accepted_answers::text AS accepted_answers,
-                       q.model_answer, q.explanation
-                FROM attempt_answers aa JOIN questions q ON q.id = aa.question_id JOIN course_topics t ON t.id = q.topic_id
-                JOIN exam_questions eq ON eq.exam_id = @ExamId AND eq.question_id = q.id
-                WHERE aa.attempt_id = @attemptId
-                """,
-                new { attempt.ExamId, attemptId }
-            )
-        ).ToDictionary(a => a.QuestionId);
-        var opts = (
-            await conn.QueryAsync<OptionRow>(
-                "SELECT id, question_id, option_text, is_correct, order_no FROM question_options WHERE question_id = ANY(@ids)",
-                new { ids = answers.Keys.ToArray() }
-            )
-        ).ToList();
+        var answers = await LoadAnswersToMarkAsync(conn, attempt);
+        var options = await AnswerOptions.LoadAsync(conn, answers.Keys.ToArray());
         var result = await conn.QuerySingleOrDefaultAsync<ResultRow>(
-            "SELECT id, attempt_id, score, total_marks, percentage, objective_correct, objective_incorrect, status, overall_feedback, released_at FROM results WHERE attempt_id = @attemptId",
+            """
+            SELECT id, attempt_id, score, total_marks, percentage, objective_correct, objective_incorrect, status,
+                   overall_feedback, released_at
+            FROM results WHERE attempt_id = @attemptId
+            """,
             new { attemptId }
         );
-
         var list = AssessmentStore
             .QuestionOrder(attempt)
             .Where(answers.ContainsKey)
-            .Select(
-                (qid, i) =>
-                {
-                    var a = answers[qid];
-                    return new
-                    {
-                        questionId = qid,
-                        orderNo = i + 1,
-                        type = a.QuestionType,
-                        text = a.QuestionText,
-                        topicName = a.TopicName,
-                        maxMarks = a.MaxMarks,
-                        modelAnswer = a.ModelAnswer,
-                        correctAnswer = a.QuestionType switch
-                        {
-                            "MCQ" => opts.FirstOrDefault(o => o.QuestionId == qid && o.IsCorrect)?.OptionText,
-                            "TRUE_FALSE" => a.CorrectAnswer,
-                            "FILL_BLANK" => string.Join(" / ", AssessmentRules.ParseList(a.AcceptedAnswers)),
-                            _ => null,
-                        },
-                        studentAnswer = a.QuestionType == "MCQ"
-                            ? opts.FirstOrDefault(o => o.Id == a.SelectedOptionId)?.OptionText
-                            : a.AnswerText,
-                        autoMarks = a.AutoMarks,
-                        marksAwarded = a.MarksAwarded,
-                        feedback = a.Feedback,
-                        needsMarking = a.MarksAwarded is null,
-                    };
-                }
-            )
+            .Select((questionId, i) => ToMarkingQuestion(answers[questionId], i + 1, options))
             .ToList();
         return Ok(
             new
@@ -203,50 +160,9 @@ public sealed class MarkingController(
         );
         if (status == "RELEASED")
             return this.Error(409, "This result is already released.", ErrorCodes.InvalidState);
-        var max = (
-            await conn.QueryAsync<(int QuestionId, decimal Marks)>(
-                """
-                SELECT eq.question_id, eq.marks FROM exam_questions eq WHERE eq.exam_id = @ExamId
-                """,
-                new { attempt.ExamId }
-            )
-        ).ToDictionary(x => x.QuestionId, x => x.Marks);
-        foreach (var m in input.Marks)
-        {
-            if (!max.TryGetValue(m.QuestionId, out var limit))
-                return this.Error(400, "That question is not in this exam.");
-            if (m.MarksAwarded > limit)
-                return this.Error(400, $"Marks for a question cannot be more than {limit}.");
-        }
-
-        await using var tx = await conn.BeginTransactionAsync();
-        foreach (var m in input.Marks)
-            await conn.ExecuteAsync(
-                """
-                UPDATE attempt_answers SET marks_awarded = @MarksAwarded, feedback = @feedback, marked_by = @me, marked_at = now()
-                WHERE attempt_id = @attemptId AND question_id = @QuestionId
-                """,
-                new
-                {
-                    m.MarksAwarded,
-                    feedback = string.IsNullOrWhiteSpace(m.Feedback) ? null : m.Feedback.Trim(),
-                    me,
-                    attemptId,
-                    m.QuestionId,
-                },
-                tx
-            );
-        await conn.ExecuteAsync(
-            "UPDATE results SET overall_feedback = COALESCE(@fb, overall_feedback), status = 'DRAFT', verified_by = NULL, verified_at = NULL WHERE attempt_id = @attemptId",
-            new
-            {
-                fb = string.IsNullOrWhiteSpace(input.OverallFeedback) ? null : input.OverallFeedback.Trim(),
-                attemptId,
-            },
-            tx
-        );
-        await AssessmentStore.RecomputeAsync(conn, tx, attemptId);
-        await tx.CommitAsync();
+        if (await CheckMarksAsync(conn, attempt.ExamId, input.Marks) is { } problem)
+            return this.Error(400, problem);
+        await StoreMarksAsync(conn, attemptId, input, me);
         var r = await conn.QuerySingleAsync(
             "SELECT id, score, total_marks, status FROM results WHERE attempt_id = @attemptId",
             new { attemptId }
@@ -484,5 +400,86 @@ public sealed class MarkingController(
         if (exam is null)
             return (null, null);
         return (await store.RefreshAsync(attempt), exam);
+    }
+
+    /// <summary>All answers of one attempt with the marking guide (model answer) for the lecturer, by question id.</summary>
+    private static async Task<Dictionary<int, AnswerRow>> LoadAnswersToMarkAsync(NpgsqlConnection conn, AttemptRow attempt)
+    {
+        var rows = await conn.QueryAsync<AnswerRow>(
+            """
+            SELECT aa.question_id, q.question_type, q.question_text, t.name AS topic_name, eq.marks AS max_marks, aa.selected_option_id, aa.answer_text,
+                   aa.flagged, aa.auto_marks, aa.marks_awarded, aa.feedback, q.correct_answer, q.accepted_answers::text AS accepted_answers,
+                   q.model_answer, q.explanation
+            FROM attempt_answers aa JOIN questions q ON q.id = aa.question_id JOIN course_topics t ON t.id = q.topic_id
+            JOIN exam_questions eq ON eq.exam_id = @ExamId AND eq.question_id = q.id
+            WHERE aa.attempt_id = @Id
+            """,
+            new { attempt.ExamId, attempt.Id }
+        );
+        return rows.ToDictionary(a => a.QuestionId);
+    }
+
+    /// <summary>One question on the marking page: the student's answer next to the correct or model answer.</summary>
+    private static object ToMarkingQuestion(AnswerRow a, int orderNo, List<OptionRow> options) =>
+        new
+        {
+            questionId = a.QuestionId,
+            orderNo,
+            type = a.QuestionType,
+            text = a.QuestionText,
+            topicName = a.TopicName,
+            maxMarks = a.MaxMarks,
+            modelAnswer = a.ModelAnswer,
+            correctAnswer = AnswerText.Correct(a, options),
+            studentAnswer = AnswerText.Given(a, options),
+            autoMarks = a.AutoMarks,
+            marksAwarded = a.MarksAwarded,
+            feedback = a.Feedback,
+            needsMarking = a.MarksAwarded is null,
+        };
+
+    /// <summary>Every mark must belong to a question of this exam and not be above its maximum. Returns the problem or null.</summary>
+    private static async Task<string?> CheckMarksAsync(NpgsqlConnection conn, int examId, MarkInput[] marks)
+    {
+        var rows = await conn.QueryAsync<(int QuestionId, decimal Marks)>(
+            "SELECT question_id, marks FROM exam_questions WHERE exam_id = @examId",
+            new { examId }
+        );
+        var max = rows.ToDictionary(x => x.QuestionId, x => x.Marks);
+        foreach (var m in marks)
+        {
+            if (!max.TryGetValue(m.QuestionId, out var limit))
+                return "That question is not in this exam.";
+            if (m.MarksAwarded > limit)
+                return $"Marks for a question cannot be more than {limit}.";
+        }
+        return null;
+    }
+
+    /// <summary>Saves the marks and the feedback, then adds up the score again, all in one transaction.</summary>
+    private static async Task StoreMarksAsync(NpgsqlConnection conn, int attemptId, MarksInput input, int me)
+    {
+        await using var tx = await conn.BeginTransactionAsync();
+        foreach (var m in input.Marks)
+            await conn.ExecuteAsync(
+                """
+                UPDATE attempt_answers
+                SET marks_awarded = @MarksAwarded, feedback = @feedback, marked_by = @me, marked_at = now()
+                WHERE attempt_id = @attemptId AND question_id = @QuestionId
+                """,
+                new { m.MarksAwarded, feedback = TextInput.Clean(m.Feedback), me, attemptId, m.QuestionId },
+                tx
+            );
+        await conn.ExecuteAsync(
+            """
+            UPDATE results SET overall_feedback = COALESCE(@feedback, overall_feedback), status = 'DRAFT',
+                   verified_by = NULL, verified_at = NULL
+            WHERE attempt_id = @attemptId
+            """,
+            new { feedback = TextInput.Clean(input.OverallFeedback), attemptId },
+            tx
+        );
+        await AssessmentStore.RecomputeAsync(conn, tx, attemptId);
+        await tx.CommitAsync();
     }
 }

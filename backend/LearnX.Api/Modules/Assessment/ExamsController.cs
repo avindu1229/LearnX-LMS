@@ -179,56 +179,20 @@ public sealed class ExamsController(
         if (exam is null || !await access.IsCourseLecturerAsync(exam.CourseId, User.GetUserId()))
             return NotFound();
         var dist = input.Distribution ?? [];
-        string[] levels = ["EASY", "MEDIUM", "HARD"];
-        if (levels.Sum(l => dist.GetValueOrDefault(l)) != 100 || dist.Values.Any(v => v < 0))
+        if (AssessmentRules.Levels.Sum(l => dist.GetValueOrDefault(l)) != 100 || dist.Values.Any(v => v < 0))
             return this.Error(400, "The EASY, MEDIUM and HARD percentages must add up to 100.");
 
-        var wanted = new Dictionary<string, int>();
-        var left = input.Count;
-        foreach (var l in levels)
-        {
-            var n = l == "HARD" ? left : (int)Math.Round(input.Count * dist.GetValueOrDefault(l) / 100m);
-            n = Math.Min(n, left);
-            wanted[l] = n;
-            left -= n;
-        }
-
+        var wanted = AssessmentRules.CountPerLevel(input.Count, dist);
         await using var conn = await db.OpenConnectionAsync();
         var picked = new List<int>();
         var shortBy = new Dictionary<string, int>();
-        foreach (var l in levels)
+        foreach (var (level, count) in wanted)
         {
-            var rows = (
-                await conn.QueryAsync<int>(
-                    """
-                    SELECT id FROM questions
-                    WHERE course_id = @CourseId AND status = 'APPROVED' AND difficulty = @l
-                      AND (@topics::int[] IS NULL OR topic_id = ANY(@topics)) AND (@types::text[] IS NULL OR question_type = ANY(@types))
-                    ORDER BY random() LIMIT @n
-                    """,
-                    new
-                    {
-                        exam.CourseId,
-                        l,
-                        topics = input.TopicIds is { Length: > 0 } ? input.TopicIds : null,
-                        types = input.Types is { Length: > 0 } ? input.Types : null,
-                        n = wanted[l],
-                    }
-                )
-            ).AsList();
-            picked.AddRange(rows);
-            shortBy[l] = wanted[l] - rows.Count;
+            var ids = await PickRandomAsync(conn, exam.CourseId, level, count, input);
+            picked.AddRange(ids);
+            shortBy[level] = count - ids.Count;
         }
-        var questions = (
-            await conn.QueryAsync<QuestionRow>(
-                """
-                SELECT q.id, q.course_id, q.topic_id, t.name AS topic_name, q.question_type, q.difficulty, q.marks, q.language, q.question_text,
-                       q.status, q.source, q.version, q.created_by AS created_by_id, '' AS created_by_name, q.created_at, q.updated_at
-                FROM questions q JOIN course_topics t ON t.id = q.topic_id WHERE q.id = ANY(@picked)
-                """,
-                new { picked = picked.ToArray() }
-            )
-        ).ToDictionary(q => q.Id);
+        var questions = await LoadPickedAsync(conn, picked);
         return Ok(
             new
             {
@@ -369,8 +333,8 @@ public sealed class ExamsController(
             new
             {
                 Title = i.Title.Trim(),
-                Description = Clean(i.Description),
-                Instructions = Clean(i.Instructions),
+                Description = TextInput.Clean(i.Description),
+                Instructions = TextInput.Clean(i.Instructions),
                 i.ExamType,
                 i.DurationMinutes,
                 i.AllowedAttempts,
@@ -382,5 +346,41 @@ public sealed class ExamsController(
         return p;
     }
 
-    private static string? Clean(string? s) => string.IsNullOrWhiteSpace(s) ? null : s.Trim();
+
+    /// <summary>Random approved questions of one difficulty level, inside the chosen topics and types.</summary>
+    private static async Task<List<int>> PickRandomAsync(
+        NpgsqlConnection conn, int courseId, string level, int count, SuggestInput input
+    )
+    {
+        var ids = await conn.QueryAsync<int>(
+            """
+            SELECT id FROM questions
+            WHERE course_id = @courseId AND status = 'APPROVED' AND difficulty = @level
+              AND (@topics::int[] IS NULL OR topic_id = ANY(@topics))
+              AND (@types::text[] IS NULL OR question_type = ANY(@types))
+            ORDER BY random() LIMIT @count
+            """,
+            new
+            {
+                courseId, level, count,
+                topics = input.TopicIds is { Length: > 0 } ? input.TopicIds : null,
+                types = input.Types is { Length: > 0 } ? input.Types : null,
+            }
+        );
+        return ids.AsList();
+    }
+
+    /// <summary>The full rows of the picked questions, by id.</summary>
+    private static async Task<Dictionary<int, QuestionRow>> LoadPickedAsync(NpgsqlConnection conn, List<int> picked)
+    {
+        var rows = await conn.QueryAsync<QuestionRow>(
+            """
+            SELECT q.id, q.course_id, q.topic_id, t.name AS topic_name, q.question_type, q.difficulty, q.marks, q.language, q.question_text,
+                   q.status, q.source, q.version, q.created_by AS created_by_id, '' AS created_by_name, q.created_at, q.updated_at
+            FROM questions q JOIN course_topics t ON t.id = q.topic_id WHERE q.id = ANY(@picked)
+            """,
+            new { picked = picked.ToArray() }
+        );
+        return rows.ToDictionary(q => q.Id);
+    }
 }

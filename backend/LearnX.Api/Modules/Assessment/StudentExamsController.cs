@@ -82,78 +82,18 @@ public sealed class StudentExamsController(NpgsqlDataSource db, CourseAccess acc
         if (exam.Phase != "OPEN")
             return this.Error(409, "This exam is not open now.", ErrorCodes.InvalidState);
 
-        await using var conn = await db.OpenConnectionAsync();
-        var used = await conn.ExecuteScalarAsync<int>(
-            "SELECT count(*)::int FROM exam_attempts WHERE exam_id = @examId AND student_id = @me",
-            new { examId, me }
-        );
+        var used = await CountAttemptsAsync(examId, me);
         if (used >= exam.AllowedAttempts)
             return this.Error(409, "You have used all your attempts for this exam.", ErrorCodes.InvalidState);
 
-        var questions = (
-            await conn.QueryAsync<int>(
-                "SELECT question_id FROM exam_questions WHERE exam_id = @examId ORDER BY order_no",
-                new { examId }
-            )
-        ).AsList();
-        var options = (
-            await conn.QueryAsync<(int QuestionId, int Id)>(
-                "SELECT question_id, id FROM question_options WHERE question_id = ANY(@ids) ORDER BY question_id, order_no",
-                new { ids = questions.ToArray() }
-            )
-        )
-            .GroupBy(o => o.QuestionId)
-            .ToDictionary(g => g.Key, g => g.Select(o => o.Id).ToList());
-        var random = Random.Shared;
-        var questionOrder = exam.ShuffleQuestions ? AssessmentRules.Shuffle(questions, random) : questions;
-        var optionOrder = options.ToDictionary(
-            kv => kv.Key.ToString(),
-            kv => exam.ShuffleOptions ? AssessmentRules.Shuffle(kv.Value, random) : kv.Value
-        );
-        var now = DateTime.UtcNow;
-        var expires = new[] { now.AddMinutes(exam.DurationMinutes), exam.EndsAt!.Value }.Min();
+        if (await CreateAttemptAsync(exam, me, used + 1) is { } attemptId)
+            return StatusCode(201, await AttemptDtoAsync((await store.AttemptAsync(attemptId))!, exam.Title));
 
-        int attemptId;
-        try
-        {
-            await using var tx = await conn.BeginTransactionAsync();
-            attemptId = await conn.ExecuteScalarAsync<int>(
-                """
-                INSERT INTO exam_attempts (exam_id, student_id, attempt_no, expires_at, question_order, option_order)
-                VALUES (@examId, @me, @no, @expires, @qo::jsonb, @oo::jsonb) RETURNING id
-                """,
-                new
-                {
-                    examId,
-                    me,
-                    no = used + 1,
-                    expires,
-                    qo = JsonSerializer.Serialize(questionOrder),
-                    oo = JsonSerializer.Serialize(optionOrder),
-                },
-                tx
-            );
-            await conn.ExecuteAsync(
-                "INSERT INTO attempt_answers (attempt_id, question_id) SELECT @attemptId, unnest(@ids)",
-                new { attemptId, ids = questions.ToArray() },
-                tx
-            );
-            await conn.ExecuteAsync(
-                "INSERT INTO attempt_events (attempt_id, event_type) VALUES (@attemptId, 'START')",
-                new { attemptId },
-                tx
-            );
-            await tx.CommitAsync();
-        }
-        catch (PostgresException ex) when (ex.SqlState == PostgresErrorCodes.UniqueViolation)
-        {
-            // Two clicks at the same moment: give back the attempt the other request created.
-            var other = await store.OpenAttemptAsync(examId, me);
-            return other is null
-                ? this.Error(409, "Please try again.", ErrorCodes.InvalidState)
-                : Ok(await AttemptDtoAsync(other, exam.Title));
-        }
-        return StatusCode(201, await AttemptDtoAsync((await store.AttemptAsync(attemptId))!, exam.Title));
+        // Two clicks at the same moment: give back the attempt the other request created.
+        var other = await store.OpenAttemptAsync(examId, me);
+        return other is null
+            ? this.Error(409, "Please try again.", ErrorCodes.InvalidState)
+            : Ok(await AttemptDtoAsync(other, exam.Title));
     }
 
     [HttpGet("attempts/{attemptId:int}")]
@@ -188,66 +128,15 @@ public sealed class StudentExamsController(NpgsqlDataSource db, CourseAccess acc
             return NotFound();
 
         await using var conn = await db.OpenConnectionAsync();
-        var current = await conn.QuerySingleAsync<(string Type, int? OptionId, string? Text, bool Flagged)>(
-            """
-            SELECT q.question_type, aa.selected_option_id, aa.answer_text, aa.flagged
-            FROM attempt_answers aa JOIN questions q ON q.id = aa.question_id WHERE aa.attempt_id = @attemptId AND aa.question_id = @questionId
-            """,
-            new { attemptId, questionId }
-        );
+        var current = await LoadSavedAnswerAsync(conn, attemptId, questionId);
+        var allowedOptions = AssessmentStore.OptionOrder(attempt).GetValueOrDefault(questionId, []);
+        var (optionId, text, error) = ReadAnswer(input, current, allowedOptions);
+        if (error is not null)
+            return this.Error(400, error);
 
         var answering = input.OptionId is not null || input.Text is not null;
-        int? optionId = current.OptionId;
-        string? text = current.Text;
-        if (answering)
-        {
-            switch (current.Type)
-            {
-                case "MCQ":
-                    if (
-                        input.OptionId is not { } o
-                        || !AssessmentStore.OptionOrder(attempt).GetValueOrDefault(questionId, []).Contains(o)
-                    )
-                        return this.Error(400, "Choose one of the options.");
-                    optionId = o;
-                    text = null;
-                    break;
-                case "TRUE_FALSE":
-                    var tf = input.Text?.Trim().ToUpperInvariant();
-                    if (tf is not ("TRUE" or "FALSE"))
-                        return this.Error(400, "Choose True or False.");
-                    text = tf;
-                    break;
-                default:
-                    text = string.IsNullOrWhiteSpace(input.Text) ? null : input.Text;
-                    break;
-            }
-        }
-        var flagged = input.Flagged ?? current.Flagged;
-
-        await using var tx = await conn.BeginTransactionAsync();
-        var savedAt = await conn.ExecuteScalarAsync<DateTime>(
-            """
-            UPDATE attempt_answers SET selected_option_id = @optionId, answer_text = @text, flagged = @flagged,
-                   saved_at = CASE WHEN @answering THEN now() ELSE saved_at END
-            WHERE attempt_id = @attemptId AND question_id = @questionId
-            RETURNING COALESCE(saved_at, now())
-            """,
-            new { optionId, text, flagged, answering, attemptId, questionId },
-            tx
-        );
-        var events = new List<string>();
-        if (answering && (optionId != current.OptionId || text != current.Text))
-            events.Add(current.OptionId is null && current.Text is null ? "SAVE" : "CHANGE");
-        if (flagged != current.Flagged)
-            events.Add(flagged ? "FLAG" : "UNFLAG");
-        foreach (var type in events)
-            await conn.ExecuteAsync(
-                "INSERT INTO attempt_events (attempt_id, event_type, question_id) VALUES (@attemptId, @type, @questionId)",
-                new { attemptId, type, questionId },
-                tx
-            );
-        await tx.CommitAsync();
+        var updated = new SavedAnswer(current.Type, optionId, text, input.Flagged ?? current.Flagged);
+        var savedAt = await StoreAnswerAsync(conn, attemptId, questionId, current, updated, answering);
         return Ok(new { savedAt });
     }
 
@@ -343,60 +232,11 @@ public sealed class StudentExamsController(NpgsqlDataSource db, CourseAccess acc
             return NotFound();
         int attemptId = head.attempt_id;
         var order = JsonSerializer.Deserialize<List<int>>((string)head.question_order) ?? [];
-        var answers = (
-            await conn.QueryAsync<AnswerRow>(
-                """
-                SELECT aa.question_id, q.question_type, q.question_text, t.name AS topic_name, eq.marks AS max_marks, aa.selected_option_id, aa.answer_text,
-                       aa.flagged, aa.auto_marks, aa.marks_awarded, aa.feedback, q.correct_answer, q.accepted_answers::text AS accepted_answers, q.explanation
-                FROM attempt_answers aa JOIN questions q ON q.id = aa.question_id JOIN course_topics t ON t.id = q.topic_id
-                JOIN exam_attempts a ON a.id = aa.attempt_id JOIN exam_questions eq ON eq.exam_id = a.exam_id AND eq.question_id = q.id
-                WHERE aa.attempt_id = @attemptId
-                """,
-                new { attemptId }
-            )
-        ).ToDictionary(a => a.QuestionId);
-        var opts = (
-            await conn.QueryAsync<OptionRow>(
-                "SELECT id, question_id, option_text, is_correct, order_no FROM question_options WHERE question_id = ANY(@ids)",
-                new { ids = answers.Keys.ToArray() }
-            )
-        ).ToList();
-
+        var answers = await LoadResultAnswersAsync(conn, attemptId);
+        var options = await AnswerOptions.LoadAsync(conn, answers.Keys.ToArray());
         var questions = order
             .Where(answers.ContainsKey)
-            .Select(
-                (qid, i) =>
-                {
-                    var a = answers[qid];
-                    var objective = AssessmentRules.IsObjective(a.QuestionType);
-                    string? yours =
-                        a.QuestionType == "MCQ"
-                            ? opts.FirstOrDefault(o => o.Id == a.SelectedOptionId)?.OptionText
-                            : a.AnswerText;
-                    string? correct = a.QuestionType switch
-                    {
-                        "MCQ" => opts.FirstOrDefault(o => o.QuestionId == qid && o.IsCorrect)?.OptionText,
-                        "TRUE_FALSE" => a.CorrectAnswer,
-                        "FILL_BLANK" => string.Join(" / ", AssessmentRules.ParseList(a.AcceptedAnswers)),
-                        _ => null,
-                    };
-                    return new
-                    {
-                        questionId = qid,
-                        orderNo = i + 1,
-                        text = a.QuestionText,
-                        type = a.QuestionType,
-                        topicName = a.TopicName,
-                        yourAnswer = yours,
-                        correctAnswer = correct,
-                        explanation = a.Explanation,
-                        marksAwarded = a.MarksAwarded ?? 0,
-                        maxMarks = a.MaxMarks,
-                        isCorrect = objective ? (a.MarksAwarded ?? 0) >= a.MaxMarks : (bool?)null,
-                        feedback = a.Feedback,
-                    };
-                }
-            )
+            .Select((questionId, i) => ToResultQuestion(answers[questionId], i + 1, options))
             .ToList();
 
         return Ok(
@@ -491,34 +331,7 @@ public sealed class StudentExamsController(NpgsqlDataSource db, CourseAccess acc
         var questions = AssessmentStore
             .QuestionOrder(attempt)
             .Where(answers.ContainsKey)
-            .Select(
-                (qid, i) =>
-                {
-                    var a = answers[qid];
-                    // Only id + text of each option: never isCorrect.
-                    var options =
-                        a.QuestionType == "MCQ"
-                            ? optionOrder
-                                .GetValueOrDefault(qid, [])
-                                .Select(id => new AttemptOptionDto(id, optionText[id]))
-                                .ToList()
-                            : null;
-                    var answer =
-                        a.SelectedOptionId is not null || a.AnswerText is not null
-                            ? new AttemptAnswerDto(a.SelectedOptionId, a.AnswerText)
-                            : null;
-                    return new AttemptQuestionDto(
-                        qid,
-                        i + 1,
-                        a.QuestionType,
-                        a.QuestionText,
-                        a.MaxMarks,
-                        options,
-                        answer,
-                        a.Flagged
-                    );
-                }
-            )
+            .Select((questionId, i) => ToAttemptQuestion(answers[questionId], i + 1, optionOrder, optionText))
             .ToList();
         return new AttemptDto(
             attempt.Id,
@@ -531,6 +344,220 @@ public sealed class StudentExamsController(NpgsqlDataSource db, CourseAccess acc
             attempt.SubmittedAt,
             questions,
             []
+        );
+    }
+
+    /// <summary>How many times this student already started the exam.</summary>
+    private async Task<int> CountAttemptsAsync(int examId, int me)
+    {
+        await using var conn = await db.OpenConnectionAsync();
+        return await conn.ExecuteScalarAsync<int>(
+            "SELECT count(*)::int FROM exam_attempts WHERE exam_id = @examId AND student_id = @me",
+            new { examId, me }
+        );
+    }
+
+    /// <summary>
+    /// Creates the attempt with its own question order, option order and end time.
+    /// Returns null when another request created one at the same moment.
+    /// </summary>
+    private async Task<int?> CreateAttemptAsync(ExamRow exam, int me, int attemptNo)
+    {
+        await using var conn = await db.OpenConnectionAsync();
+        var questions = (
+            await conn.QueryAsync<int>(
+                "SELECT question_id FROM exam_questions WHERE exam_id = @Id ORDER BY order_no",
+                new { exam.Id }
+            )
+        ).AsList();
+        var questionOrder = exam.ShuffleQuestions ? AssessmentRules.Shuffle(questions, Random.Shared) : questions;
+        var optionOrder = await OptionOrderAsync(conn, questions, exam.ShuffleOptions);
+
+        // The time ends after the duration, or when the exam closes, whichever comes first.
+        var expires = new[] { DateTime.UtcNow.AddMinutes(exam.DurationMinutes), exam.EndsAt!.Value }.Min();
+        try
+        {
+            await using var tx = await conn.BeginTransactionAsync();
+            var attemptId = await conn.ExecuteScalarAsync<int>(
+                """
+                INSERT INTO exam_attempts (exam_id, student_id, attempt_no, expires_at, question_order, option_order)
+                VALUES (@Id, @me, @attemptNo, @expires, @questionJson::jsonb, @optionJson::jsonb) RETURNING id
+                """,
+                new
+                {
+                    exam.Id, me, attemptNo, expires,
+                    questionJson = JsonSerializer.Serialize(questionOrder),
+                    optionJson = JsonSerializer.Serialize(optionOrder),
+                },
+                tx
+            );
+            await conn.ExecuteAsync(
+                "INSERT INTO attempt_answers (attempt_id, question_id) SELECT @attemptId, unnest(@ids)",
+                new { attemptId, ids = questions.ToArray() },
+                tx
+            );
+            await conn.ExecuteAsync(
+                "INSERT INTO attempt_events (attempt_id, event_type) VALUES (@attemptId, 'START')",
+                new { attemptId },
+                tx
+            );
+            await tx.CommitAsync();
+            return attemptId;
+        }
+        catch (PostgresException ex) when (ex.SqlState == PostgresErrorCodes.UniqueViolation)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>For each question: its option ids in the order this student will see them.</summary>
+    private static async Task<Dictionary<string, List<int>>> OptionOrderAsync(
+        NpgsqlConnection conn, List<int> questionIds, bool shuffle
+    )
+    {
+        var options = await conn.QueryAsync<(int QuestionId, int Id)>(
+            "SELECT question_id, id FROM question_options WHERE question_id = ANY(@ids) ORDER BY question_id, order_no",
+            new { ids = questionIds.ToArray() }
+        );
+        return options
+            .GroupBy(o => o.QuestionId)
+            .ToDictionary(
+                g => g.Key.ToString(),
+                g => shuffle
+                    ? AssessmentRules.Shuffle(g.Select(o => o.Id).ToList(), Random.Shared)
+                    : g.Select(o => o.Id).ToList()
+            );
+    }
+
+    /// <summary>
+    /// Checks the answer for its question type. Returns the option and text to save, or an error message.
+    /// When only the flag changes, the old answer is kept.
+    /// </summary>
+    private static (int? OptionId, string? Text, string? Error) ReadAnswer(
+        AnswerInput input, SavedAnswer current, List<int> allowedOptions
+    )
+    {
+        if (input.OptionId is null && input.Text is null)
+            return (current.OptionId, current.Text, null);
+        switch (current.Type)
+        {
+            case "MCQ":
+                return input.OptionId is { } option && allowedOptions.Contains(option)
+                    ? (option, null, null)
+                    : (null, null, "Choose one of the options.");
+            case "TRUE_FALSE":
+                var answer = input.Text?.Trim().ToUpperInvariant();
+                return answer is "TRUE" or "FALSE"
+                    ? (current.OptionId, answer, null)
+                    : (null, null, "Choose True or False.");
+            default:
+                return (current.OptionId, string.IsNullOrWhiteSpace(input.Text) ? null : input.Text, null);
+        }
+    }
+
+    /// <summary>The answer that is saved now for one question.</summary>
+    private static Task<SavedAnswer> LoadSavedAnswerAsync(NpgsqlConnection conn, int attemptId, int questionId) =>
+        conn.QuerySingleAsync<SavedAnswer>(
+            """
+            SELECT q.question_type AS type, aa.selected_option_id AS option_id, aa.answer_text AS text, aa.flagged
+            FROM attempt_answers aa JOIN questions q ON q.id = aa.question_id
+            WHERE aa.attempt_id = @attemptId AND aa.question_id = @questionId
+            """,
+            new { attemptId, questionId }
+        );
+
+    /// <summary>Writes the answer, and what the student did (saved, changed, flagged) for the integrity report.</summary>
+    private static async Task<DateTime> StoreAnswerAsync(
+        NpgsqlConnection conn, int attemptId, int questionId, SavedAnswer before, SavedAnswer after, bool answering
+    )
+    {
+        await using var tx = await conn.BeginTransactionAsync();
+        var savedAt = await conn.ExecuteScalarAsync<DateTime>(
+            """
+            UPDATE attempt_answers SET selected_option_id = @OptionId, answer_text = @Text, flagged = @Flagged,
+                   saved_at = CASE WHEN @answering THEN now() ELSE saved_at END
+            WHERE attempt_id = @attemptId AND question_id = @questionId
+            RETURNING COALESCE(saved_at, now())
+            """,
+            new { after.OptionId, after.Text, after.Flagged, answering, attemptId, questionId },
+            tx
+        );
+        foreach (var type in EventsFor(before, after, answering))
+            await conn.ExecuteAsync(
+                "INSERT INTO attempt_events (attempt_id, event_type, question_id) VALUES (@attemptId, @type, @questionId)",
+                new { attemptId, type, questionId },
+                tx
+            );
+        await tx.CommitAsync();
+        return savedAt;
+    }
+
+    /// <summary>Compares the answer before and after to name what happened: SAVE, CHANGE, FLAG or UNFLAG.</summary>
+    private static List<string> EventsFor(SavedAnswer before, SavedAnswer after, bool answering)
+    {
+        var events = new List<string>();
+        if (answering && (after.OptionId != before.OptionId || after.Text != before.Text))
+            events.Add(before.OptionId is null && before.Text is null ? "SAVE" : "CHANGE");
+        if (after.Flagged != before.Flagged)
+            events.Add(after.Flagged ? "FLAG" : "UNFLAG");
+        return events;
+    }
+
+    /// <summary>One answer as it is stored in attempt_answers.</summary>
+    private sealed record SavedAnswer(string Type, int? OptionId, string? Text, bool Flagged);
+
+    /// <summary>Every answer of the attempt with its question, correct answer and marks, by question id.</summary>
+    private static async Task<Dictionary<int, AnswerRow>> LoadResultAnswersAsync(NpgsqlConnection conn, int attemptId)
+    {
+        var rows = await conn.QueryAsync<AnswerRow>(
+            """
+            SELECT aa.question_id, q.question_type, q.question_text, t.name AS topic_name, eq.marks AS max_marks, aa.selected_option_id, aa.answer_text,
+                   aa.flagged, aa.auto_marks, aa.marks_awarded, aa.feedback, q.correct_answer, q.accepted_answers::text AS accepted_answers, q.explanation
+            FROM attempt_answers aa JOIN questions q ON q.id = aa.question_id JOIN course_topics t ON t.id = q.topic_id
+            JOIN exam_attempts a ON a.id = aa.attempt_id JOIN exam_questions eq ON eq.exam_id = a.exam_id AND eq.question_id = q.id
+            WHERE aa.attempt_id = @attemptId
+            """,
+            new { attemptId }
+        );
+        return rows.ToDictionary(a => a.QuestionId);
+    }
+
+    /// <summary>One question on the result page: your answer, the correct answer and the marks.</summary>
+    private static object ToResultQuestion(AnswerRow a, int orderNo, List<OptionRow> options) =>
+        new
+        {
+            questionId = a.QuestionId,
+            orderNo,
+            text = a.QuestionText,
+            type = a.QuestionType,
+            topicName = a.TopicName,
+            yourAnswer = AnswerText.Given(a, options),
+            correctAnswer = AnswerText.Correct(a, options),
+            explanation = a.Explanation,
+            marksAwarded = a.MarksAwarded ?? 0,
+            maxMarks = a.MaxMarks,
+            isCorrect = AssessmentRules.IsObjective(a.QuestionType)
+                ? (a.MarksAwarded ?? 0) >= a.MaxMarks
+                : (bool?)null,
+            feedback = a.Feedback,
+        };
+
+    /// <summary>One question on the exam page. Options have only an id and text: never which one is correct.</summary>
+    private static AttemptQuestionDto ToAttemptQuestion(
+        AnswerRow a, int orderNo, Dictionary<int, List<int>> optionOrder, Dictionary<int, string> optionText
+    )
+    {
+        var options =
+            a.QuestionType == "MCQ"
+                ? optionOrder
+                    .GetValueOrDefault(a.QuestionId, [])
+                    .Select(id => new AttemptOptionDto(id, optionText[id]))
+                    .ToList()
+                : null;
+        var answered = a.SelectedOptionId is not null || a.AnswerText is not null;
+        var answer = answered ? new AttemptAnswerDto(a.SelectedOptionId, a.AnswerText) : null;
+        return new AttemptQuestionDto(
+            a.QuestionId, orderNo, a.QuestionType, a.QuestionText, a.MaxMarks, options, answer, a.Flagged
         );
     }
 }

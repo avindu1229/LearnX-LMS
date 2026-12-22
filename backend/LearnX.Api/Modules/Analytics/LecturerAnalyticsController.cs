@@ -279,7 +279,7 @@ public sealed class LecturerAnalyticsController(NpgsqlDataSource db, AnalyticsSe
               AND (@search::text IS NULL OR u.full_name ILIKE '%' || @search || '%' OR sp.student_number ILIKE '%' || @search || '%')
             ORDER BY u.full_name LIMIT 200
             """,
-            new { courseId, search = string.IsNullOrWhiteSpace(search) ? null : search.Trim() }
+            new { courseId, search = TextInput.Clean(search) }
         );
         var results = (
             await conn.QueryAsync<(int StudentId, decimal Percentage)>(

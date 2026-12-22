@@ -76,7 +76,7 @@ public sealed class CourseStore(NpgsqlDataSource db)
             """;
         var p = new
         {
-            search = string.IsNullOrWhiteSpace(search) ? null : search.Trim(),
+            search = TextInput.Clean(search),
             status,
             subjectId,
             lecturerId,
@@ -164,7 +164,7 @@ public sealed class CourseStore(NpgsqlDataSource db)
         var p = new
         {
             courseId,
-            search = string.IsNullOrWhiteSpace(search) ? null : search.Trim(),
+            search = TextInput.Clean(search),
             paging.Limit,
             paging.Offset,
         };
