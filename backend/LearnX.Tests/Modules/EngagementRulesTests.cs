@@ -19,7 +19,8 @@ public class EngagementRulesTests
     [InlineData(99, 1, 99)]
     [InlineData(100, 2, 0)]
     [InlineData(250, 3, 50)]
-    public void Level_is_every_100_xp(int xp, int level, int current) => Assert.Equal((level, current, 100), EngagementRules.Level(xp));
+    public void Level_is_every_100_xp(int xp, int level, int current) =>
+        Assert.Equal((level, current, 100), EngagementRules.Level(xp));
 
     [Fact]
     public void Streak_grows_on_consecutive_days_and_restarts_after_a_gap()

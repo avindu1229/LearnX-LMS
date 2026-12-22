@@ -31,8 +31,20 @@ public static partial class TextExtractor
         return ext switch
         {
             ".pdf" => FromPdf(copy),
-            ".docx" => FromOfficeZip(copy, e => e.FullName == "word/document.xml", paragraphTag: "w:p", textTag: "w:t", perEntryPage: false),
-            ".pptx" => FromOfficeZip(copy, e => e.FullName.StartsWith("ppt/slides/slide") && e.FullName.EndsWith(".xml"), "a:p", "a:t", perEntryPage: true),
+            ".docx" => FromOfficeZip(
+                copy,
+                e => e.FullName == "word/document.xml",
+                paragraphTag: "w:p",
+                textTag: "w:t",
+                perEntryPage: false
+            ),
+            ".pptx" => FromOfficeZip(
+                copy,
+                e => e.FullName.StartsWith("ppt/slides/slide") && e.FullName.EndsWith(".xml"),
+                "a:p",
+                "a:t",
+                perEntryPage: true
+            ),
             ".txt" or ".md" => Split(null, Encoding.UTF8.GetString(copy.ToArray())),
             _ => [],
         };
@@ -50,7 +62,10 @@ public static partial class TextExtractor
         return sections;
     }
 
-    private static List<TextSection> FromOfficeZip(Stream stream, Func<ZipArchiveEntry, bool> pick, string paragraphTag, string textTag, bool perEntryPage)
+    private static List<TextSection> FromOfficeZip(
+        Stream stream, Func<ZipArchiveEntry, bool> pick, string paragraphTag, string textTag,
+        bool perEntryPage
+    )
     {
         var sections = new List<TextSection>();
         using var zip = new ZipArchive(stream, ZipArchiveMode.Read);
@@ -58,12 +73,18 @@ public static partial class TextExtractor
         var page = 0;
         foreach (var entry in entries)
         {
-            if (entry.Length > 20_000_000) continue; // zip bomb guard
+            if (entry.Length > 20_000_000)
+                continue; // zip bomb guard
             page++;
             using var reader = new StreamReader(entry.Open());
             var xml = reader.ReadToEnd();
-            var paragraphs = Regex.Split(xml, $"</{paragraphTag}>")
-                .Select(p => string.Concat(Regex.Matches(p, $"<{textTag}(?: [^>]*)?>([^<]*)</{textTag}>").Select(m => m.Groups[1].Value)))
+            var paragraphs = Regex
+                .Split(xml, $"</{paragraphTag}>")
+                .Select(p =>
+                    string.Concat(
+                        Regex.Matches(p, $"<{textTag}(?: [^>]*)?>([^<]*)</{textTag}>").Select(m => m.Groups[1].Value)
+                    )
+                )
                 .Where(p => p.Length > 0)
                 .Select(System.Net.WebUtility.HtmlDecode);
             sections.AddRange(Split(perEntryPage ? page : null, string.Join('\n', paragraphs)));
@@ -80,19 +101,29 @@ public static partial class TextExtractor
         var result = new List<TextSection>();
         while (clean.Length > 0)
         {
-            if (clean.Length <= SectionChars) { result.Add(new(page, clean)); break; }
+            if (clean.Length <= SectionChars)
+            {
+                result.Add(new(page, clean));
+                break;
+            }
             var cut = clean.LastIndexOf('\n', SectionChars);
-            if (cut < SectionChars / 2) cut = clean.LastIndexOf(". ", SectionChars, StringComparison.Ordinal) + 1;
-            if (cut < SectionChars / 2) cut = clean.LastIndexOf(' ', SectionChars);
-            if (cut <= 0) cut = SectionChars;
+            if (cut < SectionChars / 2)
+                cut = clean.LastIndexOf(". ", SectionChars, StringComparison.Ordinal) + 1;
+            if (cut < SectionChars / 2)
+                cut = clean.LastIndexOf(' ', SectionChars);
+            if (cut <= 0)
+                cut = SectionChars;
             result.Add(new(page, clean[..cut].Trim()));
             clean = clean[cut..].Trim();
         }
         return result.Where(s => s.Text.Length > 0).ToList();
     }
 
-    [GeneratedRegex(@"\d+")] private static partial Regex DigitsRegex();
-    [GeneratedRegex(@"[ \t\f\v]+")] private static partial Regex SpacesRegex();
+    [GeneratedRegex(@"\d+")]
+    private static partial Regex DigitsRegex();
+
+    [GeneratedRegex(@"[ \t\f\v]+")]
+    private static partial Regex SpacesRegex();
 }
 
 /// <summary>Saves a material's text sections (material_sections) and sets text_status.</summary>
@@ -101,21 +132,28 @@ public sealed class MaterialIndexer(NpgsqlDataSource db, IFileStorage files, ILo
     public async Task IndexAsync(int materialId)
     {
         await using var conn = await db.OpenConnectionAsync();
-        var m = await conn.QuerySingleOrDefaultAsync<(int CourseId, int TopicId, string Kind, int? FileId, string? NoteText)>(
-            "SELECT course_id, topic_id, kind, file_id, note_text FROM course_materials WHERE id = @materialId", new { materialId });
-        if (m == default) return;
+        var m = await conn.QuerySingleOrDefaultAsync<(
+            int CourseId, int TopicId, string Kind, int? FileId, string? NoteText
+        )>(
+            "SELECT course_id, topic_id, kind, file_id, note_text FROM course_materials WHERE id = @materialId",
+            new { materialId }
+        );
+        if (m == default)
+            return;
 
         IReadOnlyList<TextSection> sections = [];
         var status = "NO_TEXT";
         try
         {
-            if (m.Kind == "NOTE" && m.NoteText is not null) sections = TextExtractor.FromNote(m.NoteText);
+            if (m.Kind == "NOTE" && m.NoteText is not null)
+                sections = TextExtractor.FromNote(m.NoteText);
             else if (m.Kind == "FILE" && m.FileId is int fileId && await files.OpenAsync(fileId) is { } opened)
             {
                 await using var stream = opened.Content;
                 sections = TextExtractor.FromFile(stream, opened.Info.OriginalName);
             }
-            if (sections.Count > 0) status = "INDEXED";
+            if (sections.Count > 0)
+                status = "INDEXED";
         }
         catch (Exception e)
         {
@@ -124,14 +162,34 @@ public sealed class MaterialIndexer(NpgsqlDataSource db, IFileStorage files, ILo
         }
 
         await using var tx = await conn.BeginTransactionAsync();
-        await conn.ExecuteAsync("DELETE FROM material_sections WHERE material_id = @materialId", new { materialId }, tx);
+        await conn.ExecuteAsync(
+            "DELETE FROM material_sections WHERE material_id = @materialId",
+            new { materialId },
+            tx
+        );
         var n = 0;
         foreach (var s in sections.Take(2000))
-            await conn.ExecuteAsync("""
+            await conn.ExecuteAsync(
+                """
                 INSERT INTO material_sections (material_id, course_id, topic_id, page_number, section_no, section_text)
                 VALUES (@materialId, @CourseId, @TopicId, @PageNumber, @no, @Text)
-                """, new { materialId, m.CourseId, m.TopicId, s.PageNumber, no = ++n, s.Text }, tx);
-        await conn.ExecuteAsync("UPDATE course_materials SET text_status = @status WHERE id = @materialId", new { status, materialId }, tx);
+                """,
+                new
+                {
+                    materialId,
+                    m.CourseId,
+                    m.TopicId,
+                    s.PageNumber,
+                    no = ++n,
+                    s.Text,
+                },
+                tx
+            );
+        await conn.ExecuteAsync(
+            "UPDATE course_materials SET text_status = @status WHERE id = @materialId",
+            new { status, materialId },
+            tx
+        );
         await tx.CommitAsync();
     }
 }

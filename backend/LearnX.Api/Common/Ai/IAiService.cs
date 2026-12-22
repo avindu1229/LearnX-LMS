@@ -21,6 +21,7 @@ public interface IAiService
 {
     Task<AiResult> RunAsync(int userId, string role, AiRequest request, CancellationToken ct = default);
     Task<AiUsage> GetUsageAsync(int userId, string role);
+
     /// <summary>"gemini" or "mock" (for the admin AI status panel).</summary>
     string ProviderName { get; }
 }

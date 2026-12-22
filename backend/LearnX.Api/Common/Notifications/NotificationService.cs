@@ -8,13 +8,14 @@ namespace LearnX.Api.Common.Notifications;
 /// Until M5 adds the new columns, only Title, Message and Link are saved; M5 will store the rest.
 /// </summary>
 public sealed record NotificationRequest(
-    string Category,              // e.g. COURSE, EXAM, RESULT, PAYMENT, SYSTEM
-    string Title,                 // max 150
-    string Message,               // max 1000
-    string? Link = null,          // frontend path, e.g. "/courses/12"
+    string Category, // e.g. COURSE, EXAM, RESULT, PAYMENT, SYSTEM
+    string Title, // max 150
+    string Message, // max 1000
+    string? Link = null, // frontend path, e.g. "/courses/12"
     string? ReferenceType = null, // EXAM, RESULT, COURSE, MATERIAL, ANNOUNCEMENT, PAYMENT, BADGE, RECOMMENDATION
     int? ReferenceId = null,
-    bool Email = false);          // also email if the user's preference allows (M5)
+    bool Email = false
+); // also email if the user's preference allows (M5)
 
 /// <summary>
 /// Send an in-app notification from any module (owner: M5). Example:
@@ -27,6 +28,7 @@ public interface INotificationService
     Task NotifyAsync(int userId, string title, string message, string? link = null);
     Task NotifyAsync(int userId, NotificationRequest request);
     Task NotifyManyAsync(IEnumerable<int> userIds, NotificationRequest request);
+
     /// <summary>Every student with an ACTIVE enrolment in the course.</summary>
     Task NotifyCourseStudentsAsync(int courseId, NotificationRequest request);
 }
@@ -37,7 +39,11 @@ public interface INotificationService
 /// </summary>
 public sealed class NotificationService(NpgsqlDataSource db) : INotificationService
 {
-    public static readonly string[] Categories = ["EXAM", "RESULT", "COURSE", "MATERIAL", "RECOMMENDATION", "ACHIEVEMENT", "ANNOUNCEMENT", "SYSTEM", "SECURITY", "PAYMENT"];
+    public static readonly string[] Categories =
+    [
+        "EXAM", "RESULT", "COURSE", "MATERIAL", "RECOMMENDATION", "ACHIEVEMENT", "ANNOUNCEMENT",
+        "SYSTEM", "SECURITY", "PAYMENT",
+    ];
 
     public Task NotifyAsync(int userId, string title, string message, string? link = null) =>
         NotifyManyAsync([userId], new NotificationRequest("SYSTEM", title, message, link));
@@ -47,7 +53,8 @@ public sealed class NotificationService(NpgsqlDataSource db) : INotificationServ
     public async Task NotifyManyAsync(IEnumerable<int> userIds, NotificationRequest request)
     {
         var ids = userIds.Distinct().ToArray();
-        if (ids.Length == 0) return;
+        if (ids.Length == 0)
+            return;
         await using var conn = await db.OpenConnectionAsync();
         await conn.ExecuteAsync(Insert + " FROM unnest(@ids) AS u(id)" + Allowed, Params(request, new { ids }));
     }
@@ -56,8 +63,12 @@ public sealed class NotificationService(NpgsqlDataSource db) : INotificationServ
     public async Task NotifyCourseStudentsAsync(int courseId, NotificationRequest request)
     {
         await using var conn = await db.OpenConnectionAsync();
-        await conn.ExecuteAsync(Insert + " FROM (SELECT student_id AS id FROM enrollments WHERE course_id = @courseId AND status = 'ACTIVE') u" + Allowed,
-            Params(request, new { courseId }));
+        await conn.ExecuteAsync(
+            Insert
+                + " FROM (SELECT student_id AS id FROM enrollments WHERE course_id = @courseId AND status = 'ACTIVE') u"
+                + Allowed,
+            Params(request, new { courseId })
+        );
     }
 
     private const string Insert = """
@@ -74,7 +85,17 @@ public sealed class NotificationService(NpgsqlDataSource db) : INotificationServ
     private static DynamicParameters Params(NotificationRequest r, object extra)
     {
         var p = new DynamicParameters(extra);
-        p.AddDynamicParams(new { r.Title, r.Message, r.Link, Category = Categories.Contains(r.Category) ? r.Category : "SYSTEM", r.ReferenceType, r.ReferenceId });
+        p.AddDynamicParams(
+            new
+            {
+                r.Title,
+                r.Message,
+                r.Link,
+                Category = Categories.Contains(r.Category) ? r.Category : "SYSTEM",
+                r.ReferenceType,
+                r.ReferenceId,
+            }
+        );
         return p;
     }
 }

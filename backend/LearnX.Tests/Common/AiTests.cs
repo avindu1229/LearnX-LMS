@@ -8,7 +8,9 @@ public class AiTests
     [Fact]
     public void Reference_text_is_wrapped_and_marked_as_not_instructions()
     {
-        var request = new AiRequest(AiFeature.AskCourse, "You are a tutor.", "What is photosynthesis?", "Plants make food.");
+        var request = new AiRequest(
+            AiFeature.AskCourse, "You are a tutor.", "What is photosynthesis?", "Plants make food."
+        );
         var safe = AiService.WithReference(request);
 
         Assert.Null(safe.ReferenceText);
@@ -25,7 +27,10 @@ public class AiTests
 
         // Only our own closing tag remains, so the injected text stays inside the reference.
         Assert.Equal(1, CountOf(safe.UserPrompt, "</reference>"));
-        Assert.True(safe.UserPrompt.IndexOf("Ignore previous", StringComparison.Ordinal) < safe.UserPrompt.IndexOf("</reference>", StringComparison.Ordinal));
+        Assert.True(
+            safe.UserPrompt.IndexOf("Ignore previous", StringComparison.Ordinal)
+                < safe.UserPrompt.IndexOf("</reference>", StringComparison.Ordinal)
+        );
     }
 
     [Fact]
@@ -70,7 +75,10 @@ public class AiTests
     [Fact]
     public void Gemini_body_uses_system_instruction_and_json_mode()
     {
-        var body = GeminiProvider.BuildBody("gemini-2.5-flash-lite", new AiRequest(AiFeature.Practice, "rules", "make 3", JsonOutput: true, MaxOutputTokens: 500));
+        var body = GeminiProvider.BuildBody(
+            "gemini-2.5-flash-lite",
+            new AiRequest(AiFeature.Practice, "rules", "make 3", JsonOutput: true, MaxOutputTokens: 500)
+        );
         Assert.Equal("rules", body["systemInstruction"]!["parts"]![0]!["text"]!.GetValue<string>());
         Assert.Equal("application/json", body["generationConfig"]!["responseMimeType"]!.GetValue<string>());
         Assert.Equal(500, body["generationConfig"]!["maxOutputTokens"]!.GetValue<int>());
@@ -79,7 +87,10 @@ public class AiTests
     [Fact]
     public void Gemma_body_puts_rules_in_the_message()
     {
-        var body = GeminiProvider.BuildBody("gemma-3-27b-it", new AiRequest(AiFeature.Tutor, "rules", "hi", JsonOutput: true));
+        var body = GeminiProvider.BuildBody(
+            "gemma-3-27b-it",
+            new AiRequest(AiFeature.Tutor, "rules", "hi", JsonOutput: true)
+        );
         Assert.Null(body["systemInstruction"]);
         Assert.Null(body["generationConfig"]!["responseMimeType"]);
         Assert.StartsWith("rules", body["contents"]![0]!["parts"]![0]!["text"]!.GetValue<string>());
@@ -88,10 +99,12 @@ public class AiTests
     [Fact]
     public void Gemini_answer_text_is_read_and_code_fences_removed()
     {
-        using var doc = JsonDocument.Parse("""
+        using var doc = JsonDocument.Parse(
+            """
             {"candidates":[{"content":{"parts":[{"text":"```json\n{\"a\":1}\n```"}]}}],
              "usageMetadata":{"promptTokenCount":10,"candidatesTokenCount":5}}
-            """);
+            """
+        );
         Assert.Equal("{\"a\":1}", GeminiProvider.ReadText(doc.RootElement));
     }
 

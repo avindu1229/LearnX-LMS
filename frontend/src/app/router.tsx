@@ -15,29 +15,72 @@ function NotFound() {
   return (
     <AuthShell title="Page not found">
       <p className="muted">The page you are looking for does not exist.</p>
-      <p style={{ marginTop: '1rem' }}><Link to="/">Go home</Link></p>
+      <p style={{ marginTop: '1rem' }}>
+        <Link to="/">Go home</Link>
+      </p>
     </AuthShell>
   )
 }
 
 export const router = createBrowserRouter([
   // Public pages
-  { path: '/', element: <PublicOnly><LandingPage /></PublicOnly> },
-  { path: '/login', element: <PublicOnly><LoginPage /></PublicOnly> },
-  { path: '/register', element: <PublicOnly><RegisterStudentPage /></PublicOnly> },
-  { path: '/register/lecturer', element: <PublicOnly><RegisterLecturerPage /></PublicOnly> },
-  { path: '/forgot-password', element: <PublicOnly><ForgotPasswordPage /></PublicOnly> },
+  {
+    path: '/',
+    element: (
+      <PublicOnly>
+        <LandingPage />
+      </PublicOnly>
+    ),
+  },
+  {
+    path: '/login',
+    element: (
+      <PublicOnly>
+        <LoginPage />
+      </PublicOnly>
+    ),
+  },
+  {
+    path: '/register',
+    element: (
+      <PublicOnly>
+        <RegisterStudentPage />
+      </PublicOnly>
+    ),
+  },
+  {
+    path: '/register/lecturer',
+    element: (
+      <PublicOnly>
+        <RegisterLecturerPage />
+      </PublicOnly>
+    ),
+  },
+  {
+    path: '/forgot-password',
+    element: (
+      <PublicOnly>
+        <ForgotPasswordPage />
+      </PublicOnly>
+    ),
+  },
   { path: '/reset-password', element: <ResetPasswordPage /> },
 
   // Signed-in pages: inside the sidebar layout, each limited to its roles
   {
-    element: <RequireAuth><AppLayout /></RequireAuth>,
+    element: (
+      <RequireAuth>
+        <AppLayout />
+      </RequireAuth>
+    ),
     children: [
       { path: '/change-password', element: <ChangePasswordPage /> },
-      ...modules.flatMap((m) => m.routes).map((r) => ({
-        path: r.path,
-        element: <RequireAuth roles={r.roles}>{r.element}</RequireAuth>,
-      })),
+      ...modules
+        .flatMap((m) => m.routes)
+        .map((r) => ({
+          path: r.path,
+          element: <RequireAuth roles={r.roles}>{r.element}</RequireAuth>,
+        })),
     ],
   },
 

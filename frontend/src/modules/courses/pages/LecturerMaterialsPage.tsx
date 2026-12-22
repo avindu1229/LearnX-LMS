@@ -11,10 +11,28 @@ export function LecturerMaterialsPage() {
   const state = useApi(coursesApi.mine, [])
   return (
     <>
-      <PageHeader title="Topics & materials" subtitle="Choose a course to add topics, upload files, write notes and publish them to students." />
-      <Loader state={state}>{(courses) => courses.length === 0
-        ? <Card><EmptyState title="No courses yet" icon={FileText}>Create a course on <Link to="/courses">My courses</Link> first.</EmptyState></Card>
-        : <Stagger className="grid-3">{courses.map((c) => <StaggerItem key={c.id}><CourseCard c={c} to={`/courses/${c.id}`} /></StaggerItem>)}</Stagger>}
+      <PageHeader
+        title="Topics & materials"
+        subtitle="Choose a course to add topics, upload files, write notes and publish them to students."
+      />
+      <Loader state={state}>
+        {(courses) =>
+          courses.length === 0 ? (
+            <Card>
+              <EmptyState title="No courses yet" icon={FileText}>
+                Create a course on <Link to="/courses">My courses</Link> first.
+              </EmptyState>
+            </Card>
+          ) : (
+            <Stagger className="grid-3">
+              {courses.map((c) => (
+                <StaggerItem key={c.id}>
+                  <CourseCard c={c} to={`/courses/${c.id}`} />
+                </StaggerItem>
+              ))}
+            </Stagger>
+          )
+        }
       </Loader>
     </>
   )

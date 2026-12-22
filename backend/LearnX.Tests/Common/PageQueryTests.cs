@@ -25,6 +25,9 @@ public class PageQueryTests
     public void Limits_are_checked(int page, int pageSize, bool valid)
     {
         var q = new PageQuery { Page = page, PageSize = pageSize };
-        Assert.Equal(valid, Validator.TryValidateObject(q, new ValidationContext(q), null, validateAllProperties: true));
+        Assert.Equal(
+            valid,
+            Validator.TryValidateObject(q, new ValidationContext(q), null, validateAllProperties: true)
+        );
     }
 }

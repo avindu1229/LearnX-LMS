@@ -9,7 +9,10 @@ export function MyActivityPage() {
   const state = useApi(() => identityApi.myActivity(page), [page])
   return (
     <>
-      <PageHeader title="Account activity" subtitle="Sign-ins, password changes and other security events on your account. If something looks wrong, change your password." />
+      <PageHeader
+        title="Account activity"
+        subtitle="Sign-ins, password changes and other security events on your account. If something looks wrong, change your password."
+      />
       <Card>
         <Loader state={state}>
           {(data) => (

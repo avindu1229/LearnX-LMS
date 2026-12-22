@@ -12,7 +12,12 @@ export function RequireAuth({ roles, children }: { roles?: Role[]; children: Rea
   const { user } = useAuth()
   const location = useLocation()
 
-  if (user === undefined) return <div className="public"><Spinner /></div>
+  if (user === undefined)
+    return (
+      <div className="public">
+        <Spinner />
+      </div>
+    )
   if (user === null) return <Navigate to="/login" replace state={{ from: location.pathname }} />
   if (user.mustChangePassword && location.pathname !== '/change-password')
     return <Navigate to="/change-password" replace />
@@ -23,7 +28,12 @@ export function RequireAuth({ roles, children }: { roles?: Role[]; children: Rea
 /** Sign-in and sign-up pages send a signed-in user to their dashboard. */
 export function PublicOnly({ children }: { children: ReactNode }) {
   const { user } = useAuth()
-  if (user === undefined) return <div className="public"><Spinner /></div>
+  if (user === undefined)
+    return (
+      <div className="public">
+        <Spinner />
+      </div>
+    )
   if (user) return <Navigate to={homePath(user.role)} replace />
   return <>{children}</>
 }

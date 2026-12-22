@@ -33,7 +33,9 @@ export function ResetPasswordPage() {
   if (!token)
     return (
       <AuthShell title="Reset password">
-        <Alert>This reset link is not valid. <Link to="/forgot-password">Ask for a new one.</Link></Alert>
+        <Alert>
+          This reset link is not valid. <Link to="/forgot-password">Ask for a new one.</Link>
+        </Alert>
       </AuthShell>
     )
 
@@ -41,8 +43,16 @@ export function ResetPasswordPage() {
     <AuthShell title="Set a new password" wide>
       <form className="form" onSubmit={onSubmit}>
         {error ? <Alert>{error}</Alert> : null}
-        <PasswordFields label="New password" password={password} confirm={confirm} onPassword={setPassword} onConfirm={setConfirm} />
-        <Button type="submit" className="btn-block" loading={busy}>Save new password</Button>
+        <PasswordFields
+          label="New password"
+          password={password}
+          confirm={confirm}
+          onPassword={setPassword}
+          onConfirm={setConfirm}
+        />
+        <Button type="submit" className="btn-block" loading={busy}>
+          Save new password
+        </Button>
       </form>
     </AuthShell>
   )

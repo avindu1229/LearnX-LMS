@@ -3,22 +3,58 @@ import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, type ReactNode } from 'react'
 
 /** A centred dialog. Closes on Escape or a click outside. */
-export function Modal({ open, title, onClose, children, wide }: { open: boolean; title: string; onClose: () => void; children: ReactNode; wide?: boolean }) {
+export function Modal({
+  open,
+  title,
+  onClose,
+  children,
+  wide,
+}: {
+  open: boolean
+  title: string
+  onClose: () => void
+  children: ReactNode
+  wide?: boolean
+}) {
   useEffect(() => {
     if (!open) return
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose()
+    }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [open, onClose])
   return (
     <AnimatePresence>
       {open ? (
-        <motion.div className="overlay" style={{ placeItems: 'center', paddingTop: 0 }} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onMouseDown={onClose}>
-          <motion.div role="dialog" aria-modal="true" aria-label={title} className="card" style={{ width: wide ? 'min(820px, 94vw)' : 'min(560px, 94vw)', maxHeight: '90vh', overflowY: 'auto' }}
-            initial={{ scale: 0.96, y: 12 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.96, y: 12 }} onMouseDown={(e) => e.stopPropagation()}>
+        <motion.div
+          className="overlay"
+          style={{ placeItems: 'center', paddingTop: 0 }}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          onMouseDown={onClose}
+        >
+          <motion.div
+            role="dialog"
+            aria-modal="true"
+            aria-label={title}
+            className="card"
+            style={{
+              width: wide ? 'min(820px, 94vw)' : 'min(560px, 94vw)',
+              maxHeight: '90vh',
+              overflowY: 'auto',
+            }}
+            initial={{ scale: 0.96, y: 12 }}
+            animate={{ scale: 1, y: 0 }}
+            exit={{ scale: 0.96, y: 12 }}
+            onMouseDown={(e) => e.stopPropagation()}
+          >
             <header className="card-header">
               <h2>{title}</h2>
-              <button className="icon-btn" aria-label="Close" onClick={onClose}><X size={18} /></button>
+              <button className="icon-btn" aria-label="Close" onClick={onClose}>
+                <X size={18} />
+              </button>
             </header>
             {children}
           </motion.div>
@@ -29,11 +65,27 @@ export function Modal({ open, title, onClose, children, wide }: { open: boolean;
 }
 
 /** Simple tab bar. */
-export function Tabs<T extends string>({ value, onChange, tabs }: { value: T; onChange: (v: T) => void; tabs: { value: T; label: ReactNode }[] }) {
+export function Tabs<T extends string>({
+  value,
+  onChange,
+  tabs,
+}: {
+  value: T
+  onChange: (v: T) => void
+  tabs: { value: T; label: ReactNode }[]
+}) {
   return (
     <div className="tabs" role="tablist">
       {tabs.map((t) => (
-        <button key={t.value} role="tab" aria-selected={value === t.value} className={value === t.value ? 'active' : ''} onClick={() => onChange(t.value)}>{t.label}</button>
+        <button
+          key={t.value}
+          role="tab"
+          aria-selected={value === t.value}
+          className={value === t.value ? 'active' : ''}
+          onClick={() => onChange(t.value)}
+        >
+          {t.label}
+        </button>
       ))}
     </div>
   )
@@ -43,11 +95,28 @@ export function Tabs<T extends string>({ value, onChange, tabs }: { value: T; on
 export function AiText({ text }: { text: string }) {
   const blocks: ReactNode[] = []
   let list: string[] = []
-  const flush = () => { if (list.length) { blocks.push(<ul key={blocks.length}>{list.map((l, i) => <li key={i}>{bold(l)}</li>)}</ul>); list = [] } }
+  const flush = () => {
+    if (list.length) {
+      blocks.push(
+        <ul key={blocks.length}>
+          {list.map((l, i) => (
+            <li key={i}>{bold(l)}</li>
+          ))}
+        </ul>,
+      )
+      list = []
+    }
+  }
   for (const raw of text.split('\n')) {
     const line = raw.trimEnd()
-    if (/^\s*[-*•]\s+/.test(line)) { list.push(line.replace(/^\s*[-*•]\s+/, '')); continue }
-    if (/^\s*\d+[.)]\s+/.test(line)) { list.push(line.replace(/^\s*/, '')); continue }
+    if (/^\s*[-*•]\s+/.test(line)) {
+      list.push(line.replace(/^\s*[-*•]\s+/, ''))
+      continue
+    }
+    if (/^\s*\d+[.)]\s+/.test(line)) {
+      list.push(line.replace(/^\s*/, ''))
+      continue
+    }
     flush()
     if (!line.trim()) continue
     const h = /^#{1,4}\s+(.*)$/.exec(line)

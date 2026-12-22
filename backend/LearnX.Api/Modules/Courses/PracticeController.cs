@@ -13,13 +13,16 @@ using Npgsql;
 namespace LearnX.Api.Modules.Courses;
 
 public sealed record PracticeInput(
-    [Range(1, int.MaxValue)] int CourseId, [Range(1, int.MaxValue)] int TopicId,
+    [Range(1, int.MaxValue)] int CourseId,
+    [Range(1, int.MaxValue)] int TopicId,
     [Required, RegularExpression("^(MCQ|TRUE_FALSE|FILL_BLANK|SHORT_ANSWER)$")] string QuestionType,
     [Required, RegularExpression("^(EASY|MEDIUM|HARD)$")] string Difficulty,
     [Range(1, 10)] int Count,
-    [Required, RegularExpression(Lang.Pattern, ErrorMessage = Lang.Message)] string Language);
+    [Required, RegularExpression(Lang.Pattern, ErrorMessage = Lang.Message)] string Language
+);
 
 public sealed record PracticeAnswer(int QuestionId, int? OptionId, [StringLength(1000)] string? Text);
+
 public sealed record PracticeCheckInput([Required] PracticeAnswer[] Answers);
 
 public sealed class PracticeSetRow
@@ -58,7 +61,10 @@ public sealed class PracticeQuestionRow
 [ApiController]
 [Route("api/ai/practice")]
 [Authorize(Roles = Roles.Student)]
-public sealed class PracticeController(NpgsqlDataSource db, IAiService ai, CourseAccess access, CourseSearch search, IEngagementService engagement) : ControllerBase
+public sealed class PracticeController(
+    NpgsqlDataSource db, IAiService ai, CourseAccess access, CourseSearch search,
+    IEngagementService engagement
+) : ControllerBase
 {
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
@@ -67,34 +73,70 @@ public sealed class PracticeController(NpgsqlDataSource db, IAiService ai, Cours
     public async Task<IActionResult> Create(PracticeInput input)
     {
         var me = User.GetUserId();
-        if (!await access.IsEnrolledAsync(input.CourseId, me)) return NotFound();
-        if (await access.GetCourseIdForTopicAsync(input.TopicId) != input.CourseId) return this.Error(400, "Choose a topic of this course.");
+        if (!await access.IsEnrolledAsync(input.CourseId, me))
+            return NotFound();
+        if (await access.GetCourseIdForTopicAsync(input.TopicId) != input.CourseId)
+            return this.Error(400, "Choose a topic of this course.");
 
         var (text, _) = await search.TextForAsync(null, input.TopicId, 8000);
         await using var conn = await db.OpenConnectionAsync();
-        var topicName = await conn.ExecuteScalarAsync<string>("SELECT name FROM course_topics WHERE id = @TopicId", new { input.TopicId });
-        var prompt = $"Write {input.Count} {input.Difficulty.ToLowerInvariant()} {input.QuestionType.Replace('_', ' ').ToLowerInvariant()} questions about \"{topicName}\".";
-        var result = await ai.RunAsync(me, User.GetRole(), new AiRequest(AiFeature.Practice, AiPrompts.Practice(input.Language), prompt,
-            text.Length > 0 ? text : null, JsonOutput: true, MaxOutputTokens: 2500));
+        var topicName = await conn.ExecuteScalarAsync<string>(
+            "SELECT name FROM course_topics WHERE id = @TopicId",
+            new { input.TopicId }
+        );
+        var prompt =
+            $"Write {input.Count} {input.Difficulty.ToLowerInvariant()} {input.QuestionType.Replace('_', ' ').ToLowerInvariant()} questions about \"{topicName}\".";
+        var result = await ai.RunAsync(
+            me,
+            User.GetRole(),
+            new AiRequest(
+                AiFeature.Practice,
+                AiPrompts.Practice(input.Language),
+                prompt,
+                text.Length > 0 ? text : null,
+                JsonOutput: true,
+                MaxOutputTokens: 2500
+            )
+        );
         var questions = PracticeRules.Validate(AiJson.Parse(result.Text), input.QuestionType, input.Count);
-        if (questions.Count == 0) throw new AiUnavailableException("The AI did not return usable questions. Please try again.");
+        if (questions.Count == 0)
+            throw new AiUnavailableException("The AI did not return usable questions. Please try again.");
 
         await using var tx = await conn.BeginTransactionAsync();
-        var setId = await conn.ExecuteScalarAsync<int>("""
+        var setId = await conn.ExecuteScalarAsync<int>(
+            """
             INSERT INTO practice_sets (student_id, course_id, topic_id, question_type, difficulty, language, total)
             VALUES (@me, @CourseId, @TopicId, @QuestionType, @Difficulty, @Language, @total) RETURNING id
-            """, new { me, input.CourseId, input.TopicId, input.QuestionType, input.Difficulty, input.Language, total = questions.Count }, tx);
+            """,
+            new
+            {
+                me, input.CourseId, input.TopicId, input.QuestionType, input.Difficulty, input.Language,
+                total = questions.Count,
+            },
+            tx
+        );
         var n = 0;
         foreach (var q in questions)
-            await conn.ExecuteAsync("""
+            await conn.ExecuteAsync(
+                """
                 INSERT INTO practice_questions (set_id, order_no, question_type, question_text, options, correct_answer, accepted_answers, explanation)
                 VALUES (@setId, @n, @Type, @Text, @options::jsonb, @CorrectAnswer, @accepted::jsonb, @Explanation)
-                """, new
-            {
-                setId, n = ++n, q.Type, q.Text, q.CorrectAnswer, q.Explanation,
-                options = q.Options is null ? null : JsonSerializer.Serialize(q.Options.Select(o => new { id = o.Id, text = o.Text }), Json),
-                accepted = q.Accepted is null ? null : JsonSerializer.Serialize(q.Accepted, Json),
-            }, tx);
+                """,
+                new
+                {
+                    setId,
+                    n = ++n,
+                    q.Type,
+                    q.Text,
+                    q.CorrectAnswer,
+                    q.Explanation,
+                    options = q.Options is null
+                        ? null
+                        : JsonSerializer.Serialize(q.Options.Select(o => new { id = o.Id, text = o.Text }), Json),
+                    accepted = q.Accepted is null ? null : JsonSerializer.Serialize(q.Accepted, Json),
+                },
+                tx
+            );
         await tx.CommitAsync();
         return StatusCode(201, await LoadAsync(setId, me));
     }
@@ -104,9 +146,15 @@ public sealed class PracticeController(NpgsqlDataSource db, IAiService ai, Cours
     {
         var me = User.GetUserId();
         await using var conn = await db.OpenConnectionAsync();
-        var total = await conn.ExecuteScalarAsync<int>("SELECT count(*)::int FROM practice_sets WHERE student_id = @me AND (@courseId::int IS NULL OR course_id = @courseId)", new { me, courseId });
-        var rows = await conn.QueryAsync<PracticeSetRow>(SetSelect + " WHERE s.student_id = @me AND (@courseId::int IS NULL OR s.course_id = @courseId) ORDER BY s.created_at DESC LIMIT @Limit OFFSET @Offset",
-            new { me, courseId, paging.Limit, paging.Offset });
+        var total = await conn.ExecuteScalarAsync<int>(
+            "SELECT count(*)::int FROM practice_sets WHERE student_id = @me AND (@courseId::int IS NULL OR course_id = @courseId)",
+            new { me, courseId }
+        );
+        var rows = await conn.QueryAsync<PracticeSetRow>(
+            SetSelect
+                + " WHERE s.student_id = @me AND (@courseId::int IS NULL OR s.course_id = @courseId) ORDER BY s.created_at DESC LIMIT @Limit OFFSET @Offset",
+            new { me, courseId, paging.Limit, paging.Offset }
+        );
         return paging.ToResult(rows.Select(r => (object)ToDto(r, [])).ToList(), total);
     }
 
@@ -123,10 +171,20 @@ public sealed class PracticeController(NpgsqlDataSource db, IAiService ai, Cours
     {
         var me = User.GetUserId();
         await using var conn = await db.OpenConnectionAsync();
-        var set = await conn.QuerySingleOrDefaultAsync<PracticeSetRow>(SetSelect + " WHERE s.id = @setId AND s.student_id = @me", new { setId, me });
-        if (set is null) return NotFound();
-        if (set.CheckedAt is not null) return this.Error(409, "This practice set was already checked.", ErrorCodes.InvalidState);
-        var questions = (await conn.QueryAsync<PracticeQuestionRow>("SELECT * FROM practice_questions WHERE set_id = @setId ORDER BY order_no", new { setId })).AsList();
+        var set = await conn.QuerySingleOrDefaultAsync<PracticeSetRow>(
+            SetSelect + " WHERE s.id = @setId AND s.student_id = @me",
+            new { setId, me }
+        );
+        if (set is null)
+            return NotFound();
+        if (set.CheckedAt is not null)
+            return this.Error(409, "This practice set was already checked.", ErrorCodes.InvalidState);
+        var questions = (
+            await conn.QueryAsync<PracticeQuestionRow>(
+                "SELECT * FROM practice_questions WHERE set_id = @setId ORDER BY order_no",
+                new { setId }
+            )
+        ).AsList();
 
         var answers = input.Answers.GroupBy(a => a.QuestionId).ToDictionary(g => g.Key, g => g.First());
         var results = new List<object>();
@@ -135,17 +193,42 @@ public sealed class PracticeController(NpgsqlDataSource db, IAiService ai, Cours
         foreach (var q in questions)
         {
             answers.TryGetValue(q.Id, out var a);
-            var accepted = q.AcceptedAnswers is null ? null : JsonSerializer.Deserialize<List<string>>(q.AcceptedAnswers);
-            var isCorrect = PracticeRules.Mark(q.QuestionType, q.CorrectAnswer ?? "", accepted, a?.OptionId?.ToString(), a?.Text);
-            if (isCorrect == true) correct++;
+            var accepted = q.AcceptedAnswers is null
+                ? null
+                : JsonSerializer.Deserialize<List<string>>(q.AcceptedAnswers);
+            var isCorrect = PracticeRules.Mark(
+                q.QuestionType,
+                q.CorrectAnswer ?? "",
+                accepted,
+                a?.OptionId?.ToString(),
+                a?.Text
+            );
+            if (isCorrect == true)
+                correct++;
             var studentAnswer = a?.OptionId?.ToString() ?? a?.Text;
-            await conn.ExecuteAsync("UPDATE practice_questions SET student_answer = @studentAnswer, is_correct = @isCorrect WHERE id = @Id",
-                new { studentAnswer = studentAnswer is { Length: > 1000 } ? studentAnswer[..1000] : studentAnswer, isCorrect, q.Id }, tx);
-            results.Add(new { questionId = q.Id, isCorrect, correctAnswer = q.CorrectAnswer, explanation = q.Explanation });
+            await conn.ExecuteAsync(
+                "UPDATE practice_questions SET student_answer = @studentAnswer, is_correct = @isCorrect WHERE id = @Id",
+                new
+                {
+                    studentAnswer = studentAnswer is { Length: > 1000 } ? studentAnswer[..1000] : studentAnswer,
+                    isCorrect,
+                    q.Id,
+                },
+                tx
+            );
+            results.Add(
+                new { questionId = q.Id, isCorrect, correctAnswer = q.CorrectAnswer, explanation = q.Explanation }
+            );
         }
-        await conn.ExecuteAsync("UPDATE practice_sets SET score = @correct, checked_at = now() WHERE id = @setId", new { correct, setId }, tx);
+        await conn.ExecuteAsync(
+            "UPDATE practice_sets SET score = @correct, checked_at = now() WHERE id = @setId",
+            new { correct, setId },
+            tx
+        );
         await tx.CommitAsync();
-        await engagement.RecordActivityAsync(me, LearningActivity.PracticeCompleted, "PRACTICE_SET", setId, set.CourseId);
+        await engagement.RecordActivityAsync(
+            me, LearningActivity.PracticeCompleted, "PRACTICE_SET", setId, set.CourseId
+        );
         return Ok(new { score = correct, total = questions.Count, results });
     }
 
@@ -158,25 +241,44 @@ public sealed class PracticeController(NpgsqlDataSource db, IAiService ai, Cours
     private async Task<object?> LoadAsync(int setId, int me)
     {
         await using var conn = await db.OpenConnectionAsync();
-        var set = await conn.QuerySingleOrDefaultAsync<PracticeSetRow>(SetSelect + " WHERE s.id = @setId AND s.student_id = @me", new { setId, me });
-        if (set is null) return null;
-        var questions = await conn.QueryAsync<PracticeQuestionRow>("SELECT * FROM practice_questions WHERE set_id = @setId ORDER BY order_no", new { setId });
+        var set = await conn.QuerySingleOrDefaultAsync<PracticeSetRow>(
+            SetSelect + " WHERE s.id = @setId AND s.student_id = @me",
+            new { setId, me }
+        );
+        if (set is null)
+            return null;
+        var questions = await conn.QueryAsync<PracticeQuestionRow>(
+            "SELECT * FROM practice_questions WHERE set_id = @setId ORDER BY order_no",
+            new { setId }
+        );
         return ToDto(set, questions.ToList());
     }
 
     /// <summary>Correct answers and explanations are only included after the set was checked.</summary>
-    private static object ToDto(PracticeSetRow s, List<PracticeQuestionRow> questions) => new
-    {
-        s.Id, s.CourseId, s.TopicId, s.TopicName, s.QuestionType, s.Difficulty, s.Language, s.Total, s.CreatedAt,
-        @checked = s.CheckedAt is not null, score = s.Score,
-        questions = questions.Select(q => new
+    private static object ToDto(PracticeSetRow s, List<PracticeQuestionRow> questions) =>
+        new
         {
-            id = q.Id, type = q.QuestionType, text = q.QuestionText,
-            options = q.Options is null ? (JsonElement?)null : JsonSerializer.Deserialize<JsonElement>(q.Options),
-            studentAnswer = s.CheckedAt is null ? null : q.StudentAnswer,
-            isCorrect = s.CheckedAt is null ? null : q.IsCorrect,
-            correctAnswer = s.CheckedAt is null ? null : q.CorrectAnswer,
-            explanation = s.CheckedAt is null ? null : q.Explanation,
-        }),
-    };
+            s.Id,
+            s.CourseId,
+            s.TopicId,
+            s.TopicName,
+            s.QuestionType,
+            s.Difficulty,
+            s.Language,
+            s.Total,
+            s.CreatedAt,
+            @checked = s.CheckedAt is not null,
+            score = s.Score,
+            questions = questions.Select(q => new
+            {
+                id = q.Id,
+                type = q.QuestionType,
+                text = q.QuestionText,
+                options = q.Options is null ? (JsonElement?)null : JsonSerializer.Deserialize<JsonElement>(q.Options),
+                studentAnswer = s.CheckedAt is null ? null : q.StudentAnswer,
+                isCorrect = s.CheckedAt is null ? null : q.IsCorrect,
+                correctAnswer = s.CheckedAt is null ? null : q.CorrectAnswer,
+                explanation = s.CheckedAt is null ? null : q.Explanation,
+            }),
+        };
 }

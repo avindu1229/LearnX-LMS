@@ -9,14 +9,18 @@ public class LearningRulesTests
     [Fact]
     public void Practice_validation_drops_broken_AI_questions()
     {
-        var json = JsonNode.Parse("""
-            {"questions":[
-              {"type":"MCQ","text":"Q1","options":[{"text":"A"},{"text":"B"}],"correctAnswer":"2"},
-              {"type":"MCQ","text":"Q2","options":[{"text":"A"}],"correctAnswer":"1"},
-              {"type":"TRUE_FALSE","text":"Q3","correctAnswer":"maybe"},
-              {"type":"MCQ","text":"Q4","options":[{"text":"Red"},{"text":"Blue"}],"correctAnswer":"blue"}
-            ]}
-            """)!.AsObject();
+        var json = JsonNode
+            .Parse(
+                """
+                {"questions":[
+                  {"type":"MCQ","text":"Q1","options":[{"text":"A"},{"text":"B"}],"correctAnswer":"2"},
+                  {"type":"MCQ","text":"Q2","options":[{"text":"A"}],"correctAnswer":"1"},
+                  {"type":"TRUE_FALSE","text":"Q3","correctAnswer":"maybe"},
+                  {"type":"MCQ","text":"Q4","options":[{"text":"Red"},{"text":"Blue"}],"correctAnswer":"blue"}
+                ]}
+                """
+            )!
+            .AsObject();
         var valid = PracticeRules.Validate(json, "MCQ", 10);
         Assert.Equal(2, valid.Count);
         Assert.Equal("2", valid[0].CorrectAnswer);
@@ -29,13 +33,16 @@ public class LearningRulesTests
     [InlineData("TRUE_FALSE", "TRUE", null, null, "true", true)]
     [InlineData("FILL_BLANK", "chlorophyll", "chlorophyll", null, "  Chlorophyll. ", true)]
     [InlineData("FILL_BLANK", "chlorophyll", "chlorophyll", null, "glucose", false)]
-    public void Practice_marking(string type, string correct, string? accepted, string? optionId, string? text, bool expected)
+    public void Practice_marking(
+        string type, string correct, string? accepted, string? optionId, string? text, bool expected
+    )
     {
         Assert.Equal(expected, PracticeRules.Mark(type, correct, accepted is null ? null : [accepted], optionId, text));
     }
 
     [Fact]
-    public void Short_answers_are_not_auto_marked() => Assert.Null(PracticeRules.Mark("SHORT_ANSWER", "x", null, null, "anything"));
+    public void Short_answers_are_not_auto_marked() =>
+        Assert.Null(PracticeRules.Mark("SHORT_ANSWER", "x", null, null, "anything"));
 
     [Fact]
     public void Leitner_moves_cards_between_boxes()

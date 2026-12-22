@@ -4,7 +4,9 @@ namespace LearnX.Api.Common.Events;
 /// "Exam results were released" (sent by M3 after its database transaction commits).
 /// M4 listens to recalculate analytics; M5 listens to give badges.
 /// </summary>
-public sealed record ResultsReleased(int ExamId, int CourseId, IReadOnlyList<int> StudentIds, IReadOnlyList<int> ResultIds);
+public sealed record ResultsReleased(
+    int ExamId, int CourseId, IReadOnlyList<int> StudentIds, IReadOnlyList<int> ResultIds
+);
 
 /// <summary>
 /// Implement this in your module to react to released results, then register it in Program.cs:
@@ -21,14 +23,22 @@ public interface IResultsReleasedHandler
 /// logged and the others still run (extra safety on top of each handler catching its own errors).
 ///     await events.PublishAsync(new ResultsReleased(examId, courseId, studentIds, resultIds));
 /// </summary>
-public sealed class ResultsReleasedPublisher(IEnumerable<IResultsReleasedHandler> handlers, ILogger<ResultsReleasedPublisher> logger)
+public sealed class ResultsReleasedPublisher(
+    IEnumerable<IResultsReleasedHandler> handlers, ILogger<ResultsReleasedPublisher> logger
+)
 {
     public async Task PublishAsync(ResultsReleased e)
     {
         foreach (var handler in handlers)
         {
-            try { await handler.HandleAsync(e); }
-            catch (Exception ex) { logger.LogError(ex, "{Handler} failed for exam {ExamId}", handler.GetType().Name, e.ExamId); }
+            try
+            {
+                await handler.HandleAsync(e);
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "{Handler} failed for exam {ExamId}", handler.GetType().Name, e.ExamId);
+            }
         }
     }
 }

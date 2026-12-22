@@ -56,9 +56,14 @@ public class AssessmentRulesTests
     {
         var t = new DateTime(2026, 12, 20, 9, 0, 0, DateTimeKind.Utc);
         var c = AssessmentRules.CountEvents([
-            ("START", null, t), ("VIEW", 1, t.AddSeconds(1)), ("SAVE", 1, t.AddSeconds(3)),
-            ("VIEW", 2, t.AddSeconds(10)), ("SAVE", 2, t.AddSeconds(60)), ("CHANGE", 2, t.AddSeconds(70)),
-            ("FOCUS_LOST", null, t.AddSeconds(80)), ("FOCUS_BACK", null, t.AddMinutes(10)),
+            ("START", null, t),
+            ("VIEW", 1, t.AddSeconds(1)),
+            ("SAVE", 1, t.AddSeconds(3)),
+            ("VIEW", 2, t.AddSeconds(10)),
+            ("SAVE", 2, t.AddSeconds(60)),
+            ("CHANGE", 2, t.AddSeconds(70)),
+            ("FOCUS_LOST", null, t.AddSeconds(80)),
+            ("FOCUS_BACK", null, t.AddMinutes(10)),
         ]);
         Assert.Equal(1, c.FastAnswers);
         Assert.Equal(2, c.Answered);

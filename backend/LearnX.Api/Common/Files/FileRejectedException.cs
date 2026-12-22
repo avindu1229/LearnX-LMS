@@ -14,10 +14,18 @@ public sealed class FileRejectedException(int status, string code, string messag
     public string Code { get; } = code;
 
     public static FileRejectedException TooLarge(long maxBytes) =>
-        new(StatusCodes.Status413PayloadTooLarge, ErrorCodes.FileTooLarge, $"The file is too big. The limit is {maxBytes / (1024 * 1024)} MB.");
+        new(
+            StatusCodes.Status413PayloadTooLarge,
+            ErrorCodes.FileTooLarge,
+            $"The file is too big. The limit is {maxBytes / (1024 * 1024)} MB."
+        );
 
     public static FileRejectedException WrongType(IEnumerable<string> allowed) =>
-        new(StatusCodes.Status415UnsupportedMediaType, ErrorCodes.FileTypeNotAllowed, $"This file type is not allowed. Allowed: {string.Join(", ", allowed)}.");
+        new(
+            StatusCodes.Status415UnsupportedMediaType,
+            ErrorCodes.FileTypeNotAllowed,
+            $"This file type is not allowed. Allowed: {string.Join(", ", allowed)}."
+        );
 
     public static FileRejectedException Empty() =>
         new(StatusCodes.Status400BadRequest, "file_empty", "The file is empty.");
@@ -28,7 +36,8 @@ public sealed class FileRejectedFilter : IExceptionFilter
 {
     public void OnException(ExceptionContext context)
     {
-        if (context.Exception is not FileRejectedException e) return;
+        if (context.Exception is not FileRejectedException e)
+            return;
         context.Result = new ObjectResult(new { error = e.Message, code = e.Code }) { StatusCode = e.Status };
         context.ExceptionHandled = true;
     }

@@ -22,7 +22,9 @@ export function ActivityTable({ items, showUser }: { items: Activity[]; showUser
             <tr key={a.id}>
               <td>{formatDateTime(a.createdAt)}</td>
               {showUser ? <td>{a.userName ?? <span className="muted">Unknown</span>}</td> : null}
-              <td><Badge value={a.activityType} /></td>
+              <td>
+                <Badge value={a.activityType} />
+              </td>
               <td>
                 {a.description ?? ''}
                 {a.actorName ? <div className="muted">by {a.actorName}</div> : null}

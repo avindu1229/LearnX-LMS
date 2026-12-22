@@ -46,8 +46,10 @@ public sealed class AssessmentStore(NpgsqlDataSource db, IEngagementService enga
     public async Task<AttemptRow?> OpenAttemptAsync(int examId, int studentId)
     {
         await using var conn = await db.OpenConnectionAsync();
-        return await conn.QuerySingleOrDefaultAsync<AttemptRow>(AttemptSelect + " WHERE exam_id = @examId AND student_id = @studentId AND status = 'IN_PROGRESS'",
-            new { examId, studentId });
+        return await conn.QuerySingleOrDefaultAsync<AttemptRow>(
+            AttemptSelect + " WHERE exam_id = @examId AND student_id = @studentId AND status = 'IN_PROGRESS'",
+            new { examId, studentId }
+        );
     }
 
     /// <summary>
@@ -56,20 +58,32 @@ public sealed class AssessmentStore(NpgsqlDataSource db, IEngagementService enga
     /// </summary>
     public async Task<bool> FinalizeAsync(int attemptId, bool automatic)
     {
-        int examId, studentId, courseId;
+        int examId,
+            studentId,
+            courseId;
         await using (var conn = await db.OpenConnectionAsync())
         await using (var tx = await conn.BeginTransactionAsync())
         {
-            var closed = await conn.QuerySingleOrDefaultAsync<ClosedRow>("""
+            var closed = await conn.QuerySingleOrDefaultAsync<ClosedRow>(
+                """
                 UPDATE exam_attempts SET status = @status, submitted_at = now()
                 WHERE id = @attemptId AND status = 'IN_PROGRESS'
                 RETURNING exam_id, student_id
-                """, new { attemptId, status = automatic ? "AUTO_SUBMITTED" : "SUBMITTED" }, tx);
-            if (closed is null) return false;
+                """,
+                new { attemptId, status = automatic ? "AUTO_SUBMITTED" : "SUBMITTED" },
+                tx
+            );
+            if (closed is null)
+                return false;
             (examId, studentId) = (closed.ExamId, closed.StudentId);
-            courseId = await conn.ExecuteScalarAsync<int>("SELECT course_id FROM exams WHERE id = @examId", new { examId }, tx);
+            courseId = await conn.ExecuteScalarAsync<int>(
+                "SELECT course_id FROM exams WHERE id = @examId",
+                new { examId },
+                tx
+            );
 
-            var answers = await conn.QueryAsync<MarkingRow>("""
+            var answers = await conn.QueryAsync<MarkingRow>(
+                """
                 SELECT aa.question_id, q.question_type, eq.marks AS max_marks, aa.selected_option_id, aa.answer_text,
                        q.correct_answer, q.accepted_answers::text AS accepted_answers,
                        (SELECT o.id FROM question_options o WHERE o.question_id = q.id AND o.is_correct LIMIT 1) AS correct_option_id
@@ -77,54 +91,93 @@ public sealed class AssessmentStore(NpgsqlDataSource db, IEngagementService enga
                 JOIN questions q ON q.id = aa.question_id
                 JOIN exam_questions eq ON eq.exam_id = @examId AND eq.question_id = q.id
                 WHERE aa.attempt_id = @attemptId
-                """, new { attemptId, examId }, tx);
+                """,
+                new { attemptId, examId },
+                tx
+            );
             foreach (var a in answers)
             {
-                var auto = AssessmentRules.AutoMark(a.QuestionType, a.MaxMarks, a.SelectedOptionId, a.CorrectOptionId, a.AnswerText,
-                    a.CorrectAnswer, AssessmentRules.ParseList(a.AcceptedAnswers));
+                var auto = AssessmentRules.AutoMark(
+                    a.QuestionType,
+                    a.MaxMarks,
+                    a.SelectedOptionId,
+                    a.CorrectOptionId,
+                    a.AnswerText,
+                    a.CorrectAnswer,
+                    AssessmentRules.ParseList(a.AcceptedAnswers)
+                );
                 // A written question left empty gets 0 at once, so the lecturer only marks real answers.
-                if (auto is null && string.IsNullOrWhiteSpace(a.AnswerText)) auto = 0;
-                if (auto is null) continue;
-                await conn.ExecuteAsync("UPDATE attempt_answers SET auto_marks = @auto, marks_awarded = @auto WHERE attempt_id = @attemptId AND question_id = @QuestionId",
-                    new { auto, attemptId, a.QuestionId }, tx);
+                if (auto is null && string.IsNullOrWhiteSpace(a.AnswerText))
+                    auto = 0;
+                if (auto is null)
+                    continue;
+                await conn.ExecuteAsync(
+                    "UPDATE attempt_answers SET auto_marks = @auto, marks_awarded = @auto WHERE attempt_id = @attemptId AND question_id = @QuestionId",
+                    new { auto, attemptId, a.QuestionId },
+                    tx
+                );
             }
-            await conn.ExecuteAsync("INSERT INTO results (attempt_id, total_marks) SELECT @attemptId, COALESCE(sum(marks), 0) FROM exam_questions WHERE exam_id = @examId",
-                new { attemptId, examId }, tx);
+            await conn.ExecuteAsync(
+                "INSERT INTO results (attempt_id, total_marks) SELECT @attemptId, COALESCE(sum(marks), 0) FROM exam_questions WHERE exam_id = @examId",
+                new { attemptId, examId },
+                tx
+            );
             await RecomputeAsync(conn, tx, attemptId);
-            await conn.ExecuteAsync("INSERT INTO attempt_events (attempt_id, event_type) VALUES (@attemptId, @type)",
-                new { attemptId, type = automatic ? "AUTO_SUBMIT" : "SUBMIT" }, tx);
+            await conn.ExecuteAsync(
+                "INSERT INTO attempt_events (attempt_id, event_type) VALUES (@attemptId, @type)",
+                new { attemptId, type = automatic ? "AUTO_SUBMIT" : "SUBMIT" },
+                tx
+            );
             await tx.CommitAsync();
         }
-        try { await engagement.RecordActivityAsync(studentId, LearningActivity.ExamSubmitted, "EXAM_ATTEMPT", attemptId, courseId); }
-        catch (Exception ex) { logger.LogWarning(ex, "Engagement failed for attempt {AttemptId}", attemptId); }
+        try
+        {
+            await engagement.RecordActivityAsync(
+                studentId, LearningActivity.ExamSubmitted, "EXAM_ATTEMPT", attemptId, courseId
+            );
+        }
+        catch (Exception ex)
+        {
+            logger.LogWarning(ex, "Engagement failed for attempt {AttemptId}", attemptId);
+        }
         return true;
     }
 
     /// <summary>Recalculates score, percentage and objective counts of the attempt's result from the answer rows.</summary>
-    public static Task RecomputeAsync(NpgsqlConnection conn, NpgsqlTransaction tx, int attemptId) => conn.ExecuteAsync("""
-        UPDATE results r SET
-            score = s.score,
-            percentage = CASE WHEN r.total_marks > 0 THEN round(100 * s.score / r.total_marks, 2) ELSE 0 END,
-            objective_correct = s.correct,
-            objective_incorrect = s.incorrect,
-            updated_at = now()
-        FROM (SELECT COALESCE(sum(aa.marks_awarded), 0) AS score,
-                     count(*) FILTER (WHERE q.question_type IN ('MCQ','TRUE_FALSE','FILL_BLANK') AND aa.auto_marks > 0)::int AS correct,
-                     count(*) FILTER (WHERE q.question_type IN ('MCQ','TRUE_FALSE','FILL_BLANK') AND COALESCE(aa.auto_marks, 0) = 0)::int AS incorrect
-              FROM attempt_answers aa JOIN questions q ON q.id = aa.question_id WHERE aa.attempt_id = @attemptId) s
-        WHERE r.attempt_id = @attemptId
-        """, new { attemptId }, tx);
+    public static Task RecomputeAsync(NpgsqlConnection conn, NpgsqlTransaction tx, int attemptId) =>
+        conn.ExecuteAsync(
+            """
+            UPDATE results r SET
+                score = s.score,
+                percentage = CASE WHEN r.total_marks > 0 THEN round(100 * s.score / r.total_marks, 2) ELSE 0 END,
+                objective_correct = s.correct,
+                objective_incorrect = s.incorrect,
+                updated_at = now()
+            FROM (SELECT COALESCE(sum(aa.marks_awarded), 0) AS score,
+                         count(*) FILTER (WHERE q.question_type IN ('MCQ','TRUE_FALSE','FILL_BLANK') AND aa.auto_marks > 0)::int AS correct,
+                         count(*) FILTER (WHERE q.question_type IN ('MCQ','TRUE_FALSE','FILL_BLANK') AND COALESCE(aa.auto_marks, 0) = 0)::int AS incorrect
+                  FROM attempt_answers aa JOIN questions q ON q.id = aa.question_id WHERE aa.attempt_id = @attemptId) s
+            WHERE r.attempt_id = @attemptId
+            """,
+            new { attemptId },
+            tx
+        );
 
     /// <summary>Auto-submits every attempt whose time (plus the grace period) has run out. Called by the background job.</summary>
     public async Task<int> FinalizeExpiredAsync()
     {
         int[] ids;
         await using (var conn = await db.OpenConnectionAsync())
-            ids = (await conn.QueryAsync<int>(
-                "SELECT id FROM exam_attempts WHERE status = 'IN_PROGRESS' AND expires_at + make_interval(secs => @GraceSeconds) < now() LIMIT 500",
-                new { GraceSeconds })).ToArray();
+            ids = (
+                await conn.QueryAsync<int>(
+                    "SELECT id FROM exam_attempts WHERE status = 'IN_PROGRESS' AND expires_at + make_interval(secs => @GraceSeconds) < now() LIMIT 500",
+                    new { GraceSeconds }
+                )
+            ).ToArray();
         var n = 0;
-        foreach (var id in ids) if (await FinalizeAsync(id, automatic: true)) n++;
+        foreach (var id in ids)
+            if (await FinalizeAsync(id, automatic: true))
+                n++;
         return n;
     }
 
@@ -142,9 +195,16 @@ public sealed class AssessmentStore(NpgsqlDataSource db, IEngagementService enga
     public static List<int> QuestionOrder(AttemptRow a) => JsonSerializer.Deserialize<List<int>>(a.QuestionOrder) ?? [];
 
     public static Dictionary<int, List<int>> OptionOrder(AttemptRow a) =>
-        (JsonSerializer.Deserialize<Dictionary<string, List<int>>>(a.OptionOrder) ?? []).ToDictionary(kv => int.Parse(kv.Key), kv => kv.Value);
+        (JsonSerializer.Deserialize<Dictionary<string, List<int>>>(a.OptionOrder) ?? []).ToDictionary(
+            kv => int.Parse(kv.Key),
+            kv => kv.Value
+        );
 
-    private sealed class ClosedRow { public int ExamId { get; init; } public int StudentId { get; init; } }
+    private sealed class ClosedRow
+    {
+        public int ExamId { get; init; }
+        public int StudentId { get; init; }
+    }
 
     private sealed class MarkingRow
     {
@@ -160,7 +220,8 @@ public sealed class AssessmentStore(NpgsqlDataSource db, IEngagementService enga
 }
 
 /// <summary>Every minute, closes attempts whose time ran out (the student closed the browser, lost power, ...).</summary>
-public sealed class AttemptExpiryService(IServiceScopeFactory scopes, ILogger<AttemptExpiryService> logger) : BackgroundService
+public sealed class AttemptExpiryService(IServiceScopeFactory scopes, ILogger<AttemptExpiryService> logger)
+    : BackgroundService
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
@@ -171,7 +232,8 @@ public sealed class AttemptExpiryService(IServiceScopeFactory scopes, ILogger<At
             {
                 await using var scope = scopes.CreateAsyncScope();
                 var n = await scope.ServiceProvider.GetRequiredService<AssessmentStore>().FinalizeExpiredAsync();
-                if (n > 0) logger.LogInformation("Auto-submitted {Count} expired exam attempts", n);
+                if (n > 0)
+                    logger.LogInformation("Auto-submitted {Count} expired exam attempts", n);
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {

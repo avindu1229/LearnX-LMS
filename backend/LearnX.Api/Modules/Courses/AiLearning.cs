@@ -13,35 +13,45 @@ namespace LearnX.Api.Modules.Courses;
 public static class AiPrompts
 {
     private const string Base =
-        "You are LearnX, a friendly tutor for Sri Lankan school students (O/L and A/L level). " +
-        "Use short sentences and simple words. Be accurate; if you are not sure, say so. " +
-        "Never ask for or mention personal information. Do not help with cheating in exams.";
+        "You are LearnX, a friendly tutor for Sri Lankan school students (O/L and A/L level). "
+        + "Use short sentences and simple words. Be accurate; if you are not sure, say so. "
+        + "Never ask for or mention personal information. Do not help with cheating in exams.";
 
-    public static string Language(string lang) => lang switch
-    {
-        "SI" => "Answer in Sinhala (සිංහල), using Sinhala script. Keep technical terms in English in brackets when helpful.",
-        "BI" => "Answer in Singlish: Sinhala written with English letters mixed with English terms, the way Sri Lankan students chat.",
-        _ => "Answer in clear, simple English.",
-    };
+    public static string Language(string lang) =>
+        lang switch
+        {
+            "SI" =>
+                "Answer in Sinhala (සිංහල), using Sinhala script. Keep technical terms in English in brackets when helpful.",
+            "BI" =>
+                "Answer in Singlish: Sinhala written with English letters mixed with English terms, the way Sri Lankan students chat.",
+            _ => "Answer in clear, simple English.",
+        };
 
-    public static string Tutor(string lang) => $"{Base}\nExplain step by step with a small example. Use Markdown bullet points where helpful. Keep answers under 250 words.\n{Language(lang)}";
+    public static string Tutor(string lang) =>
+        $"{Base}\nExplain step by step with a small example. Use Markdown bullet points where helpful. Keep answers under 250 words.\n{Language(lang)}";
 
     public static string AskCourse(string lang) =>
-        $"{Base}\nAnswer ONLY from the numbered reference sections. Cite the sections you used like [1] or [2]. " +
-        $"If the answer is not in the references, say clearly that it is not in the course materials, then give one short general hint.\n{Language(lang)}";
+        $"{Base}\nAnswer ONLY from the numbered reference sections. Cite the sections you used like [1] or [2]. "
+        + $"If the answer is not in the references, say clearly that it is not in the course materials, then give one short general hint.\n{Language(lang)}";
 
     public static string Summary(string length, string lang) =>
-        $"{Base}\nSummarise the reference text for revision. Length: " +
-        (length == "SHORT" ? "3 to 5 bullet points." : length == "MEDIUM" ? "a short paragraph and 5 to 8 bullet points." : "a detailed revision note with headings, key terms and an example.") +
-        $" Use Markdown. Only use facts from the reference.\n{Language(lang)}";
+        $"{Base}\nSummarise the reference text for revision. Length: "
+        + (
+            length == "SHORT" ? "3 to 5 bullet points."
+            : length == "MEDIUM" ? "a short paragraph and 5 to 8 bullet points."
+            : "a detailed revision note with headings, key terms and an example."
+        )
+        + $" Use Markdown. Only use facts from the reference.\n{Language(lang)}";
 
     public static string Practice(string lang) =>
-        $"{Base}\nWrite practice questions based on the reference text. Reply with JSON only, in this exact shape: " +
-        "{\"questions\":[{\"type\":\"MCQ|TRUE_FALSE|FILL_BLANK|SHORT_ANSWER\",\"text\":\"...\",\"options\":[{\"id\":1,\"text\":\"...\"}],\"correctAnswer\":\"option id for MCQ, TRUE or FALSE, the word for FILL_BLANK, a model answer for SHORT_ANSWER\",\"acceptedAnswers\":[\"...\"],\"explanation\":\"...\"}]}. " +
-        "MCQ has 4 options with ids 1-4 and exactly one correct. FILL_BLANK uses ____ for the blank. " + Language(lang);
+        $"{Base}\nWrite practice questions based on the reference text. Reply with JSON only, in this exact shape: "
+        + "{\"questions\":[{\"type\":\"MCQ|TRUE_FALSE|FILL_BLANK|SHORT_ANSWER\",\"text\":\"...\",\"options\":[{\"id\":1,\"text\":\"...\"}],\"correctAnswer\":\"option id for MCQ, TRUE or FALSE, the word for FILL_BLANK, a model answer for SHORT_ANSWER\",\"acceptedAnswers\":[\"...\"],\"explanation\":\"...\"}]}. "
+        + "MCQ has 4 options with ids 1-4 and exactly one correct. FILL_BLANK uses ____ for the blank. "
+        + Language(lang);
 
     public static string Flashcards(string lang) =>
-        $"{Base}\nMake revision flashcards from the reference text. Reply with JSON only: {{\"cards\":[{{\"front\":\"question or term (max 200 chars)\",\"back\":\"answer (max 600 chars)\"}}]}}. " + Language(lang);
+        $"{Base}\nMake revision flashcards from the reference text. Reply with JSON only: {{\"cards\":[{{\"front\":\"question or term (max 200 chars)\",\"back\":\"answer (max 600 chars)\"}}]}}. "
+        + Language(lang);
 }
 
 /// <summary>A piece of course material that matched a question, shown to the student as a source.</summary>
@@ -62,42 +72,62 @@ public sealed partial class CourseSearch(NpgsqlDataSource db)
     /// <summary>Words of the question as an OR query: "what is photosynthesis" → what | is | photosynthesis.</summary>
     public static string? ToQuery(string text)
     {
-        var words = WordRegex().Matches(text.ToLowerInvariant()).Select(m => m.Value).Where(w => w.Length > 2).Distinct().Take(20).ToList();
+        var words = WordRegex()
+            .Matches(text.ToLowerInvariant())
+            .Select(m => m.Value)
+            .Where(w => w.Length > 2)
+            .Distinct()
+            .Take(20)
+            .ToList();
         return words.Count == 0 ? null : string.Join(" | ", words);
     }
 
     public async Task<IReadOnlyList<Hit>> SearchAsync(int courseId, string question, int? topicId, int max = 5)
     {
         var q = ToQuery(question);
-        if (q is null) return [];
+        if (q is null)
+            return [];
         await using var conn = await db.OpenConnectionAsync();
-        return (await conn.QueryAsync<Hit>("""
-            SELECT s.id AS section_id, s.material_id, m.title AS material_title, s.page_number, s.section_text
-            FROM material_sections s
-            JOIN course_materials m ON m.id = s.material_id AND m.status = 'PUBLISHED'
-            WHERE s.course_id = @courseId AND (@topicId::int IS NULL OR s.topic_id = @topicId)
-              AND s.search_vector @@ to_tsquery('simple', @q)
-            ORDER BY ts_rank(s.search_vector, to_tsquery('simple', @q)) DESC
-            LIMIT @max
-            """, new { courseId, topicId, q, max })).AsList();
+        return (
+            await conn.QueryAsync<Hit>(
+                """
+                SELECT s.id AS section_id, s.material_id, m.title AS material_title, s.page_number, s.section_text
+                FROM material_sections s
+                JOIN course_materials m ON m.id = s.material_id AND m.status = 'PUBLISHED'
+                WHERE s.course_id = @courseId AND (@topicId::int IS NULL OR s.topic_id = @topicId)
+                  AND s.search_vector @@ to_tsquery('simple', @q)
+                ORDER BY ts_rank(s.search_vector, to_tsquery('simple', @q)) DESC
+                LIMIT @max
+                """,
+                new { courseId, topicId, q, max }
+            )
+        ).AsList();
     }
 
     /// <summary>All text of one material or one topic (published only), up to maxChars, for summaries and practice.</summary>
-    public async Task<(string Text, IReadOnlyList<Hit> Sections)> TextForAsync(int? materialId, int? topicId, int maxChars = 12_000)
+    public async Task<(string Text, IReadOnlyList<Hit> Sections)> TextForAsync(
+        int? materialId, int? topicId, int maxChars = 12_000
+    )
     {
         await using var conn = await db.OpenConnectionAsync();
-        var rows = (await conn.QueryAsync<Hit>("""
-            SELECT s.id AS section_id, s.material_id, m.title AS material_title, s.page_number, s.section_text
-            FROM material_sections s
-            JOIN course_materials m ON m.id = s.material_id AND m.status = 'PUBLISHED'
-            WHERE (@materialId::int IS NOT NULL AND s.material_id = @materialId) OR (@materialId::int IS NULL AND s.topic_id = @topicId)
-            ORDER BY s.material_id, s.section_no
-            """, new { materialId, topicId })).AsList();
+        var rows = (
+            await conn.QueryAsync<Hit>(
+                """
+                SELECT s.id AS section_id, s.material_id, m.title AS material_title, s.page_number, s.section_text
+                FROM material_sections s
+                JOIN course_materials m ON m.id = s.material_id AND m.status = 'PUBLISHED'
+                WHERE (@materialId::int IS NOT NULL AND s.material_id = @materialId) OR (@materialId::int IS NULL AND s.topic_id = @topicId)
+                ORDER BY s.material_id, s.section_no
+                """,
+                new { materialId, topicId }
+            )
+        ).AsList();
         var used = new List<Hit>();
         var total = 0;
         foreach (var r in rows)
         {
-            if (total + r.SectionText.Length > maxChars && used.Count > 0) break;
+            if (total + r.SectionText.Length > maxChars && used.Count > 0)
+                break;
             used.Add(r);
             total += r.SectionText.Length;
         }
@@ -105,12 +135,25 @@ public sealed partial class CourseSearch(NpgsqlDataSource db)
     }
 
     public static string Numbered(IReadOnlyList<Hit> hits) =>
-        string.Join("\n\n", hits.Select((h, i) => $"[{i + 1}] ({h.MaterialTitle}{(h.PageNumber is int p ? $", page {p}" : "")})\n{h.SectionText}"));
+        string.Join(
+            "\n\n",
+            hits.Select(
+                (h, i) =>
+                    $"[{i + 1}] ({h.MaterialTitle}{(h.PageNumber is int p ? $", page {p}" : "")})\n{h.SectionText}"
+            )
+        );
 
     public static SourceDto ToSource(Hit h) =>
-        new(h.MaterialId, h.MaterialTitle, h.SectionId, h.PageNumber, h.SectionText.Length > 300 ? h.SectionText[..297] + "..." : h.SectionText);
+        new(
+            h.MaterialId,
+            h.MaterialTitle,
+            h.SectionId,
+            h.PageNumber,
+            h.SectionText.Length > 300 ? h.SectionText[..297] + "..." : h.SectionText
+        );
 
-    [GeneratedRegex(@"[\p{L}\p{M}\p{N}]+")] private static partial Regex WordRegex();
+    [GeneratedRegex(@"[\p{L}\p{M}\p{N}]+")]
+    private static partial Regex WordRegex();
 }
 
 /// <summary>Reads and checks JSON that the AI returned. AI output is never trusted: bad items are dropped.</summary>
@@ -121,21 +164,37 @@ public static partial class AiJson
     {
         var start = text.IndexOf('{');
         var end = text.LastIndexOf('}');
-        if (start < 0 || end <= start) return null;
-        try { return JsonNode.Parse(text[start..(end + 1)]) as JsonObject; } catch (JsonException) { return null; }
+        if (start < 0 || end <= start)
+            return null;
+        try
+        {
+            return JsonNode.Parse(text[start..(end + 1)]) as JsonObject;
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
     }
 
     public static string? Str(JsonNode? node, string key, int max)
     {
         var v = node?[key] is JsonValue jv && jv.TryGetValue<string>(out var s) ? s : node?[key]?.ToString();
-        if (string.IsNullOrWhiteSpace(v)) return null;
+        if (string.IsNullOrWhiteSpace(v))
+            return null;
         v = v.Trim();
         return v.Length > max ? v[..max] : v;
     }
 }
 
 /// <summary>A practice question after validation, ready to save.</summary>
-public sealed record ValidQuestion(string Type, string Text, IReadOnlyList<(int Id, string Text)>? Options, string CorrectAnswer, IReadOnlyList<string>? Accepted, string? Explanation);
+public sealed record ValidQuestion(
+    string Type,
+    string Text,
+    IReadOnlyList<(int Id, string Text)>? Options,
+    string CorrectAnswer,
+    IReadOnlyList<string>? Accepted,
+    string? Explanation
+);
 
 /// <summary>Pure rules for M2 practice: validating AI questions and marking answers (unit-tested, no database).</summary>
 public static class PracticeRules
@@ -150,44 +209,66 @@ public static class PracticeRules
             var type = AiJson.Str(q, "type", 20)?.ToUpperInvariant();
             var text = AiJson.Str(q, "text", 1000);
             var correct = AiJson.Str(q, "correctAnswer", 1000);
-            if (type is null || !Types.Contains(type) || text is null || correct is null) continue;
+            if (type is null || !Types.Contains(type) || text is null || correct is null)
+                continue;
             var explanation = AiJson.Str(q, "explanation", 1000);
             if (type == "MCQ")
             {
-                var options = (q!["options"] as JsonArray ?? []).Select((o, i) => (Id: i + 1, Text: AiJson.Str(o, "text", 300) ?? "")).Where(o => o.Text.Length > 0).ToList();
+                var options = (q!["options"] as JsonArray ?? [])
+                    .Select((o, i) => (Id: i + 1, Text: AiJson.Str(o, "text", 300) ?? ""))
+                    .Where(o => o.Text.Length > 0)
+                    .ToList();
                 // The AI's correct answer is an option id (1-based) or the option text.
-                var correctIndex = int.TryParse(correct, out var n) ? n : options.FindIndex(o => o.Text.Equals(correct, StringComparison.OrdinalIgnoreCase)) + 1;
-                if (options.Count is < 2 or > 6 || correctIndex < 1 || correctIndex > options.Count) continue;
+                var correctIndex = int.TryParse(correct, out var n)
+                    ? n
+                    : options.FindIndex(o => o.Text.Equals(correct, StringComparison.OrdinalIgnoreCase)) + 1;
+                if (options.Count is < 2 or > 6 || correctIndex < 1 || correctIndex > options.Count)
+                    continue;
                 all.Add(new(type, text, options, correctIndex.ToString(), null, explanation));
             }
             else if (type == "TRUE_FALSE")
             {
                 var tf = correct.ToUpperInvariant();
-                if (tf is not ("TRUE" or "FALSE")) continue;
+                if (tf is not ("TRUE" or "FALSE"))
+                    continue;
                 all.Add(new(type, text, null, tf, null, explanation));
             }
             else if (type == "FILL_BLANK")
             {
-                var accepted = (q!["acceptedAnswers"] as JsonArray ?? []).Select(a => a?.ToString().Trim() ?? "").Where(a => a.Length is > 0 and <= 100).ToList();
-                if (!accepted.Contains(correct, StringComparer.OrdinalIgnoreCase)) accepted.Insert(0, correct);
+                var accepted = (q!["acceptedAnswers"] as JsonArray ?? [])
+                    .Select(a => a?.ToString().Trim() ?? "")
+                    .Where(a => a.Length is > 0 and <= 100)
+                    .ToList();
+                if (!accepted.Contains(correct, StringComparer.OrdinalIgnoreCase))
+                    accepted.Insert(0, correct);
                 all.Add(new(type, text, null, correct, accepted.Take(5).ToList(), explanation));
             }
-            else all.Add(new(type, text, null, correct, null, explanation));
+            else
+                all.Add(new(type, text, null, correct, null, explanation));
         }
         var wanted = all.Where(q => q.Type == wantedType).ToList();
         return (wanted.Count > 0 ? wanted : all).Take(count).ToList();
     }
 
     /// <summary>MCQ/TF exact; FILL_BLANK trimmed, case-insensitive against accepted answers; SHORT_ANSWER = null (self-rated).</summary>
-    public static bool? Mark(string type, string correctAnswer, IReadOnlyList<string>? accepted, string? optionId, string? text) => type switch
-    {
-        "MCQ" => optionId is not null && optionId.Trim() == correctAnswer,
-        "TRUE_FALSE" => string.Equals((text ?? optionId)?.Trim(), correctAnswer, StringComparison.OrdinalIgnoreCase),
-        "FILL_BLANK" => text is not null && (accepted ?? [correctAnswer]).Any(a => Normalize(a) == Normalize(text)),
-        _ => null,
-    };
+    public static bool? Mark(
+        string type, string correctAnswer, IReadOnlyList<string>? accepted, string? optionId,
+        string? text
+    ) =>
+        type switch
+        {
+            "MCQ" => optionId is not null && optionId.Trim() == correctAnswer,
+            "TRUE_FALSE" => string.Equals(
+                (text ?? optionId)?.Trim(),
+                correctAnswer,
+                StringComparison.OrdinalIgnoreCase
+            ),
+            "FILL_BLANK" => text is not null && (accepted ?? [correctAnswer]).Any(a => Normalize(a) == Normalize(text)),
+            _ => null,
+        };
 
-    private static string Normalize(string s) => string.Join(' ', s.Trim().ToLowerInvariant().Split(' ', StringSplitOptions.RemoveEmptyEntries)).TrimEnd('.');
+    private static string Normalize(string s) =>
+        string.Join(' ', s.Trim().ToLowerInvariant().Split(' ', StringSplitOptions.RemoveEmptyEntries)).TrimEnd('.');
 }
 
 /// <summary>Leitner boxes for flashcards: box 0..4 → next review after 0, 1, 3, 7, 14 days.</summary>

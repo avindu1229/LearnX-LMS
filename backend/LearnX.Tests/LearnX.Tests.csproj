@@ -1,6 +1,5 @@
 <!-- Unit tests for pure rules (no database, no internet). Run: dotnet test backend/LearnX.Tests -->
 <Project Sdk="Microsoft.NET.Sdk">
-
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
@@ -28,5 +27,4 @@
   <ItemGroup>
     <ProjectReference Include="..\LearnX.Api\LearnX.Api.csproj" />
   </ItemGroup>
-
 </Project>

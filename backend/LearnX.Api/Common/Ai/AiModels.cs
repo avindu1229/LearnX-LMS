@@ -1,7 +1,17 @@
 namespace LearnX.Api.Common.Ai;
 
 /// <summary>Which feature is calling the AI. Saved in ai_usage.feature (e.g. ASK_COURSE).</summary>
-public enum AiFeature { Tutor, AskCourse, Summary, Practice, Flashcards, QuestionDraft, StudyPlan, Assistant }
+public enum AiFeature
+{
+    Tutor,
+    AskCourse,
+    Summary,
+    Practice,
+    Flashcards,
+    QuestionDraft,
+    StudyPlan,
+    Assistant,
+}
 
 /// <summary>
 /// One AI request. Rules (API_CONTRACT.md §5.1):
@@ -11,15 +21,14 @@ public enum AiFeature { Tutor, AskCourse, Summary, Practice, Flashcards, Questio
 /// - JsonOutput = ask for JSON. The caller must still check the JSON before saving anything.
 /// </summary>
 public sealed record AiRequest(
-    AiFeature Feature,
-    string SystemPrompt,
-    string UserPrompt,
-    string? ReferenceText = null,
-    bool JsonOutput = false,
-    int MaxOutputTokens = 1024);
+    AiFeature Feature, string SystemPrompt, string UserPrompt, string? ReferenceText = null,
+    bool JsonOutput = false, int MaxOutputTokens = 1024
+);
 
 /// <summary>The AI's answer and which model gave it. Token counts are used only for the usage log.</summary>
-public sealed record AiResult(string Text, string Model, bool UsedFallback, int? InputTokens = null, int? OutputTokens = null);
+public sealed record AiResult(
+    string Text, string Model, bool UsedFallback, int? InputTokens = null, int? OutputTokens = null
+);
 
 /// <summary>How many AI calls this user made today, and their daily limit.</summary>
 public sealed record AiUsage(int UsedToday, int DailyLimit);
@@ -29,11 +38,13 @@ public sealed class AiLimitReachedException(int limit)
     : Exception($"You have used all {limit} AI requests for today. Please try again tomorrow.");
 
 /// <summary>AI not configured, down, too slow, or gave an unusable answer → 503 ai_unavailable.</summary>
-public sealed class AiUnavailableException(string message = "The AI assistant is not available right now. Please try again in a few minutes.")
-    : Exception(message);
+public sealed class AiUnavailableException(
+    string message = "The AI assistant is not available right now. Please try again in a few minutes."
+) : Exception(message);
 
 /// <summary>Thrown by a provider when the model is busy or out of quota (HTTP 429/503), so the fallback model is tried.</summary>
-public sealed class AiProviderBusyException(string model, int status) : Exception($"AI model {model} answered {status}.")
+public sealed class AiProviderBusyException(string model, int status)
+    : Exception($"AI model {model} answered {status}.")
 {
     public int Status { get; } = status;
 }
@@ -89,5 +100,6 @@ public static class AiFeatureNames
 {
     /// <summary>Tutor → "TUTOR", AskCourse → "ASK_COURSE", QuestionDraft → "QUESTION_DRAFT".</summary>
     public static string ToDb(this AiFeature feature) =>
-        string.Concat(feature.ToString().Select((c, i) => i > 0 && char.IsUpper(c) ? "_" + c : c.ToString())).ToUpperInvariant();
+        string.Concat(feature.ToString().Select((c, i) => i > 0 && char.IsUpper(c) ? "_" + c : c.ToString()))
+            .ToUpperInvariant();
 }

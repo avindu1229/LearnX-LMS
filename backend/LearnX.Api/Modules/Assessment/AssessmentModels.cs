@@ -18,10 +18,19 @@ public sealed record QuestionInput(
     OptionInput[]? Options,
     [RegularExpression("^(TRUE|FALSE)$")] string? CorrectAnswer,
     string[]? AcceptedAnswers,
-    [StringLength(4000)] string? ModelAnswer);
+    [StringLength(4000)] string? ModelAnswer
+);
 
-public sealed record QuestionStatusInput([Required, RegularExpression("^(DRAFT|APPROVED|REJECTED|ARCHIVED)$")] string Status, [StringLength(500)] string? Reason);
-public sealed record BulkStatusInput([Required, MinLength(1), MaxLength(100)] int[] QuestionIds, [Required, RegularExpression("^(DRAFT|APPROVED|REJECTED|ARCHIVED)$")] string Status, [StringLength(500)] string? Reason);
+public sealed record QuestionStatusInput(
+    [Required, RegularExpression("^(DRAFT|APPROVED|REJECTED|ARCHIVED)$")] string Status,
+    [StringLength(500)] string? Reason
+);
+
+public sealed record BulkStatusInput(
+    [Required, MinLength(1), MaxLength(100)] int[] QuestionIds,
+    [Required, RegularExpression("^(DRAFT|APPROVED|REJECTED|ARCHIVED)$")] string Status,
+    [StringLength(500)] string? Reason
+);
 
 public sealed record AiQuestionsInput(
     [Range(1, int.MaxValue)] int TopicId,
@@ -29,7 +38,8 @@ public sealed record AiQuestionsInput(
     [Required, RegularExpression("^(EASY|MEDIUM|HARD)$")] string Difficulty,
     [Range(1, 10)] int Count,
     [Required, RegularExpression(Lang.Pattern, ErrorMessage = Lang.Message)] string Language,
-    [StringLength(300)] string? Focus);
+    [StringLength(300)] string? Focus
+);
 
 public sealed record ExamInput(
     [Required, StringLength(150, MinimumLength = 3)] string Title,
@@ -38,21 +48,40 @@ public sealed record ExamInput(
     [Required, RegularExpression("^(QUIZ|MIDTERM|FINAL|MOCK)$")] string ExamType,
     [Range(1, 300)] int DurationMinutes,
     [Range(1, 5)] int AllowedAttempts,
-    bool ShuffleQuestions, bool ShuffleOptions,
-    [Range(0, 100)] decimal? PassPercentage);
+    bool ShuffleQuestions,
+    bool ShuffleOptions,
+    [Range(0, 100)] decimal? PassPercentage
+);
 
 public sealed record ExamQuestionInput([Range(1, int.MaxValue)] int QuestionId, [Range(0.5, 100)] decimal? Marks);
+
 public sealed record ExamQuestionsInput([Required, MaxLength(100)] ExamQuestionInput[] Questions);
+
 public sealed record ScheduleInput(DateTime StartsAt, DateTime EndsAt);
+
 public sealed record CancelInput([Required, StringLength(500, MinimumLength = 3)] string Reason);
-public sealed record SuggestInput([Range(1, 100)] int Count, int[]? TopicIds, string[]? Types, Dictionary<string, int> Distribution);
+
+public sealed record SuggestInput(
+    [Range(1, 100)] int Count,
+    int[]? TopicIds,
+    string[]? Types,
+    Dictionary<string, int> Distribution
+);
 
 public sealed record AnswerInput(int? OptionId, [StringLength(10_000)] string? Text, bool? Flagged);
+
 public sealed record ClientEvent([Required] string Type, int? QuestionId, DateTime? At);
+
 public sealed record EventsInput([Required, MaxLength(50)] ClientEvent[] Events);
 
-public sealed record MarkInput(int QuestionId, [Range(0, 100)] decimal MarksAwarded, [StringLength(2000)] string? Feedback);
+public sealed record MarkInput(
+    int QuestionId,
+    [Range(0, 100)] decimal MarksAwarded,
+    [StringLength(2000)] string? Feedback
+);
+
 public sealed record MarksInput([Required] MarkInput[] Marks, [StringLength(2000)] string? OverallFeedback);
+
 public sealed record ResultIdsInput(int[]? ResultIds);
 
 // ---------- Rows ----------

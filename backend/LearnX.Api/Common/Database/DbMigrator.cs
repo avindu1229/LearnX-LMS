@@ -31,11 +31,13 @@ public static class DbMigrator
         await conn.ExecuteAsync("SELECT pg_advisory_lock(424242)");
         try
         {
-            await conn.ExecuteAsync("""
+            await conn.ExecuteAsync(
+                """
                 CREATE TABLE IF NOT EXISTS schema_migrations (
                     file_name  varchar(200) PRIMARY KEY,
                     applied_at timestamptz NOT NULL DEFAULT now())
-                """);
+                """
+            );
 
             var applied = (await conn.QueryAsync<string>("SELECT file_name FROM schema_migrations")).ToHashSet();
             var files = Directory.GetFiles(sqlFolder, "*.sql").OrderBy(Path.GetFileName, StringComparer.Ordinal);
@@ -43,7 +45,8 @@ public static class DbMigrator
             foreach (var file in files)
             {
                 var name = prefix + Path.GetFileName(file);
-                if (applied.Contains(name)) continue;
+                if (applied.Contains(name))
+                    continue;
 
                 await using var tx = await conn.BeginTransactionAsync();
                 await conn.ExecuteAsync(await File.ReadAllTextAsync(file), transaction: tx);

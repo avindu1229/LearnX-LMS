@@ -29,7 +29,9 @@ export function ChangePasswordPage() {
       await refresh()
       if (forced) navigate(homePath(user.role), { replace: true })
       setDone(true)
-      setCurrent(''); setPassword(''); setConfirm('')
+      setCurrent('')
+      setPassword('')
+      setConfirm('')
     } catch (err) {
       setError(errorMessage(err))
     } finally {
@@ -42,13 +44,38 @@ export function ChangePasswordPage() {
       <PageHeader title="Change password" />
       <Card>
         <form className="form" onSubmit={onSubmit} style={{ maxWidth: 560 }}>
-          {forced ? <Alert kind="warning">You are using a temporary password from the administrator. Please choose your own password to continue.</Alert> : null}
-          {done ? <Alert kind="success">Password changed. You were signed out on your other devices.</Alert> : null}
+          {forced ? (
+            <Alert kind="warning">
+              You are using a temporary password from the administrator. Please choose your own password to
+              continue.
+            </Alert>
+          ) : null}
+          {done ? (
+            <Alert kind="success">Password changed. You were signed out on your other devices.</Alert>
+          ) : null}
           {error ? <Alert>{error}</Alert> : null}
-          <TextField label={forced ? 'Temporary password' : 'Current password'} name="current-password" type="password"
-            autoComplete="current-password" required maxLength={200} value={current} onChange={(e) => setCurrent(e.target.value)} />
-          <PasswordFields label="New password" password={password} confirm={confirm} onPassword={setPassword} onConfirm={setConfirm} />
-          <div className="form-actions"><Button type="submit" loading={busy}>Change password</Button></div>
+          <TextField
+            label={forced ? 'Temporary password' : 'Current password'}
+            name="current-password"
+            type="password"
+            autoComplete="current-password"
+            required
+            maxLength={200}
+            value={current}
+            onChange={(e) => setCurrent(e.target.value)}
+          />
+          <PasswordFields
+            label="New password"
+            password={password}
+            confirm={confirm}
+            onPassword={setPassword}
+            onConfirm={setConfirm}
+          />
+          <div className="form-actions">
+            <Button type="submit" loading={busy}>
+              Change password
+            </Button>
+          </div>
         </form>
       </Card>
     </>

@@ -20,7 +20,15 @@ const item = {
   show: { opacity: 1, y: 0, transition: { duration: 0.45, ease } },
 }
 
-export function Stagger({ children, className, style }: { children: ReactNode; className?: string; style?: React.CSSProperties }) {
+export function Stagger({
+  children,
+  className,
+  style,
+}: {
+  children: ReactNode
+  className?: string
+  style?: React.CSSProperties
+}) {
   return (
     <motion.div className={className} style={style} variants={container} initial="hidden" animate="show">
       {children}
@@ -28,27 +36,68 @@ export function Stagger({ children, className, style }: { children: ReactNode; c
   )
 }
 
-export function StaggerItem({ children, className, style }: { children: ReactNode; className?: string; style?: React.CSSProperties }) {
-  return <motion.div className={className} style={style} variants={item}>{children}</motion.div>
+export function StaggerItem({
+  children,
+  className,
+  style,
+}: {
+  children: ReactNode
+  className?: string
+  style?: React.CSSProperties
+}) {
+  return (
+    <motion.div className={className} style={style} variants={item}>
+      {children}
+    </motion.div>
+  )
 }
 
 /** Fades + slides its content in once. */
-export function FadeIn({ children, delay = 0, className }: { children: ReactNode; delay?: number; className?: string }) {
+export function FadeIn({
+  children,
+  delay = 0,
+  className,
+}: {
+  children: ReactNode
+  delay?: number
+  className?: string
+}) {
   return (
-    <motion.div className={className} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, ease, delay }}>
+    <motion.div
+      className={className}
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.45, ease, delay }}
+    >
       {children}
     </motion.div>
   )
 }
 
 /** Counts from 0 up to `value` when it first appears. */
-export function CountUp({ value, decimals = 0, suffix = '' }: { value: number; decimals?: number; suffix?: string }) {
+export function CountUp({
+  value,
+  decimals = 0,
+  suffix = '',
+}: {
+  value: number
+  decimals?: number
+  suffix?: string
+}) {
   const reduce = useReducedMotion()
   const mv = useMotionValue(0)
-  const text = useTransform(mv, (v) => v.toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals }) + suffix)
+  const text = useTransform(
+    mv,
+    (v) =>
+      v.toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals }) +
+      suffix,
+  )
 
   useEffect(() => {
-    if (reduce) { mv.set(value); return }
+    if (reduce) {
+      mv.set(value)
+      return
+    }
     const controls = animate(mv, value, { duration: 1.1, ease })
     return () => controls.stop()
   }, [value, reduce, mv])

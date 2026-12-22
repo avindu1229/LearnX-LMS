@@ -66,14 +66,24 @@ export function DashboardPage() {
           {runs(widgets).map((run, r) => {
             if ('wide' in run) {
               const Widget = run.wide.component
-              return <StaggerItem key={run.wide.id}><Widget /></StaggerItem>
+              return (
+                <StaggerItem key={run.wide.id}>
+                  <Widget />
+                </StaggerItem>
+              )
             }
-            const columns = Array.from({ length: Math.min(cols, run.cards.length) }, (_, c) => run.cards.filter((_, i) => i % cols === c))
+            const columns = Array.from({ length: Math.min(cols, run.cards.length) }, (_, c) =>
+              run.cards.filter((_, i) => i % cols === c),
+            )
             return (
               <div key={r} className="widget-cols" style={{ '--cols': cols } as React.CSSProperties}>
                 {columns.map((col, c) => (
                   <div key={c} className="widget-col">
-                    {col.map(({ id, component: Widget }) => <StaggerItem key={id}><Widget /></StaggerItem>)}
+                    {col.map(({ id, component: Widget }) => (
+                      <StaggerItem key={id}>
+                        <Widget />
+                      </StaggerItem>
+                    ))}
                   </div>
                 ))}
               </div>

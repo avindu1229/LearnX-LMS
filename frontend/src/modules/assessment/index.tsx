@@ -1,10 +1,24 @@
-import { Award, CalendarClock, ClipboardList, FileClock, FileQuestionMark, PenLine, Sparkles } from 'lucide-react'
+import {
+  Award,
+  CalendarClock,
+  ClipboardList,
+  FileClock,
+  FileQuestionMark,
+  PenLine,
+  Sparkles,
+} from 'lucide-react'
 import type { AppModule } from '../../app/types'
 import { ComingSoon } from '../../components/ui'
 import { ExamBuilderPage, ExamsPage } from './pages/ExamsPage'
 import { MarkAttemptPage, MarkingPage, MarkingQueueWidget } from './pages/MarkingPage'
 import { AiQuestionsPage, QuestionBankPage } from './pages/QuestionBankPage'
-import { ResultDetailPage, ResultsPage, StudentExamsPage, TakeExamPage, UpcomingExamsWidget } from './pages/StudentExamsPage'
+import {
+  ResultDetailPage,
+  ResultsPage,
+  StudentExamsPage,
+  TakeExamPage,
+  UpcomingExamsWidget,
+} from './pages/StudentExamsPage'
 
 const M = 'Module 3'
 
@@ -24,10 +38,22 @@ export const assessmentModule: AppModule = {
     { path: '/student/results', roles: ['student'], element: <ResultsPage /> },
     { path: '/student/results/:resultId', roles: ['student'], element: <ResultDetailPage /> },
     {
-      path: '/student/past-papers', roles: ['student'],
-      element: <ComingSoon title="Past papers" owner={M} icon={FileClock} features={[
-        'Browse past papers by subject and year', 'Practise a past paper in exam mode', 'See model answers when available',
-      ]}>Practise with earlier papers. (Planned for after the review.)</ComingSoon>,
+      path: '/student/past-papers',
+      roles: ['student'],
+      element: (
+        <ComingSoon
+          title="Past papers"
+          owner={M}
+          icon={FileClock}
+          features={[
+            'Browse past papers by subject and year',
+            'Practise a past paper in exam mode',
+            'See model answers when available',
+          ]}
+        >
+          Practise with earlier papers. (Planned for after the review.)
+        </ComingSoon>
+      ),
     },
     { path: '/lecturer/questions', roles: ['lecturer'], element: <QuestionBankPage /> },
     { path: '/lecturer/questions/ai', roles: ['lecturer'], element: <AiQuestionsPage /> },

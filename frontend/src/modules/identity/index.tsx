@@ -8,7 +8,12 @@ import { UsersPage } from './admin/UsersPage'
 import { MyActivityPage } from './pages/MyActivityPage'
 import { ProfilePage } from './pages/ProfilePage'
 import {
-  AccountWidget, AdminStatsWidget, FailedSignInsWidget, QuickAdminActionsWidget, RecentActivityWidget, UsersByRoleWidget,
+  AccountWidget,
+  AdminStatsWidget,
+  FailedSignInsWidget,
+  QuickAdminActionsWidget,
+  RecentActivityWidget,
+  UsersByRoleWidget,
 } from './widgets'
 
 /** Module 1 — User & Platform Management (owner: M1). Public pages (login, register…) are in app/router.tsx. */
@@ -16,7 +21,11 @@ export const identityModule: AppModule = {
   name: 'Identity',
   number: 1,
   section: { student: 'My account', lecturer: 'My account', admin: 'People & security' },
-  sectionHint: { student: 'Profile and password', lecturer: 'Profile and sign-in history', admin: 'Users, approvals and sign-in logs' },
+  sectionHint: {
+    student: 'Profile and password',
+    lecturer: 'Profile and sign-in history',
+    admin: 'Users, approvals and sign-in logs',
+  },
   sidebarOrder: { student: 90, lecturer: 90, admin: 10 },
   routes: [
     { path: '/profile', element: <ProfilePage />, roles: ['student', 'lecturer', 'admin'] },

@@ -32,11 +32,16 @@ public sealed class ProfileController(IdentityStore store, IActivityLogger activ
         var after = await store.GetProfileAsync(id);
 
         var changed = new List<string>();
-        if (before?.FullName != after?.FullName) changed.Add("name");
-        if (before?.Institution != after?.Institution) changed.Add("institution");
-        if (before?.Department != after?.Department) changed.Add("department");
-        if (before?.Qualification != after?.Qualification) changed.Add("qualification");
-        if (before?.PreferredLanguage != after?.PreferredLanguage) changed.Add("learning language");
+        if (before?.FullName != after?.FullName)
+            changed.Add("name");
+        if (before?.Institution != after?.Institution)
+            changed.Add("institution");
+        if (before?.Department != after?.Department)
+            changed.Add("department");
+        if (before?.Qualification != after?.Qualification)
+            changed.Add("qualification");
+        if (before?.PreferredLanguage != after?.PreferredLanguage)
+            changed.Add("learning language");
         if (changed.Count > 0)
             await activity.LogAsync(id, ActivityTypes.ProfileUpdated, "Changed " + string.Join(", ", changed));
 
@@ -58,7 +63,13 @@ public sealed class ProfileController(IdentityStore store, IActivityLogger activ
     {
         var current = User.GetSessionId();
         var rows = await store.GetSessionsAsync(User.GetUserId());
-        return rows.Select(r => new SessionDto(r.CreatedAt, r.ExpiresAt, r.IpAddress, DeviceName(r.UserAgent), r.Id == current));
+        return rows.Select(r => new SessionDto(
+            r.CreatedAt,
+            r.ExpiresAt,
+            r.IpAddress,
+            DeviceName(r.UserAgent),
+            r.Id == current
+        ));
     }
 
     /// <summary>Ends every session of mine except this one (e.g. after using a shared computer).</summary>
@@ -74,11 +85,22 @@ public sealed class ProfileController(IdentityStore store, IActivityLogger activ
     /// <summary>"Chrome on Windows" from a user-agent string (rough, for display only).</summary>
     public static string DeviceName(string? agent)
     {
-        if (string.IsNullOrWhiteSpace(agent)) return "Unknown device";
-        var browser = agent.Contains("Edg/") ? "Edge" : agent.Contains("OPR/") ? "Opera" : agent.Contains("Firefox/") ? "Firefox"
-            : agent.Contains("Chrome/") ? "Chrome" : agent.Contains("Safari/") ? "Safari" : "Browser";
-        var os = agent.Contains("Windows") ? "Windows" : agent.Contains("Android") ? "Android"
-            : agent.Contains("iPhone") || agent.Contains("iPad") ? "iOS" : agent.Contains("Mac OS") ? "macOS" : agent.Contains("Linux") ? "Linux" : "another system";
+        if (string.IsNullOrWhiteSpace(agent))
+            return "Unknown device";
+        var browser =
+            agent.Contains("Edg/") ? "Edge"
+            : agent.Contains("OPR/") ? "Opera"
+            : agent.Contains("Firefox/") ? "Firefox"
+            : agent.Contains("Chrome/") ? "Chrome"
+            : agent.Contains("Safari/") ? "Safari"
+            : "Browser";
+        var os =
+            agent.Contains("Windows") ? "Windows"
+            : agent.Contains("Android") ? "Android"
+            : agent.Contains("iPhone") || agent.Contains("iPad") ? "iOS"
+            : agent.Contains("Mac OS") ? "macOS"
+            : agent.Contains("Linux") ? "Linux"
+            : "another system";
         return $"{browser} on {os}";
     }
 }

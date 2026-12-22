@@ -27,7 +27,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     api.get<CurrentUser>('/auth/me').then(setUser, () => setUser(null))
-    const onEnded = () => { setSessionEnded(true); setUser(null) }
+    const onEnded = () => {
+      setSessionEnded(true)
+      setUser(null)
+    }
     const onMustChange = () => void refresh()
     window.addEventListener(SESSION_ENDED_EVENT, onEnded)
     window.addEventListener(PASSWORD_CHANGE_REQUIRED_EVENT, onMustChange)
@@ -37,21 +40,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [refresh])
 
-  const value = useMemo<AuthState>(() => ({
-    user,
-    sessionEnded,
-    refresh,
-    signIn: async (email, password) => {
-      const signedIn = await api.post<CurrentUser>('/auth/login', { email, password })
-      setSessionEnded(false)
-      setUser(signedIn)
-      return signedIn
-    },
-    signOut: async () => {
-      await api.post('/auth/logout').catch(() => undefined)
-      setUser(null)
-    },
-  }), [user, sessionEnded, refresh])
+  const value = useMemo<AuthState>(
+    () => ({
+      user,
+      sessionEnded,
+      refresh,
+      signIn: async (email, password) => {
+        const signedIn = await api.post<CurrentUser>('/auth/login', { email, password })
+        setSessionEnded(false)
+        setUser(signedIn)
+        return signedIn
+      },
+      signOut: async () => {
+        await api.post('/auth/logout').catch(() => undefined)
+        setUser(null)
+      },
+    }),
+    [user, sessionEnded, refresh],
+  )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }

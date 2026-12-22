@@ -11,8 +11,10 @@ public static class CurrentUser
     public const string SessionIdClaim = "sid";
 
     public static int GetUserId(this ClaimsPrincipal user) =>
-        int.Parse(user.FindFirstValue(ClaimTypes.NameIdentifier)
-                  ?? throw new InvalidOperationException("Endpoint is missing [Authorize]."));
+        int.Parse(
+            user.FindFirstValue(ClaimTypes.NameIdentifier)
+                ?? throw new InvalidOperationException("Endpoint is missing [Authorize].")
+        );
 
     public static string GetRole(this ClaimsPrincipal user) => user.FindFirstValue(ClaimTypes.Role) ?? "";
 

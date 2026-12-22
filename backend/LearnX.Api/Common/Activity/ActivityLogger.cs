@@ -38,17 +38,20 @@ public sealed class ActivityLogger(NpgsqlDataSource db, IHttpContextAccessor htt
         var ctx = http.HttpContext;
         var agent = ctx?.Request.Headers.UserAgent.ToString();
         await using var conn = await db.OpenConnectionAsync();
-        await conn.ExecuteAsync("""
+        await conn.ExecuteAsync(
+            """
             INSERT INTO account_activity (user_id, activity_type, description, actor_id, ip_address, user_agent)
             VALUES (@userId, @activityType, @description, @actorId, @ip, @agent)
-            """, new
-        {
-            userId,
-            activityType,
-            description = description is { Length: > 300 } ? description[..300] : description,
-            actorId,
-            ip = ctx?.Connection.RemoteIpAddress?.ToString(),
-            agent = agent is { Length: > 300 } ? agent[..300] : agent,
-        });
+            """,
+            new
+            {
+                userId,
+                activityType,
+                description = description is { Length: > 300 } ? description[..300] : description,
+                actorId,
+                ip = ctx?.Connection.RemoteIpAddress?.ToString(),
+                agent = agent is { Length: > 300 } ? agent[..300] : agent,
+            }
+        );
     }
 }

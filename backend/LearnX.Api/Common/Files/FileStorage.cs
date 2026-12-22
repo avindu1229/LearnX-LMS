@@ -16,8 +16,10 @@ public interface IFileStorage
 {
     /// <summary>Checks type, signature and size, writes the file, adds a stored_files row. Throws FileRejectedException (413/415).</summary>
     Task<StoredFile> SaveAsync(IFormFile file, FileCategory category, int uploadedBy);
+
     /// <summary>The file's content and details, or null if it does not exist. Dispose the stream.</summary>
     Task<(Stream Content, StoredFile Info)?> OpenAsync(int fileId);
+
     /// <summary>Removes the row and the file on disk. Remove your own table's reference first.</summary>
     Task DeleteAsync(int fileId);
 }
@@ -35,7 +37,9 @@ public sealed class LocalFileStorage : IFileStorage
     public LocalFileStorage(NpgsqlDataSource db, IConfiguration config, IWebHostEnvironment env)
     {
         this.db = db;
-        root = config["FILE_STORAGE_PATH"] is { Length: > 0 } path ? path : Path.Combine(env.ContentRootPath, "storage");
+        root = config["FILE_STORAGE_PATH"] is { Length: > 0 } path
+            ? path
+            : Path.Combine(env.ContentRootPath, "storage");
         Directory.CreateDirectory(root);
     }
 
@@ -46,10 +50,13 @@ public sealed class LocalFileStorage : IFileStorage
         var extension = Path.GetExtension(originalName).ToLowerInvariant();
 
         // 1. Extension must be on the list for this category.
-        if (!rule.Extensions.Contains(extension)) throw FileRejectedException.WrongType(rule.Extensions);
+        if (!rule.Extensions.Contains(extension))
+            throw FileRejectedException.WrongType(rule.Extensions);
         // 2. Size (checked again while copying, because the header can lie).
-        if (file.Length == 0) throw FileRejectedException.Empty();
-        if (file.Length > rule.MaxBytes) throw FileRejectedException.TooLarge(rule.MaxBytes);
+        if (file.Length == 0)
+            throw FileRejectedException.Empty();
+        if (file.Length > rule.MaxBytes)
+            throw FileRejectedException.TooLarge(rule.MaxBytes);
 
         var storageKey = Guid.NewGuid().ToString("N");
         var finalPath = Path.Combine(root, storageKey);
@@ -64,7 +71,8 @@ public sealed class LocalFileStorage : IFileStorage
                 // 3. Magic bytes: the file must really be what its name says.
                 var head = new byte[SignatureBytes];
                 var headLength = await input.ReadAtLeastAsync(head, SignatureBytes, throwOnEndOfStream: false);
-                if (!FileRules.SignatureMatches(extension, head.AsSpan(0, headLength))) throw FileRejectedException.WrongType(rule.Extensions);
+                if (!FileRules.SignatureMatches(extension, head.AsSpan(0, headLength)))
+                    throw FileRejectedException.WrongType(rule.Extensions);
 
                 using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
                 hash.AppendData(head, 0, headLength);
@@ -76,11 +84,13 @@ public sealed class LocalFileStorage : IFileStorage
                 while ((read = await input.ReadAsync(buffer)) > 0)
                 {
                     size += read;
-                    if (size > rule.MaxBytes) throw FileRejectedException.TooLarge(rule.MaxBytes);
+                    if (size > rule.MaxBytes)
+                        throw FileRejectedException.TooLarge(rule.MaxBytes);
                     hash.AppendData(buffer, 0, read);
                     await output.WriteAsync(buffer.AsMemory(0, read));
                 }
-                if (size == 0) throw FileRejectedException.Empty();
+                if (size == 0)
+                    throw FileRejectedException.Empty();
                 sha256 = Convert.ToHexStringLower(hash.GetHashAndReset());
             }
             File.Move(tempPath, finalPath);
@@ -95,11 +105,23 @@ public sealed class LocalFileStorage : IFileStorage
         try
         {
             await using var conn = await db.OpenConnectionAsync();
-            var id = await conn.ExecuteScalarAsync<int>("""
+            var id = await conn.ExecuteScalarAsync<int>(
+                """
                 INSERT INTO stored_files (category, original_name, storage_key, content_type, size_bytes, sha256, uploaded_by)
                 VALUES (@category, @originalName, @storageKey, @contentType, @size, @sha256, @uploadedBy)
                 RETURNING id
-                """, new { category = FileRules.ToDb(category), originalName, storageKey, contentType, size, sha256, uploadedBy });
+                """,
+                new
+                {
+                    category = FileRules.ToDb(category),
+                    originalName,
+                    storageKey,
+                    contentType,
+                    size,
+                    sha256,
+                    uploadedBy,
+                }
+            );
             return new StoredFile(id, originalName, contentType, size, sha256);
         }
         catch
@@ -113,10 +135,14 @@ public sealed class LocalFileStorage : IFileStorage
     {
         await using var conn = await db.OpenConnectionAsync();
         var row = await conn.QuerySingleOrDefaultAsync<FileRow>(
-            "SELECT id, original_name, storage_key, content_type, size_bytes, sha256 FROM stored_files WHERE id = @fileId", new { fileId });
-        if (row is null) return null;
+            "SELECT id, original_name, storage_key, content_type, size_bytes, sha256 FROM stored_files WHERE id = @fileId",
+            new { fileId }
+        );
+        if (row is null)
+            return null;
         var path = Path.Combine(root, row.StorageKey);
-        if (!File.Exists(path)) return null;
+        if (!File.Exists(path))
+            return null;
         Stream stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read, 81920, useAsync: true);
         return (stream, new StoredFile(row.Id, row.OriginalName, row.ContentType, row.SizeBytes, row.Sha256));
     }
@@ -124,8 +150,12 @@ public sealed class LocalFileStorage : IFileStorage
     public async Task DeleteAsync(int fileId)
     {
         await using var conn = await db.OpenConnectionAsync();
-        var key = await conn.ExecuteScalarAsync<string?>("DELETE FROM stored_files WHERE id = @fileId RETURNING storage_key", new { fileId });
-        if (key is not null) File.Delete(Path.Combine(root, key));
+        var key = await conn.ExecuteScalarAsync<string?>(
+            "DELETE FROM stored_files WHERE id = @fileId RETURNING storage_key",
+            new { fileId }
+        );
+        if (key is not null)
+            File.Delete(Path.Combine(root, key));
     }
 
     /// <summary>Keeps only the file name part (no folders), without control characters, max 255 characters.</summary>
@@ -133,7 +163,8 @@ public sealed class LocalFileStorage : IFileStorage
     {
         var fileName = Path.GetFileName(name.Replace('\\', '/').Split('/')[^1]);
         var clean = new string(fileName.Where(c => !char.IsControl(c)).ToArray()).Trim();
-        if (clean.Length == 0) clean = "file";
+        if (clean.Length == 0)
+            clean = "file";
         if (clean.Length > 255)
         {
             var ext = Path.GetExtension(clean);

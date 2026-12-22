@@ -5,13 +5,21 @@ namespace LearnX.Api.Modules.Courses;
 // ---------- Shared small types ----------
 
 public sealed record PersonRef(int Id, string FullName);
+
 public sealed record SubjectRef(int Id, string Name);
 
 public static class Lang
 {
     public const string Pattern = "^(EN|SI|BI)$";
     public const string Message = "Language must be EN, SI or BI.";
-    public static string Name(string code) => code switch { "SI" => "Sinhala", "BI" => "Singlish (Sinhala mixed with English)", _ => "English" };
+
+    public static string Name(string code) =>
+        code switch
+        {
+            "SI" => "Sinhala",
+            "BI" => "Singlish (Sinhala mixed with English)",
+            _ => "English",
+        };
 }
 
 // ---------- Rows (flat, from SQL) ----------
@@ -35,16 +43,33 @@ public sealed class CourseRow
     public DateTime CreatedAt { get; init; }
     public DateTime UpdatedAt { get; init; }
 
-    public CourseSummary ToSummary() => new(Id, CourseCode, Title, new SubjectRef(SubjectId, SubjectName),
-        new PersonRef(LecturerId, LecturerName), Semester, AcademicYear, Status, TopicCount, StudentCount, PriceLkr);
+    public CourseSummary ToSummary() =>
+        new(
+            Id,
+            CourseCode,
+            Title,
+            new SubjectRef(SubjectId, SubjectName),
+            new PersonRef(LecturerId, LecturerName),
+            Semester,
+            AcademicYear,
+            Status,
+            TopicCount,
+            StudentCount,
+            PriceLkr
+        );
 }
 
-public sealed record CourseSummary(int Id, string CourseCode, string Title, SubjectRef Subject, PersonRef Lecturer,
-    string? Semester, string? AcademicYear, string Status, int TopicCount, int StudentCount, decimal PriceLkr);
+public sealed record CourseSummary(
+    int Id, string CourseCode, string Title, SubjectRef Subject, PersonRef Lecturer, string? Semester,
+    string? AcademicYear, string Status, int TopicCount, int StudentCount, decimal PriceLkr
+);
 
-public sealed record CourseDetail(int Id, string CourseCode, string Title, SubjectRef Subject, PersonRef Lecturer,
-    string? Semester, string? AcademicYear, string Status, int TopicCount, int StudentCount, decimal PriceLkr,
-    string? Description, IReadOnlyList<TopicDto> Topics, bool IsOwner, string? EnrollmentStatus, DateTime CreatedAt, DateTime UpdatedAt);
+public sealed record CourseDetail(
+    int Id, string CourseCode, string Title, SubjectRef Subject, PersonRef Lecturer, string? Semester,
+    string? AcademicYear, string Status, int TopicCount, int StudentCount, decimal PriceLkr,
+    string? Description, IReadOnlyList<TopicDto> Topics, bool IsOwner, string? EnrollmentStatus,
+    DateTime CreatedAt, DateTime UpdatedAt
+);
 
 public sealed class SubjectDto
 {
@@ -99,36 +124,66 @@ public sealed class MaterialRow
     public DateTime? PublishedAt { get; init; }
     public bool? IsCompleted { get; init; }
 
-    public MaterialDto ToDto(bool includeNote) => new(Id, CourseId, TopicId, TopicName, Title, Description, Kind, Language, Status,
-        TextStatus, FileName, FileSize, ContentType, Url, includeNote ? NoteText : null, new PersonRef(UploadedById, UploadedByName),
-        UploadedAt, UpdatedAt, IsCompleted);
+    public MaterialDto ToDto(bool includeNote) =>
+        new(
+            Id,
+            CourseId,
+            TopicId,
+            TopicName,
+            Title,
+            Description,
+            Kind,
+            Language,
+            Status,
+            TextStatus,
+            FileName,
+            FileSize,
+            ContentType,
+            Url,
+            includeNote ? NoteText : null,
+            new PersonRef(UploadedById, UploadedByName),
+            UploadedAt,
+            UpdatedAt,
+            IsCompleted
+        );
 }
 
-public sealed record MaterialDto(int Id, int CourseId, int TopicId, string TopicName, string Title, string? Description, string Kind,
-    string Language, string Status, string TextStatus, string? FileName, long? FileSize, string? ContentType, string? Url, string? NoteText,
-    PersonRef UploadedBy, DateTime UploadedAt, DateTime UpdatedAt, bool? IsCompleted);
+public sealed record MaterialDto(
+    int Id, int CourseId, int TopicId, string TopicName, string Title, string? Description, string Kind,
+    string Language, string Status, string TextStatus, string? FileName, long? FileSize,
+    string? ContentType, string? Url, string? NoteText, PersonRef UploadedBy, DateTime UploadedAt,
+    DateTime UpdatedAt, bool? IsCompleted
+);
 
 // ---------- Requests ----------
 
 public sealed record SubjectInput(
     [Required, StringLength(100, MinimumLength = 2)] string Name,
-    [StringLength(500)] string? Description);
+    [StringLength(500)] string? Description
+);
 
 public sealed record CourseInput(
     [Range(1, int.MaxValue, ErrorMessage = "Choose a subject.")] int SubjectId,
-    [Required, StringLength(20, MinimumLength = 2), RegularExpression("^[A-Za-z0-9-]+$", ErrorMessage = "Course code may contain letters, numbers and - only.")] string CourseCode,
+    [
+        Required,
+        StringLength(20, MinimumLength = 2),
+        RegularExpression("^[A-Za-z0-9-]+$", ErrorMessage = "Course code may contain letters, numbers and - only.")
+    ]
+        string CourseCode,
     [Required, StringLength(150, MinimumLength = 3)] string Title,
     [StringLength(4000)] string? Description,
     [StringLength(20)] string? Semester,
     [RegularExpression(@"^\d{4}/\d{4}$", ErrorMessage = "Academic year looks like 2026/2027.")] string? AcademicYear,
     [Range(0, 1_000_000)] decimal PriceLkr,
-    int? LecturerId = null);
+    int? LecturerId = null
+);
 
 public sealed record CourseStatusInput([Required, RegularExpression("^(DRAFT|PUBLISHED|ARCHIVED)$")] string Status);
 
 public sealed record TopicInput(
     [Required, StringLength(150, MinimumLength = 2)] string Name,
-    [StringLength(500)] string? Description);
+    [StringLength(500)] string? Description
+);
 
 public sealed record TopicOrderInput([Required, MinLength(1)] int[] TopicIds);
 
@@ -139,17 +194,30 @@ public sealed record MaterialUpdateInput(
     [StringLength(1000)] string? Description,
     [Range(1, int.MaxValue)] int TopicId,
     [Required, RegularExpression(Lang.Pattern, ErrorMessage = Lang.Message)] string Language,
-    [Required, RegularExpression("^(DRAFT|PUBLISHED|ARCHIVED)$")] string Status);
+    [Required, RegularExpression("^(DRAFT|PUBLISHED|ARCHIVED)$")] string Status
+);
 
 /// <summary>Multipart form for a new material: a file, OR text (a note), OR a url (a link).</summary>
 public sealed class MaterialForm
 {
     public IFormFile? File { get; init; }
-    [StringLength(50_000)] public string? Text { get; init; }
-    [StringLength(500), Url] public string? Url { get; init; }
-    [Range(1, int.MaxValue, ErrorMessage = "Choose a topic.")] public int TopicId { get; init; }
-    [Required, StringLength(150, MinimumLength = 2)] public string Title { get; init; } = "";
-    [StringLength(1000)] public string? Description { get; init; }
-    [RegularExpression(Lang.Pattern, ErrorMessage = Lang.Message)] public string Language { get; init; } = "EN";
+
+    [StringLength(50_000)]
+    public string? Text { get; init; }
+
+    [StringLength(500), Url]
+    public string? Url { get; init; }
+
+    [Range(1, int.MaxValue, ErrorMessage = "Choose a topic.")]
+    public int TopicId { get; init; }
+
+    [Required, StringLength(150, MinimumLength = 2)]
+    public string Title { get; init; } = "";
+
+    [StringLength(1000)]
+    public string? Description { get; init; }
+
+    [RegularExpression(Lang.Pattern, ErrorMessage = Lang.Message)]
+    public string Language { get; init; } = "EN";
     public bool Publish { get; init; }
 }

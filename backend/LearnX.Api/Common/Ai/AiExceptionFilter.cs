@@ -19,8 +19,12 @@ public sealed class AiExceptionFilter : IExceptionFilter
             AiUnavailableException => (StatusCodes.Status503ServiceUnavailable, ErrorCodes.AiUnavailable),
             _ => null,
         };
-        if (map is not { } m) return;
-        context.Result = new ObjectResult(new { error = context.Exception.Message, code = m.Code }) { StatusCode = m.Status };
+        if (map is not { } m)
+            return;
+        context.Result = new ObjectResult(new { error = context.Exception.Message, code = m.Code })
+        {
+            StatusCode = m.Status,
+        };
         context.ExceptionHandled = true;
     }
 }

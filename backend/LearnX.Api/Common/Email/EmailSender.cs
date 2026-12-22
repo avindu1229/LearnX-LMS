@@ -29,7 +29,8 @@ public sealed class SmtpEmailSender(IConfiguration config, ILogger<SmtpEmailSend
             var from = config["SMTP_FROM"] ?? "no-reply@learnx.local";
             await client.SendMailAsync(new MailMessage(from, to, subject, body));
         }
-        catch (Exception e) when (e is SmtpException or IOException or System.Net.Sockets.SocketException or InvalidOperationException)
+        catch (Exception e)
+            when (e is SmtpException or IOException or System.Net.Sockets.SocketException or InvalidOperationException)
         {
             // Never log the body: it can contain a password-reset link.
             logger.LogError("Could not send email \"{Subject}\": {Error}. Is Mailpit running?", subject, e.Message);

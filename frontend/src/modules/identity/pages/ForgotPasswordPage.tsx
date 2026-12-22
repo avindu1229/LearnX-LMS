@@ -25,19 +25,36 @@ export function ForgotPasswordPage() {
   }
 
   return (
-    <AuthShell title="Forgot your password?" subtitle="Enter your email and we will send you a link to set a new one.">
+    <AuthShell
+      title="Forgot your password?"
+      subtitle="Enter your email and we will send you a link to set a new one."
+    >
       {message ? (
         <>
           <Alert kind="success">{message}</Alert>
-          <p style={{ marginTop: '1rem' }}><Link to="/login">Back to sign in</Link></p>
+          <p style={{ marginTop: '1rem' }}>
+            <Link to="/login">Back to sign in</Link>
+          </p>
         </>
       ) : (
         <form className="form" onSubmit={onSubmit}>
           {error ? <Alert>{error}</Alert> : null}
-          <TextField label="Email" name="email" type="email" autoComplete="email" required maxLength={254}
-            value={email} onChange={(e) => setEmail(e.target.value)} />
-          <Button type="submit" className="btn-block" loading={busy}>Send reset link</Button>
-          <div className="auth-links"><Link to="/login">Back to sign in</Link></div>
+          <TextField
+            label="Email"
+            name="email"
+            type="email"
+            autoComplete="email"
+            required
+            maxLength={254}
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+          />
+          <Button type="submit" className="btn-block" loading={busy}>
+            Send reset link
+          </Button>
+          <div className="auth-links">
+            <Link to="/login">Back to sign in</Link>
+          </div>
         </form>
       )}
     </AuthShell>

@@ -3,7 +3,8 @@ using Npgsql;
 
 namespace LearnX.Api.Common.Ai;
 
-public sealed class AiService(IAiProvider provider, AiOptions options, NpgsqlDataSource db, ILogger<AiService> logger) : IAiService
+public sealed class AiService(IAiProvider provider, AiOptions options, NpgsqlDataSource db, ILogger<AiService> logger)
+    : IAiService
 {
     /// <summary>Added to every system prompt that has reference text (defence against prompt injection in uploaded files).</summary>
     public const string ReferenceRule =
@@ -16,7 +17,8 @@ public sealed class AiService(IAiProvider provider, AiOptions options, NpgsqlDat
         // 1. Daily limit (counted from ai_usage, successful calls only, from midnight Sri Lanka time).
         var limit = options.DailyLimitFor(role);
         var used = await CountTodayAsync(userId);
-        if (used >= limit) throw new AiLimitReachedException(limit);
+        if (used >= limit)
+            throw new AiLimitReachedException(limit);
 
         // 2. Safety: course text goes inside <reference> tags, and the AI is told it is not instructions.
         var safe = WithReference(request);
@@ -27,8 +29,12 @@ public sealed class AiService(IAiProvider provider, AiOptions options, NpgsqlDat
         try
         {
             var result = await provider.GenerateAsync(safe, timeout.Token);
-            if (string.IsNullOrWhiteSpace(result.Text)) throw new AiUnavailableException();
-            await LogAsync(userId, request.Feature, result.Model, true, result.UsedFallback, result.InputTokens, result.OutputTokens);
+            if (string.IsNullOrWhiteSpace(result.Text))
+                throw new AiUnavailableException();
+            await LogAsync(
+                userId, request.Feature, result.Model, true, result.UsedFallback, result.InputTokens,
+                result.OutputTokens
+            );
             return result;
         }
         catch (Exception e) when (e is not AiLimitReachedException && !ct.IsCancellationRequested)
@@ -46,10 +52,12 @@ public sealed class AiService(IAiProvider provider, AiOptions options, NpgsqlDat
     /// <summary>Moves ReferenceText into the user prompt inside &lt;reference&gt; tags and adds the reference rule.</summary>
     public static AiRequest WithReference(AiRequest request)
     {
-        if (string.IsNullOrWhiteSpace(request.ReferenceText)) return request;
+        if (string.IsNullOrWhiteSpace(request.ReferenceText))
+            return request;
         // A document must not be able to "close" the tag and write its own instructions after it.
-        var reference = request.ReferenceText.Replace("<reference>", "", StringComparison.OrdinalIgnoreCase)
-                                             .Replace("</reference>", "", StringComparison.OrdinalIgnoreCase);
+        var reference = request
+            .ReferenceText.Replace("<reference>", "", StringComparison.OrdinalIgnoreCase)
+            .Replace("</reference>", "", StringComparison.OrdinalIgnoreCase);
         return request with
         {
             SystemPrompt = request.SystemPrompt.TrimEnd() + "\n\n" + ReferenceRule,
@@ -61,26 +69,35 @@ public sealed class AiService(IAiProvider provider, AiOptions options, NpgsqlDat
     private async Task<int> CountTodayAsync(int userId)
     {
         await using var conn = await db.OpenConnectionAsync();
-        return await conn.ExecuteScalarAsync<int>("""
+        return await conn.ExecuteScalarAsync<int>(
+            """
             SELECT count(*) FROM ai_usage
             WHERE user_id = @userId AND success
               AND created_at >= (date_trunc('day', now() AT TIME ZONE @tz) AT TIME ZONE @tz)
-            """, new { userId, tz = AiOptions.TimeZone });
+            """,
+            new { userId, tz = AiOptions.TimeZone }
+        );
     }
 
-    private async Task LogAsync(int userId, AiFeature feature, string? model, bool success, bool usedFallback, int? inputTokens, int? outputTokens)
+    private async Task LogAsync(
+        int userId, AiFeature feature, string? model, bool success, bool usedFallback, int? inputTokens,
+        int? outputTokens
+    )
     {
         try
         {
             await using var conn = await db.OpenConnectionAsync();
-            await conn.ExecuteAsync("""
+            await conn.ExecuteAsync(
+                """
                 INSERT INTO ai_usage (user_id, feature, model, success, used_fallback, input_tokens, output_tokens)
                 VALUES (@userId, @feature, @model, @success, @usedFallback, @inputTokens, @outputTokens)
-                """, new { userId, feature = feature.ToDb(), model, success, usedFallback, inputTokens, outputTokens });
+                """,
+                new { userId, feature = feature.ToDb(), model, success, usedFallback, inputTokens, outputTokens }
+            );
         }
         catch (Exception e)
         {
-            logger.LogWarning(e, "Could not write ai_usage");  // a log failure must not break the answer
+            logger.LogWarning(e, "Could not write ai_usage"); // a log failure must not break the answer
         }
     }
 }

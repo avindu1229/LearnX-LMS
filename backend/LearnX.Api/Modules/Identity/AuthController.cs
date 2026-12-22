@@ -15,7 +15,8 @@ namespace LearnX.Api.Modules.Identity;
 [ApiController]
 [Route("api/auth")]
 public sealed class AuthController(
-    IdentityStore store, IActivityLogger activity, IEmailSender email, IConfiguration config) : ControllerBase
+    IdentityStore store, IActivityLogger activity, IEmailSender email, IConfiguration config
+) : ControllerBase
 {
     private bool LecturerSelfRegistration => config.GetValue<bool>("Features:LecturerSelfRegistration");
 
@@ -32,7 +33,8 @@ public sealed class AuthController(
         if (await store.EmailExistsAsync(request.Email))
             return this.Error(409, "This email is already registered.");
         var created = await store.CreateStudentAsync(request);
-        if (created is null) return this.Error(409, "This email is already registered.");
+        if (created is null)
+            return this.Error(409, "This email is already registered.");
 
         var (id, studentNumber) = created.Value;
         await activity.LogAsync(id, ActivityTypes.AccountCreated, $"Student account registered ({studentNumber})");
@@ -49,16 +51,26 @@ public sealed class AuthController(
     [EnableRateLimiting("auth")]
     public async Task<IActionResult> RegisterLecturer(RegisterLecturerRequest request)
     {
-        if (!LecturerSelfRegistration) return NotFound();
+        if (!LecturerSelfRegistration)
+            return NotFound();
         if (await store.EmailExistsAsync(request.Email))
             return this.Error(409, "This email is already registered.");
         if (await store.LecturerNumberExistsAsync(request.LecturerNumber))
             return this.Error(409, "This lecturer number is already registered.");
 
-        var id = await store.CreateLecturerAsync(request.FullName, request.Email, request.Password,
-            request.LecturerNumber, request.Department, request.Qualification,
-            AccountStatus.Pending, mustChangePassword: false, approvedBy: null);
-        if (id is null) return this.Error(409, "This email or lecturer number is already registered.");
+        var id = await store.CreateLecturerAsync(
+            request.FullName,
+            request.Email,
+            request.Password,
+            request.LecturerNumber,
+            request.Department,
+            request.Qualification,
+            AccountStatus.Pending,
+            mustChangePassword: false,
+            approvedBy: null
+        );
+        if (id is null)
+            return this.Error(409, "This email or lecturer number is already registered.");
 
         await activity.LogAsync(id, ActivityTypes.AccountCreated, "Lecturer registered; waiting for admin approval");
         return StatusCode(201, new { message = "Application sent. You can sign in after an admin approves it." });
@@ -88,8 +100,13 @@ public sealed class AuthController(
         if (!PasswordHasher.Verify(request.Password, user.PasswordHash))
         {
             var locked = await store.RecordFailedLoginAsync(user.Id);
-            await activity.LogAsync(user.Id, ActivityTypes.LoginFailed,
-                locked ? $"Wrong password; locked for {IdentityStore.LockoutDuration.TotalMinutes} minutes" : "Wrong password");
+            await activity.LogAsync(
+                user.Id,
+                ActivityTypes.LoginFailed,
+                locked
+                    ? $"Wrong password; locked for {IdentityStore.LockoutDuration.TotalMinutes} minutes"
+                    : "Wrong password"
+            );
             return this.Error(401, invalid);
         }
 
@@ -97,12 +114,15 @@ public sealed class AuthController(
         if (user.Status != AccountStatus.Active)
         {
             await activity.LogAsync(user.Id, ActivityTypes.LoginBlocked, $"Account is {user.Status}");
-            return this.Error(403, user.Status switch
-            {
-                AccountStatus.Pending => "Your account is waiting for admin approval.",
-                AccountStatus.Suspended => "Your account is suspended. Please contact the administrator.",
-                _ => "Your account is deactivated. Please contact the administrator.",
-            });
+            return this.Error(
+                403,
+                user.Status switch
+                {
+                    AccountStatus.Pending => "Your account is waiting for admin approval.",
+                    AccountStatus.Suspended => "Your account is suspended. Please contact the administrator.",
+                    _ => "Your account is deactivated. Please contact the administrator.",
+                }
+            );
         }
 
         await store.ClearFailedLoginsAsync(user.Id);
@@ -137,7 +157,8 @@ public sealed class AuthController(
     public async Task<IActionResult> ChangePassword(ChangePasswordRequest request)
     {
         var user = await store.FindByIdAsync(User.GetUserId());
-        if (user is null) return Unauthorized();
+        if (user is null)
+            return Unauthorized();
         if (!PasswordHasher.Verify(request.CurrentPassword, user.PasswordHash))
             return this.Error(400, "Current password is incorrect.");
         if (request.CurrentPassword == request.NewPassword)
@@ -161,7 +182,10 @@ public sealed class AuthController(
         {
             var token = await store.CreateResetTokenAsync(user.Id);
             var baseUrl = config["APP_BASE_URL"] ?? $"{Request.Scheme}://{Request.Host}";
-            await email.SendAsync(user.Email, "Reset your LearnX password", $"""
+            await email.SendAsync(
+                user.Email,
+                "Reset your LearnX password",
+                $"""
                 Hello {user.FullName},
 
                 Use this link to set a new password. It works once and expires in {IdentityStore.ResetTokenLifetime.TotalMinutes} minutes.
@@ -169,7 +193,8 @@ public sealed class AuthController(
                 {baseUrl}/reset-password?token={token}
 
                 If you did not ask for this, you can ignore this email.
-                """);
+                """
+            );
             await activity.LogAsync(user.Id, ActivityTypes.PasswordResetRequested);
         }
         return Ok(new { message = "If that email belongs to an account, a reset link has been sent." });
@@ -181,7 +206,8 @@ public sealed class AuthController(
     public async Task<IActionResult> ResetPassword(ResetPasswordRequest request)
     {
         var userId = await store.ConsumeResetTokenAsync(request.Token);
-        if (userId is null) return this.Error(400, "This reset link is invalid or has expired.");
+        if (userId is null)
+            return this.Error(400, "This reset link is invalid or has expired.");
 
         await store.SetPasswordAsync(userId.Value, request.NewPassword);
         await store.RevokeAllSessionsAsync(userId.Value);
@@ -191,15 +217,21 @@ public sealed class AuthController(
 
     private async Task SignInAsync(UserRow user, Guid sessionId)
     {
-        var identity = new ClaimsIdentity([
-            new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
-            new Claim(ClaimTypes.Name, user.FullName),
-            new Claim(ClaimTypes.Role, user.Role),
-            new Claim(CurrentUser.SessionIdClaim, sessionId.ToString()),
-        ], CookieAuthenticationDefaults.AuthenticationScheme);
+        var identity = new ClaimsIdentity(
+            [
+                new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
+                new Claim(ClaimTypes.Name, user.FullName),
+                new Claim(ClaimTypes.Role, user.Role),
+                new Claim(CurrentUser.SessionIdClaim, sessionId.ToString()),
+            ],
+            CookieAuthenticationDefaults.AuthenticationScheme
+        );
 
-        await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, new ClaimsPrincipal(identity),
-            new AuthenticationProperties { ExpiresUtc = DateTimeOffset.UtcNow.Add(IdentityStore.SessionLifetime) });
+        await HttpContext.SignInAsync(
+            CookieAuthenticationDefaults.AuthenticationScheme,
+            new ClaimsPrincipal(identity),
+            new AuthenticationProperties { ExpiresUtc = DateTimeOffset.UtcNow.Add(IdentityStore.SessionLifetime) }
+        );
     }
 
     private static UserDto ToDto(UserRow u) => new(u.Id, u.FullName, u.Email, u.Role, u.Status, u.MustChangePassword);

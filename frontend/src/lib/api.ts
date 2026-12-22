@@ -41,9 +41,14 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
   const data = await response.json().catch(() => null)
 
   if (!response.ok) {
-    if (response.status === 401 && !path.startsWith('/auth/')) window.dispatchEvent(new Event(SESSION_ENDED_EVENT))
-    if (data?.code === 'password_change_required') window.dispatchEvent(new Event(PASSWORD_CHANGE_REQUIRED_EVENT))
-    const fallback = response.status === 403 ? 'You do not have permission to do that.' : `Request failed (${response.status}).`
+    if (response.status === 401 && !path.startsWith('/auth/'))
+      window.dispatchEvent(new Event(SESSION_ENDED_EVENT))
+    if (data?.code === 'password_change_required')
+      window.dispatchEvent(new Event(PASSWORD_CHANGE_REQUIRED_EVENT))
+    const fallback =
+      response.status === 403
+        ? 'You do not have permission to do that.'
+        : `Request failed (${response.status}).`
     throw new ApiError(response.status, data?.error ?? fallback, data?.code, data?.errors)
   }
   return data as T

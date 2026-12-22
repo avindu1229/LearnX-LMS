@@ -1,4 +1,13 @@
-import { BookOpen, BrainCircuit, FileText, Layers, Library, ListChecks, MessageCircleQuestionMark, Sparkles } from 'lucide-react'
+import {
+  BookOpen,
+  BrainCircuit,
+  FileText,
+  Layers,
+  Library,
+  ListChecks,
+  MessageCircleQuestionMark,
+  Sparkles,
+} from 'lucide-react'
 import type { AppModule } from '../../app/types'
 import { AiTutorWidget, MyCoursesPage, MyCoursesWidget } from './MyCoursesPage'
 import { AdminCoursesPage } from './pages/AdminCoursesPage'
@@ -16,7 +25,11 @@ export const coursesModule: AppModule = {
   name: 'Courses',
   number: 2,
   section: { student: 'Learn', lecturer: 'Teach', admin: 'Courses' },
-  sectionHint: { student: 'Courses, AI tutor and practice', lecturer: 'Your courses, materials and AI flashcards', admin: 'Every course on LearnX' },
+  sectionHint: {
+    student: 'Courses, AI tutor and practice',
+    lecturer: 'Your courses, materials and AI flashcards',
+    admin: 'Every course on LearnX',
+  },
   sidebarOrder: { student: 10, lecturer: 10, admin: 20 },
   routes: [
     { path: '/courses', element: <MyCoursesPage />, roles: ['student', 'lecturer'] },
@@ -32,7 +45,13 @@ export const coursesModule: AppModule = {
   nav: [
     { label: 'My courses', to: '/courses', roles: ['student', 'lecturer'], icon: BookOpen },
     { label: 'AI tutor', to: '/ai-tutor', roles: ['student'], icon: Sparkles, ai: true },
-    { label: 'Ask my course', to: '/ask-my-course', roles: ['student'], icon: MessageCircleQuestionMark, ai: true },
+    {
+      label: 'Ask my course',
+      to: '/ask-my-course',
+      roles: ['student'],
+      icon: MessageCircleQuestionMark,
+      ai: true,
+    },
     { label: 'Practice', to: '/practice', roles: ['student'], icon: ListChecks, ai: true },
     { label: 'Flashcards', to: '/flashcards', roles: ['student'], icon: Layers },
     { label: 'Topics & materials', to: '/lecturer/materials', roles: ['lecturer'], icon: FileText },

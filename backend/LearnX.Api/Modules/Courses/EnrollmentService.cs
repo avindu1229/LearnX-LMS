@@ -12,6 +12,7 @@ public interface IEnrollmentService
 {
     /// <summary>Adds the student, or turns a PENDING/CANCELLED enrolment back to ACTIVE. source: ADMIN, PAYMENT or SEED.</summary>
     Task ActivateAsync(int studentId, int courseId, string source);
+
     /// <summary>Same, inside the caller's open transaction (M5 payment approval), so both succeed or both fail.</summary>
     Task ActivateAsync(DbConnection conn, DbTransaction tx, int studentId, int courseId, string source);
     Task CancelAsync(int studentId, int courseId);
@@ -34,13 +35,20 @@ public sealed class EnrollmentService(NpgsqlDataSource db) : IEnrollmentService
     {
         CheckSource(source);
         await using var conn = await db.OpenConnectionAsync();
-        await conn.ExecuteAsync(ActivateSql, new { studentId, courseId, source });
+        await conn.ExecuteAsync(
+            ActivateSql,
+            new { studentId, courseId, source }
+        );
     }
 
     public async Task ActivateAsync(DbConnection conn, DbTransaction tx, int studentId, int courseId, string source)
     {
         CheckSource(source);
-        await conn.ExecuteAsync(ActivateSql, new { studentId, courseId, source }, tx);
+        await conn.ExecuteAsync(
+            ActivateSql,
+            new { studentId, courseId, source },
+            tx
+        );
     }
 
     public async Task CancelAsync(int studentId, int courseId)
@@ -48,19 +56,24 @@ public sealed class EnrollmentService(NpgsqlDataSource db) : IEnrollmentService
         await using var conn = await db.OpenConnectionAsync();
         await conn.ExecuteAsync(
             "UPDATE enrollments SET status = 'CANCELLED' WHERE student_id = @studentId AND course_id = @courseId",
-            new { studentId, courseId });
+            new { studentId, courseId }
+        );
     }
 
     public async Task<IReadOnlyList<int>> ActiveStudentIdsAsync(int courseId)
     {
         await using var conn = await db.OpenConnectionAsync();
-        return (await conn.QueryAsync<int>(
-            "SELECT student_id FROM enrollments WHERE course_id = @courseId AND status = 'ACTIVE' ORDER BY student_id",
-            new { courseId })).AsList();
+        return (
+            await conn.QueryAsync<int>(
+                "SELECT student_id FROM enrollments WHERE course_id = @courseId AND status = 'ACTIVE' ORDER BY student_id",
+                new { courseId }
+            )
+        ).AsList();
     }
 
     private static void CheckSource(string source)
     {
-        if (!Sources.Contains(source)) throw new ArgumentException($"Unknown enrolment source '{source}'.", nameof(source));
+        if (!Sources.Contains(source))
+            throw new ArgumentException($"Unknown enrolment source '{source}'.", nameof(source));
     }
 }

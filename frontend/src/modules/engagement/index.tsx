@@ -1,6 +1,13 @@
 import { Award, Bell, CreditCard, Megaphone, Receipt, ShoppingCart, Store, Trophy, Zap } from 'lucide-react'
 import type { AppModule } from '../../app/types'
-import { AchievementsPage, AdminEngagementPage, AnnouncementsPage, BadgesWidget, LeaderboardPage, LeaderboardWidget } from './EngagementPages'
+import {
+  AchievementsPage,
+  AdminEngagementPage,
+  AnnouncementsPage,
+  BadgesWidget,
+  LeaderboardPage,
+  LeaderboardWidget,
+} from './EngagementPages'
 import { NotificationsPage, NotificationsWidget } from './NotificationsPage'
 import { AdminPaymentsPage, CartPage, MarketplacePage, PaymentsPage } from './RegistrationPages'
 
@@ -12,7 +19,11 @@ export const engagementModule: AppModule = {
   name: 'Engagement',
   number: 5,
   section: { student: 'Enrol & rewards', lecturer: 'Messages', admin: 'Payments & news' },
-  sectionHint: { student: 'Join courses, payments, badges and news', lecturer: 'Announcements and notifications', admin: 'Payments, engagement and announcements' },
+  sectionHint: {
+    student: 'Join courses, payments, badges and news',
+    lecturer: 'Announcements and notifications',
+    admin: 'Payments, engagement and announcements',
+  },
   sidebarOrder: { student: 40, lecturer: 40, admin: 30 },
   routes: [
     { path: '/notifications', element: <NotificationsPage />, roles: ['student', 'lecturer', 'admin'] },
@@ -33,11 +44,21 @@ export const engagementModule: AppModule = {
     { label: 'Leaderboard', to: '/student/leaderboard', roles: ['student'], icon: Trophy },
     { label: 'Payment verification', to: '/admin/payments', roles: ['admin'], icon: CreditCard },
     { label: 'Engagement', to: '/admin/engagement', roles: ['admin'], icon: Zap },
-    { label: 'Announcements', to: '/announcements', roles: ['student', 'lecturer', 'admin'], icon: Megaphone },
+    {
+      label: 'Announcements',
+      to: '/announcements',
+      roles: ['student', 'lecturer', 'admin'],
+      icon: Megaphone,
+    },
     { label: 'Notifications', to: '/notifications', roles: ['student', 'lecturer', 'admin'], icon: Bell },
   ],
   widgets: [
-    { id: 'notifications', roles: ['student', 'lecturer', 'admin'], component: NotificationsWidget, order: 30 },
+    {
+      id: 'notifications',
+      roles: ['student', 'lecturer', 'admin'],
+      component: NotificationsWidget,
+      order: 30,
+    },
     { id: 'leaderboard', roles: ['student'], component: LeaderboardWidget, order: 25 },
     { id: 'badges', roles: ['student'], component: BadgesWidget, order: 35 },
   ],

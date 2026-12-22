@@ -20,11 +20,20 @@ public class AnalyticsRulesTests
     {
         var d1 = new DateTime(2026, 12, 1, 0, 0, 0, DateTimeKind.Utc);
         var d2 = d1.AddDays(7);
-        Outcome O(decimal max, decimal got, DateTime at) => new() { TopicId = 1, TopicName = "Forces", MaxMarks = max, MarksAwarded = got, IsCorrect = got >= max, ReleasedAt = at };
+        Outcome O(decimal max, decimal got, DateTime at) =>
+            new()
+            {
+                TopicId = 1,
+                TopicName = "Forces",
+                MaxMarks = max,
+                MarksAwarded = got,
+                IsCorrect = got >= max,
+                ReleasedAt = at,
+            };
         var t = AnalyticsRules.Topics([O(2, 0, d1), O(2, 0, d1), O(4, 4, d2)], S).Single();
-        Assert.Equal(50m, t.Percentage);           // 4 of 8 marks
+        Assert.Equal(50m, t.Percentage); // 4 of 8 marks
         Assert.Equal("NEEDS_IMPROVEMENT", t.Status);
-        Assert.Equal(50m, t.Change);               // 0% before the second exam
+        Assert.Equal(50m, t.Change); // 0% before the second exam
         Assert.Equal(1, t.QuestionsCorrect);
     }
 
@@ -43,7 +52,7 @@ public class AnalyticsRulesTests
         Assert.Equal((76m, "READY"), AnalyticsRules.Readiness(80, 70, 75, 0, S)); // 40 + 21 + 15
         Assert.Equal((66m, "ALMOST_READY"), AnalyticsRules.Readiness(80, 70, 75, 2, S));
         Assert.Equal((0m, "NOT_READY"), AnalyticsRules.Readiness(5, null, null, 3, S)); // clamped at 0
-        Assert.Equal(80m, AnalyticsRules.Readiness(80, null, null, 0, S).Readiness);    // missing parts are re-weighted
+        Assert.Equal(80m, AnalyticsRules.Readiness(80, null, null, 0, S).Readiness); // missing parts are re-weighted
     }
 
     [Fact]
