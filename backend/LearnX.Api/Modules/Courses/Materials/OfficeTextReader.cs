@@ -6,6 +6,7 @@ namespace LearnX.Api.Modules.Courses;
 /// <summary>Reads Word and PowerPoint files. They are zip files with XML inside.</summary>
 public static class OfficeTextReader
 {
+    /// <summary>Opens the Word or PowerPoint file (it is a zip) and reads the text of every part.</summary>
     public static List<TextSection> FromOfficeZip(
         Stream stream, Func<ZipArchiveEntry, bool> pick, string paragraphTag, string textTag,
         bool perEntryPage

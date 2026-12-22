@@ -4,6 +4,7 @@ namespace LearnX.Api.Modules.Assessment;
 public sealed class AttemptExpiryService(IServiceScopeFactory scopes, ILogger<AttemptExpiryService> logger)
     : BackgroundService
 {
+    /// <summary>Runs every minute while the server is on.</summary>
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         using var timer = new PeriodicTimer(TimeSpan.FromMinutes(1));

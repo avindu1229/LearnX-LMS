@@ -6,8 +6,10 @@ namespace LearnX.Api.Modules.Identity;
 /// <summary>Saves new passwords and one-time reset codes. Only the hash is stored, never the password.</summary>
 public sealed class PasswordStore(NpgsqlDataSource db)
 {
+    /// <summary>How long a reset link works.</summary>
     public static readonly TimeSpan ResetTokenLifetime = TimeSpan.FromMinutes(30);
 
+    /// <summary>Saves the hash of a new password.</summary>
     public async Task SetPasswordAsync(int userId, string newPassword)
     {
         await using var conn = await db.OpenConnectionAsync();
@@ -35,7 +37,10 @@ public sealed class PasswordStore(NpgsqlDataSource db)
             new { userId }
         );
         await conn.ExecuteAsync(
-            "INSERT INTO password_reset_tokens (user_id, token_hash, expires_at) VALUES (@userId, @hash, now() + @lifetime)",
+            """
+            INSERT INTO password_reset_tokens (user_id, token_hash, expires_at)
+            VALUES (@userId, @hash, now() + @lifetime)
+            """,
             new
             {
                 userId,
@@ -60,6 +65,7 @@ public sealed class PasswordStore(NpgsqlDataSource db)
         );
     }
 
+    /// <summary>Hashes a reset code. Only the hash is saved in the database.</summary>
     private static string Sha256(string value) =>
         Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(value)));
 }

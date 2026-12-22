@@ -14,9 +14,11 @@ public sealed class TopicDto
     public int MaterialCount { get; init; }
 }
 
+/// <summary>The name and description of a topic.</summary>
 public sealed record TopicInput(
     [Required, StringLength(150, MinimumLength = 2)] string Name,
     [StringLength(500)] string? Description
 );
 
+/// <summary>All topic ids in the new order.</summary>
 public sealed record TopicOrderInput([Required, MinLength(1)] int[] TopicIds);

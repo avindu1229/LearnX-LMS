@@ -10,8 +10,10 @@ namespace LearnX.Api.Common.Security;
 /// </summary>
 public static class SessionValidator
 {
+    /// <summary>A note on the request: this user must change the password first.</summary>
     public const string MustChangePasswordItem = "MustChangePassword";
 
+    /// <summary>Runs on every request that has a sign-in cookie. A session that was ended is signed out here.</summary>
     public static async Task ValidateAsync(CookieValidatePrincipalContext context)
     {
         var principal = context.Principal;

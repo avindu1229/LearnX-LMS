@@ -7,8 +7,10 @@ namespace LearnX.Api.Modules.Courses;
 /// </summary>
 public static class PracticeRules
 {
+    /// <summary>The kinds of practice questions.</summary>
     public static readonly string[] Types = ["MCQ", "TRUE_FALSE", "FILL_BLANK", "SHORT_ANSWER"];
 
+    /// <summary>Keeps only the AI questions that are complete and make sense.</summary>
     public static List<ValidQuestion> Validate(JsonObject? json, string wantedType, int count)
     {
         var all = new List<ValidQuestion>();
@@ -51,6 +53,7 @@ public static class PracticeRules
             _ => null,
         };
 
+    /// <summary>Makes two answers easy to compare: small letters, single spaces, no full stop at the end.</summary>
     private static string Normalize(string s) =>
         string.Join(' ', s.Trim().ToLowerInvariant().Split(' ', StringSplitOptions.RemoveEmptyEntries)).TrimEnd('.');
 }

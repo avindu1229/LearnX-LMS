@@ -64,7 +64,7 @@ public class FileRulesTests
     [InlineData("C:\\Users\\me\\week 1.docx", "week 1.docx")]
     [InlineData("  ", "file")]
     public void Original_name_keeps_only_the_file_name(string input, string expected) =>
-        Assert.Equal(expected, LocalFileStorage.CleanName(input));
+        Assert.Equal(expected, UploadCopy.CleanName(input));
 
     [Fact]
     public void Category_names_match_the_database() =>

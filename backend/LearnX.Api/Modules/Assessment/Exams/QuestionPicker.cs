@@ -33,8 +33,9 @@ public static class QuestionPicker
     {
         var rows = await conn.QueryAsync<QuestionRow>(
             """
-            SELECT q.id, q.course_id, q.topic_id, t.name AS topic_name, q.question_type, q.difficulty, q.marks, q.language, q.question_text,
-                   q.status, q.source, q.version, q.created_by AS created_by_id, '' AS created_by_name, q.created_at, q.updated_at
+            SELECT q.id, q.course_id, q.topic_id, t.name AS topic_name, q.question_type, q.difficulty, q.marks,
+                q.language, q.question_text, q.status, q.source, q.version, q.created_by AS created_by_id,
+                '' AS created_by_name, q.created_at, q.updated_at
             FROM questions q JOIN course_topics t ON t.id = q.topic_id WHERE q.id = ANY(@picked)
             """,
             new { picked = picked.ToArray() }

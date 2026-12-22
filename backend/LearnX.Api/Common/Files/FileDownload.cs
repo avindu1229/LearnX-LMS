@@ -11,6 +11,7 @@ namespace LearnX.Api.Common.Files;
 /// </summary>
 public static class FileDownload
 {
+    /// <summary>Sends the file to the browser.</summary>
     public static IActionResult FileResult(this ControllerBase controller, Stream content, StoredFile info)
     {
         var inline = info.ContentType is "application/pdf" or "image/jpeg" or "image/png";

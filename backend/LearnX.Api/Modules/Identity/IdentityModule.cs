@@ -9,6 +9,7 @@ public static class IdentityModule
         // Shared
         services.AddScoped<UserStore>();
         services.AddScoped<AccountCreator>();
+        services.AddScoped<LecturerCreator>();
 
         // SignIn
         services.AddScoped<SessionStore>();

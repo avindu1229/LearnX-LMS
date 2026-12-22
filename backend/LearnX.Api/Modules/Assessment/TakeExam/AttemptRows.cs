@@ -16,6 +16,7 @@ public sealed class AttemptRow
     public string OptionOrder { get; init; } = "{}";
 }
 
+/// <summary>One saved answer, as read from the database.</summary>
 public sealed class AnswerRow
 {
     public int QuestionId { get; init; }

@@ -1,7 +1,9 @@
 namespace LearnX.Api.Common.Web;
 
+/// <summary>Extra safety for every request: safe headers and a check that the request came from our own website.</summary>
 public static class SecurityMiddleware
 {
+    /// <summary>Requests that only read data, so they need no origin check.</summary>
     private static readonly string[] SafeMethods = ["GET", "HEAD", "OPTIONS"];
 
     /// <summary>
@@ -66,6 +68,7 @@ public static class SecurityMiddleware
             }
         );
 
+    /// <summary>Adds headers that tell the browser to be strict with our pages.</summary>
     public static IApplicationBuilder UseSecurityHeaders(this IApplicationBuilder app) =>
         app.Use(
             async (http, next) =>

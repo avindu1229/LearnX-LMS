@@ -7,10 +7,10 @@ namespace LearnX.Api.Modules.Assessment;
 [Route("api")]
 [Authorize(Roles = Roles.LecturerOrAdmin)]
 public sealed class QuestionsController(
-    CourseAccess access, NpgsqlDataSource db, QuestionStore questionStore,
-    QuestionSaver questionSaver
+    CourseAccess access, NpgsqlDataSource db, QuestionStore questionStore, QuestionSaver questionSaver
 ) : ControllerBase
 {
+    /// <summary>The question bank of a course, with filters.</summary>
     [HttpGet("courses/{courseId:int}/questions")]
     public async Task<IActionResult> List(
         int courseId,
@@ -27,7 +27,8 @@ public sealed class QuestionsController(
             return NotFound();
         const string where = """
              WHERE q.course_id = @courseId AND (@topicId::int IS NULL OR q.topic_id = @topicId)
-               AND (@type::text IS NULL OR q.question_type = @type) AND (@difficulty::text IS NULL OR q.difficulty = @difficulty)
+               AND (@type::text IS NULL OR q.question_type = @type)
+                 AND (@difficulty::text IS NULL OR q.difficulty = @difficulty)
                AND (CASE WHEN @status::text IS NULL THEN q.status <> 'ARCHIVED' ELSE q.status = @status END)
                AND (@language::text IS NULL OR q.language = @language)
                AND (@search::text IS NULL OR q.question_text ILIKE '%' || @search || '%')
@@ -59,6 +60,7 @@ public sealed class QuestionsController(
         return Ok(paging.ToResult(rows.Select(r => QuestionStore.ToDto(r, options)).ToList(), total));
     }
 
+    /// <summary>One question.</summary>
     [HttpGet("questions/{id:int}")]
     public async Task<IActionResult> Get(int id)
     {
@@ -69,6 +71,7 @@ public sealed class QuestionsController(
         return Ok(QuestionStore.ToDto(q, await QuestionStore.OptionsAsync(conn, [id])));
     }
 
+    /// <summary>Adds a question.</summary>
     [HttpPost("courses/{courseId:int}/questions")]
     [Authorize(Roles = Roles.Lecturer)]
     public async Task<IActionResult> Create(int courseId, QuestionInput input)

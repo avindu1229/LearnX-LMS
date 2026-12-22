@@ -3,19 +3,23 @@ namespace LearnX.Api.Modules.Analytics;
 /// <summary>Reads a study plan with its tasks.</summary>
 public static class StudyPlanReader
 {
+    /// <summary>The student's current plan with all tasks.</summary>
     public static async Task<object> LoadPlanAsync(NpgsqlConnection conn, int planId)
     {
         var p = await conn.QuerySingleAsync(
             """
-            SELECT p.id, p.course_id, c.title AS course_title, p.exam_id, p.start_date, p.end_date, p.minutes_per_day, p.status, p.summary, p.ai_worded
+            SELECT p.id, p.course_id, c.title AS course_title, p.exam_id, p.start_date, p.end_date,
+                p.minutes_per_day, p.status, p.summary, p.ai_worded
             FROM study_plans p LEFT JOIN courses c ON c.id = p.course_id WHERE p.id = @planId
             """,
             new { planId }
         );
         var items = await conn.QueryAsync(
             """
-            SELECT i.id, i.item_date, i.topic_id, t.name AS topic_name, i.activity, i.activity_type, i.duration_minutes, i.priority, i.status, i.link
-            FROM study_plan_items i LEFT JOIN course_topics t ON t.id = i.topic_id WHERE i.plan_id = @planId ORDER BY i.item_date, i.id
+            SELECT i.id, i.item_date, i.topic_id, t.name AS topic_name, i.activity, i.activity_type,
+                i.duration_minutes, i.priority, i.status, i.link
+            FROM study_plan_items i LEFT JOIN course_topics t ON t.id = i.topic_id WHERE i.plan_id = @planId
+            ORDER BY i.item_date, i.id
             """,
             new { planId }
         );

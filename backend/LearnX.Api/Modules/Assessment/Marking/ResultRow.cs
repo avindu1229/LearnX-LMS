@@ -1,5 +1,6 @@
 namespace LearnX.Api.Modules.Assessment;
 
+/// <summary>One result, as read from the database.</summary>
 public sealed class ResultRow
 {
     public int Id { get; init; }

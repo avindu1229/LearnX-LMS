@@ -6,6 +6,7 @@ namespace LearnX.Api.Modules.Courses;
 [Authorize]
 public sealed class AdminCoursesController(CourseStore courseStore, NpgsqlDataSource db) : ControllerBase
 {
+    /// <summary>GET /api/admin/courses: search all courses.</summary>
     [HttpGet("admin/courses")]
     [Authorize(Roles = Roles.Admin)]
     public async Task<PagedResult<CourseSummary>> AdminCourses(
@@ -32,7 +33,8 @@ public sealed class AdminCoursesController(CourseStore courseStore, NpgsqlDataSo
         return await conn.QueryAsync<PersonRef>(
             """
             SELECT u.id, u.full_name FROM users u JOIN lecturer_profiles lp ON lp.user_id = u.id
-            WHERE u.role = 'lecturer' AND u.status = 'ACTIVE' AND lp.approval_status = 'APPROVED' ORDER BY u.full_name
+            WHERE u.role = 'lecturer' AND u.status = 'ACTIVE' AND lp.approval_status = 'APPROVED'
+            ORDER BY u.full_name
             """
         );
     }

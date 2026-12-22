@@ -11,6 +11,7 @@ public static class AssessmentModule
 
         // TakeExam
         services.AddScoped<AttemptCloser>();
+        services.AddScoped<ExamXp>();
         services.AddScoped<AttemptAccess>();
         services.AddScoped<AttemptStarter>();
         services.AddScoped<AttemptReader>();

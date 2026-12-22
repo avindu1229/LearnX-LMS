@@ -11,6 +11,7 @@ namespace LearnX.Api.Modules.Identity;
 public sealed class LoginController(UserStore userStore, IActivityLogger activity, SessionStore sessionStore)
     : ControllerBase
 {
+    /// <summary>Checks the email and password, then signs the user in.</summary>
     [HttpPost("login")]
     [AllowAnonymous]
     [EnableRateLimiting("auth")]
@@ -69,6 +70,7 @@ public sealed class LoginController(UserStore userStore, IActivityLogger activit
             _ => "Your account is deactivated. Please contact the administrator.",
         };
 
+    /// <summary>Ends the session and removes the cookie.</summary>
     [HttpPost("logout")]
     [Authorize]
     public async Task<IActionResult> Logout()

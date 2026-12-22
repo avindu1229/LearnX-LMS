@@ -12,6 +12,7 @@ public sealed class FlashcardsController(
     FlashcardAccess flashcardAccess
 ) : ControllerBase
 {
+    /// <summary>The flashcard sets that this user may see.</summary>
     [HttpGet("courses/{courseId:int}/flashcard-sets")]
     public async Task<IActionResult> List(int courseId, [FromQuery] int? topicId)
     {
@@ -23,7 +24,8 @@ public sealed class FlashcardsController(
         var rows = await conn.QueryAsync<FlashcardSetRow>(
             FlashcardStore.SetSelect
                 + """
-                 WHERE f.course_id = @courseId AND (@topicId::int IS NULL OR f.topic_id = @topicId) AND f.status <> 'ARCHIVED'
+                 WHERE f.course_id = @courseId AND (@topicId::int IS NULL OR f.topic_id = @topicId)
+                   AND f.status <> 'ARCHIVED'
                    AND (f.owner_id = @me OR (f.visibility = 'SHARED' AND (@lecturer OR f.status = 'PUBLISHED')))
                  ORDER BY f.created_at DESC
                 """,
@@ -32,6 +34,7 @@ public sealed class FlashcardsController(
         return Ok(rows.Select(r => FlashcardStore.ToDto(r, me)));
     }
 
+    /// <summary>One set with its cards.</summary>
     [HttpGet("flashcard-sets/{id:int}")]
     public async Task<IActionResult> Get(int id)
     {
@@ -42,6 +45,7 @@ public sealed class FlashcardsController(
         return Ok(await flashcardStore.LoadDetailAsync(id, me));
     }
 
+    /// <summary>Removes a set.</summary>
     [HttpDelete("flashcard-sets/{id:int}")]
     public async Task<IActionResult> Delete(int id)
     {

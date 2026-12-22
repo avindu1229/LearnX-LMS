@@ -11,6 +11,7 @@ public sealed class TopicDetailController(
     StudentContext studentContext
 ) : ControllerBase
 {
+    /// <summary>One topic: my marks, my trend and what to study next.</summary>
     [HttpGet("topics/{topicId:int}")]
     public async Task<IActionResult> Topic(int topicId)
     {

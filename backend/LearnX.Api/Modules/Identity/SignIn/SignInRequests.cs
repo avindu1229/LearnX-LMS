@@ -19,6 +19,7 @@ public sealed record RegisterStudentRequest(
         string? PreferredLanguage = null
 );
 
+/// <summary>What a lecturer fills in to sign up.</summary>
 public sealed record RegisterLecturerRequest(
     [Required, StringLength(100, MinimumLength = 2)] string FullName,
     [Required, EmailAddress, StringLength(254)] string Email,
@@ -36,13 +37,16 @@ public sealed record RegisterLecturerRequest(
     [Required, StrongPassword] string Password
 );
 
+/// <summary>The old and the new password.</summary>
 public sealed record ChangePasswordRequest(
     [Required, StringLength(200)] string CurrentPassword,
     [Required, StrongPassword] string NewPassword
 );
 
+/// <summary>The email that gets the reset link.</summary>
 public sealed record ForgotPasswordRequest([Required, EmailAddress, StringLength(254)] string Email);
 
+/// <summary>The code from the email and the new password.</summary>
 public sealed record ResetPasswordRequest(
     [Required, StringLength(100)] string Token,
     [Required, StrongPassword] string NewPassword

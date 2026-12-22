@@ -3,11 +3,13 @@ namespace LearnX.Api.Modules.Courses;
 /// <summary>Reads the list of students in a course.</summary>
 public sealed class CourseStudentStore(NpgsqlDataSource db)
 {
+    /// <summary>The students of a course.</summary>
     public async Task<PagedResult<CourseStudentDto>> StudentsAsync(int courseId, string? search, PageQuery paging)
     {
         const string where = """
             WHERE e.course_id = @courseId
-              AND (@search::text IS NULL OR u.full_name ILIKE '%' || @search || '%' OR sp.student_number ILIKE '%' || @search || '%')
+              AND (@search::text IS NULL OR u.full_name ILIKE '%' || @search || '%'
+                  OR sp.student_number ILIKE '%' || @search || '%')
             """;
         const string from =
             " FROM enrollments e JOIN users u ON u.id = e.student_id JOIN student_profiles sp ON sp.user_id = u.id ";

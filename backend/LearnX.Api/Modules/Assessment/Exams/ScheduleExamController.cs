@@ -12,6 +12,7 @@ public sealed class ScheduleExamController(
     INotificationService notifications, CourseAccess access
 ) : ControllerBase
 {
+    /// <summary>Opens the exam for the chosen time and tells the students.</summary>
     [HttpPost("exams/{id:int}/schedule")]
     [Authorize(Roles = Roles.Lecturer)]
     public async Task<IActionResult> Schedule(int id, ScheduleInput input)
@@ -32,7 +33,10 @@ public sealed class ScheduleExamController(
 
         await using var conn = await db.OpenConnectionAsync();
         await conn.ExecuteAsync(
-            "UPDATE exams SET status = 'SCHEDULED', starts_at = @starts, ends_at = @ends, updated_at = now() WHERE id = @id",
+            """
+            UPDATE exams SET status = 'SCHEDULED', starts_at = @starts, ends_at = @ends, updated_at = now()
+            WHERE id = @id
+            """,
             new { id, starts, ends }
         );
         await notifications.NotifyCourseStudentsAsync(
@@ -66,7 +70,10 @@ public sealed class ScheduleExamController(
             );
         await using var conn = await db.OpenConnectionAsync();
         await conn.ExecuteAsync(
-            "UPDATE exams SET status = 'DRAFT', starts_at = NULL, ends_at = NULL, updated_at = now() WHERE id = @id",
+            """
+            UPDATE exams SET status = 'DRAFT', starts_at = NULL, ends_at = NULL, updated_at = now()
+            WHERE id = @id
+            """,
             new { id }
         );
         return Ok(await assessmentStore.ExamAsync(id));

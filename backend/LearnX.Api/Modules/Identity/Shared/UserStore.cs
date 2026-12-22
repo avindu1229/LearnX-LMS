@@ -3,6 +3,7 @@ namespace LearnX.Api.Modules.Identity;
 /// <summary>Finds users and changes their profile.</summary>
 public sealed class UserStore(NpgsqlDataSource db)
 {
+    /// <summary>The first part of every profile query.</summary>
     public const string ProfileSelect = """
         SELECT u.id, u.full_name, u.email, u.role, u.status, u.created_at,
                sp.student_number, sp.institution, sp.preferred_language,
@@ -12,6 +13,7 @@ public sealed class UserStore(NpgsqlDataSource db)
         LEFT JOIN lecturer_profiles lp ON lp.user_id = u.id
         """;
 
+    /// <summary>Finds a user by email, or null.</summary>
     public async Task<UserRow?> FindByEmailAsync(string email)
     {
         await using var conn = await db.OpenConnectionAsync();
@@ -21,18 +23,21 @@ public sealed class UserStore(NpgsqlDataSource db)
         );
     }
 
+    /// <summary>Finds a user by id, or null.</summary>
     public async Task<UserRow?> FindByIdAsync(int id)
     {
         await using var conn = await db.OpenConnectionAsync();
         return await conn.QuerySingleOrDefaultAsync<UserRow>("SELECT * FROM users WHERE id = @id", new { id });
     }
 
+    /// <summary>The user with the student or lecturer details.</summary>
     public async Task<ProfileRow?> GetProfileAsync(int id)
     {
         await using var conn = await db.OpenConnectionAsync();
         return await conn.QuerySingleOrDefaultAsync<ProfileRow>(ProfileSelect + " WHERE u.id = @id", new { id });
     }
 
+    /// <summary>True when an account already uses this email.</summary>
     public async Task<bool> EmailExistsAsync(string email)
     {
         await using var conn = await db.OpenConnectionAsync();
@@ -42,6 +47,7 @@ public sealed class UserStore(NpgsqlDataSource db)
         );
     }
 
+    /// <summary>True when a lecturer already has this number.</summary>
     public async Task<bool> LecturerNumberExistsAsync(string number)
     {
         await using var conn = await db.OpenConnectionAsync();
@@ -51,6 +57,7 @@ public sealed class UserStore(NpgsqlDataSource db)
         );
     }
 
+    /// <summary>Saves the changes from the profile page.</summary>
     public async Task UpdateProfileAsync(int id, string role, UpdateProfileRequest r)
     {
         await using var conn = await db.OpenConnectionAsync();
@@ -62,7 +69,10 @@ public sealed class UserStore(NpgsqlDataSource db)
         );
         if (role == Roles.Student)
             await conn.ExecuteAsync(
-                "UPDATE student_profiles SET institution = @inst, preferred_language = COALESCE(@lang, preferred_language) WHERE user_id = @id",
+                """
+                UPDATE student_profiles SET institution = @inst,
+                    preferred_language = COALESCE(@lang, preferred_language) WHERE user_id = @id
+                """,
                 new
                 {
                     id,

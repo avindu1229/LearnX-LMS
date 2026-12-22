@@ -3,6 +3,7 @@ namespace LearnX.Api.Modules.Engagement;
 /// <summary>The bank account that students pay into. It comes from the .env file.</summary>
 public sealed class BankDetails(IConfiguration config)
 {
+    /// <summary>Reads the bank account from .env.</summary>
     public object Bank() =>
         new
         {

@@ -26,7 +26,10 @@ public sealed class CourseAccess(NpgsqlDataSource db)
     {
         await using var conn = await db.OpenConnectionAsync();
         return await conn.ExecuteScalarAsync<bool>(
-            "SELECT EXISTS (SELECT 1 FROM enrollments WHERE course_id = @courseId AND student_id = @studentId AND status = 'ACTIVE')",
+            """
+            SELECT EXISTS (SELECT 1 FROM enrollments WHERE course_id = @courseId AND student_id = @studentId
+                AND status = 'ACTIVE')
+            """,
             new { courseId, studentId }
         );
     }
@@ -82,6 +85,7 @@ public sealed class CourseAccess(NpgsqlDataSource db)
         );
     }
 
+    /// <summary>True when the course is in the database.</summary>
     private async Task<bool> CourseExistsAsync(int courseId)
     {
         await using var conn = await db.OpenConnectionAsync();

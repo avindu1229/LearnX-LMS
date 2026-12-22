@@ -21,7 +21,10 @@ public sealed class ExamQuestionsController(ExamAccess examAccess, AssessmentSto
         await using var conn = await db.OpenConnectionAsync();
         var marks = (
             await conn.QueryAsync<(int Id, decimal Marks)>(
-                "SELECT id, marks FROM questions WHERE id = ANY(@ids) AND course_id = @CourseId AND status = 'APPROVED'",
+                """
+                SELECT id, marks FROM questions WHERE id = ANY(@ids) AND course_id = @CourseId
+                  AND status = 'APPROVED'
+                """,
                 new { ids, exam.CourseId }
             )
         ).ToDictionary(r => r.Id, r => r.Marks);
@@ -33,7 +36,10 @@ public sealed class ExamQuestionsController(ExamAccess examAccess, AssessmentSto
         var n = 0;
         foreach (var q in input.Questions)
             await conn.ExecuteAsync(
-                "INSERT INTO exam_questions (exam_id, question_id, order_no, marks) VALUES (@id, @QuestionId, @n, @m)",
+                """
+                INSERT INTO exam_questions (exam_id, question_id, order_no, marks)
+                VALUES (@id, @QuestionId, @n, @m)
+                """,
                 new
                 {
                     id,

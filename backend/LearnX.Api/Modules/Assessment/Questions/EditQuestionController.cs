@@ -3,7 +3,9 @@ using LearnX.Api.Modules.Courses;
 
 namespace LearnX.Api.Modules.Assessment;
 
-/// <summary>Change, delete, or see the old versions of a question.</summary>
+/// <summary>
+/// Change or delete a question. A question that was already used in an exam is copied, so old exams stay the same.
+/// </summary>
 [ApiController]
 [Route("api")]
 [Authorize(Roles = Roles.LecturerOrAdmin)]
@@ -34,7 +36,10 @@ public sealed class EditQuestionController(QuestionStore questionStore, CourseAc
         var before = QuestionStore.ToDto(q, await QuestionStore.OptionsAsync(conn, [id]));
         await using var tx = await conn.BeginTransactionAsync();
         await conn.ExecuteAsync(
-            "INSERT INTO question_versions (question_id, version, content, created_by) VALUES (@id, @Version, @content::jsonb, @me)",
+            """
+            INSERT INTO question_versions (question_id, version, content, created_by)
+            VALUES (@id, @Version, @content::jsonb, @me)
+            """,
             new
             {
                 id,
@@ -46,10 +51,11 @@ public sealed class EditQuestionController(QuestionStore questionStore, CourseAc
         );
         await conn.ExecuteAsync(
             """
-            UPDATE questions SET topic_id = @TopicId, question_type = @Type, difficulty = @Difficulty, marks = @Marks, language = @Language,
-                   question_text = @Text, explanation = @Explanation, correct_answer = @correct, accepted_answers = @accepted::jsonb,
-                   model_answer = @ModelAnswer, version = version + 1, updated_at = now(),
-                   status = CASE WHEN status = 'APPROVED' THEN 'DRAFT' ELSE status END
+            UPDATE questions SET topic_id = @TopicId, question_type = @Type, difficulty = @Difficulty,
+                marks = @Marks, language = @Language, question_text = @Text, explanation = @Explanation,
+                correct_answer = @correct, accepted_answers = @accepted::jsonb, model_answer = @ModelAnswer,
+                version = version + 1, updated_at = now(),
+                status = CASE WHEN status = 'APPROVED' THEN 'DRAFT' ELSE status END
             WHERE id = @id
             """,
             QuestionSaver.Params(id, input),
@@ -61,6 +67,7 @@ public sealed class EditQuestionController(QuestionStore questionStore, CourseAc
         return Ok(await questionStore.DtoAsync(id));
     }
 
+    /// <summary>Removes a question that no exam uses.</summary>
     [HttpDelete("questions/{id:int}")]
     [Authorize(Roles = Roles.Lecturer)]
     public async Task<IActionResult> Delete(int id)
@@ -77,29 +84,5 @@ public sealed class EditQuestionController(QuestionStore questionStore, CourseAc
         await using var conn = await db.OpenConnectionAsync();
         await conn.ExecuteAsync("DELETE FROM questions WHERE id = @id", new { id });
         return NoContent();
-    }
-
-    [HttpGet("questions/{id:int}/versions")]
-    [Authorize(Roles = Roles.Lecturer)]
-    public async Task<IActionResult> Versions(int id)
-    {
-        var q = await questionStore.LoadAsync(id);
-        if (q is null || !await access.IsCourseLecturerAsync(q.CourseId, User.GetUserId()))
-            return NotFound();
-        await using var conn = await db.OpenConnectionAsync();
-        var rows = await conn.QueryAsync(
-            """
-            SELECT v.version, v.content->>'text' AS text, v.created_at, u.full_name AS created_by
-            FROM question_versions v JOIN users u ON u.id = v.created_by WHERE v.question_id = @id ORDER BY v.version DESC
-            """,
-            new { id }
-        );
-        return Ok(
-            rows.Select(r => new
-            {
-                version = (int)r.version, text = (string?)r.text, createdAt = (DateTime)r.created_at,
-                createdBy = (string)r.created_by,
-            })
-        );
     }
 }

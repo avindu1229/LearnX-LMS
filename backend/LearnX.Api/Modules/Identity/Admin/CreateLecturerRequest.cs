@@ -2,6 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace LearnX.Api.Modules.Identity;
 
+/// <summary>What an admin fills in for a new lecturer account.</summary>
 public sealed record CreateLecturerRequest(
     [Required, StringLength(100, MinimumLength = 2)] string FullName,
     [Required, EmailAddress, StringLength(254)] string Email,

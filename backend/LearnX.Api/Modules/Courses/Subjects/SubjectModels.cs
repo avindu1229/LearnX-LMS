@@ -12,6 +12,7 @@ public sealed class SubjectDto
     public int CourseCount { get; init; }
 }
 
+/// <summary>The name and description of a subject.</summary>
 public sealed record SubjectInput(
     [Required, StringLength(100, MinimumLength = 2)] string Name,
     [StringLength(500)] string? Description

@@ -10,6 +10,7 @@ namespace LearnX.Api.Common.Database;
 /// </summary>
 public static class DbMigrator
 {
+    /// <summary>Runs every new SQL file, in the order of the file names.</summary>
     public static Task MigrateAsync(NpgsqlDataSource db, string sqlFolder, ILogger logger) =>
         RunFolderAsync(db, sqlFolder, "", logger);
 
@@ -20,6 +21,7 @@ public static class DbMigrator
         return Directory.Exists(devFolder) ? RunFolderAsync(db, devFolder, "dev/", logger) : Task.CompletedTask;
     }
 
+    /// <summary>Runs the SQL files of one folder that did not run before.</summary>
     private static async Task RunFolderAsync(NpgsqlDataSource db, string sqlFolder, string prefix, ILogger logger)
     {
         await using var conn = await db.OpenConnectionAsync();

@@ -31,8 +31,10 @@ public sealed class ReleaseResultsController(
             """
             UPDATE results r SET status = 'VERIFIED', verified_by = @me, verified_at = now(), updated_at = now()
             FROM exam_attempts a
-            WHERE a.id = r.attempt_id AND a.exam_id = @examId AND r.status = 'DRAFT' AND (@ids::int[] IS NULL OR r.id = ANY(@ids))
-              AND NOT EXISTS (SELECT 1 FROM attempt_answers aa WHERE aa.attempt_id = a.id AND aa.marks_awarded IS NULL)
+            WHERE a.id = r.attempt_id AND a.exam_id = @examId AND r.status = 'DRAFT'
+              AND (@ids::int[] IS NULL OR r.id = ANY(@ids))
+              AND NOT EXISTS (SELECT 1 FROM attempt_answers aa WHERE aa.attempt_id = a.id
+                  AND aa.marks_awarded IS NULL)
             """,
             new { examId, ids, me = User.GetUserId() }
         );
@@ -51,9 +53,11 @@ public sealed class ReleaseResultsController(
         var released = (
             await conn.QueryAsync<(int ResultId, int StudentId)>(
                 """
-                UPDATE results r SET status = 'RELEASED', released_by = @me, released_at = now(), updated_at = now()
+                UPDATE results r SET status = 'RELEASED', released_by = @me, released_at = now(),
+                    updated_at = now()
                 FROM exam_attempts a
-                WHERE a.id = r.attempt_id AND a.exam_id = @examId AND r.status = 'VERIFIED' AND (@ids::int[] IS NULL OR r.id = ANY(@ids))
+                WHERE a.id = r.attempt_id AND a.exam_id = @examId AND r.status = 'VERIFIED'
+                  AND (@ids::int[] IS NULL OR r.id = ANY(@ids))
                 RETURNING r.id, a.student_id
                 """,
                 new { examId, ids, me = User.GetUserId() }

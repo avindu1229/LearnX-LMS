@@ -6,6 +6,7 @@ namespace LearnX.Api.Modules.Assessment;
 [Authorize(Roles = Roles.Student)]
 public sealed class ExamEventsController(AttemptAccess attemptAccess, NpgsqlDataSource db) : ControllerBase
 {
+    /// <summary>What the browser may report.</summary>
     private static readonly string[] ClientEventTypes = ["VIEW", "FOCUS_LOST", "FOCUS_BACK"];
 
     /// <summary>The browser may only report VIEW, FOCUS_LOST and FOCUS_BACK; anything else is ignored.</summary>
@@ -28,7 +29,10 @@ public sealed class ExamEventsController(AttemptAccess attemptAccess, NpgsqlData
         {
             await using var conn = await db.OpenConnectionAsync();
             await conn.ExecuteAsync(
-                "INSERT INTO attempt_events (attempt_id, event_type, question_id, client_at) VALUES (@attemptId, @type, @QuestionId, @at)",
+                """
+                INSERT INTO attempt_events (attempt_id, event_type, question_id, client_at)
+                VALUES (@attemptId, @type, @QuestionId, @at)
+                """,
                 rows
             );
         }

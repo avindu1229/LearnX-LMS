@@ -24,7 +24,10 @@ public sealed class StudentInsightController(
             return NotFound();
         await using var conn = await db.OpenConnectionAsync();
         var student = await conn.QuerySingleAsync<(int Id, string FullName, string? Number)>(
-            "SELECT u.id, u.full_name, sp.student_number FROM users u LEFT JOIN student_profiles sp ON sp.user_id = u.id WHERE u.id = @studentId",
+            """
+            SELECT u.id, u.full_name, sp.student_number FROM users u
+            LEFT JOIN student_profiles sp ON sp.user_id = u.id WHERE u.id = @studentId
+            """,
             new { studentId }
         );
         var results = await analyticsService.ResultsAsync(studentId, courseId);
@@ -32,7 +35,8 @@ public sealed class StudentInsightController(
         await recommendationSync.SyncRecommendationsAsync(studentId);
         var recs = await conn.QueryAsync<(int Id, string TopicName, string Type, string Priority, string Reason)>(
             """
-            SELECT r.id, t.name, r.rec_type, r.priority, r.reason FROM recommendations r JOIN course_topics t ON t.id = r.topic_id
+            SELECT r.id, t.name, r.rec_type, r.priority, r.reason FROM recommendations r
+            JOIN course_topics t ON t.id = r.topic_id
             WHERE r.student_id = @studentId AND r.course_id = @courseId AND r.status = 'NEW'
             ORDER BY CASE r.priority WHEN 'HIGH' THEN 0 WHEN 'MEDIUM' THEN 1 ELSE 2 END
             """,

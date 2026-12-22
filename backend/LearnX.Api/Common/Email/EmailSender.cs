@@ -2,8 +2,10 @@ using System.Net.Mail;
 
 namespace LearnX.Api.Common.Email;
 
+/// <summary>Sends emails. The rest of the app only knows this interface, not how the mail is really sent.</summary>
 public interface IEmailSender
 {
+    /// <summary>Sends one email.</summary>
     Task SendAsync(string to, string subject, string body);
 }
 

@@ -16,9 +16,11 @@ public sealed class ResultDetailController(NpgsqlDataSource db) : ControllerBase
         await using var conn = await db.OpenConnectionAsync();
         var head = await conn.QuerySingleOrDefaultAsync(
             """
-            SELECT r.id, r.attempt_id, e.id AS exam_id, e.title AS exam_title, c.title AS course_title, r.score, r.total_marks, r.percentage,
-                   e.pass_percentage, r.objective_correct, r.objective_incorrect, r.released_at, r.overall_feedback, a.question_order::text AS question_order
-            FROM results r JOIN exam_attempts a ON a.id = r.attempt_id JOIN exams e ON e.id = a.exam_id JOIN courses c ON c.id = e.course_id
+            SELECT r.id, r.attempt_id, e.id AS exam_id, e.title AS exam_title, c.title AS course_title, r.score,
+                r.total_marks, r.percentage, e.pass_percentage, r.objective_correct, r.objective_incorrect,
+                r.released_at, r.overall_feedback, a.question_order::text AS question_order
+            FROM results r JOIN exam_attempts a ON a.id = r.attempt_id JOIN exams e ON e.id = a.exam_id
+            JOIN courses c ON c.id = e.course_id
             WHERE r.id = @resultId AND a.student_id = @me AND r.status = 'RELEASED'
             """,
             new { resultId, me }
@@ -80,10 +82,14 @@ public sealed class ResultDetailController(NpgsqlDataSource db) : ControllerBase
     {
         var rows = await conn.QueryAsync<AnswerRow>(
             """
-            SELECT aa.question_id, q.question_type, q.question_text, t.name AS topic_name, eq.marks AS max_marks, aa.selected_option_id, aa.answer_text,
-                   aa.flagged, aa.auto_marks, aa.marks_awarded, aa.feedback, q.correct_answer, q.accepted_answers::text AS accepted_answers, q.explanation
-            FROM attempt_answers aa JOIN questions q ON q.id = aa.question_id JOIN course_topics t ON t.id = q.topic_id
-            JOIN exam_attempts a ON a.id = aa.attempt_id JOIN exam_questions eq ON eq.exam_id = a.exam_id AND eq.question_id = q.id
+            SELECT aa.question_id, q.question_type, q.question_text, t.name AS topic_name,
+                eq.marks AS max_marks, aa.selected_option_id, aa.answer_text, aa.flagged, aa.auto_marks,
+                aa.marks_awarded, aa.feedback, q.correct_answer, q.accepted_answers::text AS accepted_answers,
+                q.explanation
+            FROM attempt_answers aa JOIN questions q ON q.id = aa.question_id
+            JOIN course_topics t ON t.id = q.topic_id
+            JOIN exam_attempts a ON a.id = aa.attempt_id JOIN exam_questions eq ON eq.exam_id = a.exam_id
+              AND eq.question_id = q.id
             WHERE aa.attempt_id = @attemptId
             """,
             new { attemptId }

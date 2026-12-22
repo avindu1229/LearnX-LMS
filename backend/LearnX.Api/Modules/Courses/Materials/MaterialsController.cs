@@ -14,6 +14,7 @@ public sealed class MaterialsController(
     MaterialStore materialStore, IFileStorage files, ILearningResources resources
 ) : ControllerBase
 {
+    /// <summary>The materials of a course.</summary>
     [HttpGet("courses/{courseId:int}/materials")]
     public async Task<IActionResult> List(
         int courseId,
@@ -80,6 +81,7 @@ public sealed class MaterialsController(
         return this.FileResult(opened.Value.Content, opened.Value.Info);
     }
 
+    /// <summary>What a student can use to learn one topic.</summary>
     [HttpGet("topics/{topicId:int}/resources")]
     public async Task<IActionResult> TopicResources(int topicId, [FromQuery] string? language)
     {

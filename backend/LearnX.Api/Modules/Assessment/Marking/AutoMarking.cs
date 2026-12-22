@@ -24,6 +24,7 @@ public static class AutoMarking
             _ => null,
         };
 
+    /// <summary>Makes two answers easy to compare.</summary>
     public static string Normalize(string s) =>
         string.Join(' ', s.Trim().ToLowerInvariant().Split(' ', StringSplitOptions.RemoveEmptyEntries)).TrimEnd('.');
 }

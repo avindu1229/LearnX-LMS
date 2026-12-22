@@ -18,7 +18,8 @@ public static class StudyPlanSaver
         var lastDay = items.Count > 0 ? items.Max(i => i.Date) : start;
         var planId = await conn.ExecuteScalarAsync<int>(
             """
-            INSERT INTO study_plans (student_id, course_id, exam_id, start_date, end_date, minutes_per_day, summary)
+            INSERT INTO study_plans (student_id, course_id, exam_id, start_date, end_date, minutes_per_day,
+                summary)
             VALUES (@me, @courseId, @ExamId, @start, @end, @MinutesPerDay, @summary) RETURNING id
             """,
             new
@@ -57,5 +58,6 @@ public static class StudyPlanSaver
         return planId;
     }
 
+    /// <summary>The database wants a date with a time, so we add 00:00.</summary>
     private static DateTime Day(DateOnly d) => d.ToDateTime(TimeOnly.MinValue);
 }

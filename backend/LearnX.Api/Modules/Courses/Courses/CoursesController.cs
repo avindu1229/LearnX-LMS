@@ -20,6 +20,7 @@ public sealed class CoursesController(
     public async Task<IEnumerable<CourseSummary>> Mine() =>
         (await courseStore.MineAsync(User.GetUserId(), User.IsInRole(Roles.Lecturer))).Select(c => c.ToSummary());
 
+    /// <summary>GET /api/courses/{id}: one course with its topics.</summary>
     [HttpGet("courses/{courseId:int}")]
     public async Task<IActionResult> Get(int courseId)
     {
@@ -35,6 +36,7 @@ public sealed class CoursesController(
         return Ok(await courseDetailBuilder.DetailAsync(course, me, role));
     }
 
+    /// <summary>POST /api/courses: a new course.</summary>
     [HttpPost("courses")]
     [Authorize(Roles = Roles.LecturerOrAdmin)]
     public async Task<IActionResult> Create(CourseInput input)
@@ -62,8 +64,10 @@ public sealed class CoursesController(
         {
             var id = await conn.ExecuteScalarAsync<int>(
                 """
-                INSERT INTO courses (subject_id, lecturer_id, course_code, title, description, semester, academic_year, price_lkr, status)
-                VALUES (@SubjectId, @lecturerId, upper(@Code), @Title, @Description, @Semester, @AcademicYear, @PriceLkr, 'DRAFT')
+                INSERT INTO courses (subject_id, lecturer_id, course_code, title, description, semester,
+                    academic_year, price_lkr, status)
+                VALUES (@SubjectId, @lecturerId, upper(@Code), @Title, @Description, @Semester, @AcademicYear,
+                    @PriceLkr, 'DRAFT')
                 RETURNING id
                 """,
                 new

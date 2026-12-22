@@ -10,6 +10,8 @@ public sealed record MarkInput(
     [StringLength(2000)] string? Feedback
 );
 
+/// <summary>The marks and the comment for one answer.</summary>
 public sealed record MarksInput([Required] MarkInput[] Marks, [StringLength(2000)] string? OverallFeedback);
 
+/// <summary>Which results to release.</summary>
 public sealed record ResultIdsInput(int[]? ResultIds);

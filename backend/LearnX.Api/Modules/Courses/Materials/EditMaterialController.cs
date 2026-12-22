@@ -9,6 +9,7 @@ public sealed class EditMaterialController(
     MaterialNotifier materialNotifier
 ) : ControllerBase
 {
+    /// <summary>Saves changes to a material.</summary>
     [HttpPut("materials/{id:int}")]
     [Authorize(Roles = Roles.LecturerOrAdmin)]
     public async Task<IActionResult> Update(int id, MaterialUpdateInput input)
@@ -22,8 +23,9 @@ public sealed class EditMaterialController(
         await using var tx = await conn.BeginTransactionAsync();
         await conn.ExecuteAsync(
             """
-            UPDATE course_materials SET title = @Title, description = @Description, topic_id = @TopicId, language = @Language, status = @Status,
-                   published_at = CASE WHEN @Status = 'PUBLISHED' AND published_at IS NULL THEN now() ELSE published_at END, updated_at = now()
+            UPDATE course_materials SET title = @Title, description = @Description, topic_id = @TopicId,
+                language = @Language, status = @Status, published_at = CASE WHEN @Status = 'PUBLISHED'
+              AND published_at IS NULL THEN now() ELSE published_at END, updated_at = now()
             WHERE id = @id
             """,
             new

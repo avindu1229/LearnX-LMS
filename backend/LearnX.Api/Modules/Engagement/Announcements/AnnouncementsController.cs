@@ -6,6 +6,7 @@ namespace LearnX.Api.Modules.Engagement;
 [Authorize]
 public sealed class AnnouncementsController(NpgsqlDataSource db, AnnouncementStore announcementStore) : ControllerBase
 {
+    /// <summary>The announcements that this user may see.</summary>
     [HttpGet]
     public async Task<IActionResult> List([FromQuery] int? courseId, [FromQuery] PageQuery paging)
     {
@@ -27,6 +28,7 @@ public sealed class AnnouncementsController(NpgsqlDataSource db, AnnouncementSto
         return Ok(paging.ToResult(rows.Select(row => AnnouncementStore.ToDto(row, User)).ToList(), total));
     }
 
+    /// <summary>One announcement.</summary>
     [HttpGet("{id:int}")]
     public async Task<IActionResult> Get(int id)
     {

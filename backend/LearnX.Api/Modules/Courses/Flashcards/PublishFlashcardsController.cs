@@ -41,6 +41,7 @@ public sealed class PublishFlashcardsController(
         return Ok(FlashcardStore.ToDto((await flashcardStore.LoadSetAsync(id, me))!, me));
     }
 
+    /// <summary>Hides the set from the students.</summary>
     [HttpPost("flashcard-sets/{id:int}/archive")]
     [Authorize(Roles = Roles.Lecturer)]
     public async Task<IActionResult> Archive(int id)

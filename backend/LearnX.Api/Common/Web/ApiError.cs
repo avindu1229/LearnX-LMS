@@ -7,6 +7,7 @@ namespace LearnX.Api.Common.Web;
 /// </summary>
 public static class ApiError
 {
+    /// <summary>Answers with an error message, for example: return this.Error(404, "Course not found.");</summary>
     public static ObjectResult Error(this ControllerBase controller, int status, string message) =>
         controller.StatusCode(status, new { error = message });
 

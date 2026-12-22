@@ -20,6 +20,7 @@ public sealed class FlashcardSetRow
     public DateTime CreatedAt { get; init; }
 }
 
+/// <summary>One card.</summary>
 public sealed class FlashcardDto
 {
     public int Id { get; init; }
@@ -29,6 +30,7 @@ public sealed class FlashcardDto
     public DateTime? NextDueAt { get; init; }
 }
 
+/// <summary>One set of cards.</summary>
 public sealed record FlashcardSetDto(
     int Id, int CourseId, int TopicId, string TopicName, string Title, string Language, string Source,
     string Visibility, string Status, int CardCount, PersonRef Owner, bool IsMine, int DueCount,

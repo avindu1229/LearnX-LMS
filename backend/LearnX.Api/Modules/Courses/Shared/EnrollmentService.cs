@@ -13,14 +13,21 @@ public interface IEnrollmentService
 
     /// <summary>Same, inside the caller's open transaction (M5 payment approval), so both succeed or both fail.</summary>
     Task ActivateAsync(DbConnection conn, DbTransaction tx, int studentId, int courseId, string source);
+
+    /// <summary>Takes the student out of the course.</summary>
     Task CancelAsync(int studentId, int courseId);
+
+    /// <summary>The ids of all students who are in the course now.</summary>
     Task<IReadOnlyList<int>> ActiveStudentIdsAsync(int courseId);
 }
 
+/// <summary>Saves enrolments in the enrollments table.</summary>
 public sealed class EnrollmentService(NpgsqlDataSource db) : IEnrollmentService
 {
+    /// <summary>The ways a student can get into a course.</summary>
     public static readonly string[] Sources = ["ADMIN", "PAYMENT", "SEED"];
 
+    /// <summary>Adds the student, or switches an old enrolment on again.</summary>
     private const string ActivateSql = """
         INSERT INTO enrollments (student_id, course_id, status, source)
         VALUES (@studentId, @courseId, 'ACTIVE', @source)
@@ -53,7 +60,9 @@ public sealed class EnrollmentService(NpgsqlDataSource db) : IEnrollmentService
     {
         await using var conn = await db.OpenConnectionAsync();
         await conn.ExecuteAsync(
-            "UPDATE enrollments SET status = 'CANCELLED' WHERE student_id = @studentId AND course_id = @courseId",
+            """
+            UPDATE enrollments SET status = 'CANCELLED' WHERE student_id = @studentId AND course_id = @courseId
+            """,
             new { studentId, courseId }
         );
     }
@@ -63,12 +72,16 @@ public sealed class EnrollmentService(NpgsqlDataSource db) : IEnrollmentService
         await using var conn = await db.OpenConnectionAsync();
         return (
             await conn.QueryAsync<int>(
-                "SELECT student_id FROM enrollments WHERE course_id = @courseId AND status = 'ACTIVE' ORDER BY student_id",
+                """
+                SELECT student_id FROM enrollments WHERE course_id = @courseId AND status = 'ACTIVE'
+                ORDER BY student_id
+                """,
                 new { courseId }
             )
         ).AsList();
     }
 
+    /// <summary>Stops with an error when the source is not on the list.</summary>
     private static void CheckSource(string source)
     {
         if (!Sources.Contains(source))

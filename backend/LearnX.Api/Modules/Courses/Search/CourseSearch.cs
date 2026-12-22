@@ -20,6 +20,7 @@ public sealed partial class CourseSearch(NpgsqlDataSource db)
         return words.Count == 0 ? null : string.Join(" | ", words);
     }
 
+    /// <summary>Finds the parts of the course materials that fit the question best.</summary>
     public async Task<IReadOnlyList<SearchHit>> SearchAsync(int courseId, string question, int? topicId, int max = 5)
     {
         var q = ToQuery(question);
@@ -29,7 +30,8 @@ public sealed partial class CourseSearch(NpgsqlDataSource db)
         return (
             await conn.QueryAsync<SearchHit>(
                 """
-                SELECT s.id AS section_id, s.material_id, m.title AS material_title, s.page_number, s.section_text
+                SELECT s.id AS section_id, s.material_id, m.title AS material_title, s.page_number,
+                    s.section_text
                 FROM material_sections s
                 JOIN course_materials m ON m.id = s.material_id AND m.status = 'PUBLISHED'
                 WHERE s.course_id = @courseId AND (@topicId::int IS NULL OR s.topic_id = @topicId)
@@ -42,6 +44,7 @@ public sealed partial class CourseSearch(NpgsqlDataSource db)
         ).AsList();
     }
 
+    /// <summary>Finds the words in a text.</summary>
     [GeneratedRegex(@"[\p{L}\p{M}\p{N}]+")]
     private static partial Regex WordRegex();
 }

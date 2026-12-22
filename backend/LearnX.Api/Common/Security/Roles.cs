@@ -11,6 +11,7 @@ public static class Roles
     public const string LecturerOrAdmin = Lecturer + "," + Admin;
 }
 
+/// <summary>The states an account can be in.</summary>
 public static class AccountStatus
 {
     public const string Pending = "PENDING";

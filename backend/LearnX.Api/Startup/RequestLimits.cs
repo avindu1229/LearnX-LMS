@@ -49,5 +49,6 @@ public static class RequestLimits
     private static string UserKey(HttpContext http) =>
         http.User.Identity?.IsAuthenticated == true ? "u" + http.User.GetUserId() : "ip" + IpAddress(http);
 
+    /// <summary>The internet address of the person who sent the request.</summary>
     private static string? IpAddress(HttpContext http) => http.Connection.RemoteIpAddress?.ToString();
 }

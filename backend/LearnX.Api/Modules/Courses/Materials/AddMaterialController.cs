@@ -12,6 +12,7 @@ public sealed class AddMaterialController(
     MaterialNotifier materialNotifier, MaterialStore materialStore, NpgsqlDataSource db
 ) : ControllerBase
 {
+    /// <summary>Adds a file, a link or a note to a course.</summary>
     [HttpPost("courses/{courseId:int}/materials")]
     [Authorize(Roles = Roles.LecturerOrAdmin)]
     [EnableRateLimiting("upload")]
@@ -69,9 +70,11 @@ public sealed class AddMaterialController(
         await using var conn = await db.OpenConnectionAsync();
         return await conn.ExecuteScalarAsync<int>(
             """
-            INSERT INTO course_materials (course_id, topic_id, title, description, kind, file_id, note_text, url, language, status, text_status, uploaded_by, published_at)
+            INSERT INTO course_materials (course_id, topic_id, title, description, kind, file_id, note_text,
+                url, language, status, text_status, uploaded_by, published_at)
             VALUES (@courseId, @TopicId, @Title, @Description, @kind, @fileId, @note, @url, @Language, @status,
-                    CASE WHEN @kind = 'LINK' THEN 'NO_TEXT' ELSE 'PENDING' END, @me, CASE WHEN @status = 'PUBLISHED' THEN now() END)
+                    CASE WHEN @kind = 'LINK' THEN 'NO_TEXT' ELSE 'PENDING' END, @me,
+                        CASE WHEN @status = 'PUBLISHED' THEN now() END)
             RETURNING id
             """,
             new

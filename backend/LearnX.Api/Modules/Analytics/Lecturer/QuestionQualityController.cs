@@ -22,8 +22,10 @@ public sealed class QuestionQualityController(CourseAccess access, NpgsqlDataSou
             """
             SELECT q.id, left(q.question_text, 200), t.name, q.question_type, q.difficulty, count(*)::int,
                    count(*) FILTER (WHERE o.is_correct)::int, round(avg(o.marks_awarded), 2)
-            FROM v_question_outcomes o JOIN questions q ON q.id = o.question_id JOIN course_topics t ON t.id = q.topic_id
-            WHERE o.course_id = @courseId AND (@examId::int IS NULL OR o.exam_id = @examId) AND (@topicId::int IS NULL OR o.topic_id = @topicId)
+            FROM v_question_outcomes o JOIN questions q ON q.id = o.question_id
+            JOIN course_topics t ON t.id = q.topic_id
+            WHERE o.course_id = @courseId AND (@examId::int IS NULL OR o.exam_id = @examId)
+              AND (@topicId::int IS NULL OR o.topic_id = @topicId)
             GROUP BY q.id, q.question_text, t.name, q.question_type, q.difficulty
             ORDER BY count(*) FILTER (WHERE o.is_correct)::numeric / count(*)
             """,

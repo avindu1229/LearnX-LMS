@@ -8,9 +8,9 @@ public static class ResultCalculator
     {
         var answers = await conn.QueryAsync<MarkingRow>(
             """
-            SELECT aa.question_id, q.question_type, eq.marks AS max_marks, aa.selected_option_id, aa.answer_text,
-                   q.correct_answer, q.accepted_answers::text AS accepted_answers,
-                   (SELECT o.id FROM question_options o
+            SELECT aa.question_id, q.question_type, eq.marks AS max_marks, aa.selected_option_id,
+                aa.answer_text, q.correct_answer, q.accepted_answers::text AS accepted_answers,
+                (SELECT o.id FROM question_options o
                     WHERE o.question_id = q.id AND o.is_correct LIMIT 1) AS correct_option_id
             FROM attempt_answers aa
             JOIN questions q ON q.id = aa.question_id
@@ -53,14 +53,18 @@ public static class ResultCalculator
             """
             UPDATE results r SET
                 score = s.score,
-                percentage = CASE WHEN r.total_marks > 0 THEN round(100 * s.score / r.total_marks, 2) ELSE 0 END,
+                percentage = CASE WHEN r.total_marks > 0 THEN round(100 * s.score / r.total_marks,
+                    2) ELSE 0 END,
                 objective_correct = s.correct,
                 objective_incorrect = s.incorrect,
                 updated_at = now()
             FROM (SELECT COALESCE(sum(aa.marks_awarded), 0) AS score,
-                         count(*) FILTER (WHERE q.question_type IN ('MCQ','TRUE_FALSE','FILL_BLANK') AND aa.auto_marks > 0)::int AS correct,
-                         count(*) FILTER (WHERE q.question_type IN ('MCQ','TRUE_FALSE','FILL_BLANK') AND COALESCE(aa.auto_marks, 0) = 0)::int AS incorrect
-                  FROM attempt_answers aa JOIN questions q ON q.id = aa.question_id WHERE aa.attempt_id = @attemptId) s
+                         count(*) FILTER (WHERE q.question_type IN ('MCQ','TRUE_FALSE','FILL_BLANK')
+                             AND aa.auto_marks > 0)::int AS correct,
+                         count(*) FILTER (WHERE q.question_type IN ('MCQ','TRUE_FALSE','FILL_BLANK')
+                             AND COALESCE(aa.auto_marks, 0) = 0)::int AS incorrect
+                  FROM attempt_answers aa JOIN questions q ON q.id = aa.question_id
+                  WHERE aa.attempt_id = @attemptId) s
             WHERE r.attempt_id = @attemptId
             """,
             new { attemptId },
@@ -68,6 +72,7 @@ public static class ResultCalculator
         );
 }
 
+/// <summary>One answer that must be marked.</summary>
 public sealed class MarkingRow
 {
     public int QuestionId { get; init; }

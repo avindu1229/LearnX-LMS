@@ -17,16 +17,19 @@ public sealed class SecurityStore(NpgsqlDataSource db)
                    (SELECT ip_address FROM last_ok) AS last_sign_in_ip,
                    (SELECT count(*)::int FROM account_activity
                       WHERE user_id = @userId AND activity_type IN ('LOGIN_FAILED', 'LOGIN_BLOCKED')
-                        AND created_at > COALESCE((SELECT created_at FROM last_ok), '-infinity')) AS failed_since_last_sign_in,
+                        AND created_at > COALESCE((SELECT created_at FROM last_ok),
+                            '-infinity')) AS failed_since_last_sign_in,
                    (SELECT count(*)::int FROM user_sessions
                       WHERE user_id = @userId AND revoked_at IS NULL AND expires_at > now()) AS active_sessions,
                    (SELECT max(created_at) FROM account_activity
-                      WHERE user_id = @userId AND activity_type IN ('PASSWORD_CHANGED', 'PASSWORD_RESET')) AS password_changed_at
+                      WHERE user_id = @userId AND activity_type IN ('PASSWORD_CHANGED',
+                          'PASSWORD_RESET')) AS password_changed_at
             """,
             new { userId }
         );
     }
 
+    /// <summary>The devices where this user is signed in.</summary>
     public async Task<IReadOnlyList<SessionRow>> GetSessionsAsync(int userId)
     {
         await using var conn = await db.OpenConnectionAsync();

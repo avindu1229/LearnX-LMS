@@ -6,6 +6,7 @@ namespace LearnX.Api.Modules.Engagement;
 public sealed class ExamReminderService(IServiceScopeFactory scopes, ILogger<ExamReminderService> logger)
     : BackgroundService
 {
+    /// <summary>Runs in the background and looks for exams that start soon.</summary>
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         using var timer = new PeriodicTimer(TimeSpan.FromHours(1));
@@ -20,11 +21,13 @@ public sealed class ExamReminderService(IServiceScopeFactory scopes, ILogger<Exa
                 var due = await conn.QueryAsync<(int ExamId, int CourseId, string Title, DateTime StartsAt)>(
                     """
                     INSERT INTO exam_reminders (exam_id)
-                    SELECT exam_id FROM v_upcoming_exams WHERE starts_at > now() AND starts_at <= now() + interval '24 hours'
+                    SELECT exam_id FROM v_upcoming_exams WHERE starts_at > now()
+                      AND starts_at <= now() + interval '24 hours'
                     ON CONFLICT DO NOTHING
-                    RETURNING exam_id, (SELECT course_id FROM v_upcoming_exams u WHERE u.exam_id = exam_reminders.exam_id),
-                              (SELECT title FROM v_upcoming_exams u WHERE u.exam_id = exam_reminders.exam_id),
-                              (SELECT starts_at FROM v_upcoming_exams u WHERE u.exam_id = exam_reminders.exam_id)
+                    RETURNING exam_id, (SELECT course_id FROM v_upcoming_exams u
+                        WHERE u.exam_id = exam_reminders.exam_id),
+                        (SELECT title FROM v_upcoming_exams u WHERE u.exam_id = exam_reminders.exam_id),
+                        (SELECT starts_at FROM v_upcoming_exams u WHERE u.exam_id = exam_reminders.exam_id)
                     """
                 );
                 foreach (var e in due)

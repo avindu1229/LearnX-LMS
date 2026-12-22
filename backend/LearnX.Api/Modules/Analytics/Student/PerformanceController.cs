@@ -6,6 +6,7 @@ namespace LearnX.Api.Modules.Analytics;
 [Authorize(Roles = Roles.Student)]
 public sealed class PerformanceController(AnalyticsService analyticsService) : ControllerBase
 {
+    /// <summary>My marks and how they change.</summary>
     [HttpGet("performance")]
     public async Task<IActionResult> Performance([FromQuery] int? courseId)
     {
@@ -40,6 +41,7 @@ public sealed class PerformanceController(AnalyticsService analyticsService) : C
         );
     }
 
+    /// <summary>How well I know each topic.</summary>
     [HttpGet("topics")]
     public async Task<IActionResult> Topics([FromQuery] int? courseId, [FromQuery] string? status)
     {

@@ -6,6 +6,7 @@ namespace LearnX.Api.Modules.Assessment;
 [Authorize(Roles = Roles.Lecturer)]
 public sealed class ExamResultsController(LecturerExamAccess lecturerExamAccess, NpgsqlDataSource db) : ControllerBase
 {
+    /// <summary>All results of one exam.</summary>
     [HttpGet("exams/{examId:int}/results")]
     public async Task<IActionResult> Results(int examId)
     {
@@ -16,8 +17,9 @@ public sealed class ExamResultsController(LecturerExamAccess lecturerExamAccess,
         var rows = (
             await conn.QueryAsync(
                 """
-                SELECT r.id, r.attempt_id, r.score, r.percentage, r.status, u.id AS student_id, u.full_name, sp.student_number,
-                       (SELECT count(*)::int FROM attempt_answers aa WHERE aa.attempt_id = a.id AND aa.marks_awarded IS NULL) AS pending_manual
+                SELECT r.id, r.attempt_id, r.score, r.percentage, r.status, u.id AS student_id, u.full_name,
+                    sp.student_number, (SELECT count(*)::int FROM attempt_answers aa WHERE aa.attempt_id = a.id
+                    AND aa.marks_awarded IS NULL) AS pending_manual
                 FROM results r JOIN exam_attempts a ON a.id = r.attempt_id JOIN users u ON u.id = a.student_id
                 LEFT JOIN student_profiles sp ON sp.user_id = u.id
                 WHERE a.exam_id = @examId ORDER BY r.percentage DESC

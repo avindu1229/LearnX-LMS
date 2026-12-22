@@ -11,6 +11,7 @@ public sealed class CourseSettingsController(
     CourseStore courseStore, IActivityLogger activity
 ) : ControllerBase
 {
+    /// <summary>PUT /api/courses/{id}: save changes to a course.</summary>
     [HttpPut("courses/{courseId:int}")]
     [Authorize(Roles = Roles.LecturerOrAdmin)]
     public async Task<IActionResult> Update(int courseId, CourseInput input)
@@ -30,9 +31,9 @@ public sealed class CourseSettingsController(
         {
             await conn.ExecuteAsync(
                 """
-                UPDATE courses SET subject_id = @SubjectId, course_code = upper(@Code), title = @Title, description = @Description,
-                       semester = @Semester, academic_year = @AcademicYear, price_lkr = @PriceLkr,
-                       lecturer_id = COALESCE(@newLecturer, lecturer_id), updated_at = now()
+                UPDATE courses SET subject_id = @SubjectId, course_code = upper(@Code), title = @Title,
+                    description = @Description, semester = @Semester, academic_year = @AcademicYear,
+                    price_lkr = @PriceLkr, lecturer_id = COALESCE(@newLecturer, lecturer_id), updated_at = now()
                 WHERE id = @courseId
                 """,
                 new

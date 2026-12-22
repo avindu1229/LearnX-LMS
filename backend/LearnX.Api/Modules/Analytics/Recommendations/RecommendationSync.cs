@@ -62,7 +62,8 @@ public sealed class RecommendationSync(
                 """
                 INSERT INTO recommendations (student_id, course_id, topic_id, rec_type, priority, reason)
                 VALUES (@studentId, @CourseId, @TopicId, @Type, @Priority, @Reason)
-                ON CONFLICT (student_id, topic_id, rec_type) WHERE status = 'NEW' DO UPDATE SET priority = EXCLUDED.priority, reason = EXCLUDED.reason
+                ON CONFLICT (student_id, topic_id, rec_type) WHERE status = 'NEW' DO UPDATE
+                SET priority = EXCLUDED.priority, reason = EXCLUDED.reason
                 """,
                 new { studentId, w.CourseId, w.TopicId, w.Type, w.Priority, w.Reason },
                 tx
@@ -70,7 +71,8 @@ public sealed class RecommendationSync(
         var keep = wanted.Select(w => $"{w.TopicId}:{w.Type}").ToArray();
         await conn.ExecuteAsync(
             """
-            DELETE FROM recommendations WHERE student_id = @studentId AND status = 'NEW' AND NOT (topic_id::text || ':' || rec_type = ANY(@keep))
+            DELETE FROM recommendations WHERE student_id = @studentId AND status = 'NEW'
+              AND NOT (topic_id::text || ':' || rec_type = ANY(@keep))
             """,
             new { studentId, keep },
             tx

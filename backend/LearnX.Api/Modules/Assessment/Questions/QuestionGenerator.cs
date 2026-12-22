@@ -39,6 +39,7 @@ public sealed class QuestionGenerator(MaterialTextReader materialTextReader, Npg
         return (await ai.RunAsync(me, role, request)).Text;
     }
 
+    /// <summary>Turns the AI's answer into questions. Broken ones are left out.</summary>
     public static QuestionInput? FromAi(JsonNode? q, AiQuestionsInput input)
     {
         var type = AiJson.Str(q, "type", 20)?.ToUpperInvariant();

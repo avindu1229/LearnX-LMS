@@ -9,6 +9,7 @@ namespace LearnX.Api.Modules.Assessment;
 public sealed class StudentExamsController(NpgsqlDataSource db, AssessmentStore assessmentStore, CourseAccess access)
     : ControllerBase
 {
+    /// <summary>All exams of my courses.</summary>
     [HttpGet("me/exams")]
     public async Task<IActionResult> MyExams([FromQuery] string? phase, [FromQuery] int? courseId)
     {
@@ -17,8 +18,10 @@ public sealed class StudentExamsController(NpgsqlDataSource db, AssessmentStore 
         var exams = await conn.QueryAsync<ExamRow>(
             AssessmentStore.ExamSelect
                 + """
-                 WHERE e.status IN ('SCHEDULED', 'CANCELLED') AND (@courseId::int IS NULL OR e.course_id = @courseId)
-                   AND EXISTS (SELECT 1 FROM enrollments en WHERE en.course_id = e.course_id AND en.student_id = @me AND en.status = 'ACTIVE')
+                 WHERE e.status IN ('SCHEDULED', 'CANCELLED')
+                   AND (@courseId::int IS NULL OR e.course_id = @courseId)
+                   AND EXISTS (SELECT 1 FROM enrollments en WHERE en.course_id = e.course_id
+                       AND en.student_id = @me AND en.status = 'ACTIVE')
                  ORDER BY e.starts_at
                 """,
             new { me, courseId }
@@ -33,6 +36,7 @@ public sealed class StudentExamsController(NpgsqlDataSource db, AssessmentStore 
         return Ok(list);
     }
 
+    /// <summary>One exam, before I start it.</summary>
     [HttpGet("me/exams/{examId:int}")]
     public async Task<IActionResult> MyExam(int examId)
     {

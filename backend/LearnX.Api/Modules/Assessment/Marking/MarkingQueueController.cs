@@ -14,7 +14,8 @@ public sealed class MarkingQueueController(NpgsqlDataSource db, LecturerExamAcce
         var rows = await conn.QueryAsync(
             """
             SELECT e.id, e.title, c.title AS course_title,
-                   count(DISTINCT a.id) FILTER (WHERE EXISTS (SELECT 1 FROM attempt_answers aa WHERE aa.attempt_id = a.id AND aa.marks_awarded IS NULL))::int AS to_mark,
+                   count(DISTINCT a.id) FILTER (WHERE EXISTS (SELECT 1 FROM attempt_answers aa
+                       WHERE aa.attempt_id = a.id AND aa.marks_awarded IS NULL))::int AS to_mark,
                    count(DISTINCT r.id) FILTER (WHERE r.status IN ('DRAFT', 'VERIFIED'))::int AS unreleased,
                    count(DISTINCT a.id) FILTER (WHERE a.status <> 'IN_PROGRESS')::int AS submitted
             FROM exams e JOIN courses c ON c.id = e.course_id
@@ -35,6 +36,7 @@ public sealed class MarkingQueueController(NpgsqlDataSource db, LecturerExamAcce
         );
     }
 
+    /// <summary>All attempts of one exam.</summary>
     [HttpGet("exams/{examId:int}/attempts")]
     public async Task<IActionResult> Attempts(int examId, [FromQuery] string? status)
     {
@@ -43,11 +45,14 @@ public sealed class MarkingQueueController(NpgsqlDataSource db, LecturerExamAcce
         await using var conn = await db.OpenConnectionAsync();
         var rows = await conn.QueryAsync(
             """
-            SELECT a.id, a.status, a.started_at, a.submitted_at, u.id AS student_id, u.full_name, sp.student_number,
-                   COALESCE((SELECT sum(aa.auto_marks) FROM attempt_answers aa WHERE aa.attempt_id = a.id), 0) AS auto_score,
-                   (SELECT count(*)::int FROM attempt_answers aa WHERE aa.attempt_id = a.id AND aa.marks_awarded IS NULL) AS pending_manual,
-                   r.id AS result_id, r.status AS result_status, r.score
-            FROM exam_attempts a JOIN users u ON u.id = a.student_id LEFT JOIN student_profiles sp ON sp.user_id = u.id
+            SELECT a.id, a.status, a.started_at, a.submitted_at, u.id AS student_id, u.full_name,
+                sp.student_number, COALESCE((SELECT sum(aa.auto_marks) FROM attempt_answers aa
+                WHERE aa.attempt_id = a.id), 0) AS auto_score,
+                (SELECT count(*)::int FROM attempt_answers aa WHERE aa.attempt_id = a.id
+                AND aa.marks_awarded IS NULL) AS pending_manual, r.id AS result_id, r.status AS result_status,
+                r.score
+            FROM exam_attempts a JOIN users u ON u.id = a.student_id
+            LEFT JOIN student_profiles sp ON sp.user_id = u.id
             LEFT JOIN results r ON r.attempt_id = a.id
             WHERE a.exam_id = @examId AND (@status::text IS NULL OR a.status = @status)
             ORDER BY a.submitted_at NULLS LAST, a.id

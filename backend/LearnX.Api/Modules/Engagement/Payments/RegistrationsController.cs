@@ -5,6 +5,7 @@ namespace LearnX.Api.Modules.Engagement;
 [Route("api")]
 public sealed class RegistrationsController(NpgsqlDataSource db) : ControllerBase
 {
+    /// <summary>All my registrations.</summary>
     [HttpGet("me/registrations")]
     [Authorize(Roles = Roles.Student)]
     public async Task<IActionResult> MyRegistrations([FromQuery] string? status)
@@ -19,6 +20,7 @@ public sealed class RegistrationsController(NpgsqlDataSource db) : ControllerBas
         );
     }
 
+    /// <summary>Cancels a registration that is not paid yet.</summary>
     [HttpPost("registrations/{id:int}/cancel")]
     [Authorize(Roles = Roles.Student)]
     public async Task<IActionResult> CancelRegistration(int id)

@@ -9,6 +9,7 @@ namespace LearnX.Api.Modules.Analytics;
 public sealed class HeatmapController(CourseAccess access, AnalyticsService analyticsService, NpgsqlDataSource db)
     : ControllerBase
 {
+    /// <summary>A table of students and topics, coloured by result.</summary>
     [HttpGet("lecturer/courses/{courseId:int}/heatmap")]
     public async Task<IActionResult> Heatmap(int courseId)
     {
@@ -25,7 +26,8 @@ public sealed class HeatmapController(CourseAccess access, AnalyticsService anal
         var students = await conn.QueryAsync<(int Id, string FullName, string? Number)>(
             """
             SELECT u.id, u.full_name, sp.student_number FROM enrollments e JOIN users u ON u.id = e.student_id
-            LEFT JOIN student_profiles sp ON sp.user_id = u.id WHERE e.course_id = @courseId AND e.status = 'ACTIVE' ORDER BY u.full_name
+            LEFT JOIN student_profiles sp ON sp.user_id = u.id WHERE e.course_id = @courseId
+              AND e.status = 'ACTIVE' ORDER BY u.full_name
             """,
             new { courseId }
         );

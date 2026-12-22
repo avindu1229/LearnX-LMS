@@ -9,8 +9,10 @@ namespace LearnX.Api.Modules.Courses;
 /// </summary>
 public static partial class TextExtractor
 {
+    /// <summary>The text of a note.</summary>
     public static IReadOnlyList<TextSection> FromNote(string text) => TextSplitter.Split(null, text);
 
+    /// <summary>Picks the right reader for the file type.</summary>
     public static IReadOnlyList<TextSection> FromFile(Stream content, string fileName)
     {
         var ext = Path.GetExtension(fileName).ToLowerInvariant();
@@ -39,6 +41,7 @@ public static partial class TextExtractor
         };
     }
 
+    /// <summary>The text of a PDF, page by page.</summary>
     private static List<TextSection> FromPdf(Stream stream)
     {
         var sections = new List<TextSection>();
@@ -51,8 +54,10 @@ public static partial class TextExtractor
         return sections;
     }
 
+    /// <summary>The number inside a file name. Example: "slide12.xml" gives 12.</summary>
     public static int NumberIn(string s) => int.TryParse(DigitsRegex().Match(s).Value, out var n) ? n : 0;
 
+    /// <summary>Finds numbers in a text.</summary>
     [GeneratedRegex(@"\d+")]
     private static partial Regex DigitsRegex();
 }

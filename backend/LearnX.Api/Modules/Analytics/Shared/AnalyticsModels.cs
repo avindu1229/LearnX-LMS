@@ -28,13 +28,16 @@ public sealed class Outcome
     public DateTime ReleasedAt { get; init; }
 }
 
+/// <summary>How well a student knows one topic.</summary>
 public sealed record TopicPerformance(
     int TopicId, string TopicName, int CourseId, string CourseTitle, int QuestionsAttempted,
     int QuestionsCorrect, decimal Percentage, string Status, decimal? Change, DateTime? LastAssessedAt
 );
 
+/// <summary>A topic for the study plan.</summary>
 public sealed record PlanTopic(int TopicId, string TopicName, string Status, decimal? Percentage);
 
+/// <summary>One task of the study plan.</summary>
 public sealed record PlanItem(
     DateOnly Date, int? TopicId, string Activity, string ActivityType, int DurationMinutes,
     string Priority, string? Link

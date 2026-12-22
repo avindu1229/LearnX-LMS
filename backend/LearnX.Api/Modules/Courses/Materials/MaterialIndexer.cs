@@ -5,6 +5,7 @@ namespace LearnX.Api.Modules.Courses;
 /// <summary>Saves the text sections of a material in the database, so it can be searched.</summary>
 public sealed class MaterialIndexer(NpgsqlDataSource db, IFileStorage files, ILogger<MaterialIndexer> logger)
 {
+    /// <summary>Reads the text of a material and saves it in small parts, so the search can find it.</summary>
     public async Task IndexAsync(int materialId)
     {
         await using var conn = await db.OpenConnectionAsync();
@@ -29,7 +30,8 @@ public sealed class MaterialIndexer(NpgsqlDataSource db, IFileStorage files, ILo
         foreach (var s in sections.Take(2000))
             await conn.ExecuteAsync(
                 """
-                INSERT INTO material_sections (material_id, course_id, topic_id, page_number, section_no, section_text)
+                INSERT INTO material_sections (material_id, course_id, topic_id, page_number, section_no,
+                    section_text)
                 VALUES (@materialId, @CourseId, @TopicId, @PageNumber, @no, @Text)
                 """,
                 new

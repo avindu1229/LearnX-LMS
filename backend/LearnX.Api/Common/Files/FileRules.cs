@@ -1,5 +1,6 @@
 namespace LearnX.Api.Common.Files;
 
+/// <summary>What an upload is for. Every category has its own rules.</summary>
 public enum FileCategory
 {
     Material,
@@ -15,10 +16,13 @@ public enum FileCategory
 /// </summary>
 public static class FileRules
 {
+    /// <summary>One megabyte in bytes.</summary>
     private const long MB = 1024 * 1024;
 
+    /// <summary>The allowed file endings and the largest size.</summary>
     public sealed record Rule(long MaxBytes, IReadOnlyList<string> Extensions);
 
+    /// <summary>The rules of each category.</summary>
     public static readonly IReadOnlyDictionary<FileCategory, Rule> ByCategory = new Dictionary<FileCategory, Rule>
     {
         [FileCategory.Material] = new(25 * MB, [".pdf", ".docx", ".pptx", ".txt", ".md"]),

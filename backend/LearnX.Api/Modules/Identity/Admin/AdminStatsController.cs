@@ -6,6 +6,7 @@ namespace LearnX.Api.Modules.Identity;
 [Authorize(Roles = Roles.Admin)]
 public sealed class AdminStatsController(AccountReviewStore accountReviewStore) : ControllerBase
 {
+    /// <summary>GET the numbers of users, courses and sign-ins.</summary>
     [HttpGet("stats")]
     public async Task<AdminStats> Stats() => await accountReviewStore.GetStatsAsync();
 

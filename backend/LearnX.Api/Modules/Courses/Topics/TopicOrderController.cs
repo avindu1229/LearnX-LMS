@@ -7,6 +7,7 @@ namespace LearnX.Api.Modules.Courses;
 public sealed class TopicOrderController(CourseAccess access, NpgsqlDataSource db, TopicStore topicStore)
     : ControllerBase
 {
+    /// <summary>Saves the new order of the topics.</summary>
     [HttpPut("courses/{courseId:int}/topics/order")]
     [Authorize(Roles = Roles.LecturerOrAdmin)]
     public async Task<IActionResult> ReorderTopics(int courseId, TopicOrderInput input)
@@ -34,6 +35,7 @@ public sealed class TopicOrderController(CourseAccess access, NpgsqlDataSource d
         return NoContent();
     }
 
+    /// <summary>Removes a topic that nothing uses.</summary>
     [HttpDelete("topics/{topicId:int}")]
     [Authorize(Roles = Roles.LecturerOrAdmin)]
     public async Task<IActionResult> DeleteTopic(int topicId)

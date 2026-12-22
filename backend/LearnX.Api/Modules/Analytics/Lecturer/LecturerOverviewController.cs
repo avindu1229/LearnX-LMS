@@ -15,7 +15,8 @@ public sealed class LecturerOverviewController(AnalyticsService analyticsService
         await using var conn = await db.OpenConnectionAsync();
         var courses = await conn.QueryAsync<(int Id, string Title, int Students)>(
             """
-            SELECT c.id, c.title, (SELECT count(*)::int FROM enrollments e WHERE e.course_id = c.id AND e.status = 'ACTIVE')
+            SELECT c.id, c.title, (SELECT count(*)::int FROM enrollments e WHERE e.course_id = c.id
+                AND e.status = 'ACTIVE')
             FROM courses c WHERE c.lecturer_id = @me AND c.status <> 'ARCHIVED' ORDER BY c.title
             """,
             new { me }

@@ -11,12 +11,14 @@ public sealed record NewConversationInput(
     [StringLength(100)] string? Title
 );
 
+/// <summary>A new question for the tutor.</summary>
 public sealed record NewMessageInput(
     [Required, StringLength(2000, MinimumLength = 1)] string Content,
     int? TopicId,
     [RegularExpression(Lang.Pattern, ErrorMessage = Lang.Message)] string? Language
 );
 
+/// <summary>One chat, as read from the database.</summary>
 public sealed class ConversationRow
 {
     public int Id { get; init; }
@@ -29,6 +31,7 @@ public sealed class ConversationRow
     public DateTime UpdatedAt { get; init; }
 }
 
+/// <summary>One message, as read from the database.</summary>
 public sealed class MessageRow
 {
     public int Id { get; init; }
@@ -38,6 +41,7 @@ public sealed class MessageRow
     public DateTime CreatedAt { get; init; }
 }
 
+/// <summary>One message, as the browser sees it.</summary>
 public sealed record ChatMessageDto(
     int Id, string Role, string Content, IReadOnlyList<SourceDto> Sources, DateTime CreatedAt
 );

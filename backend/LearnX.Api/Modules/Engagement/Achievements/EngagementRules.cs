@@ -5,6 +5,7 @@ namespace LearnX.Api.Modules.Engagement;
 /// <summary>Rules for points, levels, streaks and short names. Change the XP numbers here.</summary>
 public static class EngagementRules
 {
+    /// <summary>How much XP each activity gives.</summary>
     public static int Points(string activity) =>
         activity switch
         {
@@ -17,6 +18,7 @@ public static class EngagementRules
             _ => 0, // e.g. a tutor question counts for the streak only
         };
 
+    /// <summary>The activity in words, for the points history.</summary>
     public static string Describe(string activity) =>
         activity switch
         {
@@ -55,6 +57,7 @@ public static class EngagementRules
         };
     }
 
+    /// <summary>"Nimal Perera" becomes "NP".</summary>
     public static string Initials(string fullName) =>
         string.Concat(
             fullName.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(p => char.ToUpperInvariant(p[0]))

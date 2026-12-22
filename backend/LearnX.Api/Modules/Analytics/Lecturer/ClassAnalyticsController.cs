@@ -10,6 +10,7 @@ public sealed class ClassAnalyticsController(
     CourseAccess access, NpgsqlDataSource db, ClassTopicReader classTopicReader
 ) : ControllerBase
 {
+    /// <summary>The main numbers of the class.</summary>
     [HttpGet("lecturer/courses/{courseId:int}/analytics")]
     public async Task<IActionResult> Overview(int courseId)
     {
@@ -28,7 +29,8 @@ public sealed class ClassAnalyticsController(
                 """
                 SELECT r.student_id, r.exam_id, r.exam_title, r.percentage, r.released_at, x.pass_percentage
                 FROM v_exam_results r JOIN exams x ON x.id = r.exam_id
-                JOIN enrollments e ON e.student_id = r.student_id AND e.course_id = r.course_id AND e.status = 'ACTIVE'
+                JOIN enrollments e ON e.student_id = r.student_id AND e.course_id = r.course_id
+                  AND e.status = 'ACTIVE'
                 WHERE r.course_id = @courseId
                 """,
                 new { courseId }

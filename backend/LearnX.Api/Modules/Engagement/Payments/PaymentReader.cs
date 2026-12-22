@@ -5,14 +5,17 @@ namespace LearnX.Api.Modules.Engagement;
 /// <summary>Reads one payment with its courses and slips.</summary>
 public sealed class PaymentReader(NpgsqlDataSource db)
 {
+    /// <summary>One payment with everything the page shows.</summary>
     public async Task<object?> PaymentAsync(int id, bool includeStudent)
     {
         await using var conn = await db.OpenConnectionAsync();
         var p = await conn.QuerySingleOrDefaultAsync(
             """
-            SELECT p.id, p.reference, p.amount, p.status, p.payment_method, p.payment_date, p.submitted_at, p.verified_at, p.rejection_reason, p.created_at,
-                   v.id AS verifier_id, v.full_name AS verifier_name, u.id AS student_id, u.full_name AS student_name, sp.student_number
-            FROM payments p JOIN users u ON u.id = p.student_id LEFT JOIN student_profiles sp ON sp.user_id = u.id LEFT JOIN users v ON v.id = p.verified_by
+            SELECT p.id, p.reference, p.amount, p.status, p.payment_method, p.payment_date, p.submitted_at,
+                p.verified_at, p.rejection_reason, p.created_at, v.id AS verifier_id,
+                v.full_name AS verifier_name, u.id AS student_id, u.full_name AS student_name, sp.student_number
+            FROM payments p JOIN users u ON u.id = p.student_id
+            LEFT JOIN student_profiles sp ON sp.user_id = u.id LEFT JOIN users v ON v.id = p.verified_by
             WHERE p.id = @id
             """,
             new { id }
@@ -21,7 +24,8 @@ public sealed class PaymentReader(NpgsqlDataSource db)
             return null;
         var slips = await conn.QueryAsync<(int Id, string Name, DateTime At)>(
             """
-            SELECT s.id, f.original_name, s.uploaded_at FROM payment_slips s JOIN stored_files f ON f.id = s.file_id WHERE s.payment_id = @id ORDER BY s.uploaded_at
+            SELECT s.id, f.original_name, s.uploaded_at FROM payment_slips s
+            JOIN stored_files f ON f.id = s.file_id WHERE s.payment_id = @id ORDER BY s.uploaded_at
             """,
             new { id }
         );

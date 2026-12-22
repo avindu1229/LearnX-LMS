@@ -12,7 +12,8 @@ public sealed class PracticeSaver(NpgsqlDataSource db)
         await using var tx = await conn.BeginTransactionAsync();
         var setId = await conn.ExecuteScalarAsync<int>(
             """
-            INSERT INTO practice_sets (student_id, course_id, topic_id, question_type, difficulty, language, total)
+            INSERT INTO practice_sets (student_id, course_id, topic_id, question_type, difficulty, language,
+                total)
             VALUES (@me, @CourseId, @TopicId, @QuestionType, @Difficulty, @Language, @total) RETURNING id
             """,
             new
@@ -38,8 +39,10 @@ public sealed class PracticeSaver(NpgsqlDataSource db)
         return conn.ExecuteAsync(
             """
             INSERT INTO practice_questions
-                   (set_id, order_no, question_type, question_text, options, correct_answer, accepted_answers, explanation)
-            VALUES (@setId, @orderNo, @Type, @Text, @options::jsonb, @CorrectAnswer, @accepted::jsonb, @Explanation)
+                   (set_id, order_no, question_type, question_text, options, correct_answer, accepted_answers,
+                       explanation)
+            VALUES (@setId, @orderNo, @Type, @Text, @options::jsonb, @CorrectAnswer, @accepted::jsonb,
+                @Explanation)
             """,
             new
             {

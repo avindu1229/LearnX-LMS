@@ -5,6 +5,7 @@ namespace LearnX.Api.Modules.Courses;
 /// <summary>Cuts long text into small sections. Small sections make search and AI answers more exact.</summary>
 public static partial class TextSplitter
 {
+    /// <summary>About how many letters one part has.</summary>
     public const int SectionChars = 1500;
 
     /// <summary>Cuts text into sections of about SectionChars, at paragraph or sentence ends where possible.</summary>
@@ -32,6 +33,7 @@ public static partial class TextSplitter
         return result.Where(s => s.Text.Length > 0).ToList();
     }
 
+    /// <summary>Finds many spaces in a row.</summary>
     [GeneratedRegex(@"[ \t\f\v]+")]
     private static partial Regex SpacesRegex();
 }

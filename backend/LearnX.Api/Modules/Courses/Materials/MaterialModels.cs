@@ -27,6 +27,7 @@ public sealed class MaterialRow
     public DateTime? PublishedAt { get; init; }
     public bool? IsCompleted { get; init; }
 
+    /// <summary>The version that goes to the browser.</summary>
     public MaterialDto ToDto(bool includeNote) =>
         new(
             Id,
@@ -51,6 +52,7 @@ public sealed class MaterialRow
         );
 }
 
+/// <summary>One material, as the browser sees it.</summary>
 public sealed record MaterialDto(
     int Id, int CourseId, int TopicId, string TopicName, string Title, string? Description, string Kind,
     string Language, string Status, string TextStatus, string? FileName, long? FileSize,

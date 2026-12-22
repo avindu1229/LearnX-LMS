@@ -10,9 +10,11 @@ public sealed class MockAiProvider : IAiProvider
     public const string ModelName = "mock";
     public string Name => "mock";
 
+    /// <summary>Returns a ready sample answer after a short wait. No internet is needed.</summary>
     public Task<AiResult> GenerateAsync(AiRequest request, CancellationToken ct = default) =>
         Task.FromResult(new AiResult(SampleFor(request.Feature, request.JsonOutput), ModelName, false, 0, 0));
 
+    /// <summary>The sample answer for each feature.</summary>
     public static string SampleFor(AiFeature feature, bool json) =>
         (feature, json) switch
         {

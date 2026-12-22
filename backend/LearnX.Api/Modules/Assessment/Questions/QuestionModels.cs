@@ -6,6 +6,7 @@ namespace LearnX.Api.Modules.Assessment;
 
 public sealed record QuestionOptionDto(int Id, string Text, bool IsCorrect, int OrderNo);
 
+/// <summary>One question, as the lecturer sees it.</summary>
 public sealed record QuestionDto(
     int Id, int CourseId, int TopicId, string TopicName, string Type, string Difficulty, decimal Marks,
     string Language, string Text, string? Explanation, IReadOnlyList<QuestionOptionDto>? Options,

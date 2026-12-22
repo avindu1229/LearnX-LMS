@@ -35,16 +35,19 @@ public sealed class LecturerDashboard(NpgsqlDataSource db, LecturerTodayList tod
         var days = (
             await conn.QueryAsync<(DateOnly Day, int Count)>(
                 $"""
-                SELECT (pt.created_at AT TIME ZONE 'Asia/Colombo')::date, count(*)::int FROM point_transactions pt
+                SELECT (pt.created_at AT TIME ZONE 'Asia/Colombo')::date, count(*)::int
+                FROM point_transactions pt
                 JOIN courses c ON c.id = pt.course_id AND c.lecturer_id = @me
-                WHERE pt.created_at > ({SriLankaTime.WeekStart} - 105)::timestamp AT TIME ZONE 'Asia/Colombo' GROUP BY 1
+                WHERE pt.created_at > ({SriLankaTime.WeekStart} - 105)::timestamp AT TIME ZONE 'Asia/Colombo'
+                GROUP BY 1
                 """,
                 new { me }
             )
         ).ToDictionary(d => d.Day, d => d.Count);
         var activeWeek = await conn.ExecuteScalarAsync<int>(
             $"""
-            SELECT count(DISTINCT pt.student_id)::int FROM point_transactions pt JOIN courses c ON c.id = pt.course_id AND c.lecturer_id = @me
+            SELECT count(DISTINCT pt.student_id)::int FROM point_transactions pt
+            JOIN courses c ON c.id = pt.course_id AND c.lecturer_id = @me
             WHERE (pt.created_at AT TIME ZONE 'Asia/Colombo')::date >= {SriLankaTime.WeekStart}
             """,
             new { me }

@@ -9,12 +9,16 @@ public sealed record PricingInput(
     [Range(0, 10_000_000)] decimal Price
 );
 
+/// <summary>A changed price.</summary>
 public sealed record PricingUpdate([Range(0, 10_000_000)] decimal Price, bool IsActive);
 
+/// <summary>The price (one course, one month) to put in the cart.</summary>
 public sealed record CartAdd([Range(1, int.MaxValue)] int PricingId);
 
+/// <summary>Why the payment is rejected.</summary>
 public sealed record RejectInput([Required, StringLength(500, MinimumLength = 5)] string Reason);
 
+/// <summary>The bank slip upload with its details.</summary>
 public sealed class SlipForm
 {
     [Required]

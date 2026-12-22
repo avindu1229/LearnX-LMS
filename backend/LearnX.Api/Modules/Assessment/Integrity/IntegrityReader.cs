@@ -5,6 +5,7 @@ namespace LearnX.Api.Modules.Assessment;
 /// <summary>Counts the exam events of every attempt.</summary>
 public static class IntegrityReader
 {
+    /// <summary>Counts the warning signs for each attempt.</summary>
     public static async Task<Dictionary<int, IntegrityStats>> IntegrityAsync(NpgsqlConnection conn, int examId)
     {
         var attempts = (
@@ -36,6 +37,7 @@ public static class IntegrityReader
     }
 }
 
+/// <summary>The warning signs of one attempt. They are hints, not proof.</summary>
 public sealed record IntegrityStats(
     int FocusLosses, int AnswerChanges, int FastAnswers, int LongPauses, string Level,
     List<string> Reasons

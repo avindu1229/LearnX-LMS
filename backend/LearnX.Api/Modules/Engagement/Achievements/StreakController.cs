@@ -17,7 +17,8 @@ public sealed class StreakController(NpgsqlDataSource db) : ControllerBase
         var rows = await conn.QueryAsync<(DateOnly Day, int Activities)>(
             """
             SELECT d::date, COALESCE(l.activities, 0)
-            FROM generate_series((now() AT TIME ZONE 'Asia/Colombo')::date - (@days - 1), (now() AT TIME ZONE 'Asia/Colombo')::date, interval '1 day') d
+            FROM generate_series((now() AT TIME ZONE 'Asia/Colombo')::date - (@days - 1),
+                (now() AT TIME ZONE 'Asia/Colombo')::date, interval '1 day') d
             LEFT JOIN learning_days l ON l.student_id = @me AND l.day = d::date ORDER BY 1
             """,
             new { me, days }

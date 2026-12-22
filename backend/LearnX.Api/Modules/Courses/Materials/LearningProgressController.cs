@@ -10,6 +10,7 @@ public sealed class LearningProgressController(
     MaterialAccess materialAccess, NpgsqlDataSource db, IEngagementService engagement
 ) : ControllerBase
 {
+    /// <summary>The student marks a material as done.</summary>
     [HttpPost("materials/{id:int}/complete")]
     [Authorize(Roles = Roles.Student)]
     public async Task<IActionResult> Complete(int id)
@@ -21,8 +22,10 @@ public sealed class LearningProgressController(
         await using (var conn = await db.OpenConnectionAsync())
             await conn.ExecuteAsync(
                 """
-                INSERT INTO material_progress (student_id, material_id, last_opened_at, completed_at) VALUES (@me, @id, now(), now())
-                ON CONFLICT (student_id, material_id) DO UPDATE SET completed_at = COALESCE(material_progress.completed_at, now()), last_opened_at = now()
+                INSERT INTO material_progress (student_id, material_id, last_opened_at, completed_at)
+                VALUES (@me, @id, now(), now())
+                ON CONFLICT (student_id, material_id) DO UPDATE
+                SET completed_at = COALESCE(material_progress.completed_at, now()), last_opened_at = now()
                 """,
                 new { me, id }
             );
@@ -39,8 +42,10 @@ public sealed class LearningProgressController(
         await using var conn = await db.OpenConnectionAsync();
         var rows = await conn.QueryAsync(
             """
-            SELECT m.id AS material_id, m.title, m.kind, c.id AS course_id, c.title AS course_title, t.name AS topic_name, p.last_opened_at,
-                   (SELECT round(100.0 * count(*) FILTER (WHERE p2.completed_at IS NOT NULL) / NULLIF(count(m2.id), 0))::int
+            SELECT m.id AS material_id, m.title, m.kind, c.id AS course_id, c.title AS course_title,
+                t.name AS topic_name, p.last_opened_at,
+                (SELECT round(100.0 * count(*) FILTER (WHERE p2.completed_at IS NOT NULL) / NULLIF(count(m2.id),
+                0))::int
                       FROM course_materials m2
                       LEFT JOIN material_progress p2 ON p2.material_id = m2.id AND p2.student_id = @me
                       WHERE m2.course_id = c.id AND m2.status = 'PUBLISHED') AS progress

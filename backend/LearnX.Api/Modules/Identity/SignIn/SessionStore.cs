@@ -3,10 +3,13 @@ namespace LearnX.Api.Modules.Identity;
 /// <summary>Sign-in sessions and the lock after too many wrong passwords.</summary>
 public sealed class SessionStore(NpgsqlDataSource db)
 {
+    /// <summary>How long a user stays signed in.</summary>
     public static readonly TimeSpan SessionLifetime = TimeSpan.FromHours(8);
 
+    /// <summary>After this many wrong passwords the account is locked for a while.</summary>
     public const int MaxFailedLogins = 5;
 
+    /// <summary>How long the lock lasts.</summary>
     public static readonly TimeSpan LockoutDuration = TimeSpan.FromMinutes(15);
 
     /// <summary>Counts a failed password. Returns true if the account is now locked.</summary>
@@ -25,6 +28,7 @@ public sealed class SessionStore(NpgsqlDataSource db)
         );
     }
 
+    /// <summary>Forgets old wrong passwords after a good sign-in.</summary>
     public async Task ClearFailedLoginsAsync(int id)
     {
         await using var conn = await db.OpenConnectionAsync();
@@ -34,6 +38,7 @@ public sealed class SessionStore(NpgsqlDataSource db)
         );
     }
 
+    /// <summary>Saves a new sign-in session.</summary>
     public async Task<Guid> CreateSessionAsync(int userId, string? ip, string? userAgent)
     {
         var id = Guid.NewGuid();
@@ -48,6 +53,7 @@ public sealed class SessionStore(NpgsqlDataSource db)
         return id;
     }
 
+    /// <summary>Ends one session.</summary>
     public async Task RevokeSessionAsync(Guid sessionId)
     {
         await using var conn = await db.OpenConnectionAsync();
@@ -62,7 +68,10 @@ public sealed class SessionStore(NpgsqlDataSource db)
     {
         await using var conn = await db.OpenConnectionAsync();
         await conn.ExecuteAsync(
-            "UPDATE user_sessions SET revoked_at = now() WHERE user_id = @userId AND revoked_at IS NULL AND id IS DISTINCT FROM @keep",
+            """
+            UPDATE user_sessions SET revoked_at = now() WHERE user_id = @userId AND revoked_at IS NULL
+              AND id IS DISTINCT FROM @keep
+            """,
             new { userId, keep }
         );
     }

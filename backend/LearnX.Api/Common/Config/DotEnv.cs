@@ -6,6 +6,7 @@ namespace LearnX.Api.Common.Config;
 /// </summary>
 public static class DotEnv
 {
+    /// <summary>Finds the .env file and adds its values to the settings.</summary>
     public static void AddDotEnv(this WebApplicationBuilder builder)
     {
         var dir = new DirectoryInfo(builder.Environment.ContentRootPath);

@@ -13,10 +13,13 @@ public sealed record PracticeInput(
     [Required, RegularExpression(Lang.Pattern, ErrorMessage = Lang.Message)] string Language
 );
 
+/// <summary>The student's answer to one question.</summary>
 public sealed record PracticeAnswer(int QuestionId, int? OptionId, [StringLength(1000)] string? Text);
 
+/// <summary>All answers that should be checked.</summary>
 public sealed record PracticeCheckInput([Required] PracticeAnswer[] Answers);
 
+/// <summary>One practice set, as read from the database.</summary>
 public sealed class PracticeSetRow
 {
     public int Id { get; init; }
@@ -33,6 +36,7 @@ public sealed class PracticeSetRow
     public DateTime CreatedAt { get; init; }
 }
 
+/// <summary>One practice question, as read from the database.</summary>
 public sealed class PracticeQuestionRow
 {
     public int Id { get; init; }

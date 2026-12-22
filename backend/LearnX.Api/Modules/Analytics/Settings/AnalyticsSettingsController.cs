@@ -8,10 +8,12 @@ public sealed class AnalyticsSettingsController(
     AnalyticsService analyticsService, NpgsqlDataSource db, RecommendationSync recommendationSync
 ) : ControllerBase
 {
+    /// <summary>The current analytics settings.</summary>
     [HttpGet("admin/analytics/settings")]
     [Authorize(Roles = Roles.Admin)]
     public async Task<IActionResult> GetSettings() => Ok(ToDto(await analyticsService.SettingsAsync()));
 
+    /// <summary>Saves new analytics settings.</summary>
     [HttpPut("admin/analytics/settings")]
     [Authorize(Roles = Roles.Admin)]
     public async Task<IActionResult> PutSettings(SettingsInput input)
@@ -24,8 +26,9 @@ public sealed class AnalyticsSettingsController(
         await using var conn = await db.OpenConnectionAsync();
         await conn.ExecuteAsync(
             """
-            UPDATE analytics_settings SET weak_max = @WeakMax, needs_improvement_max = @NeedsImprovementMax, good_max = @GoodMax,
-                   w_topic = @Topic, w_recent = @Recent, w_practice = @Practice, weak_penalty = @WeakPenalty, updated_by = @me, updated_at = now()
+            UPDATE analytics_settings SET weak_max = @WeakMax, needs_improvement_max = @NeedsImprovementMax,
+                good_max = @GoodMax, w_topic = @Topic, w_recent = @Recent, w_practice = @Practice,
+                weak_penalty = @WeakPenalty, updated_by = @me, updated_at = now()
             WHERE id = 1
             """,
             new
@@ -51,6 +54,7 @@ public sealed class AnalyticsSettingsController(
         return Ok(new { students = ids.Count });
     }
 
+    /// <summary>The version that goes to the browser.</summary>
     private static object ToDto(AnalyticsSettings s) =>
         new
         {

@@ -53,6 +53,7 @@ public sealed class CourseStudentsController(
         return StatusCode(201, new { message = "Student enrolled." });
     }
 
+    /// <summary>Takes a student out of the course.</summary>
     [HttpDelete("admin/enrollments/{studentId:int}/{courseId:int}")]
     [Authorize(Roles = Roles.Admin)]
     public async Task<IActionResult> Unenroll(int studentId, int courseId)

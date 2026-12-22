@@ -3,6 +3,7 @@ namespace LearnX.Api.Modules.Dashboard;
 /// <summary>The "System health" card: database, sessions, AI and email. It never shows a password or key.</summary>
 public sealed class SystemHealth(NpgsqlDataSource db, IConfiguration config)
 {
+    /// <summary>When the server started. Used to show "running for ... hours".</summary>
     private static readonly DateTime StartedAt = DateTime.UtcNow;
 
     /// <summary>Reads today's AI numbers and checks which services are set up.</summary>
@@ -12,7 +13,8 @@ public sealed class SystemHealth(NpgsqlDataSource db, IConfiguration config)
         var ai = await conn.QuerySingleAsync<(int Calls, int Failures)>(
             """
             SELECT count(*) FILTER (WHERE success)::int, count(*) FILTER (WHERE NOT success)::int
-            FROM ai_usage WHERE created_at >= date_trunc('day', now() AT TIME ZONE 'Asia/Colombo') AT TIME ZONE 'Asia/Colombo'
+            FROM ai_usage WHERE created_at >= date_trunc('day',
+                now() AT TIME ZONE 'Asia/Colombo') AT TIME ZONE 'Asia/Colombo'
             """
         );
         return new

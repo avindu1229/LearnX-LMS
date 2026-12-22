@@ -3,6 +3,7 @@ namespace LearnX.Api.Modules.Analytics;
 /// <summary>Adds up the topic scores of the whole class.</summary>
 public sealed class ClassTopicReader(AnalyticsService analyticsService)
 {
+    /// <summary>How well the whole class knows each topic.</summary>
     public async Task<List<TopicSummary>> TopicSummaryAsync(NpgsqlConnection conn, int courseId)
     {
         var settings = await analyticsService.SettingsAsync();
@@ -29,6 +30,7 @@ public sealed class ClassTopicReader(AnalyticsService analyticsService)
     }
 }
 
+/// <summary>The class result for one topic.</summary>
 public sealed record TopicSummary(
     int TopicId, string TopicName, decimal? ClassPercentage, string? Status, int StudentsWeak,
     int StudentsAssessed

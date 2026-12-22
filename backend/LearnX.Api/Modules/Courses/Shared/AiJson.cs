@@ -23,6 +23,7 @@ public static class AiJson
         }
     }
 
+    /// <summary>Reads one text value, or an empty text.</summary>
     public static string? Str(JsonNode? node, string key, int max)
     {
         var v = node?[key] is JsonValue jv && jv.TryGetValue<string>(out var s) ? s : node?[key]?.ToString();

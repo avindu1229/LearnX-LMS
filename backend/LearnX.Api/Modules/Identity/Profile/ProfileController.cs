@@ -9,6 +9,7 @@ namespace LearnX.Api.Modules.Identity;
 public sealed class ProfileController(UserStore userStore, IActivityLogger activity, UserSearchStore userSearchStore)
     : ControllerBase
 {
+    /// <summary>GET my own profile.</summary>
     [HttpGet]
     public async Task<IActionResult> Get()
     {

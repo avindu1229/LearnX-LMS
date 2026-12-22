@@ -1,5 +1,6 @@
 namespace LearnX.Api.Common.Ai;
 
+/// <summary>Chooses the AI: real Gemini, or the mock when there is no key.</summary>
 public static class AiSetup
 {
     /// <summary>Registers the AI services. Mock when there is no key, otherwise Gemini.</summary>
@@ -15,6 +16,7 @@ public static class AiSetup
                 http.BaseAddress = new Uri(GeminiProvider.BaseUrl);
                 http.Timeout = TimeSpan.FromSeconds(options.TimeoutSeconds + 5);
             });
+        services.AddScoped<AiUsageLog>();
         services.AddScoped<IAiService, AiService>();
         return services;
     }

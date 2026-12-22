@@ -8,6 +8,7 @@ namespace LearnX.Api.Modules.Courses;
 [Authorize]
 public sealed class AiStatusController(IAiService ai, NpgsqlDataSource db, AiOptions options) : ControllerBase
 {
+    /// <summary>How many AI requests I have left today.</summary>
     [HttpGet("ai/usage")]
     public async Task<AiUsage> Usage() => await ai.GetUsageAsync(User.GetUserId(), User.GetRole());
 
@@ -20,7 +21,8 @@ public sealed class AiStatusController(IAiService ai, NpgsqlDataSource db, AiOpt
         var counts = await conn.QuerySingleAsync<(int Calls, int Failures)>(
             """
             SELECT count(*) FILTER (WHERE success)::int, count(*) FILTER (WHERE NOT success)::int
-            FROM ai_usage WHERE created_at >= date_trunc('day', now() AT TIME ZONE 'Asia/Colombo') AT TIME ZONE 'Asia/Colombo'
+            FROM ai_usage WHERE created_at >= date_trunc('day',
+                now() AT TIME ZONE 'Asia/Colombo') AT TIME ZONE 'Asia/Colombo'
             """
         );
         return Ok(

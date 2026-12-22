@@ -16,6 +16,7 @@ public sealed class UserRow
     public DateTime CreatedAt { get; init; }
 }
 
+/// <summary>A user with the student or lecturer details, as read from the database.</summary>
 public sealed class ProfileRow
 {
     public int Id { get; init; }
@@ -33,6 +34,7 @@ public sealed class ProfileRow
     public string? ApprovalStatus { get; init; }
 }
 
+/// <summary>One line of the activity log.</summary>
 public sealed class ActivityRow
 {
     public long Id { get; init; }

@@ -9,7 +9,8 @@ public sealed class ReviewStore(IEngagementService engagement)
     public static Task SaveReviewAsync(NpgsqlConnection conn, int me, ReviewInput input, int newBox, DateTime due) =>
         conn.ExecuteAsync(
             """
-            INSERT INTO flashcard_reviews (student_id, flashcard_id, box, next_due_at, last_rating, review_count, last_reviewed_at)
+            INSERT INTO flashcard_reviews (student_id, flashcard_id, box, next_due_at, last_rating,
+                review_count, last_reviewed_at)
             VALUES (@me, @CardId, @newBox, @due, @Rating, 1, now())
             ON CONFLICT (student_id, flashcard_id) DO UPDATE
                SET box = @newBox, next_due_at = @due, last_rating = @Rating,
@@ -24,7 +25,8 @@ public sealed class ReviewStore(IEngagementService engagement)
         var today = await conn.ExecuteScalarAsync<int>(
             """
             SELECT count(*)::int FROM flashcard_reviews WHERE student_id = @me
-              AND last_reviewed_at >= date_trunc('day', now() AT TIME ZONE 'Asia/Colombo') AT TIME ZONE 'Asia/Colombo'
+              AND last_reviewed_at >= date_trunc('day',
+                  now() AT TIME ZONE 'Asia/Colombo') AT TIME ZONE 'Asia/Colombo'
             """,
             new { me }
         );

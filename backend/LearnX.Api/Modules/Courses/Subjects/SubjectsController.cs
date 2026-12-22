@@ -6,9 +6,11 @@ namespace LearnX.Api.Modules.Courses;
 [Authorize]
 public sealed class SubjectsController(SubjectStore subjectStore, NpgsqlDataSource db) : ControllerBase
 {
+    /// <summary>All subjects.</summary>
     [HttpGet("subjects")]
     public async Task<IReadOnlyList<SubjectDto>> Subjects() => await subjectStore.SubjectsAsync();
 
+    /// <summary>Adds a subject.</summary>
     [HttpPost("admin/subjects")]
     [Authorize(Roles = Roles.Admin)]
     public async Task<IActionResult> CreateSubject(SubjectInput input)
@@ -28,6 +30,7 @@ public sealed class SubjectsController(SubjectStore subjectStore, NpgsqlDataSour
         }
     }
 
+    /// <summary>Saves changes to a subject.</summary>
     [HttpPut("admin/subjects/{id:int}")]
     [Authorize(Roles = Roles.Admin)]
     public async Task<IActionResult> UpdateSubject(int id, SubjectInput input)
@@ -52,6 +55,7 @@ public sealed class SubjectsController(SubjectStore subjectStore, NpgsqlDataSour
         }
     }
 
+    /// <summary>Removes a subject that no course uses.</summary>
     [HttpDelete("admin/subjects/{id:int}")]
     [Authorize(Roles = Roles.Admin)]
     public async Task<IActionResult> DeleteSubject(int id)

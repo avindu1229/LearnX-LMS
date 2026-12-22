@@ -25,7 +25,8 @@ public static class CheckoutSteps
         conn.QuerySingleAsync<(int Id, string Reference)>(
             """
             INSERT INTO payments (student_id, reference, amount)
-            VALUES (@me, 'REG-' || to_char(now(), 'YYYY') || '-' || lpad(nextval('payment_reference_seq')::text, 5, '0'), @amount)
+            VALUES (@me, 'REG-' || to_char(now(), 'YYYY') || '-' || lpad(nextval('payment_reference_seq')::text,
+                5, '0'), @amount)
             RETURNING id, reference
             """,
             new { me, amount },
@@ -38,7 +39,8 @@ public static class CheckoutSteps
     ) =>
         conn.ExecuteAsync(
             """
-            INSERT INTO course_registrations (student_id, course_id, course_pricing_id, period, price, payment_id)
+            INSERT INTO course_registrations (student_id, course_id, course_pricing_id, period, price,
+                payment_id)
             VALUES (@me, @CourseId, @PricingId, @Period, @Price, @paymentId)
             """,
             new { me, item.CourseId, item.PricingId, item.Period, item.Price, paymentId },

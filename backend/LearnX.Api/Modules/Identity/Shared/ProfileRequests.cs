@@ -14,9 +14,11 @@ public sealed record UpdateProfileRequest(
         string? PreferredLanguage = null
 );
 
+/// <summary>The new account status, with a reason.</summary>
 public sealed record ChangeStatusRequest(
     [Required, RegularExpression("^(ACTIVE|SUSPENDED|DEACTIVATED)$")] string Status,
     [StringLength(300)] string? Reason
 );
 
+/// <summary>The reason for the admin's decision.</summary>
 public sealed record ReviewLecturerRequest([StringLength(300)] string? Reason);

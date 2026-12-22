@@ -12,6 +12,7 @@ public sealed class CancelExamController(
     INotificationService notifications
 ) : ControllerBase
 {
+    /// <summary>Cancels the exam and tells the students.</summary>
     [HttpPost("exams/{id:int}/cancel")]
     [Authorize(Roles = Roles.Lecturer)]
     public async Task<IActionResult> Cancel(int id, CancelInput input)

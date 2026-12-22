@@ -37,7 +37,8 @@ public sealed class ApprovePaymentController(
         var courses = (
             await conn.QueryAsync<int>(
                 """
-                UPDATE course_registrations SET status = 'ACTIVE', updated_at = now() WHERE payment_id = @id AND status = 'PAYMENT_SUBMITTED' RETURNING course_id
+                UPDATE course_registrations SET status = 'ACTIVE', updated_at = now() WHERE payment_id = @id
+                  AND status = 'PAYMENT_SUBMITTED' RETURNING course_id
                 """,
                 new { id },
                 tx

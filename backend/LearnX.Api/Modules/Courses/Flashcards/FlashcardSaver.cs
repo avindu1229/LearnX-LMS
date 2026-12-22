@@ -3,6 +3,7 @@ namespace LearnX.Api.Modules.Courses;
 /// <summary>Saves a new flashcard set with its cards.</summary>
 public sealed class FlashcardSaver(NpgsqlDataSource db)
 {
+    /// <summary>Saves a new set and its cards together.</summary>
     public async Task<int> SaveNewAsync(
         int courseId,
         int topicId,
@@ -18,7 +19,8 @@ public sealed class FlashcardSaver(NpgsqlDataSource db)
         await using var tx = await conn.BeginTransactionAsync();
         var id = await conn.ExecuteScalarAsync<int>(
             """
-            INSERT INTO flashcard_sets (course_id, topic_id, owner_id, title, language, source, visibility, status)
+            INSERT INTO flashcard_sets (course_id, topic_id, owner_id, title, language, source, visibility,
+                status)
             VALUES (@courseId, @topicId, @me, @title, @language, @source, @visibility, @status) RETURNING id
             """,
             new

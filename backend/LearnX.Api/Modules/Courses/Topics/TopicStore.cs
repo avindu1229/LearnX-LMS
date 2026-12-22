@@ -3,6 +3,7 @@ namespace LearnX.Api.Modules.Courses;
 /// <summary>Reads topics from the database.</summary>
 public sealed class TopicStore(NpgsqlDataSource db)
 {
+    /// <summary>The topics of a course, in order.</summary>
     public async Task<IReadOnlyList<TopicDto>> TopicsAsync(int courseId, bool publishedMaterialsOnly)
     {
         await using var conn = await db.OpenConnectionAsync();
@@ -11,7 +12,8 @@ public sealed class TopicStore(NpgsqlDataSource db)
                 """
                 SELECT t.id, t.course_id, t.name, t.description, t.order_no,
                        (SELECT count(*)::int FROM course_materials m WHERE m.topic_id = t.id
-                          AND (m.status = 'PUBLISHED' OR (NOT @publishedMaterialsOnly AND m.status = 'DRAFT'))) AS material_count
+                          AND (m.status = 'PUBLISHED'
+                              OR (NOT @publishedMaterialsOnly AND m.status = 'DRAFT'))) AS material_count
                 FROM course_topics t WHERE t.course_id = @courseId ORDER BY t.order_no, t.id
                 """,
                 new { courseId, publishedMaterialsOnly }
@@ -19,13 +21,15 @@ public sealed class TopicStore(NpgsqlDataSource db)
         ).AsList();
     }
 
+    /// <summary>One topic, or null.</summary>
     public async Task<TopicDto?> TopicAsync(int id)
     {
         await using var conn = await db.OpenConnectionAsync();
         return await conn.QuerySingleOrDefaultAsync<TopicDto>(
             """
             SELECT t.id, t.course_id, t.name, t.description, t.order_no,
-                   (SELECT count(*)::int FROM course_materials m WHERE m.topic_id = t.id AND m.status <> 'ARCHIVED') AS material_count
+                   (SELECT count(*)::int FROM course_materials m WHERE m.topic_id = t.id
+                       AND m.status <> 'ARCHIVED') AS material_count
             FROM course_topics t WHERE t.id = @id
             """,
             new { id }

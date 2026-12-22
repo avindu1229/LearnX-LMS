@@ -3,6 +3,7 @@ using LearnX.Api.Common.Web;
 
 namespace LearnX.Tests.Common;
 
+/// <summary>Checks how lists are cut into pages.</summary>
 public class PageQueryTests
 {
     [Fact]

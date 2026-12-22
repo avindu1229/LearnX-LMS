@@ -3,6 +3,7 @@ namespace LearnX.Api.Modules.Identity;
 /// <summary>User list and account activity for the admin.</summary>
 public sealed class UserSearchStore(NpgsqlDataSource db)
 {
+    /// <summary>What happened in one account, newest first.</summary>
     public async Task<PagedResult<ActivityRow>> GetActivityAsync(int? userId, string? type, int page, int pageSize)
     {
         await using var conn = await db.OpenConnectionAsync();
@@ -34,6 +35,7 @@ public sealed class UserSearchStore(NpgsqlDataSource db)
         return new PagedResult<ActivityRow>(items, total, page, pageSize);
     }
 
+    /// <summary>One page of users that match the search.</summary>
     public async Task<PagedResult<ProfileRow>> SearchUsersAsync(
         string? search, string? role, string? status, int page, int pageSize
     )
@@ -71,5 +73,6 @@ public sealed class UserSearchStore(NpgsqlDataSource db)
         return new PagedResult<ProfileRow>(items, total, page, pageSize);
     }
 
+    /// <summary>Makes % and _ normal letters, so they do not act as wildcards.</summary>
     private static string EscapeLike(string s) => s.Replace(@"\", @"\\").Replace("%", @"\%").Replace("_", @"\_");
 }

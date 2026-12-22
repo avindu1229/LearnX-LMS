@@ -17,6 +17,7 @@ public static class ActivityTypes
     public const string LecturerRejected = "LECTURER_REJECTED";
 }
 
+/// <summary>Writes security events (sign-in, password change ...) to the activity log.</summary>
 public interface IActivityLogger
 {
     /// <summary>
@@ -28,8 +29,10 @@ public interface IActivityLogger
     Task LogAsync(int? userId, string activityType, string? description = null, int? actorId = null);
 }
 
+/// <summary>Saves the events in the activity_logs table.</summary>
 public sealed class ActivityLogger(NpgsqlDataSource db, IHttpContextAccessor http) : IActivityLogger
 {
+    /// <summary>Saves one event.</summary>
     public async Task LogAsync(int? userId, string activityType, string? description = null, int? actorId = null)
     {
         var ctx = http.HttpContext;

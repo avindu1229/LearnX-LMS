@@ -11,6 +11,7 @@ public sealed class CreateFlashcardsController(
     FlashcardStore flashcardStore, CourseAccess access
 ) : ControllerBase
 {
+    /// <summary>Asks the AI to write the cards.</summary>
     [HttpPost("flashcard-sets/generate")]
     [EnableRateLimiting("ai")]
     public async Task<IActionResult> Generate(GenerateFlashcardsInput input)
@@ -45,6 +46,7 @@ public sealed class CreateFlashcardsController(
         return StatusCode(201, await flashcardStore.LoadDetailAsync(id, me));
     }
 
+    /// <summary>Saves cards that the user wrote.</summary>
     [HttpPost("flashcard-sets")]
     public async Task<IActionResult> Create(CreateFlashcardsInput input)
     {
@@ -65,6 +67,7 @@ public sealed class CreateFlashcardsController(
         return StatusCode(201, await flashcardStore.LoadDetailAsync(id, me));
     }
 
+    /// <summary>Checks that this user may add cards to the course.</summary>
     private async Task<(bool, IActionResult?)> CanCreateAsync(int courseId, int topicId, int me)
     {
         var allowed = User.IsInRole(Roles.Student)

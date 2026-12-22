@@ -21,6 +21,7 @@ public sealed class CourseRow
     public DateTime CreatedAt { get; init; }
     public DateTime UpdatedAt { get; init; }
 
+    /// <summary>The short version, for lists.</summary>
     public CourseSummary ToSummary() =>
         new(
             Id,
@@ -37,11 +38,13 @@ public sealed class CourseRow
         );
 }
 
+/// <summary>A course in a list.</summary>
 public sealed record CourseSummary(
     int Id, string CourseCode, string Title, SubjectRef Subject, PersonRef Lecturer, string? Semester,
     string? AcademicYear, string Status, int TopicCount, int StudentCount, decimal PriceLkr
 );
 
+/// <summary>Everything the course page needs.</summary>
 public sealed record CourseDetail(
     int Id, string CourseCode, string Title, SubjectRef Subject, PersonRef Lecturer, string? Semester,
     string? AcademicYear, string Status, int TopicCount, int StudentCount, decimal PriceLkr,
@@ -49,6 +52,7 @@ public sealed record CourseDetail(
     DateTime CreatedAt, DateTime UpdatedAt
 );
 
+/// <summary>One student in the course's student list.</summary>
 public sealed class CourseStudentDto
 {
     public int StudentId { get; init; }

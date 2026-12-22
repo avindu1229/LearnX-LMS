@@ -8,11 +8,13 @@ namespace LearnX.Api.Common.Database;
 /// </summary>
 public static class DevSeeder
 {
+    /// <summary>Creates the admin, and the demo users when DEMO_PASSWORD is set.</summary>
     public static async Task SeedAsync(IServiceProvider services, IConfiguration config, ILogger logger)
     {
         using var scope = services.CreateScope();
         var users = scope.ServiceProvider.GetRequiredService<UserStore>();
         var accounts = scope.ServiceProvider.GetRequiredService<AccountCreator>();
+        var lecturers = scope.ServiceProvider.GetRequiredService<LecturerCreator>();
         var db = scope.ServiceProvider.GetRequiredService<NpgsqlDataSource>();
 
         await CreateAdminAsync(accounts, config, logger);
@@ -27,7 +29,7 @@ public static class DevSeeder
         if (await users.EmailExistsAsync("lecturer@learnx.local"))
             return;
 
-        var lecturerId = await accounts.CreateLecturerAsync(
+        var lecturerId = await lecturers.CreateLecturerAsync(
             "Demo Lecturer", "lecturer@learnx.local", demoPassword, "LEC-0001", "Department of Science",
             "BSc (Hons)", AccountStatus.Active, false, null
         );
@@ -38,12 +40,18 @@ public static class DevSeeder
 
         await using var conn = await db.OpenConnectionAsync();
         await conn.ExecuteAsync(
-            "UPDATE lecturer_profiles SET approval_status = 'APPROVED', reviewed_at = now() WHERE user_id = @lecturerId",
+            """
+            UPDATE lecturer_profiles SET approval_status = 'APPROVED', reviewed_at = now()
+            WHERE user_id = @lecturerId
+            """,
             new { lecturerId }
         );
         await DemoCourses.CreateAsync(conn, lecturerId!.Value, student!.Id);
         await conn.ExecuteAsync(
-            "INSERT INTO notifications (user_id, title, message, link) VALUES (@id, 'Welcome to LearnX', 'This is a demo notification.', '/notifications')",
+            """
+            INSERT INTO notifications (user_id, title, message, link)
+            VALUES (@id, 'Welcome to LearnX', 'This is a demo notification.', '/notifications')
+            """,
             new { id = student.Id }
         );
 

@@ -7,6 +7,7 @@ namespace LearnX.Api.Modules.Engagement;
 [Route("api")]
 public sealed class PricingController(CourseAccess access, NpgsqlDataSource db) : ControllerBase
 {
+    /// <summary>The prices of a course.</summary>
     [HttpGet("courses/{courseId:int}/pricing")]
     [Authorize(Roles = Roles.LecturerOrAdmin)]
     public async Task<IActionResult> Pricing(int courseId)
@@ -16,7 +17,9 @@ public sealed class PricingController(CourseAccess access, NpgsqlDataSource db) 
         await using var conn = await db.OpenConnectionAsync();
         var rows = await conn.QueryAsync<(int Id, string Period, decimal Price, bool IsActive, int Registrations)>(
             """
-            SELECT p.id, p.period, p.price, p.is_active, (SELECT count(*)::int FROM course_registrations r WHERE r.course_pricing_id = p.id AND r.status <> 'CANCELLED')
+            SELECT p.id, p.period, p.price, p.is_active,
+                (SELECT count(*)::int FROM course_registrations r WHERE r.course_pricing_id = p.id
+                AND r.status <> 'CANCELLED')
             FROM course_pricing p WHERE p.course_id = @courseId ORDER BY p.period
             """,
             new { courseId }
@@ -35,6 +38,7 @@ public sealed class PricingController(CourseAccess access, NpgsqlDataSource db) 
         );
     }
 
+    /// <summary>Adds a price for a month.</summary>
     [HttpPost("courses/{courseId:int}/pricing")]
     [Authorize(Roles = Roles.LecturerOrAdmin)]
     public async Task<IActionResult> AddPricing(int courseId, PricingInput input)
@@ -56,6 +60,7 @@ public sealed class PricingController(CourseAccess access, NpgsqlDataSource db) 
         return StatusCode(201, await PricingRowsAsync(courseId));
     }
 
+    /// <summary>Changes a price.</summary>
     [HttpPut("pricing/{id:int}")]
     [Authorize(Roles = Roles.LecturerOrAdmin)]
     public async Task<IActionResult> UpdatePricing(int id, PricingUpdate input)
@@ -74,5 +79,6 @@ public sealed class PricingController(CourseAccess access, NpgsqlDataSource db) 
         return Ok(await PricingRowsAsync(courseId.Value));
     }
 
+    /// <summary>Reads the prices from the database.</summary>
     private async Task<object> PricingRowsAsync(int courseId) => ((OkObjectResult)await Pricing(courseId)).Value!;
 }

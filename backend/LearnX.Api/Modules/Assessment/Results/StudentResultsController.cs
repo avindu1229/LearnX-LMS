@@ -6,16 +6,19 @@ namespace LearnX.Api.Modules.Assessment;
 [Authorize(Roles = Roles.Student)]
 public sealed class StudentResultsController(NpgsqlDataSource db) : ControllerBase
 {
+    /// <summary>My released results.</summary>
     [HttpGet("me/results")]
     public async Task<IActionResult> MyResults([FromQuery] int? courseId)
     {
         await using var conn = await db.OpenConnectionAsync();
         var rows = await conn.QueryAsync(
             """
-            SELECT r.id, e.id AS exam_id, e.title AS exam_title, c.title AS course_title, e.course_id, r.score, r.total_marks, r.percentage,
-                   e.pass_percentage, r.released_at
-            FROM results r JOIN exam_attempts a ON a.id = r.attempt_id JOIN exams e ON e.id = a.exam_id JOIN courses c ON c.id = e.course_id
-            WHERE a.student_id = @me AND r.status = 'RELEASED' AND (@courseId::int IS NULL OR e.course_id = @courseId)
+            SELECT r.id, e.id AS exam_id, e.title AS exam_title, c.title AS course_title, e.course_id, r.score,
+                r.total_marks, r.percentage, e.pass_percentage, r.released_at
+            FROM results r JOIN exam_attempts a ON a.id = r.attempt_id JOIN exams e ON e.id = a.exam_id
+            JOIN courses c ON c.id = e.course_id
+            WHERE a.student_id = @me AND r.status = 'RELEASED'
+              AND (@courseId::int IS NULL OR e.course_id = @courseId)
             ORDER BY r.released_at DESC
             """,
             new { me = User.GetUserId(), courseId }

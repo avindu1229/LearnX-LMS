@@ -7,9 +7,11 @@ namespace LearnX.Api.Modules.Identity;
 [ApiController]
 [Route("api/auth")]
 public sealed class RegisterController(
-    IConfiguration config, UserStore userStore, AccountCreator accountCreator, IActivityLogger activity
+    IConfiguration config, UserStore userStore, AccountCreator accountCreator, IActivityLogger activity,
+    LecturerCreator lecturerCreator
 ) : ControllerBase
 {
+    /// <summary>True when lecturers may sign up on their own (set in .env).</summary>
     private bool LecturerSelfRegistration => config.GetValue<bool>("Features:LecturerSelfRegistration");
 
     /// <summary>Public settings the sign-up pages need.</summary>
@@ -17,6 +19,7 @@ public sealed class RegisterController(
     [AllowAnonymous]
     public object GetConfig() => new { lecturerSelfRegistration = LecturerSelfRegistration };
 
+    /// <summary>Creates a student account.</summary>
     [HttpPost("register/student")]
     [AllowAnonymous]
     [EnableRateLimiting("auth")]
@@ -50,7 +53,7 @@ public sealed class RegisterController(
         if (await userStore.LecturerNumberExistsAsync(request.LecturerNumber))
             return this.Error(409, "This lecturer number is already registered.");
 
-        var id = await accountCreator.CreateLecturerAsync(
+        var id = await lecturerCreator.CreateLecturerAsync(
             request.FullName,
             request.Email,
             request.Password,

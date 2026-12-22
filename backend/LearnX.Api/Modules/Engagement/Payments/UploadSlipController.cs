@@ -42,8 +42,9 @@ public sealed class UploadSlipController(
         );
         await conn.ExecuteAsync(
             """
-            UPDATE payments SET status = 'PENDING', payment_method = @PaymentMethod, payment_date = @date, note = @note, submitted_at = now(),
-                   rejection_reason = NULL, verified_at = NULL, verified_by = NULL
+            UPDATE payments SET status = 'PENDING', payment_method = @PaymentMethod, payment_date = @date,
+                note = @note, submitted_at = now(), rejection_reason = NULL, verified_at = NULL,
+                verified_by = NULL
             WHERE id = @paymentId
             """,
             new
@@ -56,12 +57,17 @@ public sealed class UploadSlipController(
             tx
         );
         await conn.ExecuteAsync(
-            "UPDATE course_registrations SET status = 'PAYMENT_SUBMITTED', updated_at = now() WHERE payment_id = @paymentId AND status IN ('PENDING_PAYMENT', 'REJECTED')",
+            """
+            UPDATE course_registrations SET status = 'PAYMENT_SUBMITTED', updated_at = now()
+            WHERE payment_id = @paymentId AND status IN ('PENDING_PAYMENT', 'REJECTED')
+            """,
             new { paymentId },
             tx
         );
         await conn.ExecuteAsync(
-            "INSERT INTO payment_history (payment_id, action, by_user) VALUES (@paymentId, 'SLIP_UPLOADED', @me)",
+            """
+            INSERT INTO payment_history (payment_id, action, by_user) VALUES (@paymentId, 'SLIP_UPLOADED', @me)
+            """,
             new { paymentId, me },
             tx
         );

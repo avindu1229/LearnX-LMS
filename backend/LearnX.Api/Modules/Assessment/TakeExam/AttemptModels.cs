@@ -9,15 +9,19 @@ public sealed record StudentExamDto(
     int? ActiveAttemptId, bool CanStart, int? ResultId
 );
 
+/// <summary>One answer option. It does not say if it is correct.</summary>
 public sealed record AttemptOptionDto(int Id, string Text);
 
+/// <summary>What the student answered so far.</summary>
 public sealed record AttemptAnswerDto(int? OptionId, string? Text);
 
+/// <summary>One question in the exam room.</summary>
 public sealed record AttemptQuestionDto(
     int QuestionId, int OrderNo, string Type, string Text, decimal Marks,
     IReadOnlyList<AttemptOptionDto>? Options, AttemptAnswerDto? Answer, bool Flagged
 );
 
+/// <summary>Everything the exam room needs.</summary>
 public sealed record AttemptDto(
     int Id, int ExamId, string ExamTitle, string Status, DateTime StartedAt, DateTime ExpiresAt,
     DateTime ServerNow, DateTime? SubmittedAt, IReadOnlyList<AttemptQuestionDto> Questions,

@@ -4,6 +4,8 @@ namespace LearnX.Api.Common.Ai;
 public interface IAiProvider
 {
     string Name { get; }
+
+    /// <summary>Sends one request to the AI and returns the answer.</summary>
     Task<AiResult> GenerateAsync(AiRequest request, CancellationToken ct = default);
 }
 
@@ -19,7 +21,10 @@ public interface IAiProvider
 /// </summary>
 public interface IAiService
 {
+    /// <summary>Asks the AI for this user. Throws AiLimitReachedException when the daily limit is used up.</summary>
     Task<AiResult> RunAsync(int userId, string role, AiRequest request, CancellationToken ct = default);
+
+    /// <summary>How many requests the user made today, and the limit.</summary>
     Task<AiUsage> GetUsageAsync(int userId, string role);
 
     /// <summary>"gemini" or "mock" (for the admin AI status panel).</summary>

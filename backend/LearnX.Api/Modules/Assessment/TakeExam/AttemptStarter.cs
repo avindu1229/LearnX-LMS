@@ -38,7 +38,8 @@ public sealed class AttemptStarter(NpgsqlDataSource db)
             await using var tx = await conn.BeginTransactionAsync();
             var attemptId = await conn.ExecuteScalarAsync<int>(
                 """
-                INSERT INTO exam_attempts (exam_id, student_id, attempt_no, expires_at, question_order, option_order)
+                INSERT INTO exam_attempts (exam_id, student_id, attempt_no, expires_at, question_order,
+                    option_order)
                 VALUES (@Id, @me, @attemptNo, @expires, @questionJson::jsonb, @optionJson::jsonb) RETURNING id
                 """,
                 new
@@ -77,7 +78,10 @@ public sealed class AttemptStarter(NpgsqlDataSource db)
     )
     {
         var options = await conn.QueryAsync<(int QuestionId, int Id)>(
-            "SELECT question_id, id FROM question_options WHERE question_id = ANY(@ids) ORDER BY question_id, order_no",
+            """
+            SELECT question_id, id FROM question_options WHERE question_id = ANY(@ids)
+            ORDER BY question_id, order_no
+            """,
             new { ids = questionIds.ToArray() }
         );
         return options

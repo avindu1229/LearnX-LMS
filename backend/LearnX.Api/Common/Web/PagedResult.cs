@@ -15,7 +15,10 @@ public sealed record PagedResult<T>(IReadOnlyList<T> Items, int Total, int Page,
 /// </summary>
 public sealed class PageQuery
 {
+    /// <summary>How many items one page has when the caller does not ask for a number.</summary>
     public const int DefaultPageSize = 20;
+
+    /// <summary>The most items one page may have.</summary>
     public const int MaxPageSize = 100;
 
     [Range(1, int.MaxValue, ErrorMessage = "page must be 1 or more.")]

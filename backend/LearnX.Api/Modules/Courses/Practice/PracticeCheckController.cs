@@ -67,7 +67,10 @@ public sealed class PracticeCheckController(NpgsqlDataSource db, IEngagementServ
         if (studentAnswer is { Length: > 1000 })
             studentAnswer = studentAnswer[..1000];
         await conn.ExecuteAsync(
-            "UPDATE practice_questions SET student_answer = @studentAnswer, is_correct = @isCorrect WHERE id = @Id",
+            """
+            UPDATE practice_questions SET student_answer = @studentAnswer, is_correct = @isCorrect
+            WHERE id = @Id
+            """,
             new { studentAnswer, isCorrect, q.Id },
             tx
         );

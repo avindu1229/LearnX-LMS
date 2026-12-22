@@ -19,16 +19,6 @@ public static class LearningActivity
 /// </summary>
 public interface IEngagementService
 {
+    /// <summary>Saves that a student did something useful, and gives the XP for it.</summary>
     Task RecordActivityAsync(int studentId, string activity, string sourceType, int sourceId, int? courseId = null);
-}
-
-/// <summary>
-/// STUB added by the team lead in Phase 1: does nothing, so M2/M3/M4 can already call it.
-/// M5 replaces it with the real service (XP, streaks, badges) and changes the line in Program.cs.
-/// </summary>
-public sealed class NoOpEngagementService : IEngagementService
-{
-    public Task RecordActivityAsync(
-        int studentId, string activity, string sourceType, int sourceId, int? courseId = null
-    ) => Task.CompletedTask;
 }

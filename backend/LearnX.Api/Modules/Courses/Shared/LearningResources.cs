@@ -10,6 +10,7 @@ public sealed record LearningResource(string Kind, int Id, string Title, string 
 /// </summary>
 public interface ILearningResources
 {
+    /// <summary>What a student can use to learn this topic.</summary>
     Task<IReadOnlyList<LearningResource>> ForTopicAsync(int topicId, string preferredLanguage, int max = 5);
 }
 
@@ -23,13 +24,18 @@ public sealed class LearningResources(NpgsqlDataSource db) : ILearningResources
             await conn.QueryAsync<LearningResource>(
                 """
                 SELECT kind, id, title, language, link FROM (
-                    SELECT 'MATERIAL' AS kind, m.id, m.title, m.language, '/courses/' || m.course_id || '?material=' || m.id AS link, 1 AS grp, m.published_at AS at
+                    SELECT 'MATERIAL' AS kind, m.id, m.title, m.language,
+                        '/courses/' || m.course_id || '?material=' || m.id AS link, 1 AS grp,
+                        m.published_at AS at
                     FROM course_materials m WHERE m.topic_id = @topicId AND m.status = 'PUBLISHED'
                     UNION ALL
-                    SELECT 'FLASHCARD_SET', f.id, f.title, f.language, '/flashcards?set=' || f.id, 2, f.updated_at
-                    FROM flashcard_sets f WHERE f.topic_id = @topicId AND f.visibility = 'SHARED' AND f.status = 'PUBLISHED'
+                    SELECT 'FLASHCARD_SET', f.id, f.title, f.language, '/flashcards?set=' || f.id, 2,
+                        f.updated_at
+                    FROM flashcard_sets f WHERE f.topic_id = @topicId AND f.visibility = 'SHARED'
+                      AND f.status = 'PUBLISHED'
                 ) x
-                ORDER BY CASE WHEN language = @preferredLanguage THEN 0 WHEN language = 'BI' THEN 1 ELSE 2 END, grp, at DESC NULLS LAST
+                ORDER BY CASE WHEN language = @preferredLanguage THEN 0 WHEN language = 'BI' THEN 1 ELSE 2 END,
+                    grp, at DESC NULLS LAST
                 LIMIT @max
                 """,
                 new { topicId, preferredLanguage, max }

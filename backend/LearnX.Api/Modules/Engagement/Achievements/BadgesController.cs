@@ -6,6 +6,7 @@ namespace LearnX.Api.Modules.Engagement;
 [Authorize]
 public sealed class BadgesController(NpgsqlDataSource db) : ControllerBase
 {
+    /// <summary>All badges, and which ones I have.</summary>
     [HttpGet("me/badges")]
     [Authorize(Roles = Roles.Student)]
     public async Task<IActionResult> Badges()
@@ -18,7 +19,8 @@ public sealed class BadgesController(NpgsqlDataSource db) : ControllerBase
         )>(
             """
             SELECT b.id, b.code, b.name, b.description, b.icon, b.criteria_type, b.criteria_value, sb.earned_at
-            FROM badges b LEFT JOIN student_badges sb ON sb.badge_id = b.id AND sb.student_id = @me ORDER BY b.id
+            FROM badges b LEFT JOIN student_badges sb ON sb.badge_id = b.id AND sb.student_id = @me
+            ORDER BY b.id
             """,
             new { me }
         );
@@ -58,7 +60,8 @@ public sealed class BadgesController(NpgsqlDataSource db) : ControllerBase
             SELECT 'FLASHCARD_DAYS', count(DISTINCT source_id)::int FROM point_transactions
             WHERE student_id = @me AND activity = 'FLASHCARDS_REVIEWED'
             UNION ALL
-            SELECT 'RESULTS_AT_LEAST_80', count(*)::int FROM v_exam_results WHERE student_id = @me AND percentage >= 80
+            SELECT 'RESULTS_AT_LEAST_80', count(*)::int FROM v_exam_results WHERE student_id = @me
+              AND percentage >= 80
             """,
             new { me }
         );

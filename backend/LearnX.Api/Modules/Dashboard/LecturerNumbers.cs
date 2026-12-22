@@ -25,7 +25,8 @@ public sealed class LecturerNumbers
                 SELECT aa.marks_awarded FROM attempt_answers aa
                 JOIN exam_attempts a ON a.id = aa.attempt_id AND a.status <> 'IN_PROGRESS'
                 JOIN exams e ON e.id = a.exam_id AND e.course_id IN (SELECT id FROM mine)
-                JOIN questions q ON q.id = aa.question_id AND q.question_type IN ('SHORT_ANSWER', 'STRUCTURED', 'ESSAY')
+                JOIN questions q ON q.id = aa.question_id
+                  AND q.question_type IN ('SHORT_ANSWER', 'STRUCTURED', 'ESSAY')
                 LEFT JOIN results r ON r.attempt_id = a.id
                 WHERE r.status IS DISTINCT FROM 'RELEASED'),
             my_students AS (
@@ -39,7 +40,8 @@ public sealed class LecturerNumbers
                    (SELECT count(*)::int FROM written WHERE marks_awarded IS NOT NULL) AS marked,
                    (SELECT count(*)::int FROM results r
                      JOIN exam_attempts a ON a.id = r.attempt_id JOIN exams e ON e.id = a.exam_id
-                     WHERE r.status IN ('DRAFT', 'VERIFIED') AND e.course_id IN (SELECT id FROM mine)) AS to_release,
+                     WHERE r.status IN ('DRAFT', 'VERIFIED')
+                       AND e.course_id IN (SELECT id FROM mine)) AS to_release,
                    (SELECT round(avg(percentage), 1) FROM v_exam_results
                      WHERE course_id IN (SELECT id FROM mine)) AS average,
                    (SELECT count(*)::int FROM questions

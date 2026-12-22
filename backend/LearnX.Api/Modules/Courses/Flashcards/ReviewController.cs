@@ -36,6 +36,7 @@ public sealed class ReviewController(
         return Ok(new { nextDueAt = due });
     }
 
+    /// <summary>The cards that the student should review today.</summary>
     [HttpGet("me/flashcards/due")]
     [Authorize(Roles = Roles.Student)]
     public async Task<IActionResult> Due([FromQuery] int? courseId)

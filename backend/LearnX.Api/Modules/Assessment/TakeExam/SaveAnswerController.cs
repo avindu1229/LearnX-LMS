@@ -7,6 +7,7 @@ namespace LearnX.Api.Modules.Assessment;
 public sealed class SaveAnswerController(AttemptAccess attemptAccess, AttemptCloser attemptCloser, NpgsqlDataSource db)
     : ControllerBase
 {
+    /// <summary>Saves one answer while the student writes.</summary>
     [HttpPut("attempts/{attemptId:int}/answers/{questionId:int}")]
     public async Task<IActionResult> SaveAnswer(int attemptId, int questionId, AnswerInput input)
     {

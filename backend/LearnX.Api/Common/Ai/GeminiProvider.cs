@@ -1,20 +1,17 @@
 using System.Net;
 using System.Text.Json;
-using System.Text.Json.Nodes;
 
 namespace LearnX.Api.Common.Ai;
 
-/// <summary>
-/// Calls Google's Gemini API (generateContent). The API key goes in a header, never in the URL or logs.
-/// If the main model is busy or out of free quota (429/503), the fallback model is tried once.
-/// Docs: https://ai.google.dev/api/generate-content
-/// </summary>
-public sealed class GeminiProvider(HttpClient http, AiOptions options, ILogger<GeminiProvider> logger) : IAiProvider
+/// <summary>Sends requests to Google Gemini. When the first model is busy, it tries the second one.</summary>
+public sealed class GeminiProvider(AiOptions options, ILogger<GeminiProvider> logger, HttpClient http) : IAiProvider
 {
+    /// <summary>The address of the Gemini API.</summary>
     public const string BaseUrl = "https://generativelanguage.googleapis.com/v1beta/";
 
     public string Name => "gemini";
 
+    /// <summary>Asks the main model. If it is busy, asks the second model.</summary>
     public async Task<AiResult> GenerateAsync(AiRequest request, CancellationToken ct = default)
     {
         try
@@ -29,13 +26,14 @@ public sealed class GeminiProvider(HttpClient http, AiOptions options, ILogger<G
         }
     }
 
+    /// <summary>Sends one request to one model and reads the answer.</summary>
     private async Task<AiResult> CallAsync(string model, AiRequest request, bool usedFallback, CancellationToken ct)
     {
         using var message = new HttpRequestMessage(
             HttpMethod.Post, $"models/{Uri.EscapeDataString(model)}:generateContent"
         )
         {
-            Content = JsonContent.Create(BuildBody(model, request)),
+            Content = JsonContent.Create(GeminiFormat.BuildBody(model, request)),
         };
         message.Headers.Add("x-goog-api-key", options.ApiKey);
 
@@ -55,73 +53,11 @@ public sealed class GeminiProvider(HttpClient http, AiOptions options, ILogger<G
 
         using var json = JsonDocument.Parse(await response.Content.ReadAsStringAsync(ct));
         return new AiResult(
-            ReadText(json.RootElement),
+            GeminiFormat.ReadText(json.RootElement),
             model,
             usedFallback,
-            ReadInt(json.RootElement, "promptTokenCount"),
-            ReadInt(json.RootElement, "candidatesTokenCount")
+            GeminiFormat.ReadInt(json.RootElement, "promptTokenCount"),
+            GeminiFormat.ReadInt(json.RootElement, "candidatesTokenCount")
         );
     }
-
-    /// <summary>The JSON body Gemini expects. Gemma models do not accept a separate system instruction or JSON mode.</summary>
-    public static JsonObject BuildBody(string model, AiRequest request)
-    {
-        var isGemma = model.StartsWith("gemma", StringComparison.OrdinalIgnoreCase);
-        var userText = isGemma ? $"{request.SystemPrompt}\n\n{request.UserPrompt}" : request.UserPrompt;
-
-        var generation = new JsonObject { ["maxOutputTokens"] = request.MaxOutputTokens, ["temperature"] = 0.4 };
-        if (request.JsonOutput && !isGemma)
-            generation["responseMimeType"] = "application/json";
-
-        var body = new JsonObject
-        {
-            ["contents"] = new JsonArray(
-                new JsonObject { ["role"] = "user", ["parts"] = new JsonArray(new JsonObject { ["text"] = userText }) }
-            ),
-            ["generationConfig"] = generation,
-        };
-        if (!isGemma)
-            body["systemInstruction"] = new JsonObject
-            {
-                ["parts"] = new JsonArray(new JsonObject { ["text"] = request.SystemPrompt }),
-            };
-        return body;
-    }
-
-    /// <summary>Joins the text parts of the first answer. A blocked or empty answer → AiUnavailableException.</summary>
-    public static string ReadText(JsonElement root)
-    {
-        if (
-            !root.TryGetProperty("candidates", out var candidates)
-            || candidates.GetArrayLength() == 0
-            || !candidates[0].TryGetProperty("content", out var content)
-            || !content.TryGetProperty("parts", out var parts)
-        )
-            throw new AiUnavailableException("The AI could not answer this request. Please rephrase it.");
-
-        var text = string.Concat(
-            parts
-                .EnumerateArray()
-                .Where(p => !(p.TryGetProperty("thought", out var t) && t.ValueKind == JsonValueKind.True))
-                .Select(p => p.TryGetProperty("text", out var t) ? t.GetString() : null)
-        );
-        return StripCodeFence(text.Trim());
-    }
-
-    /// <summary>Some models wrap JSON in ```json fences; remove them so the caller can parse it.</summary>
-    public static string StripCodeFence(string text)
-    {
-        if (!text.StartsWith("```"))
-            return text;
-        var firstLine = text.IndexOf('\n');
-        var end = text.LastIndexOf("```", StringComparison.Ordinal);
-        return firstLine > 0 && end > firstLine ? text[(firstLine + 1)..end].Trim() : text;
-    }
-
-    private static int? ReadInt(JsonElement root, string name) =>
-        root.TryGetProperty("usageMetadata", out var usage)
-        && usage.TryGetProperty(name, out var v)
-        && v.TryGetInt32(out var n)
-            ? n
-            : null;
 }

@@ -11,6 +11,7 @@ public sealed record ReadinessWeights(
     [Range(0, 50)] decimal WeakPenalty
 );
 
+/// <summary>The limits for weak and good topics, and the readiness weights.</summary>
 public sealed record SettingsInput(
     [Range(1, 98)] int WeakMax,
     [Range(2, 98)] int NeedsImprovementMax,

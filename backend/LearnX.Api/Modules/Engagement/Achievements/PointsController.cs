@@ -6,6 +6,7 @@ namespace LearnX.Api.Modules.Engagement;
 [Authorize]
 public sealed class PointsController(NpgsqlDataSource db) : ControllerBase
 {
+    /// <summary>My XP, level and streak.</summary>
     [HttpGet("me/engagement")]
     [Authorize(Roles = Roles.Student)]
     public async Task<IActionResult> Summary()
@@ -25,11 +26,17 @@ public sealed class PointsController(NpgsqlDataSource db) : ControllerBase
         var current = s is { } st && st.Last >= today.AddDays(-1) ? st.Current : 0;
         var (level, cur, target) = EngagementRules.Level(xp);
         var badges = await conn.QuerySingleAsync<(int Earned, int Total)>(
-            "SELECT (SELECT count(*)::int FROM student_badges WHERE student_id = @me), (SELECT count(*)::int FROM badges)",
+            """
+            SELECT (SELECT count(*)::int FROM student_badges WHERE student_id = @me),
+                (SELECT count(*)::int FROM badges)
+            """,
             new { me }
         );
         var week = await conn.ExecuteScalarAsync<int>(
-            "SELECT COALESCE(sum(points), 0)::int FROM point_transactions WHERE student_id = @me AND created_at > now() - interval '7 days'",
+            """
+            SELECT COALESCE(sum(points), 0)::int FROM point_transactions WHERE student_id = @me
+              AND created_at > now() - interval '7 days'
+            """,
             new { me }
         );
         return Ok(
@@ -48,6 +55,7 @@ public sealed class PointsController(NpgsqlDataSource db) : ControllerBase
         );
     }
 
+    /// <summary>Where my XP came from.</summary>
     [HttpGet("me/points/history")]
     [Authorize(Roles = Roles.Student)]
     public async Task<IActionResult> Points([FromQuery] PageQuery paging)
@@ -64,7 +72,8 @@ public sealed class PointsController(NpgsqlDataSource db) : ControllerBase
                 DateTime CreatedAt
             )>(
                 """
-                SELECT id, points, source_type, source_id, description, created_at FROM point_transactions WHERE student_id = @me
+                SELECT id, points, source_type, source_id, description, created_at FROM point_transactions
+                WHERE student_id = @me
                 ORDER BY created_at DESC, id DESC LIMIT @Limit OFFSET @Offset
                 """,
                 new { me, paging.Limit, paging.Offset }

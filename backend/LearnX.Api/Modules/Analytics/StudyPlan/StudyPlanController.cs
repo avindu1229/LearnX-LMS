@@ -11,6 +11,7 @@ public sealed class StudyPlanController(
     StudyPlanTopics studyPlanTopics
 ) : ControllerBase
 {
+    /// <summary>My current study plan.</summary>
     [HttpGet("study-plan")]
     public async Task<IActionResult> StudyPlan()
     {

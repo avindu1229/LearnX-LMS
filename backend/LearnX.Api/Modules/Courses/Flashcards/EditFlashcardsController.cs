@@ -6,6 +6,7 @@ namespace LearnX.Api.Modules.Courses;
 [Authorize(Roles = Roles.StudentOrLecturer)]
 public sealed class EditFlashcardsController(FlashcardStore flashcardStore, NpgsqlDataSource db) : ControllerBase
 {
+    /// <summary>Saves changes to a set and its cards.</summary>
     [HttpPut("flashcard-sets/{id:int}")]
     public async Task<IActionResult> Update(int id, UpdateFlashcardsInput input)
     {

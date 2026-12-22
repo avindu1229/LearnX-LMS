@@ -19,7 +19,8 @@ public sealed class StudentTodayList(NpgsqlDataSource db)
         )>(
             """
             SELECT u.exam_id, u.title, c.title, u.starts_at, u.ends_at,
-                   EXISTS (SELECT 1 FROM exam_attempts a WHERE a.exam_id = u.exam_id AND a.student_id = @me AND a.status <> 'IN_PROGRESS')
+                   EXISTS (SELECT 1 FROM exam_attempts a WHERE a.exam_id = u.exam_id AND a.student_id = @me
+                       AND a.status <> 'IN_PROGRESS')
             FROM v_upcoming_exams u JOIN courses c ON c.id = u.course_id
             JOIN enrollments e ON e.course_id = u.course_id AND e.student_id = @me AND e.status = 'ACTIVE'
             WHERE u.starts_at < now() + interval '7 days' ORDER BY u.starts_at LIMIT 4
@@ -54,7 +55,8 @@ public sealed class StudentTodayList(NpgsqlDataSource db)
             $"""
             SELECT i.id, i.activity, i.activity_type, i.duration_minutes, i.status, i.link
             FROM study_plan_items i JOIN study_plans s ON s.id = i.plan_id
-            WHERE s.student_id = @me AND s.status = 'ACTIVE' AND i.item_date = {SriLankaTime.Today} AND i.activity_type <> 'REST'
+            WHERE s.student_id = @me AND s.status = 'ACTIVE' AND i.item_date = {SriLankaTime.Today}
+              AND i.activity_type <> 'REST'
             ORDER BY i.id LIMIT 4
             """,
             new { me }

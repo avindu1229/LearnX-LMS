@@ -12,7 +12,8 @@ public sealed class AdminDashboard(NpgsqlDataSource db, SystemHealth health, Adm
             $"""
             SELECT (SELECT count(*)::int FROM users WHERE role = 'lecturer' AND status = 'PENDING'),
                    (SELECT count(*)::int FROM payments WHERE status = 'PENDING'),
-                   (SELECT count(*)::int FROM account_activity WHERE activity_type IN ('LOGIN_FAILED', 'LOGIN_BLOCKED')
+                   (SELECT count(*)::int FROM account_activity
+                       WHERE activity_type IN ('LOGIN_FAILED', 'LOGIN_BLOCKED')
                      AND (created_at AT TIME ZONE 'Asia/Colombo')::date = {SriLankaTime.Today}),
                    (SELECT count(*)::int FROM users WHERE status = 'SUSPENDED'),
                    (SELECT count(*)::int FROM user_sessions WHERE revoked_at IS NULL AND expires_at > now())
@@ -45,8 +46,10 @@ public sealed class AdminDashboard(NpgsqlDataSource db, SystemHealth health, Adm
         var signIns = (
             await conn.QueryAsync<(DateOnly Day, string Role, int Count)>(
                 $"""
-                SELECT (aa.created_at AT TIME ZONE 'Asia/Colombo')::date, u.role, count(*)::int FROM account_activity aa JOIN users u ON u.id = aa.user_id
-                WHERE aa.activity_type = 'LOGIN_SUCCESS' AND (aa.created_at AT TIME ZONE 'Asia/Colombo')::date > {SriLankaTime.Today} - 7 GROUP BY 1, 2
+                SELECT (aa.created_at AT TIME ZONE 'Asia/Colombo')::date, u.role, count(*)::int
+                FROM account_activity aa JOIN users u ON u.id = aa.user_id
+                WHERE aa.activity_type = 'LOGIN_SUCCESS'
+                  AND (aa.created_at AT TIME ZONE 'Asia/Colombo')::date > {SriLankaTime.Today} - 7 GROUP BY 1, 2
                 """
             )
         ).ToList();

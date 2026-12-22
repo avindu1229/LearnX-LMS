@@ -28,7 +28,8 @@ public sealed class SummaryStore(NpgsqlDataSource db)
         return await conn.QuerySingleOrDefaultAsync<(string Summary, string Sources)?>(
             """
             SELECT summary, sources::text FROM ai_summaries
-            WHERE (material_id = @MaterialId OR topic_id = @TopicId) AND length = @Length AND language = @Language
+            WHERE (material_id = @MaterialId OR topic_id = @TopicId) AND length = @Length
+              AND language = @Language
             """,
             new { input.MaterialId, input.TopicId, input.Length, input.Language }
         );

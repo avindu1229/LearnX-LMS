@@ -5,6 +5,7 @@ namespace LearnX.Api.Modules.Engagement;
 [Route("api")]
 public sealed class AdminPaymentsController(NpgsqlDataSource db, PaymentReader paymentReader) : ControllerBase
 {
+    /// <summary>GET all payments, with filters.</summary>
     [HttpGet("admin/payments")]
     [Authorize(Roles = Roles.Admin)]
     public async Task<IActionResult> AdminPayments(
@@ -16,13 +17,16 @@ public sealed class AdminPaymentsController(NpgsqlDataSource db, PaymentReader p
         await using var conn = await db.OpenConnectionAsync();
         var counts = await conn.QuerySingleAsync<(int Pending, int ApprovedToday, int Rejected, int Awaiting)>(
             """
-            SELECT count(*) FILTER (WHERE status = 'PENDING')::int, count(*) FILTER (WHERE status = 'APPROVED' AND verified_at::date = now()::date)::int,
-                   count(*) FILTER (WHERE status = 'REJECTED')::int, count(*) FILTER (WHERE status = 'AWAITING_SLIP')::int FROM payments
+            SELECT count(*) FILTER (WHERE status = 'PENDING')::int,
+                count(*) FILTER (WHERE status = 'APPROVED' AND verified_at::date = now()::date)::int,
+                count(*) FILTER (WHERE status = 'REJECTED')::int,
+                count(*) FILTER (WHERE status = 'AWAITING_SLIP')::int FROM payments
             """
         );
         const string where = """
              WHERE (@status::text IS NULL OR p.status = @status)
-               AND (@search::text IS NULL OR p.reference ILIKE '%' || @search || '%' OR u.full_name ILIKE '%' || @search || '%' OR sp.student_number ILIKE '%' || @search || '%')
+               AND (@search::text IS NULL OR p.reference ILIKE '%' || @search || '%'
+                   OR u.full_name ILIKE '%' || @search || '%' OR sp.student_number ILIKE '%' || @search || '%')
             """;
         var args = new
         {
@@ -57,6 +61,7 @@ public sealed class AdminPaymentsController(NpgsqlDataSource db, PaymentReader p
         );
     }
 
+    /// <summary>One payment with its courses and slip.</summary>
     [HttpGet("admin/payments/{id:int}")]
     [Authorize(Roles = Roles.Admin)]
     public async Task<IActionResult> AdminPayment(int id)
@@ -67,7 +72,8 @@ public sealed class AdminPaymentsController(NpgsqlDataSource db, PaymentReader p
         await using var conn = await db.OpenConnectionAsync();
         var history = await conn.QueryAsync<(string Action, string By, DateTime At, string? Reason)>(
             """
-            SELECT h.action, u.full_name, h.at, h.reason FROM payment_history h JOIN users u ON u.id = h.by_user WHERE h.payment_id = @id ORDER BY h.at
+            SELECT h.action, u.full_name, h.at, h.reason FROM payment_history h
+            JOIN users u ON u.id = h.by_user WHERE h.payment_id = @id ORDER BY h.at
             """,
             new { id }
         );

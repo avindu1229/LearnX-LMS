@@ -5,6 +5,7 @@ namespace LearnX.Api.Modules.Engagement;
 [Route("api")]
 public sealed class CatalogController(NpgsqlDataSource db) : ControllerBase
 {
+    /// <summary>The courses that students can buy.</summary>
     [HttpGet("catalog/courses")]
     [AllowAnonymous]
     public async Task<IActionResult> Catalog(
@@ -16,9 +17,11 @@ public sealed class CatalogController(NpgsqlDataSource db) : ControllerBase
         var me =
             User.Identity?.IsAuthenticated == true && User.GetRole() == Roles.Student ? User.GetUserId() : (int?)null;
         const string where = """
-             WHERE c.status = 'PUBLISHED' AND EXISTS (SELECT 1 FROM course_pricing p WHERE p.course_id = c.id AND p.is_active AND p.period >= to_char(now(), 'YYYY-MM'))
+             WHERE c.status = 'PUBLISHED' AND EXISTS (SELECT 1 FROM course_pricing p WHERE p.course_id = c.id
+                 AND p.is_active AND p.period >= to_char(now(), 'YYYY-MM'))
                AND (@subjectId::int IS NULL OR c.subject_id = @subjectId)
-               AND (@search::text IS NULL OR c.title ILIKE '%' || @search || '%' OR c.course_code ILIKE '%' || @search || '%')
+               AND (@search::text IS NULL OR c.title ILIKE '%' || @search || '%'
+                   OR c.course_code ILIKE '%' || @search || '%')
             """;
         var p = new
         {
@@ -41,6 +44,7 @@ public sealed class CatalogController(NpgsqlDataSource db) : ControllerBase
         return Ok(paging.ToResult(items, total));
     }
 
+    /// <summary>One of these courses.</summary>
     [HttpGet("catalog/courses/{courseId:int}")]
     [AllowAnonymous]
     public async Task<IActionResult> CatalogCourse(int courseId)

@@ -28,6 +28,7 @@ public sealed class QuestionRow
     public DateTime UpdatedAt { get; init; }
 }
 
+/// <summary>One answer option, as read from the database.</summary>
 public sealed class OptionRow
 {
     public int Id { get; init; }

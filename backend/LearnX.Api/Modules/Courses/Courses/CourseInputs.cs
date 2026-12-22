@@ -20,6 +20,8 @@ public sealed record CourseInput(
     int? LecturerId = null
 );
 
+/// <summary>The new status of a course.</summary>
 public sealed record CourseStatusInput([Required, RegularExpression("^(DRAFT|PUBLISHED|ARCHIVED)$")] string Status);
 
+/// <summary>The student to enrol.</summary>
 public sealed record EnrollInput([Range(1, int.MaxValue)] int StudentId, [Range(1, int.MaxValue)] int CourseId);

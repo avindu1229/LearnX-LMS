@@ -9,12 +9,13 @@ public sealed record ResultsReleased(
 );
 
 /// <summary>
-/// Implement this in your module to react to released results, then register it in Program.cs:
+/// Implement this in your module to react to released results, then register it in your module's list (such as EngagementModule.cs):
 ///     builder.Services.AddScoped&lt;IResultsReleasedHandler, MyHandler&gt;();
 /// A handler must catch its own errors so one module cannot break another.
 /// </summary>
 public interface IResultsReleasedHandler
 {
+    /// <summary>Runs when a lecturer releases exam results.</summary>
     Task HandleAsync(ResultsReleased e);
 }
 
@@ -27,6 +28,7 @@ public sealed class ResultsReleasedPublisher(
     IEnumerable<IResultsReleasedHandler> handlers, ILogger<ResultsReleasedPublisher> logger
 )
 {
+    /// <summary>Tells every handler. If one of them fails, the others still run.</summary>
     public async Task PublishAsync(ResultsReleased e)
     {
         foreach (var handler in handlers)

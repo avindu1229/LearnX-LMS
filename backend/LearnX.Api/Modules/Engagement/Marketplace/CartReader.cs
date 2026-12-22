@@ -3,14 +3,17 @@ namespace LearnX.Api.Modules.Engagement;
 /// <summary>Reads the cart with today's prices.</summary>
 public sealed class CartReader(NpgsqlDataSource db)
 {
+    /// <summary>The cart with its total price.</summary>
     public async Task<object> CartAsync(int me)
     {
         await using var conn = await db.OpenConnectionAsync();
         var rows = (
             await conn.QueryAsync<CartRow>(
                 """
-                SELECT ci.id, p.id AS pricing_id, c.id AS course_id, c.course_code, c.title AS course_title, p.period, p.price, ci.price_snapshot AS snapshot
-                FROM cart_items ci JOIN course_pricing p ON p.id = ci.course_pricing_id JOIN courses c ON c.id = p.course_id
+                SELECT ci.id, p.id AS pricing_id, c.id AS course_id, c.course_code, c.title AS course_title,
+                    p.period, p.price, ci.price_snapshot AS snapshot
+                FROM cart_items ci JOIN course_pricing p ON p.id = ci.course_pricing_id
+                JOIN courses c ON c.id = p.course_id
                 WHERE ci.student_id = @me ORDER BY ci.added_at
                 """,
                 new { me }
@@ -37,6 +40,7 @@ public sealed class CartReader(NpgsqlDataSource db)
     }
 }
 
+/// <summary>One course in the cart.</summary>
 public sealed class CartRow
 {
     public int Id { get; init; }

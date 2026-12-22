@@ -11,6 +11,7 @@ public sealed class RecommendationsController(
     NpgsqlDataSource db, IEngagementService engagement
 ) : ControllerBase
 {
+    /// <summary>What I should study next.</summary>
     [HttpGet("recommendations")]
     public async Task<IActionResult> Recommendations([FromQuery] int? courseId, [FromQuery] string? status)
     {
@@ -21,6 +22,7 @@ public sealed class RecommendationsController(
         );
     }
 
+    /// <summary>Marks a recommendation as done or hidden.</summary>
     [HttpPost("recommendations/{id:int}/status")]
     public async Task<IActionResult> RecommendationStatus(int id, RecStatusInput input)
     {

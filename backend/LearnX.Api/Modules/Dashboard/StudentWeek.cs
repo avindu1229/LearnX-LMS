@@ -16,7 +16,8 @@ public sealed class StudentWeek(NpgsqlDataSource db)
         var kpi = await conn.QuerySingleAsync<(int Courses, int ActivitiesWeek, decimal? Average)>(
             $"""
             SELECT (SELECT count(*)::int FROM enrollments WHERE student_id = @me AND status = 'ACTIVE'),
-                   (SELECT COALESCE(sum(activities), 0)::int FROM learning_days WHERE student_id = @me AND day >= {SriLankaTime.WeekStart}),
+                   (SELECT COALESCE(sum(activities), 0)::int FROM learning_days WHERE student_id = @me
+                       AND day >= {SriLankaTime.WeekStart}),
                    (SELECT round(avg(percentage), 1) FROM v_exam_results WHERE student_id = @me)
             """,
             new { me }
@@ -45,10 +46,13 @@ public sealed class StudentWeek(NpgsqlDataSource db)
         await using var conn = await db.OpenConnectionAsync();
         var goal = await conn.QuerySingleAsync<(int Lessons, int Practice, int Flashcards, int Days)>(
             $"""
-            SELECT count(*) FILTER (WHERE activity = 'LESSON_COMPLETED')::int, count(*) FILTER (WHERE activity = 'PRACTICE_COMPLETED')::int,
-                   count(*) FILTER (WHERE activity = 'FLASHCARDS_REVIEWED')::int,
-                   (SELECT count(*)::int FROM learning_days WHERE student_id = @me AND day >= {SriLankaTime.WeekStart})
-            FROM point_transactions WHERE student_id = @me AND (created_at AT TIME ZONE 'Asia/Colombo')::date >= {SriLankaTime.WeekStart}
+            SELECT count(*) FILTER (WHERE activity = 'LESSON_COMPLETED')::int,
+                count(*) FILTER (WHERE activity = 'PRACTICE_COMPLETED')::int,
+                count(*) FILTER (WHERE activity = 'FLASHCARDS_REVIEWED')::int,
+                (SELECT count(*)::int FROM learning_days WHERE student_id = @me
+                AND day >= {SriLankaTime.WeekStart})
+            FROM point_transactions WHERE student_id = @me
+              AND (created_at AT TIME ZONE 'Asia/Colombo')::date >= {SriLankaTime.WeekStart}
             """,
             new { me }
         );

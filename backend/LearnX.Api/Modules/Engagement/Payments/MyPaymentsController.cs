@@ -9,17 +9,22 @@ public sealed class MyPaymentsController(
     BankDetails bankDetails, NpgsqlDataSource db, PaymentReader paymentReader, IFileStorage files
 ) : ControllerBase
 {
+    /// <summary>The bank account that students pay into.</summary>
     [HttpGet("payments/bank-details")]
     [Authorize]
     public IActionResult BankDetails() => Ok(bankDetails.Bank());
 
+    /// <summary>All my payments.</summary>
     [HttpGet("me/payments")]
     [Authorize(Roles = Roles.Student)]
     public async Task<IActionResult> MyPayments([FromQuery] string? status)
     {
         await using var conn = await db.OpenConnectionAsync();
         var ids = await conn.QueryAsync<int>(
-            "SELECT id FROM payments WHERE student_id = @me AND (@status::text IS NULL OR status = @status) ORDER BY created_at DESC",
+            """
+            SELECT id FROM payments WHERE student_id = @me AND (@status::text IS NULL OR status = @status)
+            ORDER BY created_at DESC
+            """,
             new { me = User.GetUserId(), status }
         );
         var list = new List<object>();
@@ -28,6 +33,7 @@ public sealed class MyPaymentsController(
         return Ok(list);
     }
 
+    /// <summary>One of my payments.</summary>
     [HttpGet("me/payments/{id:int}")]
     [Authorize(Roles = Roles.Student)]
     public async Task<IActionResult> MyPayment(int id)
@@ -40,6 +46,7 @@ public sealed class MyPaymentsController(
         return mine ? Ok(await paymentReader.PaymentAsync(id, false)) : NotFound();
     }
 
+    /// <summary>Opens the bank slip. Only its owner and admins may see it.</summary>
     [HttpGet("payments/{paymentId:int}/slips/{slipId:int}/download")]
     [Authorize]
     public async Task<IActionResult> DownloadSlip(int paymentId, int slipId)
@@ -47,7 +54,8 @@ public sealed class MyPaymentsController(
         await using var conn = await db.OpenConnectionAsync();
         var row = await conn.QuerySingleOrDefaultAsync<(int FileId, int StudentId)?>(
             """
-            SELECT s.file_id, p.student_id FROM payment_slips s JOIN payments p ON p.id = s.payment_id WHERE s.id = @slipId AND p.id = @paymentId
+            SELECT s.file_id, p.student_id FROM payment_slips s JOIN payments p ON p.id = s.payment_id
+            WHERE s.id = @slipId AND p.id = @paymentId
             """,
             new { slipId, paymentId }
         );

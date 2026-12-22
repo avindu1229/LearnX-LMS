@@ -6,11 +6,13 @@ public sealed record UserDto(
     int Id, string FullName, string Email, string Role, string Status, bool MustChangePassword
 );
 
+/// <summary>The numbers on the admin's user page.</summary>
 public sealed record AdminStats(
     int Students, int Lecturers, int Admins, int PendingLecturers, int Suspended, int Deactivated,
     int Courses, int LoginsToday, int FailedLoginsToday, int ActiveSessions, int NewUsersThisWeek
 );
 
+/// <summary>What the security part of the profile page shows.</summary>
 public sealed class SecuritySummary
 {
     public DateTime? LastSignInAt { get; init; }
@@ -20,6 +22,7 @@ public sealed class SecuritySummary
     public DateTime? PasswordChangedAt { get; init; }
 }
 
+/// <summary>One device where the user is signed in.</summary>
 public sealed record SessionDto(
     DateTime CreatedAt, DateTime ExpiresAt, string? IpAddress, string Device, bool IsCurrent
 );

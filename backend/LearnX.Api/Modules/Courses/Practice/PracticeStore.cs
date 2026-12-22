@@ -5,12 +5,14 @@ namespace LearnX.Api.Modules.Courses;
 /// <summary>Reads practice sets. Correct answers are hidden until the set was checked.</summary>
 public sealed class PracticeStore(NpgsqlDataSource db)
 {
+    /// <summary>The first part of every practice set query.</summary>
     public const string SetSelect = """
-        SELECT s.id, s.student_id, s.course_id, s.topic_id, t.name AS topic_name, s.question_type, s.difficulty, s.language,
-               s.total, s.score, s.checked_at, s.created_at
+        SELECT s.id, s.student_id, s.course_id, s.topic_id, t.name AS topic_name, s.question_type, s.difficulty,
+            s.language, s.total, s.score, s.checked_at, s.created_at
         FROM practice_sets s JOIN course_topics t ON t.id = s.topic_id
         """;
 
+    /// <summary>One practice set of this student, or null.</summary>
     public async Task<object?> LoadAsync(int setId, int me)
     {
         await using var conn = await db.OpenConnectionAsync();

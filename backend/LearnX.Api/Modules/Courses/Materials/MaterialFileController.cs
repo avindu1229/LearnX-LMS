@@ -27,13 +27,17 @@ public sealed class MaterialFileController(
         var saved = await files.SaveAsync(file, FileCategory.Material, User.GetUserId());
         await using (var conn = await db.OpenConnectionAsync())
             await conn.ExecuteAsync(
-                "UPDATE course_materials SET file_id = @fileId, text_status = 'PENDING', updated_at = now() WHERE id = @id",
+                """
+                UPDATE course_materials SET file_id = @fileId, text_status = 'PENDING', updated_at = now()
+                WHERE id = @id
+                """,
                 new { id, fileId = saved.Id }
             );
         await materialIndexer.IndexAsync(id);
         return Ok((await materialStore.LoadAsync(id, null))!.ToDto(true));
     }
 
+    /// <summary>Reads the text of the file again.</summary>
     [HttpPost("materials/{id:int}/reindex")]
     [Authorize(Roles = Roles.LecturerOrAdmin)]
     public async Task<IActionResult> Reindex(int id)

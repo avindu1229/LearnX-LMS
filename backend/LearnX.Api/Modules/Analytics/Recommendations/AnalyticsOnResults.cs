@@ -6,6 +6,7 @@ namespace LearnX.Api.Modules.Analytics;
 public sealed class AnalyticsOnResults(RecommendationSync recommendationSync, ILogger<AnalyticsOnResults> logger)
     : IResultsReleasedHandler
 {
+    /// <summary>New results mean new recommendations for these students.</summary>
     public async Task HandleAsync(ResultsReleased e)
     {
         foreach (var studentId in e.StudentIds)

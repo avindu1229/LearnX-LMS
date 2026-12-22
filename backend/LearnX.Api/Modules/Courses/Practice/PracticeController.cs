@@ -14,6 +14,7 @@ public sealed class PracticeController(
     PracticeStore practiceStore, NpgsqlDataSource db
 ) : ControllerBase
 {
+    /// <summary>Asks the AI for new practice questions.</summary>
     [HttpPost]
     [EnableRateLimiting("ai")]
     public async Task<IActionResult> Create(PracticeInput input)
@@ -29,13 +30,17 @@ public sealed class PracticeController(
         return StatusCode(201, await practiceStore.LoadAsync(setId, me));
     }
 
+    /// <summary>My earlier practice sets.</summary>
     [HttpGet]
     public async Task<PagedResult<object>> List([FromQuery] int? courseId, [FromQuery] PageQuery paging)
     {
         var me = User.GetUserId();
         await using var conn = await db.OpenConnectionAsync();
         var total = await conn.ExecuteScalarAsync<int>(
-            "SELECT count(*)::int FROM practice_sets WHERE student_id = @me AND (@courseId::int IS NULL OR course_id = @courseId)",
+            """
+            SELECT count(*)::int FROM practice_sets WHERE student_id = @me
+              AND (@courseId::int IS NULL OR course_id = @courseId)
+            """,
             new { me, courseId }
         );
         var rows = await conn.QueryAsync<PracticeSetRow>(
@@ -46,6 +51,7 @@ public sealed class PracticeController(
         return paging.ToResult(rows.Select(r => (object)PracticeStore.ToDto(r, [])).ToList(), total);
     }
 
+    /// <summary>One practice set with its questions.</summary>
     [HttpGet("{setId:int}")]
     public async Task<IActionResult> Get(int setId)
     {

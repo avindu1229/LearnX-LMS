@@ -13,6 +13,7 @@ public sealed record AnnouncementInput(
     bool SendEmail
 );
 
+/// <summary>One announcement, as read from the database.</summary>
 public sealed class AnnouncementRow
 {
     public int Id { get; init; }

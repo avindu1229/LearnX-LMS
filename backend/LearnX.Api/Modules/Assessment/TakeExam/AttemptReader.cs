@@ -3,13 +3,15 @@ namespace LearnX.Api.Modules.Assessment;
 /// <summary>Builds the exam page for the student, with the saved answers.</summary>
 public sealed class AttemptReader(NpgsqlDataSource db)
 {
+    /// <summary>Puts the questions in this student's own order and adds the saved answers.</summary>
     public async Task<AttemptDto> AttemptDtoAsync(AttemptRow attempt, string examTitle)
     {
         await using var conn = await db.OpenConnectionAsync();
         var answers = (
             await conn.QueryAsync<AnswerRow>(
                 """
-                SELECT aa.question_id, q.question_type, q.question_text, eq.marks AS max_marks, aa.selected_option_id, aa.answer_text, aa.flagged
+                SELECT aa.question_id, q.question_type, q.question_text, eq.marks AS max_marks,
+                    aa.selected_option_id, aa.answer_text, aa.flagged
                 FROM attempt_answers aa JOIN questions q ON q.id = aa.question_id
                 JOIN exam_questions eq ON eq.exam_id = @ExamId AND eq.question_id = q.id
                 WHERE aa.attempt_id = @Id

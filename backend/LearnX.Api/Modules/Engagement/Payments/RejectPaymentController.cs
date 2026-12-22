@@ -11,6 +11,7 @@ public sealed class RejectPaymentController(
     PaymentReader paymentReader
 ) : ControllerBase
 {
+    /// <summary>Rejects a payment and tells the student why.</summary>
     [HttpPost("admin/payments/{id:int}/reject")]
     [Authorize(Roles = Roles.Admin)]
     public async Task<IActionResult> Reject(int id, RejectInput input)
@@ -29,17 +30,26 @@ public sealed class RejectPaymentController(
             return this.Error(409, "Only a payment waiting for checking can be rejected.", ErrorCodes.InvalidState);
         var reason = input.Reason.Trim();
         await conn.ExecuteAsync(
-            "UPDATE payments SET status = 'REJECTED', verified_at = now(), verified_by = @me, rejection_reason = @reason WHERE id = @id",
+            """
+            UPDATE payments SET status = 'REJECTED', verified_at = now(), verified_by = @me,
+                rejection_reason = @reason WHERE id = @id
+            """,
             new { id, me, reason },
             tx
         );
         await conn.ExecuteAsync(
-            "UPDATE course_registrations SET status = 'REJECTED', updated_at = now() WHERE payment_id = @id AND status = 'PAYMENT_SUBMITTED'",
+            """
+            UPDATE course_registrations SET status = 'REJECTED', updated_at = now() WHERE payment_id = @id
+              AND status = 'PAYMENT_SUBMITTED'
+            """,
             new { id },
             tx
         );
         await conn.ExecuteAsync(
-            "INSERT INTO payment_history (payment_id, action, by_user, reason) VALUES (@id, 'REJECTED', @me, @reason)",
+            """
+            INSERT INTO payment_history (payment_id, action, by_user, reason)
+            VALUES (@id, 'REJECTED', @me, @reason)
+            """,
             new { id, me, reason },
             tx
         );

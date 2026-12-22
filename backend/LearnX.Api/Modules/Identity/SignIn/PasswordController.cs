@@ -12,6 +12,7 @@ public sealed class PasswordController(
     IActivityLogger activity, IConfiguration config, IEmailSender email
 ) : ControllerBase
 {
+    /// <summary>A signed-in user picks a new password.</summary>
     [HttpPost("change-password")]
     [Authorize]
     public async Task<IActionResult> ChangePassword(ChangePasswordRequest request)
@@ -60,6 +61,7 @@ public sealed class PasswordController(
         return Ok(new { message = "If that email belongs to an account, a reset link has been sent." });
     }
 
+    /// <summary>Saves a new password with the code from the email.</summary>
     [HttpPost("reset-password")]
     [AllowAnonymous]
     [EnableRateLimiting("auth")]

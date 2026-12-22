@@ -12,10 +12,12 @@ public sealed class MaterialTextReader(NpgsqlDataSource db)
         var rows = (
             await conn.QueryAsync<SearchHit>(
                 """
-                SELECT s.id AS section_id, s.material_id, m.title AS material_title, s.page_number, s.section_text
+                SELECT s.id AS section_id, s.material_id, m.title AS material_title, s.page_number,
+                    s.section_text
                 FROM material_sections s
                 JOIN course_materials m ON m.id = s.material_id AND m.status = 'PUBLISHED'
-                WHERE (@materialId::int IS NOT NULL AND s.material_id = @materialId) OR (@materialId::int IS NULL AND s.topic_id = @topicId)
+                WHERE (@materialId::int IS NOT NULL AND s.material_id = @materialId)
+                  OR (@materialId::int IS NULL AND s.topic_id = @topicId)
                 ORDER BY s.material_id, s.section_no
                 """,
                 new { materialId, topicId }

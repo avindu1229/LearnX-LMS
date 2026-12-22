@@ -5,6 +5,7 @@ namespace LearnX.Api.Modules.Assessment;
 /// <summary>Checks and saves questions with their options.</summary>
 public sealed class QuestionSaver(NpgsqlDataSource db)
 {
+    /// <summary>Returns an error message, or null when the question is fine.</summary>
     public static string? Validate(QuestionInput i) =>
         QuestionRules.ValidateQuestion(
             i.Type,
@@ -13,10 +14,14 @@ public sealed class QuestionSaver(NpgsqlDataSource db)
             i.AcceptedAnswers
         );
 
-    public static object Params(int id, QuestionInput i) =>
+    /// <summary>Puts the question's values together for the SQL. Course, author and source are only needed for a new question.</summary>
+    public static object Params(int id, QuestionInput i, int courseId = 0, int me = 0, string source = "") =>
         new
         {
             id,
+            courseId,
+            me,
+            source,
             i.TopicId,
             i.Type,
             i.Difficulty,
@@ -33,37 +38,21 @@ public sealed class QuestionSaver(NpgsqlDataSource db)
                 : null,
         };
 
+    /// <summary>Saves a new question with its options.</summary>
     public async Task<int> InsertAsync(int courseId, QuestionInput input, int me, string source)
     {
         await using var conn = await db.OpenConnectionAsync();
         await using var tx = await conn.BeginTransactionAsync();
         var id = await conn.ExecuteScalarAsync<int>(
             """
-            INSERT INTO questions (course_id, topic_id, question_type, difficulty, marks, language, question_text, correct_answer, accepted_answers,
-                                   model_answer, explanation, status, source, created_by)
-            VALUES (@courseId, @TopicId, @Type, @Difficulty, @Marks, @Language, @Text, @correct, @accepted::jsonb, @ModelAnswer, @Explanation, 'DRAFT', @source, @me)
+            INSERT INTO questions (course_id, topic_id, question_type, difficulty, marks, language,
+                question_text, correct_answer, accepted_answers, model_answer, explanation, status, source,
+                created_by)
+            VALUES (@courseId, @TopicId, @Type, @Difficulty, @Marks, @Language, @Text, @correct,
+                @accepted::jsonb, @ModelAnswer, @Explanation, 'DRAFT', @source, @me)
             RETURNING id
             """,
-            new
-            {
-                courseId,
-                input.TopicId,
-                input.Type,
-                input.Difficulty,
-                input.Marks,
-                input.Language,
-                Text = input.Text.Trim(),
-                source,
-                me,
-                Explanation = TextInput.Clean(input.Explanation),
-                ModelAnswer = TextInput.Clean(input.ModelAnswer),
-                correct = input.Type == "TRUE_FALSE" ? input.CorrectAnswer : null,
-                accepted = input.Type == "FILL_BLANK"
-                    ? JsonSerializer.Serialize(
-                        input.AcceptedAnswers!.Where(a => !string.IsNullOrWhiteSpace(a)).Select(a => a.Trim())
-                    )
-                    : null,
-            },
+            Params(0, input, courseId, me, source),
             tx
         );
         await InsertOptionsAsync(conn, tx, id, input);
@@ -71,6 +60,7 @@ public sealed class QuestionSaver(NpgsqlDataSource db)
         return id;
     }
 
+    /// <summary>Saves the answer options.</summary>
     public static async Task InsertOptionsAsync(
         NpgsqlConnection conn, NpgsqlTransaction tx, int id, QuestionInput input
     )
@@ -80,7 +70,10 @@ public sealed class QuestionSaver(NpgsqlDataSource db)
         var n = 0;
         foreach (var o in input.Options)
             await conn.ExecuteAsync(
-                "INSERT INTO question_options (question_id, option_text, is_correct, order_no) VALUES (@id, @t, @c, @n)",
+                """
+                INSERT INTO question_options (question_id, option_text, is_correct, order_no)
+                VALUES (@id, @t, @c, @n)
+                """,
                 new
                 {
                     id,

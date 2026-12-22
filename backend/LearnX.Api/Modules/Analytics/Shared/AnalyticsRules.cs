@@ -3,6 +3,7 @@ namespace LearnX.Api.Modules.Analytics;
 /// <summary>Turns marks into percentages, levels (WEAK to STRONG) and trends. No database.</summary>
 public static class AnalyticsRules
 {
+    /// <summary>Turns a percentage into WEAK, NEEDS_IMPROVEMENT, and so on.</summary>
     public static string Status(decimal pct, AnalyticsSettings s) =>
         pct <= s.WeakMax ? "WEAK"
         : pct <= s.NeedsImprovementMax ? "NEEDS_IMPROVEMENT"
@@ -37,6 +38,7 @@ public static class AnalyticsRules
             .ThenBy(t => t.TopicName)
             .ToList();
 
+    /// <summary>Marks reached, as a percentage of all marks.</summary>
     public static decimal Pct(IEnumerable<Outcome> o)
     {
         var max = o.Sum(x => x.MaxMarks);

@@ -7,7 +7,8 @@ public static class AnswerStore
     public static Task<SavedAnswer> LoadSavedAnswerAsync(NpgsqlConnection conn, int attemptId, int questionId) =>
         conn.QuerySingleAsync<SavedAnswer>(
             """
-            SELECT q.question_type AS type, aa.selected_option_id AS option_id, aa.answer_text AS text, aa.flagged
+            SELECT q.question_type AS type, aa.selected_option_id AS option_id, aa.answer_text AS text,
+                aa.flagged
             FROM attempt_answers aa JOIN questions q ON q.id = aa.question_id
             WHERE aa.attempt_id = @attemptId AND aa.question_id = @questionId
             """,
@@ -33,7 +34,10 @@ public static class AnswerStore
         );
         foreach (var type in EventsFor(before, after, answering))
             await conn.ExecuteAsync(
-                "INSERT INTO attempt_events (attempt_id, event_type, question_id) VALUES (@attemptId, @type, @questionId)",
+                """
+                INSERT INTO attempt_events (attempt_id, event_type, question_id)
+                VALUES (@attemptId, @type, @questionId)
+                """,
                 new { attemptId, type, questionId },
                 tx
             );

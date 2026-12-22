@@ -50,6 +50,7 @@ public sealed class AttemptsController(
             : Ok(await attemptReader.AttemptDtoAsync(other, exam.Title));
     }
 
+    /// <summary>The exam room: questions, my answers and the time left.</summary>
     [HttpGet("attempts/{attemptId:int}")]
     public async Task<IActionResult> GetAttempt(int attemptId)
     {
@@ -61,6 +62,7 @@ public sealed class AttemptsController(
         return Ok(await attemptReader.AttemptDtoAsync(attempt, exam!.Title));
     }
 
+    /// <summary>The student hands in the exam.</summary>
     [HttpPost("attempts/{attemptId:int}/submit")]
     public async Task<IActionResult> Submit(int attemptId)
     {

@@ -27,7 +27,8 @@ public sealed class LeaderboardController(CourseAccess access, NpgsqlDataSource 
                 """
                 SELECT u.id, u.full_name, sum(p.points)::int AS xp
                 FROM point_transactions p JOIN users u ON u.id = p.student_id
-                JOIN enrollments e ON e.student_id = p.student_id AND e.course_id = p.course_id AND e.status = 'ACTIVE'
+                JOIN enrollments e ON e.student_id = p.student_id AND e.course_id = p.course_id
+                  AND e.status = 'ACTIVE'
                 WHERE p.course_id = @courseId AND p.created_at >= @since
                 GROUP BY u.id, u.full_name HAVING sum(p.points) > 0 ORDER BY xp DESC, u.id
                 """,

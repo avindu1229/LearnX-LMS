@@ -5,13 +5,16 @@ namespace LearnX.Api.Modules.Courses;
 /// <summary>Reads and saves AI chats in the database.</summary>
 public sealed class ConversationStore(NpgsqlDataSource db)
 {
+    /// <summary>One chat of this student, or null.</summary>
     public async Task<ConversationRow?> LoadAsync(int id, int me)
     {
         await using var conn = await db.OpenConnectionAsync();
         return await conn.QuerySingleOrDefaultAsync<ConversationRow>(
             """
-            SELECT a.id, a.course_id, c.title AS course_title, a.mode, a.language, a.title, a.created_at, a.updated_at
-            FROM ai_conversations a LEFT JOIN courses c ON c.id = a.course_id WHERE a.id = @id AND a.user_id = @me
+            SELECT a.id, a.course_id, c.title AS course_title, a.mode, a.language, a.title, a.created_at,
+                a.updated_at
+            FROM ai_conversations a LEFT JOIN courses c ON c.id = a.course_id WHERE a.id = @id
+              AND a.user_id = @me
             """,
             new { id, me }
         );
@@ -22,7 +25,10 @@ public sealed class ConversationStore(NpgsqlDataSource db)
     {
         await using var conn = await db.OpenConnectionAsync();
         var newestFirst = await conn.QueryAsync<MessageRow>(
-            "SELECT role, content FROM ai_messages WHERE conversation_id = @conversationId ORDER BY id DESC LIMIT 6",
+            """
+            SELECT role, content FROM ai_messages WHERE conversation_id = @conversationId ORDER BY id DESC
+            LIMIT 6
+            """,
             new { conversationId }
         );
         var lines = newestFirst
@@ -49,7 +55,8 @@ public sealed class ConversationStore(NpgsqlDataSource db)
         );
         var answerRow = await conn.QuerySingleAsync<MessageRow>(
             """
-            INSERT INTO ai_messages (conversation_id, role, content, sources) VALUES (@id, 'ASSISTANT', @answer, @json::jsonb)
+            INSERT INTO ai_messages (conversation_id, role, content, sources)
+            VALUES (@id, 'ASSISTANT', @answer, @json::jsonb)
             RETURNING id, role, content, sources::text AS sources, created_at
             """,
             new
@@ -73,6 +80,7 @@ public sealed class ConversationStore(NpgsqlDataSource db)
         return (questionRow, answerRow);
     }
 
+    /// <summary>The version that goes to the browser.</summary>
     public static ChatMessageDto ToDto(MessageRow m) =>
         new(
             m.Id,
@@ -82,5 +90,6 @@ public sealed class ConversationStore(NpgsqlDataSource db)
             m.CreatedAt
         );
 
+    /// <summary>Cuts a long text and adds "…".</summary>
     private static string Trim(string s, int max) => s.Length > max ? s[..max] + "…" : s;
 }

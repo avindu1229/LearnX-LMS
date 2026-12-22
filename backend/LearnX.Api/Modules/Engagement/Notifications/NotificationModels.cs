@@ -17,8 +17,11 @@ public sealed class NotificationRow
     public DateTime CreatedAt { get; init; }
 }
 
+/// <summary>Which kind to mark as read. Empty means all.</summary>
 public sealed record ReadAllInput(string? Category);
 
+/// <summary>One kind of notification, on or off.</summary>
 public sealed record PreferenceInput([Required] string Category, bool InAppEnabled, bool EmailEnabled);
 
+/// <summary>All choices from the settings page.</summary>
 public sealed record PreferencesInput([Required, MaxLength(20)] PreferenceInput[] Preferences);
