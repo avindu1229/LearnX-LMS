@@ -1,16 +1,21 @@
 import { useSearchParams } from 'react-router'
-import { Card, Loader, PageHeader, Pagination, SelectField } from '../../../components/ui'
+import { Card } from '../../../components/Card'
+import { Loader } from '../../../components/Loader'
+import { PageHeader } from '../../../components/PageHeader'
+import { Pagination } from '../../../components/Pagination'
+import { SelectField } from '../../../components/FormFields'
 import { humanize } from '../../../lib/format'
 import { useApi } from '../../../lib/useApi'
-import { ACTIVITY_TYPES, identityApi } from '../api'
-import { ActivityTable } from '../components/ActivityTable'
+import { ACTIVITY_TYPES, usersApi } from '../api/usersApi'
+import { ActivityTable } from '../shared/ActivityTable'
 
+/** Page where the admin sees sign-ins and account changes, with filters. */
 export function SecurityActivityPage() {
   const [params, setParams] = useSearchParams()
   const type = params.get('type') ?? ''
   const userId = params.get('userId') ? Number(params.get('userId')) : undefined
   const page = Number(params.get('page') ?? 1)
-  const state = useApi(() => identityApi.activity({ type, userId, page }), [type, userId, page])
+  const state = useApi(() => usersApi.activity({ type, userId, page }), [type, userId, page])
 
   const update = (key: string, value: string) => {
     const next = new URLSearchParams(params)

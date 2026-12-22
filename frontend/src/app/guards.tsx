@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { Navigate, useLocation } from 'react-router'
-import { Spinner } from '../components/ui'
+import { Spinner } from '../components/Loader'
 import { homePath, useAuth } from './AuthContext'
 import type { Role } from './types'
 

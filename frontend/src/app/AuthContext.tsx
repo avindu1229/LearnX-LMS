@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { api, PASSWORD_CHANGE_REQUIRED_EVENT, SESSION_ENDED_EVENT } from '../lib/api'
 import type { CurrentUser, Role } from './types'
 
+/** What every page can ask about the signed-in user. */
 interface AuthState {
   /** undefined = still checking, null = signed out */
   user: CurrentUser | null | undefined
@@ -11,12 +12,15 @@ interface AuthState {
   sessionEnded: boolean
 }
 
+/** Carries the signed-in user to all pages. */
 const AuthContext = createContext<AuthState | null>(null)
 
+/** Keeps the signed-in user for the whole app. main.tsx puts it around every page. */
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<CurrentUser | null | undefined>(undefined)
   const [sessionEnded, setSessionEnded] = useState(false)
 
+  // Asks the server again who is signed in.
   const refresh = useCallback(async () => {
     try {
       setUser(await api.get<CurrentUser>('/auth/me'))
@@ -25,6 +29,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
+  // At the start: find out who is signed in, then listen for messages from lib/api.ts.
   useEffect(() => {
     api.get<CurrentUser>('/auth/me').then(setUser, () => setUser(null))
     const onEnded = () => {
@@ -62,6 +67,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }
 
+/** Gives a component the signed-in user, signIn and signOut. */
 export function useAuth() {
   const ctx = useContext(AuthContext)
   if (!ctx) throw new Error('useAuth must be used inside <AuthProvider>')
@@ -75,4 +81,5 @@ export function useCurrentUser(): CurrentUser {
   return user
 }
 
+/** The first page after sign-in, for example /student/dashboard. */
 export const homePath = (role: Role) => `/${role}/dashboard`

@@ -1,6 +1,7 @@
 import { modules } from './modules'
 import type { NavItem, Role } from './types'
 
+/** One foldable group of links in the sidebar. */
 export interface Section {
   key: string
   title: string

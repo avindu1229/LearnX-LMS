@@ -1,15 +1,17 @@
 import { Award, Bell, CreditCard, Megaphone, Receipt, ShoppingCart, Store, Trophy, Zap } from 'lucide-react'
 import type { AppModule } from '../../app/types'
-import {
-  AchievementsPage,
-  AdminEngagementPage,
-  AnnouncementsPage,
-  BadgesWidget,
-  LeaderboardPage,
-  LeaderboardWidget,
-} from './EngagementPages'
-import { NotificationsPage, NotificationsWidget } from './NotificationsPage'
-import { AdminPaymentsPage, CartPage, MarketplacePage, PaymentsPage } from './RegistrationPages'
+import { AchievementsPage } from './achievements/AchievementsPage'
+import { AdminEngagementPage } from './achievements/AdminEngagementPage'
+import { AnnouncementsPage } from './announcements/AnnouncementsPage'
+import { BadgesWidget } from './achievements/BadgesWidget'
+import { LeaderboardPage } from './achievements/LeaderboardPage'
+import { LeaderboardWidget } from './achievements/LeaderboardWidget'
+import { NotificationsPage } from './notifications/NotificationsPage'
+import { NotificationsWidget } from './notifications/NotificationsWidget'
+import { AdminPaymentsPage } from './paymentReview/AdminPaymentsPage'
+import { CartPage } from './cart/CartPage'
+import { MarketplacePage } from './marketplace/MarketplacePage'
+import { PaymentsPage } from './payments/PaymentsPage'
 
 /**
  * Module 5 — Engagement, Communication & Course Registration (owner: M5).

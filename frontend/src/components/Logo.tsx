@@ -22,6 +22,7 @@ export function LogoMark({ style }: { style?: CSSProperties }) {
   )
 }
 
+/** The mark and the name LearnX together. */
 export function Logo() {
   return (
     <>

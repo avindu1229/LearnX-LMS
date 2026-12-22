@@ -8,18 +8,21 @@ import {
   Sparkles,
 } from 'lucide-react'
 import type { AppModule } from '../../app/types'
-import { ComingSoon } from '../../components/ui'
-import { ExamBuilderPage, ExamsPage } from './pages/ExamsPage'
-import { MarkAttemptPage, MarkingPage, MarkingQueueWidget } from './pages/MarkingPage'
-import { AiQuestionsPage, QuestionBankPage } from './pages/QuestionBankPage'
-import {
-  ResultDetailPage,
-  ResultsPage,
-  StudentExamsPage,
-  TakeExamPage,
-  UpcomingExamsWidget,
-} from './pages/StudentExamsPage'
+import { ComingSoon } from '../../components/ComingSoon'
+import { ExamBuilderPage } from './exams/ExamBuilderPage'
+import { ExamsPage } from './exams/ExamsPage'
+import { MarkAttemptPage } from './marking/MarkAttemptPage'
+import { MarkingPage } from './marking/MarkingPage'
+import { MarkingQueueWidget } from './marking/MarkingQueueWidget'
+import { AiQuestionsPage } from './aiQuestions/AiQuestionsPage'
+import { QuestionBankPage } from './questions/QuestionBankPage'
+import { ResultDetailPage } from './results/ResultDetailPage'
+import { ResultsPage } from './results/ResultsPage'
+import { StudentExamsPage } from './takeExam/StudentExamsPage'
+import { TakeExamPage } from './takeExam/TakeExamPage'
+import { UpcomingExamsWidget } from './takeExam/UpcomingExamsWidget'
 
+/** The owner name shown on pages that come later. */
 const M = 'Module 3'
 
 /**

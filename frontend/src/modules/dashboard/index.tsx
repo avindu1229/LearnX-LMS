@@ -1,19 +1,19 @@
 import { LayoutDashboard } from 'lucide-react'
 import type { AppModule } from '../../app/types'
 import { DashboardPage } from './DashboardPage'
-import { ModuleTilesWidget } from './ModuleTiles'
-import {
-  ClassActivityWidget,
-  ContinueLearningWidget,
-  LiveActivityWidget,
-  PendingTasksWidget,
-  QuickCreateWidget,
-  StudyHeatmapWidget,
-  TodayLecturerWidget,
-  TodayStudentWidget,
-} from './live'
-import { WeeklyGoalWidget, LecturerKpis, SignInsWidget, StudentKpis } from './widgets'
+import { ModuleTilesWidget } from './widgets/ModuleTiles'
+import { ClassActivityWidget, StudyHeatmapWidget } from './widgets/ActivityWidgets'
+import { ContinueLearningWidget } from './widgets/ContinueLearningWidget'
+import { LiveActivityWidget } from './widgets/LiveActivityWidget'
+import { PendingTasksWidget } from './widgets/PendingTasksWidget'
+import { QuickCreateWidget } from './widgets/QuickCreateWidget'
+import { TodayLecturerWidget, TodayStudentWidget } from './widgets/TodayWidgets'
+import { WeeklyGoalWidget } from './widgets/WeeklyGoalWidget'
+import { LecturerKpis } from './widgets/LecturerKpis'
+import { SignInsWidget } from './widgets/SignInsWidget'
+import { StudentKpis } from './widgets/StudentKpis'
 
+/** The dashboard pages, their sidebar links and the cards shown on them. */
 export const dashboardModule: AppModule = {
   name: 'Dashboard',
   section: 'Home',

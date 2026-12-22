@@ -1,9 +1,14 @@
 import { CalendarCheck, ChartColumn, Gauge, Grid3x3, Sparkles, TrendingUp, UserSearch } from 'lucide-react'
 import type { AppModule } from '../../app/types'
-import { HeatmapPage, LecturerInsightsPage, StudentInsightsPage } from './LecturerInsightsPage'
-import { StudentProgressPage } from './StudentProgressPage'
-import { AssistantPage, ReadinessPage, StudyPlanPage } from './StudentPlanPages'
-import { ClassInsightsWidget, StudyNowWidget } from './widgets'
+import { HeatmapPage } from './lecturer/HeatmapPage'
+import { LecturerInsightsPage } from './lecturer/LecturerInsightsPage'
+import { StudentInsightsPage } from './lecturer/StudentInsightsPage'
+import { StudentProgressPage } from './student/StudentProgressPage'
+import { AssistantPage } from './studyPlan/AssistantPage'
+import { ReadinessPage } from './studyPlan/ReadinessPage'
+import { StudyPlanPage } from './studyPlan/StudyPlanPage'
+import { ClassInsightsWidget } from './lecturer/ClassInsightsWidget'
+import { StudyNowWidget } from './student/StudyNowWidget'
 
 /**
  * Module 4 — Adaptive Academic Intelligence (owner: M4).

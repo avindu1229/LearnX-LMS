@@ -1,12 +1,15 @@
 import { Link } from 'react-router'
-import { Card, EmptyState, Loader, PageHeader } from '../../../components/ui'
+import { Card } from '../../../components/Card'
+import { EmptyState } from '../../../components/Messages'
+import { Loader } from '../../../components/Loader'
+import { PageHeader } from '../../../components/PageHeader'
 import { formatDate } from '../../../lib/format'
 import { useApi } from '../../../lib/useApi'
-import { identityApi } from '../api'
+import { usersApi } from '../api/usersApi'
 
 /** Lecturers who registered themselves (only when self-registration is turned on). */
 export function LecturerApprovalsPage() {
-  const state = useApi(identityApi.pendingLecturers, [])
+  const state = useApi(usersApi.pendingLecturers, [])
   return (
     <>
       <PageHeader

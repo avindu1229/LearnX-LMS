@@ -9,17 +9,19 @@ import {
   Sparkles,
 } from 'lucide-react'
 import type { AppModule } from '../../app/types'
-import { AiTutorWidget, MyCoursesPage, MyCoursesWidget } from './MyCoursesPage'
-import { AdminCoursesPage } from './pages/AdminCoursesPage'
-import { CourseDetailPage } from './pages/CourseDetailPage'
-import { LecturerMaterialsPage } from './pages/LecturerMaterialsPage'
-import { AiChatPage } from './pages/AiChatPage'
-import { FlashcardsPage } from './pages/FlashcardsPage'
-import { PracticePage } from './pages/PracticePage'
+import { AiTutorWidget } from './aiTutor/AiTutorWidget'
+import { MyCoursesPage } from './courses/MyCoursesPage'
+import { MyCoursesWidget } from './courses/MyCoursesWidget'
+import { AdminCoursesPage } from './admin/AdminCoursesPage'
+import { CourseDetailPage } from './coursePage/CourseDetailPage'
+import { LecturerMaterialsPage } from './materials/LecturerMaterialsPage'
+import { AiChatPage } from './aiTutor/AiChatPage'
+import { FlashcardsPage } from './flashcards/FlashcardsPage'
+import { PracticePage } from './practice/PracticePage'
 
 /**
  * Module 2 — Course & AI Learning (owner: M2).
- * Pages come from the Module 2 guide (section 11, Figma screens). Replace each ComingSoon with the real page.
+ * Pages come from the Module 2 guide (section 11, Figma screens).
  */
 export const coursesModule: AppModule = {
   name: 'Courses',

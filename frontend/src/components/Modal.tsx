@@ -1,6 +1,6 @@
 import { X } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
-import { useEffect, type ReactNode } from 'react'
+import { type ReactNode, useEffect } from 'react'
 
 /** A centred dialog. Closes on Escape or a click outside. */
 export function Modal({
@@ -62,71 +62,4 @@ export function Modal({
       ) : null}
     </AnimatePresence>
   )
-}
-
-/** Simple tab bar. */
-export function Tabs<T extends string>({
-  value,
-  onChange,
-  tabs,
-}: {
-  value: T
-  onChange: (v: T) => void
-  tabs: { value: T; label: ReactNode }[]
-}) {
-  return (
-    <div className="tabs" role="tablist">
-      {tabs.map((t) => (
-        <button
-          key={t.value}
-          role="tab"
-          aria-selected={value === t.value}
-          className={value === t.value ? 'active' : ''}
-          onClick={() => onChange(t.value)}
-        >
-          {t.label}
-        </button>
-      ))}
-    </div>
-  )
-}
-
-/** Very small Markdown renderer for AI answers: headings, bullet lists, bold. Text only, no HTML is ever injected. */
-export function AiText({ text }: { text: string }) {
-  const blocks: ReactNode[] = []
-  let list: string[] = []
-  const flush = () => {
-    if (list.length) {
-      blocks.push(
-        <ul key={blocks.length}>
-          {list.map((l, i) => (
-            <li key={i}>{bold(l)}</li>
-          ))}
-        </ul>,
-      )
-      list = []
-    }
-  }
-  for (const raw of text.split('\n')) {
-    const line = raw.trimEnd()
-    if (/^\s*[-*•]\s+/.test(line)) {
-      list.push(line.replace(/^\s*[-*•]\s+/, ''))
-      continue
-    }
-    if (/^\s*\d+[.)]\s+/.test(line)) {
-      list.push(line.replace(/^\s*/, ''))
-      continue
-    }
-    flush()
-    if (!line.trim()) continue
-    const h = /^#{1,4}\s+(.*)$/.exec(line)
-    blocks.push(h ? <h4 key={blocks.length}>{bold(h[1])}</h4> : <p key={blocks.length}>{bold(line)}</p>)
-  }
-  flush()
-  return <div className="ai-text">{blocks}</div>
-}
-
-function bold(s: string): ReactNode {
-  const parts = s.split(/\*\*(.+?)\*\*/g)
-  return parts.map((p, i) => (i % 2 === 1 ? <strong key={i}>{p}</strong> : p))
 }

@@ -8,12 +8,14 @@
 import confetti from 'canvas-confetti'
 import { toast } from 'sonner'
 
+/** Small pop-up messages in the corner. */
 export const notify = {
   success: (message: string) => toast.success(message),
   error: (message: string) => toast.error(message),
   info: (message: string) => toast(message),
 }
 
+/** Confetti. Skipped for people who turned off movement on their computer. */
 export function celebrate() {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
   const colors = ['#2f54eb', '#f59e0b', '#06b6d4', '#fcd34d']

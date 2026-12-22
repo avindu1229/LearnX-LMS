@@ -5,16 +5,14 @@ import { LecturerApprovalsPage } from './admin/LecturerApprovalsPage'
 import { SecurityActivityPage } from './admin/SecurityActivityPage'
 import { UserDetailsPage } from './admin/UserDetailsPage'
 import { UsersPage } from './admin/UsersPage'
-import { MyActivityPage } from './pages/MyActivityPage'
-import { ProfilePage } from './pages/ProfilePage'
-import {
-  AccountWidget,
-  AdminStatsWidget,
-  FailedSignInsWidget,
-  QuickAdminActionsWidget,
-  RecentActivityWidget,
-  UsersByRoleWidget,
-} from './widgets'
+import { MyActivityPage } from './profile/MyActivityPage'
+import { ProfilePage } from './profile/ProfilePage'
+import { AccountWidget } from './widgets/AccountWidget'
+import { AdminStatsWidget } from './widgets/AdminStatsWidget'
+import { FailedSignInsWidget } from './widgets/FailedSignInsWidget'
+import { QuickAdminActionsWidget } from './widgets/QuickAdminActionsWidget'
+import { RecentActivityWidget } from './widgets/RecentActivityWidget'
+import { UsersByRoleWidget } from './widgets/UsersByRoleWidget'
 
 /** Module 1 — User & Platform Management (owner: M1). Public pages (login, register…) are in app/router.tsx. */
 export const identityModule: AppModule = {

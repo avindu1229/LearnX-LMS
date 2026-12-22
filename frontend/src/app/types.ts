@@ -1,9 +1,12 @@
 import type { ComponentType, ReactNode } from 'react'
 import type { LucideIcon } from 'lucide-react'
 
+/** The three kinds of users. */
 export type Role = 'student' | 'lecturer' | 'admin'
+/** The states an account can be in. */
 export type AccountStatus = 'PENDING' | 'ACTIVE' | 'SUSPENDED' | 'DEACTIVATED'
 
+/** The person who is signed in. */
 export interface CurrentUser {
   id: number
   fullName: string

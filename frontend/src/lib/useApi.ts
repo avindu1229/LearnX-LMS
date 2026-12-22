@@ -1,13 +1,24 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ApiError } from './api'
 
+/** What useApi gives back to a page. */
+export interface ApiState<T> {
+  data: T | null
+  error: string | null
+  loading: boolean
+  /** Loads the data again. */
+  reload: () => void
+  /** Shows new data without asking the server again. */
+  setData: (data: T) => void
+}
+
 /**
  * Loads data when the component appears, and again when a value in `deps` changes.
  *
  *   const { data, error, loading, reload } = useApi(() => api.get<Course[]>('/courses/mine'), [])
  *   const state = useApi(() => api.get<Course>(`/courses/${id}`), [id])
  */
-export function useApi<T>(load: () => Promise<T>, deps: unknown[]) {
+export function useApi<T>(load: () => Promise<T>, deps: unknown[]): ApiState<T> {
   const [version, setVersion] = useState(0)
   const key = `${JSON.stringify(deps)}#${version}`
   const [result, setResult] = useState<{ key: string | null; data: T | null; error: string | null }>({

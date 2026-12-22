@@ -1,0 +1,42 @@
+/* Course cards. */
+
+/* Course cards */
+.course-card {
+  display: grid;
+  gap: 0.6rem;
+  padding: 1.1rem;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  transition:
+    transform 0.2s var(--ease),
+    box-shadow 0.2s;
+  color: inherit;
+  text-decoration: none;
+}
+.course-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg);
+}
+.course-card h3 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+.course-banner {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--brand-gradient);
+}
+.meta {
+  display: flex;
+  gap: 0.9rem;
+  flex-wrap: wrap;
+  color: var(--text-muted);
+  font-size: 0.82rem;
+}
+.meta span {
+  display: inline-flex;
+  gap: 0.3rem;
+  align-items: center;
+}
