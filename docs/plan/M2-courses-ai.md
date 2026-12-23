@@ -294,7 +294,7 @@ Dashboard cards M2 makes real: student "Continue learning", "My courses" count i
 ## 8. Build steps (follow in this order)
 
 ### Phase 1: shared contracts (team lead, first — everyone waits for these)
-> Built on branch `claude/project-thread-0t0ycf` (2026-12-15). The M2 tables from §5 were added at the same time. Plain-language guide: [`M2-explained.md`](M2-explained.md).
+> Built on branch `claude/project-thread-0t0ycf` (2026-12-15). The M2 tables from §5 were added at the same time.
 - [x] **P1.1 `Common/Web`:** move `PagedResult<T>` from `IdentityModels.cs` to `Common/Web/PagedResult.cs` (same namespace import for M1); add `this.Error(status, message, code)`; add `PageQuery` (`page ≥ 1`, `pageSize 1–100`).
 - [x] **P1.2 `CourseAccess`:** add `CanViewCourseAsync(courseId, userId, role)`, `CanManageCourseAsync(courseId, userId, role)`, `IsStudentInLecturerCourseAsync(studentId, lecturerId, courseId)`, `GetCourseIdForTopicAsync(topicId)`.
 - [x] **P1.3 `Common/Files`:** `010_files.sql`; `IFileStorage` + `LocalFileStorage` (GUID names under `FILE_STORAGE_PATH`; extension + magic bytes + size per category from contract §1.6); `FileRejectedException` → 413/415; download helper (`Content-Disposition`, `X-Content-Type-Options: nosniff`). Add the `storage:/app/storage` volume to `docker-compose.yml` and `FILE_STORAGE_PATH` to `.env.example`.
