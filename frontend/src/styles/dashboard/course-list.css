@@ -1,0 +1,39 @@
+/* The course list on the dashboard. */
+
+/* Course tiles */
+.course-list {
+  display: grid;
+  gap: 0.6rem;
+}
+.course-item {
+  display: grid;
+  grid-template-columns: 40px 1fr auto;
+  gap: 0.75rem;
+  align-items: center;
+  padding: 0.6rem;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  transition:
+    border-color 0.2s,
+    background 0.2s,
+    transform 0.2s var(--ease);
+}
+.course-item:hover {
+  border-color: var(--border-strong);
+  background: var(--surface-hover);
+  transform: translateX(2px);
+}
+.course-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.8rem;
+}
+.course-item small {
+  color: var(--text-muted);
+  display: block;
+}

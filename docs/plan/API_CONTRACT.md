@@ -1,5 +1,7 @@
 # LearnX API agreement (contract)
 
+> **Note:** this is the plan from before the code was written, so some file names here are different now. For today's files, see [CODE_MAP.md](../CODE_MAP.md).
+
 **Status:** agreed plan, version 1 (2026-12-09). Owner: team lead.
 
 This file is the promise every module makes to the others. The frontend of one module and the backend of another must be able to work **without talking to each other**, only by reading this file.
@@ -855,7 +857,7 @@ Only `PENDING` payments can be approved or rejected (`409 invalid_state`). The b
 
 ## 12. Dashboard widget data sources
 
-The dashboards (frame owned by M1) already show these cards with sample data (`components/sampleData.ts`). When the endpoint is ready, the owning module moves the card into its own `modules/<module>/widgets.tsx`, registers it in its own `index.tsx` with the same `id`, swaps the sample for real data and deletes the sample entry.
+All cards now show real data. Shared cards read `GET /api/dashboard/student`, `GET /api/dashboard/lecturer` or `GET /api/dashboard/admin` (one call per role, `Modules/Dashboard/DashboardController.cs`); module cards live in `modules/<module>/widgets.tsx` and call the endpoints below.
 
 | Widget | Role | Endpoint | Owner |
 |---|---|---|---|

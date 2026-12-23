@@ -1,14 +1,27 @@
 import { LayoutDashboard } from 'lucide-react'
 import type { AppModule } from '../../app/types'
 import { DashboardPage } from './DashboardPage'
-import { ModuleTilesWidget } from './ModuleTiles'
-import { ClassActivityWidget, ContinueLearningWidget, LiveActivityWidget, PendingTasksWidget, QuickCreateWidget, StudyHeatmapWidget, TodayLecturerWidget, TodayStudentWidget } from './live'
-import { WeeklyGoalWidget, LecturerKpis, SignInsWidget, StudentKpis } from './widgets'
+import { ModuleTilesWidget } from './widgets/ModuleTiles'
+import { ClassActivityWidget, StudyHeatmapWidget } from './widgets/ActivityWidgets'
+import { ContinueLearningWidget } from './widgets/ContinueLearningWidget'
+import { LiveActivityWidget } from './widgets/LiveActivityWidget'
+import { PendingTasksWidget } from './widgets/PendingTasksWidget'
+import { QuickCreateWidget } from './widgets/QuickCreateWidget'
+import { TodayLecturerWidget, TodayStudentWidget } from './widgets/TodayWidgets'
+import { WeeklyGoalWidget } from './widgets/WeeklyGoalWidget'
+import { LecturerKpis } from './widgets/LecturerKpis'
+import { SignInsWidget } from './widgets/SignInsWidget'
+import { StudentKpis } from './widgets/StudentKpis'
 
+/** The dashboard pages, their sidebar links and the cards shown on them. */
 export const dashboardModule: AppModule = {
   name: 'Dashboard',
   section: 'Home',
-  sectionHint: { student: 'Your day at a glance', lecturer: 'Your classes at a glance', admin: 'The whole platform at a glance' },
+  sectionHint: {
+    student: 'Your day at a glance',
+    lecturer: 'Your classes at a glance',
+    admin: 'The whole platform at a glance',
+  },
   sidebarOrder: { student: 0, lecturer: 0, admin: 0 },
   routes: [
     { path: '/student/dashboard', element: <DashboardPage />, roles: ['student'] },
@@ -21,7 +34,13 @@ export const dashboardModule: AppModule = {
     { label: 'Dashboard', to: '/admin/dashboard', roles: ['admin'], icon: LayoutDashboard },
   ],
   widgets: [
-    { id: 'module-tiles', roles: ['student', 'lecturer', 'admin'], component: ModuleTilesWidget, order: 200, wide: true },
+    {
+      id: 'module-tiles',
+      roles: ['student', 'lecturer', 'admin'],
+      component: ModuleTilesWidget,
+      order: 200,
+      wide: true,
+    },
     { id: 'student-kpis', roles: ['student'], component: StudentKpis, order: -10, wide: true },
     { id: 'weekly-goal', roles: ['student'], component: WeeklyGoalWidget, order: 6 },
     { id: 'lecturer-kpis', roles: ['lecturer'], component: LecturerKpis, order: -10, wide: true },

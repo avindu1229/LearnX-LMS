@@ -1,5 +1,7 @@
 # M2: Course & AI learning
 
+> **Note:** this is the plan from before the code was written, so some file names here are different now. For today's files, see [CODE_MAP.md](../CODE_MAP.md).
+
 > **"TEACH ME."** Subjects, courses, topics, learning materials (upload, secure download, text search), AI tutor, **Ask My Course** (answers grounded in the course's own materials, with sources), AI summaries, AI practice questions, AI flashcards with smart revision, and learning in English, Sinhala or both.
 
 **Owner:** team lead (Chithusha) · **Backend:** `backend/LearnX.Api/Modules/Courses/` (AI learning features may go in `Modules/Courses/Learning/`) + shared `Common/Ai`, `Common/Files`, `Common/Events`, `Common/Web` · **Frontend:** `frontend/src/modules/courses/` · **Migrations:** `002`, `200–299` (+ lead files `010–099` and `900–999`)
@@ -292,13 +294,14 @@ Dashboard cards M2 makes real: student "Continue learning", "My courses" count i
 ## 8. Build steps (follow in this order)
 
 ### Phase 1: shared contracts (team lead, first — everyone waits for these)
-- [ ] **P1.1 `Common/Web`:** move `PagedResult<T>` from `IdentityModels.cs` to `Common/Web/PagedResult.cs` (same namespace import for M1); add `this.Error(status, message, code)`; add `PageQuery` (`page ≥ 1`, `pageSize 1–100`).
-- [ ] **P1.2 `CourseAccess`:** add `CanViewCourseAsync(courseId, userId, role)`, `CanManageCourseAsync(courseId, userId, role)`, `IsStudentInLecturerCourseAsync(studentId, lecturerId, courseId)`, `GetCourseIdForTopicAsync(topicId)`.
-- [ ] **P1.3 `Common/Files`:** `010_files.sql`; `IFileStorage` + `LocalFileStorage` (GUID names under `FILE_STORAGE_PATH`; extension + magic bytes + size per category from contract §1.6); `FileRejectedException` → 413/415; download helper (`Content-Disposition`, `X-Content-Type-Options: nosniff`). Add the `storage:/app/storage` volume to `docker-compose.yml` and `FILE_STORAGE_PATH` to `.env.example`.
-- [ ] **P1.4 `Common/Ai`:** `IAiProvider`, `AiRequest`, `AiResult`, `IAiService` (daily quota from `ai_usage`, timeout, fallback model on 429/503, usage log without prompt text), `GeminiProvider`, `MockAiProvider` (valid sample JSON for every `AiFeature`; used automatically when `GEMINI_API_KEY` is empty), `211_ai_usage.sql`, rate-limit policies `ai` (10/min/user) and `upload` (20/min/user) in `Program.cs`, env names in `.env.example`.
-- [ ] **P1.5 `Common/Events`:** `ResultsReleased` + `IResultsReleasedHandler`.
-- [ ] **P1.6 Stubs:** `IEngagementService` (no-op) in `Common/Engagement`; `NotificationRequest` + new `INotificationService` overloads that forward to the existing method (M5 replaces them); `IEnrollmentService`; `ILearningResources` (empty list until step 8).
-- [ ] **P1.7 Dev data and tests:** `Sql/dev/*.sql` run after migrations, in name order, only when `SEED_DEMO_DATA=true`, each once (recorded in `schema_migrations` as `dev/<file>`); add `backend/LearnX.Tests` (xUnit) and a `dotnet test` step to CI.
+> Built on branch `claude/project-thread-0t0ycf` (2026-12-15). The M2 tables from §5 were added at the same time.
+- [x] **P1.1 `Common/Web`:** move `PagedResult<T>` from `IdentityModels.cs` to `Common/Web/PagedResult.cs` (same namespace import for M1); add `this.Error(status, message, code)`; add `PageQuery` (`page ≥ 1`, `pageSize 1–100`).
+- [x] **P1.2 `CourseAccess`:** add `CanViewCourseAsync(courseId, userId, role)`, `CanManageCourseAsync(courseId, userId, role)`, `IsStudentInLecturerCourseAsync(studentId, lecturerId, courseId)`, `GetCourseIdForTopicAsync(topicId)`.
+- [x] **P1.3 `Common/Files`:** `010_files.sql`; `IFileStorage` + `LocalFileStorage` (GUID names under `FILE_STORAGE_PATH`; extension + magic bytes + size per category from contract §1.6); `FileRejectedException` → 413/415; download helper (`Content-Disposition`, `X-Content-Type-Options: nosniff`). Add the `storage:/app/storage` volume to `docker-compose.yml` and `FILE_STORAGE_PATH` to `.env.example`.
+- [x] **P1.4 `Common/Ai`:** `IAiProvider`, `AiRequest`, `AiResult`, `IAiService` (daily quota from `ai_usage`, timeout, fallback model on 429/503, usage log without prompt text), `GeminiProvider`, `MockAiProvider` (valid sample JSON for every `AiFeature`; used automatically when `GEMINI_API_KEY` is empty), `211_ai_usage.sql`, rate-limit policies `ai` (10/min/user) and `upload` (20/min/user) in `Program.cs`, env names in `.env.example`.
+- [x] **P1.5 `Common/Events`:** `ResultsReleased` + `IResultsReleasedHandler`.
+- [x] **P1.6 Stubs:** `IEngagementService` (no-op) in `Common/Engagement`; `NotificationRequest` + new `INotificationService` overloads that forward to the existing method (M5 replaces them); `IEnrollmentService`; `ILearningResources` (empty list until step 8).
+- [x] **P1.7 Dev data and tests:** `Sql/dev/*.sql` run after migrations, in name order, only when `SEED_DEMO_DATA=true`, each once (recorded in `schema_migrations` as `dev/<file>`); add `backend/LearnX.Tests` (xUnit) and a `dotnet test` step to CI.
 - [ ] **P1.8** Tell the team "Phase 1 is in dev — pull it". Point `docs/API.md` to `docs/plan/API_CONTRACT.md`.
 
 

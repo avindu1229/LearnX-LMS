@@ -5,10 +5,10 @@ The shared look lives in a few files. Use them instead of writing your own style
 | What | Where | How to use |
 |---|---|---|
 | Colours, fonts, shadows | `frontend/src/styles/theme.css` | Use `var(--brand)`, `var(--text-muted)`… never hard-code a colour. |
-| Shared CSS classes | `frontend/src/styles/app.css` | `card`, `btn btn-primary`, `badge`, `list`, `stats`, `progress`… |
-| Building blocks | `frontend/src/components/ui.tsx` | `Card`, `Button`, `StatCard`, `Badge`, `EmptyState`, `Skeleton`, `PageHeader`… |
-| Charts | `frontend/src/components/charts.tsx` | `AreaTrend`, `BarCompare`, `Donut`, `ProgressRing`, `Sparkline` |
-| Animations | `frontend/src/components/motion.tsx` | `Stagger` / `StaggerItem`, `FadeIn`, `CountUp` |
+| Shared CSS classes | `frontend/src/styles/` (`app.css` lists the files) | `card`, `btn btn-primary`, `badge`, `list`, `stats`, `progress`… |
+| Building blocks | `frontend/src/components/` | `Card`, `Button`, `StatCard`, `Badge`, `EmptyState`, `Skeleton`, `PageHeader`… |
+| Charts | `frontend/src/components/charts/` | `AreaTrend`, `BarCompare`, `Donut`, `ProgressRing`, `Sparkline` |
+| Animations | `frontend/src/components/motion/` | `Stagger` / `StaggerItem`, `FadeIn`, `CountUp` |
 | Pop-ups & confetti | `frontend/src/lib/notify.ts` | `notify.success('Saved')`, `celebrate()` |
 | Icons | `lucide-react` | `import { BookOpen } from 'lucide-react'` – browse at https://lucide.dev/icons |
 
@@ -50,7 +50,8 @@ export const assessmentModule: AppModule = {
 | M4 Analytics | My performance, study plan, exam readiness, AI assistant | Class analytics, topic heatmap, student insights | – |
 | M5 Engagement | Marketplace, cart, payments, achievements, leaderboard, announcements, notifications | Announcements, notifications | Payment verification, engagement, announcements, notifications |
 
-## Sample data
-Some dashboard cards show **example numbers** (they carry a "Sample" tag) until the owning module has a real API.
-They live in `frontend/src/components/sampleData.ts`. When your API is ready, swap the sample for `useApi(...)`
-and delete the sample from that file. Faded "Coming soon" cards come from `placeholderWidget(...)` in your module's `index.tsx`.
+## Dashboard data
+Every dashboard card shows **real data**. The shared cards (KPIs, hero panel, today, heatmaps, weekly goal, admin attention,
+live activity, sign-ins) read one call per role: `GET /api/dashboard/student|lecturer|admin`
+(backend `Modules/Dashboard/DashboardController.cs`, frontend `modules/dashboard/api.ts`). Module cards call their own module's API.
+For a lively local demo, `Sql/dev/900_demo_class_activity.sql` adds a small class with results and XP history (only when `SEED_DEMO_DATA=true`).

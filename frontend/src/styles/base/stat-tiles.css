@@ -1,0 +1,83 @@
+/* Number tiles: the box and its colours. */
+
+/* ---------- Stat tiles ---------- */
+.stats {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+}
+.stat {
+  position: relative;
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1rem 1.1rem;
+  display: grid;
+  gap: 0.15rem;
+  box-shadow: var(--shadow);
+  transition:
+    transform 0.25s var(--ease),
+    box-shadow 0.25s var(--ease);
+  --tone: var(--brand);
+  --tone-soft: var(--brand-soft);
+}
+.stat:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg);
+}
+.stat::before {
+  content: '';
+  position: absolute;
+  width: 120px;
+  height: 120px;
+  right: -40px;
+  top: -50px;
+  border-radius: 50%;
+  background: var(--tone);
+  opacity: 0.07;
+  transition:
+    transform 0.5s var(--ease),
+    opacity 0.3s;
+}
+.stat:hover::before {
+  transform: scale(1.5);
+  opacity: 0.11;
+}
+.stat > * {
+  position: relative;
+}
+.stat-foot > :last-child:not(:first-child) {
+  min-width: 0;
+  overflow: hidden;
+}
+.stat-hint {
+  font-size: 0.8rem;
+  min-height: 28px;
+  display: flex;
+  align-items: center;
+}
+.stat-blue {
+  --tone: var(--brand);
+  --tone-soft: var(--brand-soft);
+}
+.stat-green {
+  --tone: var(--green);
+  --tone-soft: var(--green-soft);
+}
+.stat-amber {
+  --tone: var(--accent);
+  --tone-soft: var(--accent-soft);
+}
+.stat-red {
+  --tone: var(--red);
+  --tone-soft: var(--red-soft);
+}
+.stat-violet {
+  --tone: var(--ai);
+  --tone-soft: var(--ai-soft);
+}
+.stat-sky {
+  --tone: var(--chart-3);
+  --tone-soft: var(--blue-soft);
+}

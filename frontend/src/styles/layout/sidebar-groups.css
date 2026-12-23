@@ -1,0 +1,77 @@
+/* The foldable groups in the sidebar. */
+
+.nav {
+  display: grid;
+  gap: 0.15rem;
+}
+.nav-group {
+  display: grid;
+  gap: 0.15rem;
+}
+.nav-group + .nav-group {
+  margin-top: 0.85rem;
+}
+.nav-group-label {
+  display: grid;
+  gap: 0.05rem;
+  width: 100%;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  font: inherit;
+  padding: 0.3rem 0.8rem 0.4rem;
+  border-radius: 8px;
+  text-align: left;
+  color: #aeb8d6;
+  transition:
+    color 0.2s,
+    background 0.2s;
+}
+.nav-group-label:hover {
+  color: #fff;
+  background: rgb(255 255 255 / 0.04);
+}
+.nav-group-head {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 0;
+}
+.nav-group-title {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.8rem;
+  font-weight: 650;
+  letter-spacing: 0.01em;
+}
+.nav-group-hint {
+  font-size: 0.71rem;
+  color: #7b87ab;
+  line-height: 1.35;
+  white-space: normal;
+}
+.nav-group-label:hover .nav-group-hint {
+  color: #9aa6c8;
+}
+.nav-chevron {
+  display: grid;
+  place-items: center;
+  opacity: 0.6;
+}
+.nav-group-items {
+  display: grid;
+  gap: 0.15rem;
+}
+.mod-chip {
+  font-size: 0.6rem;
+  letter-spacing: 0.02em;
+  font-weight: 700;
+  color: #9fb3ff;
+  background: rgb(91 124 255 / 0.14);
+  border: 1px solid rgb(159 179 255 / 0.2);
+  border-radius: 6px;
+  padding: 0 0.3rem;
+  line-height: 1.5;
+}

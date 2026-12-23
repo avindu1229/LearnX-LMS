@@ -1,0 +1,84 @@
+/* Dashboard banner: the panel with numbers on the right. */
+
+.hero-panel {
+  position: relative;
+  width: 300px;
+  padding: 1.35rem 1.1rem 1rem;
+  border-radius: 18px;
+  background: rgb(255 255 255 / 0.08);
+  border: 1px solid rgb(255 255 255 / 0.16);
+  backdrop-filter: blur(10px);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.15),
+    0 20px 40px -20px rgb(0 0 0 / 0.5);
+  display: grid;
+  gap: 0.85rem;
+}
+.hero-panel-sample {
+  position: absolute;
+  top: 7px;
+  right: 12px;
+  font-size: 0.6rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: rgb(255 255 255 / 0.55);
+}
+.hero-panel-row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.hero-ring {
+  position: relative;
+  flex: none;
+  filter: drop-shadow(0 0 12px rgb(34 211 238 / 0.35));
+}
+.hero-ring-center {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  line-height: 1.05;
+}
+.hero-ring-center small {
+  font-size: 0.66rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: rgb(255 255 255 / 0.65);
+}
+.hero-ring-center strong {
+  font-size: 1.35rem;
+  color: #fff;
+}
+.hero-panel-stats {
+  display: grid;
+  gap: 0.45rem;
+  font-size: 0.84rem;
+  color: rgb(255 255 255 / 0.8);
+  min-width: 0;
+}
+.hero-panel-stats > div {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+.hero-panel-stats strong {
+  color: #fff;
+}
+.hero-panel-stats small {
+  color: rgb(255 255 255 / 0.55);
+  font-size: 0.74rem;
+}
+.hp-ico {
+  flex: none;
+}
+.hp-amber {
+  color: #fbbf24;
+}
+.hp-flame {
+  color: #fb923c;
+  animation: flicker 1.6s ease-in-out infinite;
+  transform-origin: 50% 90%;
+}

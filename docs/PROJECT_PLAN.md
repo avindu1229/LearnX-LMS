@@ -22,7 +22,7 @@ Six days is short for the full specification. Build the **MUST** list for your m
   - login and logout with server-side sessions;
   - account statuses, checked on every request;
   - admin-created lecturer accounts with a forced password change;
-  - optional lecturer self-registration with admin approval (off by default);
+  - optional lecturer self-registration with admin approval (on by default);
   - forgot and reset password by email, and change password;
   - profiles;
   - admin user search and filter, and status management;
@@ -138,6 +138,7 @@ Run the whole flow together. Fix what breaks.
 | Decision | Why |
 |---|---|
 | Modular monolith, not microservices | The M1 spec, section 9, and the M2 spec say a second-year project should use frontend + backend + database |
-| Lecturer accounts are created by the admin | The team's choice. Self-registration with PENDING approval also exists and can be switched on with `LECTURER_SELF_REGISTRATION=true` if the supervisor asks for the spec's flow |
+| Lecturers apply, and an admin approves them | An admin can also create a lecturer. Set `LECTURER_SELF_REGISTRATION=false` in `.env` to turn applications off |
+| One super admin creates the other admins | The admin from `ADMIN_EMAIL` is the super admin. Everyone uses the same sign-in page |
 | Payment by uploaded slip, with no payment gateway | As in the M5 spec |
 | AI is called only from the backend; AI output is a draft until a lecturer approves it | As in the M2 and M3 security sections |

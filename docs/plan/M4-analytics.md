@@ -1,5 +1,7 @@
 # M4: Adaptive academic intelligence
 
+> **Note:** this is the plan from before the code was written, so some file names here are different now. For today's files, see [CODE_MAP.md](../CODE_MAP.md).
+
 > **"UNDERSTAND ME."** Turns released M3 results into learning insight: performance history, question- and topic-level analysis, weak/strong topics, progress, personalised recommendations with M2 resources in the student's language, study plan, "What should I study now?", exam readiness indicator, AI academic assistant, lecturer class analytics and topic heatmap.
 
 **Owner:** M4 member · **Backend:** `backend/LearnX.Api/Modules/Analytics/` · **Frontend:** `frontend/src/modules/analytics/` · **Migrations:** `400–499` (+ dev data in `Sql/dev/`)

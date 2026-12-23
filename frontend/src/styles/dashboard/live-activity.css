@@ -1,0 +1,59 @@
+/* The admin's live activity list. */
+
+/* Live feed (admin) */
+.live-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.live-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.66rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #dc2626;
+  background: #fee2e2;
+  border-radius: 999px;
+  padding: 0.1rem 0.45rem;
+  animation: pulse-border 1.6s ease-in-out infinite;
+}
+.live-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.45rem;
+}
+.live-list li {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-size: 0.86rem;
+  padding: 0.5rem 0.6rem;
+  border-radius: 10px;
+  background: var(--surface-2);
+}
+.live-ico {
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  color: #fff;
+  background: var(--brand);
+}
+.live-exam {
+  background: #d97706;
+}
+.live-upload {
+  background: #0891b2;
+}
+.live-ai {
+  background: var(--ai);
+}
+.live-badge {
+  background: #db2777;
+}

@@ -1,0 +1,48 @@
+/* Taking an exam: the timer and the question buttons. */
+
+/* Exam taking */
+.exam-layout {
+  display: grid;
+  grid-template-columns: 1fr 240px;
+  gap: 1rem;
+  align-items: start;
+}
+@media (max-width: 860px) {
+  .exam-layout {
+    grid-template-columns: 1fr;
+  }
+}
+.exam-timer {
+  font-size: 1.6rem;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+.exam-timer.low {
+  color: var(--red);
+}
+.navigator {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.35rem;
+}
+.navigator button {
+  aspect-ratio: 1;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.navigator button.answered {
+  background: var(--brand);
+  color: #fff;
+  border-color: var(--brand);
+}
+.navigator button.flagged {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+.navigator button.current {
+  outline: 2px solid var(--brand-ring);
+  outline-offset: 2px;
+}

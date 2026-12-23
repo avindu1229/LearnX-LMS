@@ -1,5 +1,7 @@
 # M5: Engagement, communication & course registration
 
+> **Note:** this is the plan from before the code was written, so some file names here are different now. For today's files, see [CODE_MAP.md](../CODE_MAP.md).
+
 > **"MOTIVATE & INFORM."** Notification centre (in-app + email, categories, preferences), course and platform announcements, XP and points history, badges, streaks, course leaderboard, course marketplace with monthly pricing, cart, checkout with a unique payment reference, bank-transfer slip upload, payment verification by admin (or the course lecturer, if enabled), enrolment activation, exam reminders.
 
 **Owner:** M5 member · **Backend:** `backend/LearnX.Api/Modules/Engagement/` (notifications, announcements, XP) and `backend/LearnX.Api/Modules/Registration/` (pricing, cart, payments) · **Frontend:** `frontend/src/modules/engagement/` · **Migrations:** `003`, `500–599`

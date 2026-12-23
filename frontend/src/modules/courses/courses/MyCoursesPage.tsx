@@ -1,0 +1,76 @@
+import { BookOpen, Plus } from 'lucide-react'
+import { useState } from 'react'
+import { Link, useNavigate } from 'react-router'
+import { useCurrentUser } from '../../../app/AuthContext'
+import { Button } from '../../../components/Button'
+import { Card } from '../../../components/Card'
+import { Loader } from '../../../components/Loader'
+import { EmptyState } from '../../../components/Messages'
+import { Modal } from '../../../components/Modal'
+import { Stagger, StaggerItem } from '../../../components/motion/Stagger'
+import { PageHeader } from '../../../components/PageHeader'
+import { useApi } from '../../../lib/useApi'
+import { coursesApi } from '../api/coursesApi'
+import { CourseCard } from './CourseCard'
+import { CourseForm } from './CourseForm'
+
+/** Module 2: "My courses" for students (enrolled) and lecturers (teaching). */
+export function MyCoursesPage() {
+  const user = useCurrentUser()
+  const navigate = useNavigate()
+  const state = useApi(coursesApi.mine, [])
+  const [creating, setCreating] = useState(false)
+  const lecturer = user.role === 'lecturer'
+  return (
+    <>
+      <PageHeader
+        title="My courses"
+        subtitle={
+          lecturer
+            ? 'Courses you teach. Open one to manage topics, materials and students.'
+            : 'Courses you are enrolled in.'
+        }
+        actions={
+          lecturer ? (
+            <Button onClick={() => setCreating(true)}>
+              <Plus size={16} /> New course
+            </Button>
+          ) : (
+            <Link className="btn btn-secondary" to="/student/register-courses">
+              Find more courses
+            </Link>
+          )
+        }
+      />
+      <Loader state={state}>
+        {(courses) =>
+          courses.length === 0 ? (
+            <Card>
+              <EmptyState title="No courses yet" icon={BookOpen}>
+                {lecturer ? (
+                  'Create your first course to start adding topics and materials.'
+                ) : (
+                  <>
+                    Browse the <Link to="/student/register-courses">course marketplace</Link> to join a
+                    course.
+                  </>
+                )}
+              </EmptyState>
+            </Card>
+          ) : (
+            <Stagger className="grid-3">
+              {courses.map((c) => (
+                <StaggerItem key={c.id}>
+                  <CourseCard c={c} to={`/courses/${c.id}`} />
+                </StaggerItem>
+              ))}
+            </Stagger>
+          )
+        }
+      </Loader>
+      <Modal open={creating} title="New course" onClose={() => setCreating(false)} wide>
+        <CourseForm onSaved={(c) => navigate(`/courses/${c.id}`)} />
+      </Modal>
+    </>
+  )
+}

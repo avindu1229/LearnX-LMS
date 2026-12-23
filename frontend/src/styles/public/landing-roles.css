@@ -1,0 +1,81 @@
+/* Landing page: the tabs for student, lecturer and admin. */
+
+/* Roles tabs */
+.lp-roles {
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  gap: 2rem;
+  align-items: start;
+}
+.lp-role-tabs {
+  display: grid;
+  gap: 0.5rem;
+}
+.lp-role-tab {
+  position: relative;
+  text-align: left;
+  padding: 1rem 1.1rem;
+  border-radius: 14px;
+  border: 1px solid transparent;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+  color: var(--text-muted);
+  display: grid;
+  gap: 0.15rem;
+}
+.lp-role-tab strong {
+  color: var(--text);
+  font-size: 1.02rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.lp-role-tab.active {
+  color: var(--text-muted);
+}
+.lp-role-tab-bg {
+  position: absolute;
+  inset: 0;
+  border-radius: 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  z-index: -1;
+}
+.lp-role-tab > :not(.lp-role-tab-bg) {
+  position: relative;
+}
+.lp-role-tab {
+  isolation: isolate;
+}
+.lp-role-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 1.75rem;
+  box-shadow: var(--shadow);
+  min-height: 300px;
+}
+.lp-role-list {
+  list-style: none;
+  padding: 0;
+  margin: 1rem 0 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.8rem;
+}
+.lp-role-list li {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+  padding: 0.8rem;
+  border-radius: 12px;
+  background: var(--surface-2);
+  font-size: 0.93rem;
+}
+.lp-role-list svg {
+  flex: none;
+  color: var(--brand);
+  margin-top: 2px;
+}

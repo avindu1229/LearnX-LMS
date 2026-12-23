@@ -1,0 +1,83 @@
+/* The coloured activity squares. */
+
+/* Heatmap */
+.heat {
+  display: grid;
+  gap: 0.8rem;
+}
+.heat-summary {
+  display: flex;
+  gap: 1.5rem;
+}
+.heat-summary > div {
+  display: grid;
+}
+.heat-summary strong {
+  font-size: 1.35rem;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-variant-numeric: tabular-nums;
+}
+.heat-summary small {
+  font-size: 0.76rem;
+}
+.heat-flame {
+  color: #f97316;
+}
+.heat-grid {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 4px;
+}
+.heat-col {
+  display: grid;
+  gap: 4px;
+}
+.heat-cell {
+  display: block;
+  aspect-ratio: 1;
+  border-radius: 4px;
+  background: #eef1f7;
+  transition:
+    transform 0.15s,
+    outline-color 0.15s;
+  outline: 2px solid transparent;
+}
+.heat-grid .heat-cell:hover {
+  transform: scale(1.35);
+  outline-color: #fff;
+  box-shadow: 0 2px 8px rgb(10 20 51 / 0.2);
+  position: relative;
+  z-index: 1;
+}
+.heat-cell.l1 {
+  background: #c7d2fe;
+}
+.heat-cell.l2 {
+  background: #818cf8;
+}
+.heat-cell.l3 {
+  background: #4f6cf0;
+}
+.heat-cell.l4 {
+  background: #1c36a6;
+}
+.heat-legend {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  justify-content: flex-end;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+.heat-legend .heat-cell {
+  width: 11px;
+}
+.heat-legend span:first-child {
+  margin-right: 3px;
+}
+.heat-legend span:last-child {
+  margin-left: 3px;
+}

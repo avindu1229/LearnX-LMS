@@ -1,0 +1,51 @@
+/* The admin's "Needs attention" list. */
+
+/* Needs attention (admin) */
+.pt-list {
+  display: grid;
+  gap: 0.5rem;
+}
+.pt-item {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.7rem 0.8rem;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  color: var(--text);
+  transition:
+    background 0.2s,
+    transform 0.2s var(--ease);
+  --t: var(--brand);
+}
+.pt-item:hover {
+  text-decoration: none;
+  background: var(--surface-2);
+  transform: translateX(3px);
+}
+.pt-count {
+  min-width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  color: #fff;
+  background: var(--t);
+}
+.pt-label {
+  flex: 1;
+  font-weight: 500;
+}
+.pt-go {
+  color: var(--text-muted);
+}
+.pt-amber {
+  --t: #d97706;
+}
+.pt-blue {
+  --t: #2f54eb;
+}
+.pt-red {
+  --t: #dc2626;
+}

@@ -1,0 +1,70 @@
+/* Landing page: the feature cards. */
+
+.lp-features {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.1rem;
+}
+.lp-feature {
+  position: relative;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 1.5rem;
+  display: grid;
+  gap: 0.5rem;
+  align-content: start;
+  transition:
+    transform 0.3s var(--ease),
+    box-shadow 0.3s var(--ease),
+    border-color 0.3s;
+  overflow: hidden;
+}
+.lp-feature:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-lg);
+  border-color: var(--border-strong);
+}
+.lp-feature h3 {
+  font-size: 1.1rem;
+}
+.lp-feature p {
+  color: var(--text-muted);
+  font-size: 0.95rem;
+}
+.lp-feature-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 13px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 0.4rem;
+}
+.lp-feature.ai {
+  background: linear-gradient(160deg, #f6f1ff 0%, var(--surface) 60%);
+  border-color: #e2d6fd;
+}
+.tone-blue {
+  background: var(--brand-soft);
+  color: var(--brand);
+}
+.tone-violet {
+  background: var(--ai-soft);
+  color: var(--ai);
+}
+.tone-amber {
+  background: var(--accent-soft);
+  color: var(--amber);
+}
+.tone-cyan {
+  background: #dff7fb;
+  color: #0e7490;
+}
+.tone-green {
+  background: var(--green-soft);
+  color: var(--green);
+}
+.tone-pink {
+  background: #fde7f1;
+  color: #be185d;
+}
