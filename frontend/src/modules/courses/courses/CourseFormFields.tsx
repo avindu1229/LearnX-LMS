@@ -11,7 +11,6 @@ export type CourseFields = {
   semester: string
   academicYear: string
   priceLkr: number
-  lecturerId: number
 }
 
 /** The subject and the course code. */

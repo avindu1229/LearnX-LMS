@@ -12,3 +12,6 @@ export const formatLkr = (amount: number) =>
 /** "LOGIN_SUCCESS" → "Login success" */
 export const humanize = (code: string = '') =>
   code.charAt(0) + code.slice(1).toLowerCase().replaceAll('_', ' ')
+
+/** A number with its word: "1 topic", "3 topics". */
+export const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? '' : 's'}`

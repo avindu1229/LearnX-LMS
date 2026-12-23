@@ -11,8 +11,8 @@ import { formatDate } from '../../../lib/format'
 import { useApi } from '../../../lib/useApi'
 import { courseAdminApi } from '../api/courseAdminApi'
 
-/** The students in this course. */
-export function StudentsTab({ courseId }: { courseId: number }) {
+/** The students in this course. Only the lecturer gets the link to a student's insight page. */
+export function StudentsTab({ courseId, showInsight }: { courseId: number; showInsight: boolean }) {
   const [page, setPage] = useState(1)
   const [search, setSearch] = useState('')
   const state = useApi(() => courseAdminApi.students(courseId, { search, page }), [courseId, search, page])
@@ -65,9 +65,11 @@ export function StudentsTab({ courseId }: { courseId: number }) {
                         </td>
                         <td>{formatDate(s.enrolledAt)}</td>
                         <td>
-                          <Link to={`/lecturer/student-insights?course=${courseId}&student=${s.studentId}`}>
-                            Insight
-                          </Link>
+                          {showInsight ? (
+                            <Link to={`/lecturer/student-insights?course=${courseId}&student=${s.studentId}`}>
+                              Insight
+                            </Link>
+                          ) : null}
                         </td>
                       </tr>
                     ))}

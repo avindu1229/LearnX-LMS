@@ -25,7 +25,7 @@ export function FlashcardsPage() {
   const lecturer = user.role === 'lecturer'
   const [params, setParams] = useSearchParams()
   const courses = useApi(coursesApi.mine, [])
-  const [courseId, setCourseId] = useState(0)
+  const [courseId, setCourseId] = useState(Number(params.get('course')) || 0)
   const cid = courseId || courses.data?.[0]?.id || 0
   const sets = useApi(() => (cid ? flashcardsApi.flashcardSets(cid) : Promise.resolve([])), [cid])
   const [creating, setCreating] = useState(false)

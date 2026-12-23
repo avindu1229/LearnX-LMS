@@ -1,6 +1,6 @@
 import { ListChecks } from 'lucide-react'
 import { useState } from 'react'
-import { useSearchParams } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { Card } from '../../../components/Card'
 import { EmptyState } from '../../../components/Messages'
 import { PageHeader } from '../../../components/PageHeader'
@@ -50,6 +50,13 @@ export function PracticePage() {
       <PageHeader
         title="Practice"
         subtitle="AI writes practice questions from your course materials. Answer them and get instant feedback."
+        actions={
+          cid ? (
+            <Link className="btn btn-secondary" to={`/courses/${cid}`}>
+              Back to my learning path
+            </Link>
+          ) : null
+        }
       />
       {courses.data && courses.data.length === 0 ? (
         <Card>

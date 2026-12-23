@@ -1,0 +1,32 @@
+import type { ReactNode } from 'react'
+import { courseColor, subjectLook } from './courseLook'
+import { coverArt } from './coverArt'
+
+/**
+ * The cover picture of a course: its colour and a line drawing of its subject.
+ * No photo is needed, so every new course looks good from the first minute.
+ */
+export function CourseCover({
+  course,
+  children,
+}: {
+  course: { id: number; courseCode: string; subject: { name: string } }
+  children?: ReactNode
+}) {
+  const { icon: Icon, art } = subjectLook(course.subject.name)
+  return (
+    <div className="cover" style={{ '--cover': courseColor(course.id) } as React.CSSProperties}>
+      <svg className="cover-art" viewBox="0 0 400 140" preserveAspectRatio="xMaxYMid slice" aria-hidden>
+        {coverArt[art]}
+      </svg>
+      <span className="cover-icon">
+        <Icon size={20} />
+      </span>
+      <span className="cover-text">
+        <strong>{course.subject.name}</strong>
+        <small>{course.courseCode}</small>
+      </span>
+      {children}
+    </div>
+  )
+}

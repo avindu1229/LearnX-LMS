@@ -27,10 +27,10 @@ export function LecturerMaterialsPage() {
               </EmptyState>
             </Card>
           ) : (
-            <Stagger className="grid-3">
+            <Stagger className="course-grid">
               {courses.map((c) => (
                 <StaggerItem key={c.id}>
-                  <CourseCard c={c} to={`/courses/${c.id}`} />
+                  <CourseCard c={c} />
                 </StaggerItem>
               ))}
             </Stagger>

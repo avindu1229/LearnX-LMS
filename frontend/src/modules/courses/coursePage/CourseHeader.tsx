@@ -1,78 +1,44 @@
-import { Pencil, Sparkles } from 'lucide-react'
-import type { Dispatch, SetStateAction } from 'react'
-import { Link } from 'react-router'
+import { Pencil } from 'lucide-react'
 import { Badge } from '../../../components/Badge'
 import { Button } from '../../../components/Button'
-import { PageHeader } from '../../../components/PageHeader'
 import type { CourseDetail } from '../api/coursesApi'
+import { CourseBanner } from '../shared/CourseBanner'
+import { CourseFacts } from './CourseFacts'
+import { useCourseStatus } from './useCourseStatus'
 
 /** What CourseHeader needs. */
 type CourseHeaderProps = {
   course: CourseDetail
-  manage: boolean
-  setEditing: Dispatch<SetStateAction<boolean>>
-  busy: boolean
-  setStatus: (status: string) => Promise<void>
+  onEdit: () => void
+  onChange: () => void
 }
 
-/** The course title, the lecturer and the buttons. */
-export function CourseHeader({ course, manage, setEditing, busy, setStatus }: CourseHeaderProps) {
-  return (
-    <PageHeader
-      title={course.title}
-      subtitle={
-        <span className="row">
-          <span className="badge badge-blue">{course.courseCode}</span>
-          <Badge value={course.status} />
-          <span>
-            {course.subject.name} · {course.lecturer.fullName}
-            {course.semester ? ` · ${course.semester}` : ''}
-            {course.academicYear ? ` ${course.academicYear}` : ''}
-          </span>
-        </span>
-      }
-      actions={
-        manage ? (
-          <StatusButtons setEditing={setEditing} course={course} busy={busy} setStatus={setStatus} />
-        ) : (
-          <>
-            <Link className="btn btn-ai" to={`/ask-my-course?course=${course.id}`}>
-              <Sparkles size={15} /> Ask this course
-            </Link>
-            <Link className="btn btn-secondary" to={`/practice?course=${course.id}`}>
-              Practice
-            </Link>
-          </>
-        )
-      }
-    />
-  )
-}
-
-/** What StatusButtons needs. */
-type StatusButtonsProps = {
-  setEditing: Dispatch<SetStateAction<boolean>>
-  course: CourseDetail
-  busy: boolean
-  setStatus: (status: string) => Promise<void>
-}
-
-/** Edit, publish or archive the course. */
-function StatusButtons({ setEditing, course, busy, setStatus }: StatusButtonsProps) {
-  return (
+/** The top of the course page for a lecturer or an admin. */
+export function CourseHeader({ course, onEdit, onChange }: CourseHeaderProps) {
+  const { busy, setStatus } = useCourseStatus(course, onChange)
+  // A lecturer cannot publish or archive a course while an admin hides it.
+  const buttons = course.isOwner ? (
     <>
-      <Button variant="secondary" onClick={() => setEditing(true)}>
+      <Button variant="secondary" onClick={onEdit}>
         <Pencil size={15} /> Edit
       </Button>
-      {course.status !== 'PUBLISHED' ? (
-        <Button loading={busy} onClick={() => setStatus('PUBLISHED')}>
-          Publish
-        </Button>
-      ) : (
+      {course.hiddenReason ? null : course.status === 'PUBLISHED' ? (
         <Button variant="secondary" loading={busy} onClick={() => setStatus('ARCHIVED')}>
           Archive
         </Button>
+      ) : (
+        <Button loading={busy} onClick={() => setStatus('PUBLISHED')}>
+          Publish
+        </Button>
       )}
     </>
+  ) : null
+  return (
+    <CourseBanner
+      course={course}
+      badges={<Badge value={course.hiddenReason ? 'HIDDEN' : course.status} />}
+      actions={buttons}
+      side={<CourseFacts course={course} />}
+    />
   )
 }

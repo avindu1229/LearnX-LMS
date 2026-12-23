@@ -22,6 +22,8 @@ export interface CourseSummary {
   topicCount: number
   studentCount: number
   priceLkr: number
+  /** Why an admin has hidden this course. Empty when it is not hidden. */
+  hiddenReason?: string | null
 }
 
 /** One topic of a course. */
@@ -44,7 +46,7 @@ export interface CourseDetail extends CourseSummary {
   updatedAt: string
 }
 
-/** What a lecturer or admin fills in for a course. */
+/** What a lecturer fills in for a course. */
 export interface CourseInput {
   subjectId: number
   courseCode: string
@@ -53,7 +55,6 @@ export interface CourseInput {
   semester?: string
   academicYear?: string
   priceLkr: number
-  lecturerId?: number
 }
 
 /** Calls for subjects, courses and topics. */

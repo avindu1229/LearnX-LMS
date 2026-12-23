@@ -1,81 +1,63 @@
-import { Plus, UserPlus } from 'lucide-react'
+import { UserPlus } from 'lucide-react'
 import { useState } from 'react'
-import { useNavigate } from 'react-router'
 import { Button } from '../../../components/Button'
 import { Modal } from '../../../components/Modal'
 import { PageHeader } from '../../../components/PageHeader'
-import { notify } from '../../../lib/notify'
-import { errorMessage, useApi } from '../../../lib/useApi'
+import { useApi } from '../../../lib/useApi'
 import { courseAdminApi } from '../api/courseAdminApi'
-import { coursesApi, type Subject } from '../api/coursesApi'
-import { CourseForm } from '../courses/CourseForm'
-import { CoursesCard } from './CoursesCard'
+import type { CourseSummary } from '../api/coursesApi'
+import { CourseGallery } from './CourseGallery'
+import { CourseTotals } from './CourseTotals'
 import { EnrollForm } from './EnrollForm'
-import { type SubjectFormState, SubjectModal } from './SubjectModal'
-import { SubjectsCard } from './SubjectsCard'
+import { HideCourseModal } from './HideCourseModal'
+import { NeedsLookCard } from './NeedsLookCard'
+import { SubjectBar } from './SubjectBar'
 
-/** Module 2 (admin): subjects, every course, assigning lecturers and enrolling a student by hand. */
+/**
+ * Module 2 (admin): watch every course. An admin manages the subjects and can hide a course,
+ * but does not edit it. The content belongs to the lecturer.
+ */
 export function AdminCoursesPage() {
-  const navigate = useNavigate()
-  const [page, setPage] = useState(1)
-  const [search, setSearch] = useState('')
-  const [status, setStatus] = useState('')
-  const courses = useApi(() => courseAdminApi.adminCourses({ search, status, page }), [search, status, page])
-  const subjects = useApi(coursesApi.subjects, [])
-  const [creating, setCreating] = useState(false)
-  const [subjectForm, setSubjectForm] = useState<SubjectFormState>({ open: false })
+  const [subjectId, setSubjectId] = useState<number | undefined>()
+  const overview = useApi(courseAdminApi.overview, [])
   const [enrolling, setEnrolling] = useState(false)
-
-  const deleteSubject = async (s: Subject) => {
-    if (!window.confirm(`Delete subject "${s.name}"?`)) return
-    try {
-      await coursesApi.deleteSubject(s.id)
-      subjects.reload()
-    } catch (e) {
-      notify.error(errorMessage(e))
-    }
+  const [hiding, setHiding] = useState<CourseSummary | null>(null)
+  // Changes when something was saved, so the course list loads again.
+  const [version, setVersion] = useState(0)
+  const reload = () => {
+    overview.reload()
+    setVersion(version + 1)
   }
 
   return (
     <>
       <PageHeader
         title="Subjects & courses"
-        subtitle="The academic structure: Subject → Course → Topic → Material."
+        subtitle="Watch every course on LearnX. Lecturers write the content, you keep the quality high."
         actions={
-          <>
-            <Button variant="secondary" onClick={() => setEnrolling(true)}>
-              <UserPlus size={16} /> Enrol a student
-            </Button>
-            <Button onClick={() => setCreating(true)}>
-              <Plus size={16} /> New course
-            </Button>
-          </>
+          <Button variant="secondary" onClick={() => setEnrolling(true)}>
+            <UserPlus size={16} /> Enrol a student
+          </Button>
         }
       />
-      <div className="grid-2" style={{ gridTemplateColumns: 'minmax(260px, 1fr) 3fr' }}>
-        <SubjectsCard setSubjectForm={setSubjectForm} subjects={subjects} deleteSubject={deleteSubject} />
-        <CoursesCard
-          search={search}
-          setSearch={setSearch}
-          setPage={setPage}
-          status={status}
-          setStatus={setStatus}
-          courses={courses}
-        />
-      </div>
-      <Modal open={creating} title="New course" onClose={() => setCreating(false)} wide>
-        <CourseForm admin onSaved={(c) => navigate(`/courses/${c.id}`)} />
-      </Modal>
-      <SubjectModal subjectForm={subjectForm} setSubjectForm={setSubjectForm} subjects={subjects} />
+      <CourseTotals overview={overview} />
+      <NeedsLookCard overview={overview} />
+      <SubjectBar subjectId={subjectId} setSubjectId={setSubjectId} />
+      <CourseGallery
+        key={subjectId ?? 'all'}
+        subjectId={subjectId}
+        version={version}
+        onHide={setHiding}
+        onChanged={reload}
+      />
+      <HideCourseModal course={hiding} onClose={() => setHiding(null)} onHidden={reload} />
       <Modal open={enrolling} title="Enrol a student" onClose={() => setEnrolling(false)}>
-        {enrolling ? (
-          <EnrollForm
-            onDone={() => {
-              setEnrolling(false)
-              courses.reload()
-            }}
-          />
-        ) : null}
+        <EnrollForm
+          onDone={() => {
+            setEnrolling(false)
+            reload()
+          }}
+        />
       </Modal>
     </>
   )

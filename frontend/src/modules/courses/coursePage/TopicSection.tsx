@@ -1,5 +1,6 @@
 import type { Dispatch, SetStateAction } from 'react'
 import type { SetURLSearchParams } from 'react-router'
+import { plural } from '../../../lib/format'
 import type { Topic } from '../api/coursesApi'
 import type { Material } from '../api/materialsApi'
 import { TopicButtons } from './TopicButtons'
@@ -43,7 +44,7 @@ export function TopicSection({
         <span className="row">
           <span className="q-num">{index + 1}</span>
           {topic.name}
-          <span className="muted small">{byTopic(topic.id).length} materials</span>
+          <span className="muted small">{plural(byTopic(topic.id).length, 'material')}</span>
         </span>
         {manage ? (
           <TopicButtons

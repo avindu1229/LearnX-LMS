@@ -11,6 +11,7 @@ import { Stagger, StaggerItem } from '../../../components/motion/Stagger'
 import { PageHeader } from '../../../components/PageHeader'
 import { useApi } from '../../../lib/useApi'
 import { coursesApi } from '../api/coursesApi'
+import { learningPathApi } from '../api/learningPathApi'
 import { CourseCard } from './CourseCard'
 import { CourseForm } from './CourseForm'
 
@@ -21,6 +22,8 @@ export function MyCoursesPage() {
   const state = useApi(coursesApi.mine, [])
   const [creating, setCreating] = useState(false)
   const lecturer = user.role === 'lecturer'
+  // Only students have progress in a course.
+  const progress = useApi(() => (lecturer ? Promise.resolve([]) : learningPathApi.progress()), [lecturer])
   return (
     <>
       <PageHeader
@@ -28,7 +31,7 @@ export function MyCoursesPage() {
         subtitle={
           lecturer
             ? 'Courses you teach. Open one to manage topics, materials and students.'
-            : 'Courses you are enrolled in.'
+            : 'Open a course and follow your learning path.'
         }
         actions={
           lecturer ? (
@@ -58,10 +61,10 @@ export function MyCoursesPage() {
               </EmptyState>
             </Card>
           ) : (
-            <Stagger className="grid-3">
+            <Stagger className="course-grid">
               {courses.map((c) => (
                 <StaggerItem key={c.id}>
-                  <CourseCard c={c} to={`/courses/${c.id}`} />
+                  <CourseCard c={c} progress={progress.data?.find((p) => p.courseId === c.id)} />
                 </StaggerItem>
               ))}
             </Stagger>
