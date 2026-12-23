@@ -81,6 +81,8 @@ export const coursesApi = {
     api.put<Subject>(`/admin/subjects/${id}`, b),
   deleteSubject: (id: number) => api.delete(`/admin/subjects/${id}`),
   mine: () => api.get<CourseSummary[]>('/courses/mine'),
+  /** The archived courses of a lecturer. */
+  archived: () => api.get<CourseSummary[]>('/courses/mine/archived'),
   course: (id: number) => api.get<CourseDetail>(`/courses/${id}`),
   setStatus: (id: number, status: string) => api.post<CourseDetail>(`/courses/${id}/status`, { status }),
   topics: (courseId: number) => api.get<Topic[]>(`/courses/${courseId}/topics`),

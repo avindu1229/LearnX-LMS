@@ -5,17 +5,18 @@ import { Alert } from '../../../components/Messages'
 import { toLocalInput } from '../../../lib/format'
 import { errorMessage } from '../../../lib/useApi'
 import { type LiveClass, liveClassesApi } from '../api/liveClassesApi'
-import { monthLimits } from './monthLimits'
+import { LiveTimeField } from './LiveTimeField'
 import { WhoCanJoin } from './WhoCanJoin'
 
-/** The class and the month of the page where the form is open. */
-type Place = { packageId: number | null; period?: string }
+/** The class and the month of the page where the form is open. `day` is set when the date is already chosen. */
+type Place = { packageId: number | null; period?: string; day?: string }
 
 /** What LiveClassForm needs. Without `live` it adds a new one. With `place` the class is already known. */
 type LiveClassFormProps = { courseId: number; live?: LiveClass; place?: Place; onSaved: () => void }
 
 /** Add or change a live class: title, time, Zoom link, and who can join. */
 export function LiveClassForm({ courseId, live, place, onSaved }: LiveClassFormProps) {
+  const day = place?.day
   const [title, setTitle] = useState(live?.title ?? '')
   const [startsAt, setStartsAt] = useState(live ? toLocalInput(live.startsAt) : '')
   const [minutes, setMinutes] = useState(live?.minutes ?? 60)
@@ -24,9 +25,10 @@ export function LiveClassForm({ courseId, live, place, onSaved }: LiveClassFormP
   const [error, setError] = useState<string | null>(null)
   const submit = async (e: FormEvent) => {
     e.preventDefault()
+    // The lecturer can choose another day after typing the time, so the day is taken from the calendar.
     const input = {
       title,
-      startsAt: new Date(startsAt).toISOString(),
+      startsAt: new Date(day ? `${day}T${startsAt.slice(11)}` : startsAt).toISOString(),
       minutes,
       joinLink,
       packageId: packageId || null,
@@ -52,15 +54,7 @@ export function LiveClassForm({ courseId, live, place, onSaved }: LiveClassFormP
         onChange={(e) => setTitle(e.target.value)}
       />
       <div className="form-row">
-        <TextField
-          label="Date and time"
-          name="startsAt"
-          type="datetime-local"
-          required
-          {...monthLimits(place?.period)}
-          value={startsAt}
-          onChange={(e) => setStartsAt(e.target.value)}
-        />
+        <LiveTimeField day={day} period={place?.period} value={startsAt} onChange={setStartsAt} />
         <TextField
           label="Minutes"
           name="minutes"

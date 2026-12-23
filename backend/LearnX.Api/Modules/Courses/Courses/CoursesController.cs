@@ -17,6 +17,12 @@ public sealed class CoursesController(
     public async Task<IEnumerable<CourseSummary>> Mine() =>
         (await courseStore.MineAsync(User.GetUserId(), User.IsInRole(Roles.Lecturer))).Select(c => c.ToSummary());
 
+    /// <summary>The courses that this lecturer archived. The lecturer can put them back.</summary>
+    [HttpGet("courses/mine/archived")]
+    [Authorize(Roles = Roles.Lecturer)]
+    public async Task<IEnumerable<CourseSummary>> Archived() =>
+        (await courseStore.ArchivedAsync(User.GetUserId())).Select(c => c.ToSummary());
+
     /// <summary>GET /api/courses/{id}: one course with its topics.</summary>
     [HttpGet("courses/{courseId:int}")]
     public async Task<IActionResult> Get(int courseId)

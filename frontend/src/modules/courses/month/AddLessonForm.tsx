@@ -9,11 +9,12 @@ import { LanguageAndPublish, type MaterialKind, MaterialContentFields } from './
 import { TopicField } from './TopicField'
 import { useAddLesson } from './useAddLesson'
 
-/** What AddLessonForm needs. `first` fills in the title and the date, for example after a live class. */
+/** What AddLessonForm needs. The date is already chosen. `title` fills in the title, for example after a live class. */
 type AddLessonFormProps = {
   data: LessonsData
   type: LessonType
-  first: { title?: string; date?: string }
+  date: string
+  title?: string
   onSaved: () => void
 }
 
@@ -25,31 +26,21 @@ const ways: { value: MaterialKind; label: string }[] = [
 ]
 
 /** Add a tute, a paper or a recording to this month. */
-export function AddLessonForm({ data, type, first, onSaved }: AddLessonFormProps) {
-  const { form, change, setFile, busy, error, submit } = useAddLesson(data, type, first, onSaved)
+export function AddLessonForm({ data, type, date, title, onSaved }: AddLessonFormProps) {
+  const { form, change, setFile, busy, error, submit } = useAddLesson(data, type, date, title, onSaved)
   const name = lessonLook[type].name.toLowerCase()
   return (
     <form className="form" onSubmit={submit}>
       {error ? <Alert>{error}</Alert> : null}
-      <div className="form-row">
-        <TextField
-          label="Title"
-          name="title"
-          required
-          minLength={2}
-          maxLength={150}
-          value={form.title}
-          onChange={(e) => change({ title: e.target.value })}
-        />
-        <TextField
-          label="Date of the lesson"
-          name="lessonDate"
-          type="date"
-          required
-          value={form.date}
-          onChange={(e) => change({ date: e.target.value })}
-        />
-      </div>
+      <TextField
+        label="Title"
+        name="title"
+        required
+        minLength={2}
+        maxLength={150}
+        value={form.title}
+        onChange={(e) => change({ title: e.target.value })}
+      />
       <TopicField
         topics={data.topics}
         topicId={form.topicId}

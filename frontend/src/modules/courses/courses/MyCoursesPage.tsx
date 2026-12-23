@@ -10,6 +10,7 @@ import { useApi } from '../../../lib/useApi'
 import { coursesApi } from '../api/coursesApi'
 import { learningPathApi } from '../api/learningPathApi'
 import { LiveClassesCard } from '../liveClasses/LiveClassesCard'
+import { ArchivedCourses } from './ArchivedCourses'
 import { CourseCard } from './CourseCard'
 
 /** Module 2: "My courses" for students (enrolled) and lecturers (teaching). Only an admin adds courses. */
@@ -24,7 +25,7 @@ export function MyCoursesPage() {
         title="My courses"
         subtitle={
           lecturer
-            ? 'The courses you teach. Open one to add lessons, see its students and set prices.'
+            ? 'The courses you teach. Open one to add months, prices and lessons.'
             : 'The courses you joined. Open one to see its lessons.'
         }
         actions={
@@ -55,6 +56,7 @@ export function MyCoursesPage() {
           )
         }
       </Loader>
+      {lecturer ? <ArchivedCourses /> : null}
     </>
   )
 }

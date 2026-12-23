@@ -286,7 +286,7 @@ Exact shapes: `API_CONTRACT.md` §7. 🔸 = AI rate limit and daily quota.
 | Route | Role | Content |
 |---|---|---|
 | `/courses` ✅ | student, lecturer | course cards |
-| `/courses/:courseId` | student, lecturer, admin | one page: class cards, month cards, and the lessons of the chosen month (`?class=3&month=2026-12`) |
+| `/courses/:courseId` | student, lecturer, admin | one page: the classes, and month cards with the lessons inside (`?class=3&month=2026-12`) |
 | `/ai-tutor` | student, lecturer | chat |
 | `/ask-my-course` | student | grounded Q&A with sources |
 | `/practice` | student | practice generator + history |

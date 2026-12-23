@@ -4,6 +4,7 @@ import { courseAccess } from './course-access.mjs'
 import { useMaterials } from './use-materials.mjs'
 import { learningPath } from './learning-path.mjs'
 import { adminCourses } from './admin-courses.mjs'
+import { archiveCourse } from './archive-course.mjs'
 import { packages } from './packages.mjs'
 import { monthAccess, wholeCourse } from './month-access.mjs'
 import { liveClasses, recordings } from './live-classes.mjs'
@@ -17,6 +18,7 @@ export async function part2() {
   await useMaterials()
   await learningPath()
   await adminCourses()
+  await archiveCourse()
   await packages()
   await monthAccess()
   await wholeCourse()

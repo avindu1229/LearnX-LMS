@@ -6,19 +6,18 @@ import { type LessonType, materialsApi } from '../api/materialsApi'
 import type { LessonsData } from '../api/monthsApi'
 import type { Lang } from '../api/sharedTypes'
 import type { MaterialKind } from './MaterialContentFields'
-import { startDate } from './lessonLook'
 
 /** Keeps what the lecturer types, and sends the new tute, paper or recording to the server. */
 export function useAddLesson(
   data: LessonsData,
   type: LessonType,
-  first: { title?: string; date?: string },
+  date: string,
+  title: string | undefined,
   onSaved: () => void,
 ) {
   const [form, setForm] = useState({
     kind: (type === 'RECORDING' ? 'VIDEO' : 'FILE') as MaterialKind,
-    title: first.title ?? '',
-    date: first.date ?? startDate(data.month?.period),
+    title: title ?? '',
     topicId: data.topics[0]?.id ?? 0,
     newTopic: '',
     text: '',
@@ -51,7 +50,7 @@ export function useAddLesson(
       const body = new FormData()
       body.set('topicId', String(await findTopic()))
       body.set('title', form.title)
-      body.set('lessonDate', form.date)
+      body.set('lessonDate', date)
       body.set('language', form.language)
       body.set('publish', String(form.publish))
       body.set('isPaper', String(type === 'PAPER'))

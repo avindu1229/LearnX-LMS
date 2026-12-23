@@ -24,7 +24,7 @@ export function TopicList({ topics, tools, study }: TopicListProps) {
   ) : null
   if (topics.length === 0 && !tools) return null
   return (
-    <section className="month-topics">
+    <section className="month-part">
       <div className="row-between">
         <h3>Topics</h3>
         {add}

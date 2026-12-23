@@ -37,9 +37,3 @@ export function lessonItems(data: LessonsData): LessonItem[] {
 /** A date for a date field, like 2026-12-24. */
 export const toDateInput = (date: Date) =>
   `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
-
-/** The date a new lesson starts with: today, or the first day of the month when today is in another month. */
-export function startDate(period?: string) {
-  const today = toDateInput(new Date())
-  return !period || today.startsWith(period) ? today : `${period}-01`
-}

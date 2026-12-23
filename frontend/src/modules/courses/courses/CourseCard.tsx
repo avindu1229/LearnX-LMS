@@ -32,7 +32,7 @@ export function CourseCard({ c, progress, lecturer }: CourseCardProps) {
           </span>
         </div>
         {progress ? <CardProgress progress={progress} /> : null}
-        {lecturer ? <SaleStatus course={c} /> : null}
+        {lecturer && c.status !== 'ARCHIVED' ? <SaleStatus course={c} /> : null}
       </div>
     </Link>
   )

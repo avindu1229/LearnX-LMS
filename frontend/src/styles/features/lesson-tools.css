@@ -1,28 +1,5 @@
-/* The tools of a month page: the "Add" buttons, the filter, and the small buttons on a lesson. */
+/* The tools of a month: the filter, and the small buttons on a lesson. */
 
-.add-lesson-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem;
-}
-.add-lesson {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  padding: 0.55rem 0.95rem;
-  border: 1px solid transparent;
-  border-radius: 999px;
-  background: var(--tone-soft);
-  color: var(--tone);
-  font: inherit;
-  font-size: 0.92rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-.add-lesson:hover {
-  border-color: var(--tone);
-}
 .lesson-filter {
   display: flex;
   width: fit-content;

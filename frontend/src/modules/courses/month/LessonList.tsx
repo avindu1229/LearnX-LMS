@@ -1,7 +1,4 @@
-import { FileText } from 'lucide-react'
 import type { ReactNode } from 'react'
-import { Card } from '../../../components/Card'
-import { EmptyState } from '../../../components/Messages'
 import { LessonCard } from './LessonCard'
 import type { LessonItem } from './lessonLook'
 import { LiveCard } from './LiveCard'
@@ -20,13 +17,11 @@ type LessonListProps = {
 export function LessonList({ items, locked, onOpen, buttons }: LessonListProps) {
   if (items.length === 0)
     return (
-      <Card>
-        <EmptyState title="Nothing here yet" icon={FileText}>
-          {buttons
-            ? 'Use the buttons above to add the first lesson.'
-            : 'Your lecturer has not added this yet.'}
-        </EmptyState>
-      </Card>
+      <p className="month-empty">
+        {buttons
+          ? 'No lessons yet. Click "Add lesson" and choose the date first.'
+          : 'Your lecturer has not added this yet.'}
+      </p>
     )
   return (
     <div className="lesson-list">

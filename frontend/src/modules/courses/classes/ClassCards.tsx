@@ -1,10 +1,9 @@
-import { MessageSquarePlus, Users } from 'lucide-react'
-import { useState } from 'react'
-import { formatDateTime, plural } from '../../../lib/format'
+import { Plus, Users } from 'lucide-react'
+import { type ReactNode, useState } from 'react'
+import { plural } from '../../../lib/format'
 import type { CoursePackage } from '../api/packagesApi'
 import { AskForClassModal } from './AskForClassModal'
 import { classLook } from './classLook'
-import { AddCard, PickCard } from './PickCard'
 import type { ClassId } from './usePlace'
 
 /** What ClassCards needs. */
@@ -12,7 +11,7 @@ type ClassCardsProps = {
   courseId: number
   classes: CoursePackage[]
   chosen: ClassId
-  /** Show the card for lessons without a month. */
+  /** Show the button for lessons without a month. */
   showOpen: boolean
   student: boolean
   /** The lecturer can ask an admin for one more class. */
@@ -27,51 +26,38 @@ function monthText(item: CoursePackage, student: boolean) {
   return student ? `${item.openMonthCount} of ${months} open` : months
 }
 
-/** Step 1: the classes of a course as cards. Theory, revision, paper. */
+/** The classes of a course as a row of buttons: theory, revision, paper. */
 export function ClassCards(props: ClassCardsProps) {
   const { courseId, classes, chosen, showOpen, student, canAsk, onChoose } = props
   const [asking, setAsking] = useState(false)
+  const button = (id: ClassId, icon: ReactNode, name: string, text: string) => (
+    <button
+      key={id}
+      type="button"
+      className={`class-button ${chosen === id ? 'chosen' : ''}`}
+      aria-pressed={chosen === id}
+      onClick={() => onChoose(id)}
+    >
+      {icon}
+      <span>
+        <strong>{name}</strong>
+        <small>{text}</small>
+      </span>
+    </button>
+  )
   return (
-    <section>
-      <h2 className="pick-title">Class</h2>
-      <div className="pick-row">
-        {classes.map((item) => {
-          const { icon: Icon, color } = classLook[item.kind]
-          return (
-            <PickCard
-              key={item.id}
-              icon={<Icon size={20} />}
-              title={item.name}
-              color={color}
-              chosen={chosen === item.id}
-              onClick={() => onChoose(item.id)}
-            >
-              <small>{monthText(item, student)}</small>
-              {item.nextLiveAt ? (
-                <small className="pick-live">Live {formatDateTime(item.nextLiveAt)}</small>
-              ) : null}
-            </PickCard>
-          )
-        })}
-        {showOpen ? (
-          <PickCard
-            icon={<Users size={20} />}
-            title="For every student"
-            chosen={chosen === 'open'}
-            onClick={() => onChoose('open')}
-          >
-            <small>No month needed</small>
-          </PickCard>
-        ) : null}
-        {canAsk ? (
-          <AddCard
-            icon={<MessageSquarePlus size={18} />}
-            title="Ask for a class"
-            onClick={() => setAsking(true)}
-          />
-        ) : null}
-      </div>
+    <div className="class-row" role="group" aria-label="Class">
+      {classes.map((item) => {
+        const Icon = classLook[item.kind].icon
+        return button(item.id, <Icon size={20} />, item.name, monthText(item, student))
+      })}
+      {showOpen ? button('open', <Users size={20} />, 'For every student', 'No month needed') : null}
+      {canAsk ? (
+        <button type="button" className="class-ask" onClick={() => setAsking(true)}>
+          <Plus size={16} /> Ask for a class
+        </button>
+      ) : null}
       {asking ? <AskForClassModal courseId={courseId} onClose={() => setAsking(false)} /> : null}
-    </section>
+    </div>
   )
 }

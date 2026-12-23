@@ -36,6 +36,14 @@ public sealed class CourseStore(NpgsqlDataSource db)
         ).AsList();
     }
 
+    /// <summary>The courses that a lecturer archived. A course hidden by an admin is not one of them.</summary>
+    public async Task<IEnumerable<CourseRow>> ArchivedAsync(int lecturerId)
+    {
+        const string where = "WHERE c.lecturer_id = @lecturerId AND c.status = 'ARCHIVED' AND c.hidden_reason IS NULL";
+        await using var conn = await db.OpenConnectionAsync();
+        return await conn.QueryAsync<CourseRow>($"{CourseSelect} {where} ORDER BY c.title", new { lecturerId });
+    }
+
     /// <summary>One page of courses that match the admin's search.</summary>
     public async Task<PagedResult<CourseSummary>> SearchAsync(
         string? search, string? status, int? subjectId, int? lecturerId, PageQuery paging

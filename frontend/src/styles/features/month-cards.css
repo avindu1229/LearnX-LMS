@@ -1,0 +1,89 @@
+/* The months of a class. Each month is a card that opens, with its topics and lessons inside. */
+
+.month-cards {
+  display: grid;
+  gap: 0.8rem;
+}
+.month-cards h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+.month-card {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+.month-card.open {
+  border-color: var(--brand);
+  box-shadow: var(--shadow);
+}
+.month-card-top {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  width: 100%;
+  padding: 0.9rem 1.1rem;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.month-card-top:hover {
+  background: var(--surface-2);
+}
+/* The short name of the month, like a leaf of a calendar. */
+.month-leaf {
+  flex: none;
+  display: grid;
+  justify-items: center;
+  width: 58px;
+  padding: 0.45rem 0;
+  border-radius: 12px;
+  background: var(--brand-soft);
+  color: var(--brand);
+  line-height: 1.25;
+}
+.month-card-text {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+}
+.month-card-text > strong {
+  font-size: 1.05rem;
+}
+.month-card-text small {
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+.month-card-text em {
+  margin-left: 0.5rem;
+  color: var(--brand);
+  font-size: 0.8rem;
+  font-style: normal;
+}
+.month-arrow {
+  flex: none;
+  color: var(--text-muted);
+  transition: transform 0.2s;
+}
+.month-card.open .month-arrow {
+  transform: rotate(180deg);
+}
+.month-card-body {
+  display: grid;
+  gap: 1.2rem;
+  padding: 1rem 1.1rem 1.2rem;
+  border-top: 1px solid var(--border);
+}
+@media (max-width: 760px) {
+  .month-card-top {
+    flex-wrap: wrap;
+    gap: 0.6rem 0.8rem;
+  }
+  .month-card-text {
+    flex: 1 1 55%;
+  }
+}

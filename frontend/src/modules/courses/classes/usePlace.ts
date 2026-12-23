@@ -25,6 +25,7 @@ export function usePlace() {
     month: params.get('month'),
     materialId: Number(params.get('material')) || null,
     chooseClass: (id: ClassId) => change({ class: String(id), month: null }),
+    /** The month 'none' means: every month card is closed. */
     chooseMonth: (classId: number, period: string) => change({ class: String(classId), month: period }),
     openMaterial: (id: number | null) => change({ material: id === null ? null : String(id) }),
   }

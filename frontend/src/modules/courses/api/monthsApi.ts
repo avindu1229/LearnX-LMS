@@ -47,8 +47,5 @@ export const monthsApi = {
   classPage: (classId: number) => api.get<ClassPageData>(`/packages/${classId}`),
   lessons: (classId: number, period: string) => api.get<LessonsData>(`/packages/${classId}/months/${period}`),
   openLessons: (courseId: number) => api.get<LessonsData>(`/courses/${courseId}/open-lessons`),
-  add: (classId: number, period: string, title: string) =>
-    api.post<Month>(`/packages/${classId}/months`, { period, title }),
-  rename: (id: number, title: string) => api.put<Month>(`/months/${id}`, { title }),
   remove: (id: number) => api.delete(`/months/${id}`),
 }

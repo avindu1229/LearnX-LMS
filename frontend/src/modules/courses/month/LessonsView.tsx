@@ -1,13 +1,13 @@
+import { Plus } from 'lucide-react'
 import { useState } from 'react'
 import { useCurrentUser } from '../../../app/AuthContext'
+import { Button } from '../../../components/Button'
 import type { LessonsData } from '../api/monthsApi'
-import { thisMonth } from '../classes/classLook'
 import { usePlace } from '../classes/usePlace'
-import { AddLessonBar } from './AddLessonBar'
 import { LessonButtons } from './LessonButtons'
 import { LessonFilter, type LessonFilterValue } from './LessonFilter'
 import { LessonList } from './LessonList'
-import { type ItemType, type LessonItem, lessonItems, toDateInput } from './lessonLook'
+import { type LessonItem, lessonItems, toDateInput } from './lessonLook'
 import { LessonWindow, type OpenForm } from './LessonWindow'
 import { TopicList } from './TopicList'
 import { useLessonActions } from './useLessonActions'
@@ -21,9 +21,6 @@ export function LessonsView({ data, onChange }: { data: LessonsData; onChange: (
   const actions = useLessonActions(data.course.id, onChange)
   const all = lessonItems(data)
   const shown = all.filter((item) => filter === 'ALL' || item.type === filter)
-  // A live class must be in the future, so a past month cannot get one.
-  const past = data.month !== null && data.month.period < thisMonth()
-  const types: ItemType[] = past ? ['RECORDING', 'TUTE', 'PAPER'] : ['LIVE', 'RECORDING', 'TUTE', 'PAPER']
 
   const buttons = (item: LessonItem) => (
     <LessonButtons
@@ -43,35 +40,44 @@ export function LessonsView({ data, onChange }: { data: LessonsData; onChange: (
       }
     />
   )
+  const topics = (
+    <TopicList
+      topics={data.topics}
+      study={student && data.isOpen}
+      tools={
+        data.isOwner
+          ? {
+              onAdd: () => setForm({ show: 'topic' }),
+              onEdit: (topic) => setForm({ show: 'topic', topic }),
+              onRemove: actions.removeTopic,
+              onSwap: actions.swapTopics,
+            }
+          : undefined
+      }
+    />
+  )
   return (
     <>
-      {data.isOwner ? (
-        <AddLessonBar
-          types={types}
-          onAdd={(type) => setForm(type === 'LIVE' ? { show: 'live' } : { show: 'add', type })}
+      {/* The lecturer starts with the topics. A student wants the lessons first. */}
+      {student ? null : topics}
+      <section className="month-part">
+        <div className="row-between">
+          <h3>Lessons</h3>
+          {data.isOwner ? (
+            <Button className="btn-sm" onClick={() => setForm({ show: 'add' })}>
+              <Plus size={14} /> Add lesson
+            </Button>
+          ) : null}
+        </div>
+        {all.length > 4 ? <LessonFilter items={all} value={filter} onChange={setFilter} /> : null}
+        <LessonList
+          items={shown}
+          locked={!data.isOpen}
+          onOpen={openMaterial}
+          buttons={data.isOwner ? buttons : undefined}
         />
-      ) : null}
-      <LessonFilter items={all} value={filter} onChange={setFilter} />
-      <LessonList
-        items={shown}
-        locked={!data.isOpen}
-        onOpen={openMaterial}
-        buttons={data.isOwner ? buttons : undefined}
-      />
-      <TopicList
-        topics={data.topics}
-        study={student && data.isOpen}
-        tools={
-          data.isOwner
-            ? {
-                onAdd: () => setForm({ show: 'topic' }),
-                onEdit: (topic) => setForm({ show: 'topic', topic }),
-                onRemove: actions.removeTopic,
-                onSwap: actions.swapTopics,
-              }
-            : undefined
-        }
-      />
+      </section>
+      {student ? topics : null}
       {form ? (
         <LessonWindow
           data={data}

@@ -2,7 +2,7 @@ import { CircleAlert, Store } from 'lucide-react'
 import { useApi } from '../../../lib/useApi'
 import { marketplaceApi } from '../../engagement/api/marketplaceApi'
 import type { CourseSummary } from '../api/coursesApi'
-import { saleSteps } from './saleSteps'
+import { saleSteps } from './saleRules'
 
 /** One line on the lecturer's course card: can students buy this course, and if not, what is missing? */
 export function SaleStatus({ course }: { course: CourseSummary }) {
@@ -16,7 +16,7 @@ export function SaleStatus({ course }: { course: CourseSummary }) {
       </p>
     )
   const missing = [
-    hasTopic ? '' : 'add a topic',
+    hasTopic ? '' : 'add a month',
     hasPrice ? '' : 'set a price',
     published ? '' : 'publish it',
   ]

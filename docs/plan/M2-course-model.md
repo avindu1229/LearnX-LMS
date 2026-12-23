@@ -76,7 +76,7 @@ flashcards, live classes, Ask my course and the AI tutor all use this rule. Exam
 ## 4. What works now in Module 2
 
 - An admin creates a course, assigns lecturers with a grade and classes, edits the details, and adds or removes classes (**Courses**).
-- One course page, the same for the lecturer and the student: choose a class card, choose a month card, and the lessons are below.
+- One course page, the same for the lecturer and the student: choose a class, then open a month card. The topics and lessons are inside the card.
 - The lecturer adds months, and adds tutes, papers, recordings and live classes (Zoom) to a month. Every lesson shows its date.
   **Ask for a class** sends every admin a message.
 - A student sees the titles and dates of a closed month, with a lock and a link to the **Course marketplace**.
@@ -99,7 +99,7 @@ Module 2 did not change any Module 5 file or table. Until this list is done:
 - past months cannot be bought (`CatalogController`, `CatalogReader` and `CartController` only accept this month or later);
 - classes have no price of their own;
 - there is no card payment;
-- the lecturer sets the monthly price (**Monthly prices** tab). If the admin should set it, change `PricingController` and show the tab to admins.
+- the lecturer sets the monthly price (in the "Add a month" window; one price for all classes of the course). If the admin should set it, change `PricingController` and `MonthTools.tsx`.
 
 ### 5.1 Database (new file in the 500 range)
 

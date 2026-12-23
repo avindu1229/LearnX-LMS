@@ -23,12 +23,17 @@ export function startMonth(months: Month[]) {
   return sorted.findLast((month) => month.period <= thisMonth()) ?? sorted[0]
 }
 
-/** The first month from today that the class does not have yet. */
-export function nextFreeMonth(months: Month[]) {
+/** The months that the class does not have yet: from one year ago to one year from now. */
+export function freeMonths(months: Month[]) {
   const now = new Date()
-  for (let i = now.getMonth(); ; i++) {
-    const date = new Date(now.getFullYear(), i, 1)
-    const period = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`
-    if (!months.some((month) => month.period === period)) return period
+  const all: string[] = []
+  for (let i = -12; i <= 12; i++) {
+    const date = new Date(now.getFullYear(), now.getMonth() + i, 1)
+    all.push(`${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`)
   }
+  return all.filter((period) => !months.some((month) => month.period === period))
 }
+
+/** The first month from today that the class does not have yet. */
+export const nextFreeMonth = (months: Month[]) =>
+  freeMonths(months).find((period) => period >= thisMonth()) ?? thisMonth()

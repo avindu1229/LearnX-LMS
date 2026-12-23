@@ -1,19 +1,19 @@
 import { Modal } from '../../../components/Modal'
 import type { Topic } from '../api/coursesApi'
 import type { LiveClass } from '../api/liveClassesApi'
-import type { LessonType, Material } from '../api/materialsApi'
+import type { Material } from '../api/materialsApi'
 import type { LessonsData } from '../api/monthsApi'
 import { LiveClassForm } from '../liveClasses/LiveClassForm'
-import { AddLessonForm } from './AddLessonForm'
+import { AddLessonSteps } from './AddLessonSteps'
 import { EditLessonForm } from './EditLessonForm'
-import { lessonLook } from './lessonLook'
+import type { ItemType } from './lessonLook'
 import { TopicForm } from './TopicForm'
 
 /** Which form is open on the month page. */
 export type OpenForm =
-  | { show: 'add'; type: LessonType; title?: string; date?: string }
+  | { show: 'add'; type?: ItemType; title?: string; date?: string }
   | { show: 'edit'; material: Material }
-  | { show: 'live'; live?: LiveClass }
+  | { show: 'live'; live: LiveClass }
   | { show: 'topic'; topic?: Topic }
 
 /** What LessonWindow needs. */
@@ -21,9 +21,9 @@ type LessonWindowProps = { data: LessonsData; form: OpenForm; onClose: () => voi
 
 /** The name at the top of the window. */
 function windowTitle(form: OpenForm) {
-  if (form.show === 'add') return `Add a ${lessonLook[form.type].name.toLowerCase()}`
+  if (form.show === 'add') return 'Add a lesson'
   if (form.show === 'edit') return 'Change the lesson'
-  if (form.show === 'live') return form.live ? 'Change the live class' : 'Add a live class'
+  if (form.show === 'live') return 'Change the live class'
   return form.topic ? 'Change the topic' : 'Add a topic'
 }
 
@@ -35,12 +35,7 @@ export function LessonWindow({ data, form, onClose, onSaved }: LessonWindowProps
   return (
     <Modal open title={windowTitle(form)} onClose={onClose} wide={form.show === 'add'}>
       {form.show === 'add' ? (
-        <AddLessonForm
-          data={data}
-          type={form.type}
-          first={{ title: form.title, date: form.date }}
-          onSaved={onSaved}
-        />
+        <AddLessonSteps data={data} first={form} onSaved={onSaved} />
       ) : form.show === 'edit' ? (
         <EditLessonForm m={form.material} topics={data.topics} onSaved={onSaved} />
       ) : form.show === 'live' ? (
