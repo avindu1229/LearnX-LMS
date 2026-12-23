@@ -27,15 +27,18 @@ Every file in one line. The text comes from the comment at the top of each file.
 
 | File | What it does |
 |---|---|
-| `AdminCoursesController.cs` | Course list for admins, and the lecturers they can choose for a course. |
+| `AdminCoursesController.cs` | Admins see every course, the numbers and the courses that need a look. |
 | `CourseDetailBuilder.cs` | Builds the full course answer (course + topics + my enrolment), used after every course action. |
 | `CourseInputs.cs` | The shape of the data: `CourseInput`, `CourseStatusInput`, `EnrollInput`. |
 | `CourseModels.cs` | The shape of the data: `CourseRow`, `CourseSummary`, `CourseDetail`, `CourseStudentDto`. |
-| `CourseSettingsController.cs` | Change a course: edit its details, or publish and archive it. |
+| `CourseOverviewModels.cs` | The numbers at the top of the admin page. |
+| `CourseOverviewStore.cs` | Reads these numbers from the database. |
+| `CourseSettingsController.cs` | The lecturer changes their own course: edit its details, or publish and archive it. |
 | `CourseStore.cs` | Reads courses from the database. Controllers check who may see them before calling this. |
 | `CourseStudentStore.cs` | Reads the list of students in a course. |
 | `CourseStudentsController.cs` | Students in a course: list them, and an admin can add or remove one. |
 | `CoursesController.cs` | Courses: my courses, open one course, create a course. A course that is not yours answers 404, so nobody can guess ids. |
+| `HideCourseController.cs` | An admin hides a course that has a problem, or shows it again. |
 
 ### Flashcards
 
@@ -54,6 +57,15 @@ Every file in one line. The text comes from the comment at the top of each file.
 | `PublishFlashcardsController.cs` | A lecturer checks a set first, then publishes it for students, or archives it. |
 | `ReviewController.cs` | Learn with flashcards: which cards are due, and how well the student knew a card. |
 | `ReviewStore.cs` | Saves reviews and gives XP for 10 cards in one day. |
+
+### LearningPath
+
+| File | What it does |
+|---|---|
+| `LearningPathController.cs` | The learning path of a student: the stops of one course, and the progress in all courses. |
+| `LearningPathModels.cs` | The shape of the data: `PathStopRow`, `StopStars`, `PathStop`, `CourseProgress`. |
+| `LearningPathRules.cs` | When does a student get a star? Change the 80% here. |
+| `LearningPathStore.cs` | Reads how far a student is. |
 
 ### Materials
 
@@ -147,12 +159,15 @@ Every file in one line. The text comes from the comment at the top of each file.
 
 | File | What it does |
 |---|---|
-| `AdminCoursesPage.tsx` | Module 2 (admin): subjects, every course, assigning lecturers and enrolling a student by hand. |
-| `CourseTable.tsx` | One page of courses. |
-| `CoursesCard.tsx` | All courses, with search. |
+| `AdminCoursesPage.tsx` | Module 2 (admin): watch every course, manage the subjects, hide a course. |
+| `AdminCourseCard.tsx` | One course for the admin: look inside, hide it, or show it again. |
+| `CourseGallery.tsx` | All courses as cards, with search. |
+| `CourseTotals.tsx` | Four numbers about all courses. |
+| `HideCourseModal.tsx` | Asks the admin why the course must be hidden. |
+| `NeedsLookCard.tsx` | Published courses with empty topics or no students. |
+| `SubjectBar.tsx` | All subjects as buttons. |
 | `EnrollForm.tsx` | Put a student into a course by hand. |
 | `SubjectModal.tsx` | The window to add or change a subject. |
-| `SubjectsCard.tsx` | All subjects. |
 
 ### aiTutor
 
@@ -175,6 +190,7 @@ Every file in one line. The text comes from the comment at the top of each file.
 | `courseAdminApi.ts` | Calls for all courses and the students in them (admin). |
 | `coursesApi.ts` | Calls for subjects, courses and topics. |
 | `flashcardsApi.ts` | Calls for flashcards. |
+| `learningPathApi.ts` | Calls for the learning path. |
 | `materialsApi.ts` | Calls for learning materials. |
 | `practiceApi.ts` | Calls for AI practice questions. |
 | `sharedTypes.ts` | The shape of the data: `Lang`, `Difficulty`, `Paged`, `PersonRef`, `LearningResource`. |
@@ -187,16 +203,17 @@ Every file in one line. The text comes from the comment at the top of each file.
 | `AddMaterialForm.tsx` | Add a file, a note or a link to a topic. |
 | `AddMaterialModal.tsx` | The window to add a material. |
 | `ContentTab.tsx` | All topics of the course with their materials. |
-| `CourseDetailPage.tsx` | Module 2: one course. Students study it; the owner lecturer (or an admin) manages topics, materials and students. |
-| `CourseHeader.tsx` | The course title, the lecturer and the buttons. |
-| `CourseStats.tsx` | How many topics and students, and the price. |
+| `CourseDetailPage.tsx` | Opens the learning path for students, or the topics list for the lecturer and the admin. |
+| `CourseHeader.tsx` | The top of the course page for a lecturer or an admin. |
+| `CourseFacts.tsx` | Topics, students and the monthly fee in the banner. |
+| `NoTopics.tsx` | Shown when the course has no topics yet. |
+| `StaffCourse.tsx` | The course page for its lecturer (can change) and for an admin (can only look). |
 | `EditCourseModal.tsx` | The window to change the course. |
 | `EditMaterialForm.tsx` | Change the title, topic, language or status of a material. |
 | `EditMaterialModal.tsx` | The window to change a material. |
 | `MaterialButtons.tsx` | The lecturer's buttons for one material. |
 | `MaterialContentFields.tsx` | A file, a note or a link: the form shows only the one you chose. |
 | `MaterialRow.tsx` | One material in a topic. |
-| `ProgressCard.tsx` | How many materials the student has finished. |
 | `StudentsTab.tsx` | The students in this course. |
 | `TopicButtons.tsx` | Move, rename or delete a topic, or add a material to it. |
 | `TopicMaterials.tsx` | The materials inside one topic. |
@@ -211,7 +228,7 @@ Every file in one line. The text comes from the comment at the top of each file.
 | File | What it does |
 |---|---|
 | `CourseCard.tsx` | One course in the course list. |
-| `CourseForm.tsx` | The form for a new course, or to change one. Admins can also choose the lecturer. |
+| `CourseForm.tsx` | The form for a new course, or to change one. Only lecturers use it. |
 | `CourseFormFields.tsx` | Everything the person can type in the course form. |
 | `MyCoursesPage.tsx` | Module 2: "My courses" for students (enrolled) and lecturers (teaching). |
 | `MyCoursesWidget.tsx` | Dashboard card: my first five courses. |
@@ -231,6 +248,22 @@ Every file in one line. The text comes from the comment at the top of each file.
 | `SetView.tsx` | One set: students study it, lecturers check it. |
 | `StudyButtons.tsx` | How well did you know it? Easy cards come back later. |
 | `StudyMode.tsx` | Shows one card at a time. Click to see the answer, then rate it. |
+
+### learningPath
+
+| File | What it does |
+|---|---|
+| `StudentCourse.tsx` | The course page of a student: the banner, the road and the open topic. |
+| `useLearningPath.ts` | Loads my progress and the materials, one stop for each topic. |
+| `nextStep.ts` | Decides what the student should do now. |
+| `NextStepButton.tsx` | The one big button that shows the next step. |
+| `PathProgress.tsx` | The ring and the stars in the banner. |
+| `PathRoad.tsx` | The road with one stop for each topic, and a trophy at the end. |
+| `roadShape.ts` | Where the stops are, and how the road turns. |
+| `PathStop.tsx` | One circle on the road with the topic name. |
+| `StopStars.tsx` | The three stars of a topic. |
+| `StopPanel.tsx` | Everything inside the open topic: read, practise and ask. |
+| `StopTask.tsx` | One thing to do in a topic. |
 
 ### materials
 
@@ -259,4 +292,7 @@ Every file in one line. The text comes from the comment at the top of each file.
 
 | File | What it does |
 |---|---|
-| `courseLook.ts` | The colours of the course cards. |
+| `courseLook.ts` | The colour, icon and drawing of each course. Add a new subject here. |
+| `coverArt.tsx` | The line drawings on the course covers. |
+| `CourseCover.tsx` | The cover picture on a course card. |
+| `CourseBanner.tsx` | The big top of a course page. |

@@ -40,7 +40,7 @@ public sealed class PricingController(CourseAccess access, NpgsqlDataSource db) 
 
     /// <summary>Adds a price for a month.</summary>
     [HttpPost("courses/{courseId:int}/pricing")]
-    [Authorize(Roles = Roles.LecturerOrAdmin)]
+    [Authorize(Roles = Roles.Lecturer)]
     public async Task<IActionResult> AddPricing(int courseId, PricingInput input)
     {
         if (!await access.CanManageCourseAsync(courseId, User.GetUserId(), User.GetRole()))
@@ -62,7 +62,7 @@ public sealed class PricingController(CourseAccess access, NpgsqlDataSource db) 
 
     /// <summary>Changes a price.</summary>
     [HttpPut("pricing/{id:int}")]
-    [Authorize(Roles = Roles.LecturerOrAdmin)]
+    [Authorize(Roles = Roles.Lecturer)]
     public async Task<IActionResult> UpdatePricing(int id, PricingUpdate input)
     {
         await using var conn = await db.OpenConnectionAsync();

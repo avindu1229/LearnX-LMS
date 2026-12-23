@@ -458,7 +458,7 @@ type CourseDetail = CourseSummary & {
 type CourseInput = {           // POST/PUT body
   subjectId: number; courseCode: string /*≤20*/; title: string /*≤150*/; description?: string /*≤4000*/
   semester?: string /*≤20*/; academicYear?: string /*"2026/2027"*/; priceLkr: number /*≥0*/
-  lecturerId?: number /* admin only */ }
+  /* the lecturer is always the person who creates it */ }
 type Topic = { id: number; courseId: number; name: string; description?: string; orderNo: number; materialCount: number }
 type Material = {
   id: number; courseId: number; topicId: number; topicName: string
@@ -491,9 +491,9 @@ type Flashcard = { id: number; front: string /*≤300*/; back: string /*≤1000*
 | `DELETE /admin/subjects/{id}` | admin | – | `204`; `409 in_use` if it has courses |
 | `GET /courses/mine` ✅ (extend to `CourseSummary[]`) | student, lecturer | – | student: ACTIVE enrolments; lecturer: own courses (not archived) |
 | `GET /courses/{courseId}` | owner, ACTIVE student, admin | – | `CourseDetail`; students get only PUBLISHED courses |
-| `POST /courses` | lecturer, admin | `CourseInput` | `201 CourseDetail` (status DRAFT); `409 duplicate` code |
-| `PUT /courses/{courseId}` | owner, admin | `CourseInput` | `CourseDetail` |
-| `POST /courses/{courseId}/status` | owner, admin | `{ status: 'DRAFT'\|'PUBLISHED'\|'ARCHIVED' }` | `CourseDetail`; publishing needs ≥1 topic (`409 invalid_state`) |
+| `POST /courses` | lecturer | `CourseInput` | `201 CourseDetail` (status DRAFT); `409 duplicate` code |
+| `PUT /courses/{courseId}` | owner | `CourseInput` | `CourseDetail` |
+| `POST /courses/{courseId}/status` | owner | `{ status: 'DRAFT'\|'PUBLISHED'\|'ARCHIVED' }` | `CourseDetail`; publishing needs ≥1 topic (`409 invalid_state`) |
 | `GET /admin/courses?search&status&subjectId&lecturerId&page&pageSize` | admin | – | `Paged<CourseSummary>` |
 | `GET /courses/{courseId}/students?search&page` | owner, admin | – | `Paged<{ studentId, fullName, studentNumber, status, source, enrolledAt }>` |
 | `POST /admin/enrollments` | admin | `{ studentId, courseId }` | `201` (source ADMIN; for testing and special cases) |

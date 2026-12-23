@@ -7,6 +7,7 @@ public sealed class CourseStore(NpgsqlDataSource db)
     public const string CourseSelect = """
         SELECT c.id, c.course_code, c.title, c.description, c.subject_id, s.name AS subject_name,
                c.lecturer_id, u.full_name AS lecturer_name, c.semester, c.academic_year, c.status, c.price_lkr,
+               c.hidden_reason,
                c.created_at, c.updated_at,
                (SELECT count(*)::int FROM course_topics t WHERE t.course_id = c.id) AS topic_count,
                (SELECT count(*)::int FROM enrollments e WHERE e.course_id = c.id
@@ -27,7 +28,7 @@ public sealed class CourseStore(NpgsqlDataSource db)
     public async Task<IReadOnlyList<CourseRow>> MineAsync(int userId, bool lecturer)
     {
         var filter = lecturer
-            ? "c.lecturer_id = @userId AND c.status <> 'ARCHIVED'"
+            ? "c.lecturer_id = @userId AND (c.status <> 'ARCHIVED' OR c.hidden_reason IS NOT NULL)"
             : "c.status = 'PUBLISHED' AND EXISTS (SELECT 1 FROM enrollments e WHERE e.course_id = c.id AND e.student_id = @userId AND e.status = 'ACTIVE')";
         await using var conn = await db.OpenConnectionAsync();
         return (

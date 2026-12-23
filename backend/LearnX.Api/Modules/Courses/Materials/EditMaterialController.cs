@@ -11,7 +11,7 @@ public sealed class EditMaterialController(
 {
     /// <summary>Saves changes to a material.</summary>
     [HttpPut("materials/{id:int}")]
-    [Authorize(Roles = Roles.LecturerOrAdmin)]
+    [Authorize(Roles = Roles.Lecturer)]
     public async Task<IActionResult> Update(int id, MaterialUpdateInput input)
     {
         var row = await materialStore.LoadAsync(id, null);
@@ -52,7 +52,7 @@ public sealed class EditMaterialController(
 
     /// <summary>"Delete" = archive: students stop seeing it, history (and the file) stays.</summary>
     [HttpDelete("materials/{id:int}")]
-    [Authorize(Roles = Roles.LecturerOrAdmin)]
+    [Authorize(Roles = Roles.Lecturer)]
     public async Task<IActionResult> Archive(int id)
     {
         var row = await materialStore.LoadAsync(id, null);

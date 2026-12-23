@@ -31,6 +31,7 @@ Backend paths start at `backend/LearnX.Api/Modules/`, frontend paths at `fronten
 | My profile and devices | `Identity/Profile` | `identity/profile` |
 | Users and lecturer approval (admin) | `Identity/Admin` | `identity/admin` |
 | **Courses** | `Courses/Courses` | `courses/courses`, `courses/coursePage` |
+| **Learning path (student course page)** | `Courses/LearningPath` | `courses/learningPath` |
 | **Subjects** | `Courses/Subjects` | `courses/admin` |
 | **Topics** | `Courses/Topics` | `courses/coursePage` |
 | **Materials: files, notes, links** | `Courses/Materials` | `courses/coursePage`, `courses/materials` |

@@ -9,7 +9,7 @@ public sealed class TopicOrderController(CourseAccess access, NpgsqlDataSource d
 {
     /// <summary>Saves the new order of the topics.</summary>
     [HttpPut("courses/{courseId:int}/topics/order")]
-    [Authorize(Roles = Roles.LecturerOrAdmin)]
+    [Authorize(Roles = Roles.Lecturer)]
     public async Task<IActionResult> ReorderTopics(int courseId, TopicOrderInput input)
     {
         if (!await access.CanManageCourseAsync(courseId, User.GetUserId(), User.GetRole()))
@@ -37,7 +37,7 @@ public sealed class TopicOrderController(CourseAccess access, NpgsqlDataSource d
 
     /// <summary>Removes a topic that nothing uses.</summary>
     [HttpDelete("topics/{topicId:int}")]
-    [Authorize(Roles = Roles.LecturerOrAdmin)]
+    [Authorize(Roles = Roles.Lecturer)]
     public async Task<IActionResult> DeleteTopic(int topicId)
     {
         var courseId = await access.GetCourseIdForTopicAsync(topicId);

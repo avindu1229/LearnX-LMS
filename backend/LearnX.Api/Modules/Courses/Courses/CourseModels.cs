@@ -18,6 +18,7 @@ public sealed class CourseRow
     public int TopicCount { get; init; }
     public int StudentCount { get; init; }
     public decimal PriceLkr { get; init; }
+    public string? HiddenReason { get; init; } // filled in when an admin has hidden the course
     public DateTime CreatedAt { get; init; }
     public DateTime UpdatedAt { get; init; }
 
@@ -34,21 +35,23 @@ public sealed class CourseRow
             Status,
             TopicCount,
             StudentCount,
-            PriceLkr
+            PriceLkr,
+            HiddenReason
         );
 }
 
 /// <summary>A course in a list.</summary>
 public sealed record CourseSummary(
     int Id, string CourseCode, string Title, SubjectRef Subject, PersonRef Lecturer, string? Semester,
-    string? AcademicYear, string Status, int TopicCount, int StudentCount, decimal PriceLkr
+    string? AcademicYear, string Status, int TopicCount, int StudentCount, decimal PriceLkr,
+    string? HiddenReason
 );
 
 /// <summary>Everything the course page needs.</summary>
 public sealed record CourseDetail(
     int Id, string CourseCode, string Title, SubjectRef Subject, PersonRef Lecturer, string? Semester,
     string? AcademicYear, string Status, int TopicCount, int StudentCount, decimal PriceLkr,
-    string? Description, IReadOnlyList<TopicDto> Topics, bool IsOwner, string? EnrollmentStatus,
+    string? HiddenReason, string? Description, IReadOnlyList<TopicDto> Topics, bool IsOwner, string? EnrollmentStatus,
     DateTime CreatedAt, DateTime UpdatedAt
 );
 

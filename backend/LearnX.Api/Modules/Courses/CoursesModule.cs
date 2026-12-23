@@ -10,6 +10,10 @@ public static class CoursesModule
         services.AddScoped<CourseStore>();
         services.AddScoped<CourseStudentStore>();
         services.AddScoped<CourseDetailBuilder>();
+        services.AddScoped<CourseOverviewStore>();
+
+        // LearningPath
+        services.AddScoped<LearningPathStore>();
 
         // Subjects
         services.AddScoped<SubjectStore>();

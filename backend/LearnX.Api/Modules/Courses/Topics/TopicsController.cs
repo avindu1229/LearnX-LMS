@@ -17,7 +17,7 @@ public sealed class TopicsController(CourseAccess access, TopicStore topicStore,
 
     /// <summary>Adds a topic at the end of the course.</summary>
     [HttpPost("courses/{courseId:int}/topics")]
-    [Authorize(Roles = Roles.LecturerOrAdmin)]
+    [Authorize(Roles = Roles.Lecturer)]
     public async Task<IActionResult> CreateTopic(int courseId, TopicInput input)
     {
         if (!await access.CanManageCourseAsync(courseId, User.GetUserId(), User.GetRole()))
@@ -42,7 +42,7 @@ public sealed class TopicsController(CourseAccess access, TopicStore topicStore,
 
     /// <summary>Saves changes to a topic.</summary>
     [HttpPut("topics/{topicId:int}")]
-    [Authorize(Roles = Roles.LecturerOrAdmin)]
+    [Authorize(Roles = Roles.Lecturer)]
     public async Task<IActionResult> UpdateTopic(int topicId, TopicInput input)
     {
         var courseId = await access.GetCourseIdForTopicAsync(topicId);

@@ -36,22 +36,12 @@ public sealed class CoursesController(
         return Ok(await courseDetailBuilder.DetailAsync(course, me, role));
     }
 
-    /// <summary>POST /api/courses: a new course.</summary>
+    /// <summary>POST /api/courses: a new course. Only lecturers make courses, not admins.</summary>
     [HttpPost("courses")]
-    [Authorize(Roles = Roles.LecturerOrAdmin)]
+    [Authorize(Roles = Roles.Lecturer)]
     public async Task<IActionResult> Create(CourseInput input)
     {
         var me = User.GetUserId();
-        int lecturerId;
-        if (User.IsInRole(Roles.Admin))
-        {
-            if (input.LecturerId is not int chosen || !await courseDetailBuilder.IsActiveLecturerAsync(chosen))
-                return this.Error(400, "Choose an approved, active lecturer for this course.");
-            lecturerId = chosen;
-        }
-        else
-            lecturerId = me; // a lecturer always creates courses for themselves
-
         await using var conn = await db.OpenConnectionAsync();
         if (
             !await conn.ExecuteScalarAsync<bool>(
@@ -66,14 +56,14 @@ public sealed class CoursesController(
                 """
                 INSERT INTO courses (subject_id, lecturer_id, course_code, title, description, semester,
                     academic_year, price_lkr, status)
-                VALUES (@SubjectId, @lecturerId, upper(@Code), @Title, @Description, @Semester, @AcademicYear,
+                VALUES (@SubjectId, @me, upper(@Code), @Title, @Description, @Semester, @AcademicYear,
                     @PriceLkr, 'DRAFT')
                 RETURNING id
                 """,
                 new
                 {
                     input.SubjectId,
-                    lecturerId,
+                    me, // a lecturer always creates courses for themselves
                     Code = input.CourseCode.Trim(),
                     Title = input.Title.Trim(),
                     Description = TextInput.Clean(input.Description),

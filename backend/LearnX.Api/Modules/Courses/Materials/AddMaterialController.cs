@@ -14,7 +14,7 @@ public sealed class AddMaterialController(
 {
     /// <summary>Adds a file, a link or a note to a course.</summary>
     [HttpPost("courses/{courseId:int}/materials")]
-    [Authorize(Roles = Roles.LecturerOrAdmin)]
+    [Authorize(Roles = Roles.Lecturer)]
     [EnableRateLimiting("upload")]
     [RequestSizeLimit(30_000_000)]
     public async Task<IActionResult> Create(int courseId, [FromForm] MaterialForm form)

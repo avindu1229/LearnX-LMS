@@ -2,7 +2,7 @@ using LearnX.Api.Common.Activity;
 
 namespace LearnX.Api.Modules.Courses;
 
-/// <summary>Change a course: edit its details, or publish and archive it.</summary>
+/// <summary>The lecturer changes their own course: edit its details, or publish and archive it.</summary>
 [ApiController]
 [Route("api")]
 [Authorize]
@@ -13,19 +13,12 @@ public sealed class CourseSettingsController(
 {
     /// <summary>PUT /api/courses/{id}: save changes to a course.</summary>
     [HttpPut("courses/{courseId:int}")]
-    [Authorize(Roles = Roles.LecturerOrAdmin)]
+    [Authorize(Roles = Roles.Lecturer)]
     public async Task<IActionResult> Update(int courseId, CourseInput input)
     {
         var me = User.GetUserId();
         if (!await access.CanManageCourseAsync(courseId, me, User.GetRole()))
             return NotFound();
-        int? newLecturer = null;
-        if (User.IsInRole(Roles.Admin) && input.LecturerId is int chosen)
-        {
-            if (!await courseDetailBuilder.IsActiveLecturerAsync(chosen))
-                return this.Error(400, "Choose an approved, active lecturer for this course.");
-            newLecturer = chosen;
-        }
         await using var conn = await db.OpenConnectionAsync();
         try
         {
@@ -33,7 +26,7 @@ public sealed class CourseSettingsController(
                 """
                 UPDATE courses SET subject_id = @SubjectId, course_code = upper(@Code), title = @Title,
                     description = @Description, semester = @Semester, academic_year = @AcademicYear,
-                    price_lkr = @PriceLkr, lecturer_id = COALESCE(@newLecturer, lecturer_id), updated_at = now()
+                    price_lkr = @PriceLkr, updated_at = now()
                 WHERE id = @courseId
                 """,
                 new
@@ -46,7 +39,6 @@ public sealed class CourseSettingsController(
                     Semester = TextInput.Clean(input.Semester),
                     AcademicYear = TextInput.Clean(input.AcademicYear),
                     input.PriceLkr,
-                    newLecturer,
                 }
             );
         }
@@ -65,13 +57,15 @@ public sealed class CourseSettingsController(
 
     /// <summary>DRAFT → PUBLISHED → ARCHIVED (and back). Publishing needs at least one topic.</summary>
     [HttpPost("courses/{courseId:int}/status")]
-    [Authorize(Roles = Roles.LecturerOrAdmin)]
+    [Authorize(Roles = Roles.Lecturer)]
     public async Task<IActionResult> SetStatus(int courseId, CourseStatusInput input)
     {
         var me = User.GetUserId();
         if (!await access.CanManageCourseAsync(courseId, me, User.GetRole()))
             return NotFound();
         var course = (await courseStore.CourseAsync(courseId))!;
+        if (course.HiddenReason is not null)
+            return this.Error(409, "An admin has hidden this course. Contact the admin.", ErrorCodes.InvalidState);
         if (input.Status == "PUBLISHED" && course.TopicCount == 0)
             return this.Error(409, "Add at least one topic before publishing the course.", ErrorCodes.InvalidState);
         await using var conn = await db.OpenConnectionAsync();
