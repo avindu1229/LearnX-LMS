@@ -3,7 +3,7 @@ name: Build
 on:
   pull_request:
   push:
-    branches: [main, dev]
+    branches: [main, dev, feature/m5-engagement]
 
 jobs:
   backend:
