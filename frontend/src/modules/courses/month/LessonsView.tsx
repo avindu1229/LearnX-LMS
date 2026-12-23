@@ -1,22 +1,21 @@
 import { useState } from 'react'
-import { useSearchParams } from 'react-router'
 import { useCurrentUser } from '../../../app/AuthContext'
 import type { LessonsData } from '../api/monthsApi'
 import { thisMonth } from '../classes/classLook'
-import { MaterialViewer } from '../materials/MaterialViewer'
+import { usePlace } from '../classes/usePlace'
 import { AddLessonBar } from './AddLessonBar'
 import { LessonButtons } from './LessonButtons'
 import { LessonFilter, type LessonFilterValue } from './LessonFilter'
-import { LessonGrid } from './LessonGrid'
+import { LessonList } from './LessonList'
 import { type ItemType, type LessonItem, lessonItems, toDateInput } from './lessonLook'
 import { LessonWindow, type OpenForm } from './LessonWindow'
 import { TopicList } from './TopicList'
 import { useLessonActions } from './useLessonActions'
 
-/** The lessons of one month as cards. The lecturer adds and changes them, a student opens them. */
+/** The lessons of one month, in the order of their dates. The lecturer adds and changes them, a student opens them. */
 export function LessonsView({ data, onChange }: { data: LessonsData; onChange: () => void }) {
   const student = useCurrentUser().role === 'student'
-  const [params, setParams] = useSearchParams()
+  const { openMaterial } = usePlace()
   const [filter, setFilter] = useState<LessonFilterValue>('ALL')
   const [form, setForm] = useState<OpenForm | null>(null)
   const actions = useLessonActions(data.course.id, onChange)
@@ -53,10 +52,10 @@ export function LessonsView({ data, onChange }: { data: LessonsData; onChange: (
         />
       ) : null}
       <LessonFilter items={all} value={filter} onChange={setFilter} />
-      <LessonGrid
+      <LessonList
         items={shown}
         locked={!data.isOpen}
-        onOpen={(id) => setParams({ material: String(id) })}
+        onOpen={openMaterial}
         buttons={data.isOwner ? buttons : undefined}
       />
       <TopicList
@@ -72,12 +71,6 @@ export function LessonsView({ data, onChange }: { data: LessonsData; onChange: (
               }
             : undefined
         }
-      />
-      <MaterialViewer
-        id={Number(params.get('material')) || null}
-        student={student}
-        onClose={() => setParams({})}
-        onCompleted={onChange}
       />
       {form ? (
         <LessonWindow

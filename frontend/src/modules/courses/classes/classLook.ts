@@ -16,12 +16,18 @@ export function thisMonth() {
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`
 }
 
-/** The first month from today that the class does not have yet. For another year: from its January. */
-export function nextFreeMonth(months: Month[], year: number) {
+/** The month a page starts with: this month, or the newest one before it. A student starts with an open month. */
+export function startMonth(months: Month[]) {
+  const open = months.filter((month) => month.isOpen)
+  const sorted = (open.length ? open : [...months]).sort((a, b) => a.period.localeCompare(b.period))
+  return sorted.findLast((month) => month.period <= thisMonth()) ?? sorted[0]
+}
+
+/** The first month from today that the class does not have yet. */
+export function nextFreeMonth(months: Month[]) {
   const now = new Date()
-  const start = year === now.getFullYear() ? now.getMonth() : 0
-  for (let i = start; ; i++) {
-    const date = new Date(year, i, 1)
+  for (let i = now.getMonth(); ; i++) {
+    const date = new Date(now.getFullYear(), i, 1)
     const period = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`
     if (!months.some((month) => month.period === period)) return period
   }

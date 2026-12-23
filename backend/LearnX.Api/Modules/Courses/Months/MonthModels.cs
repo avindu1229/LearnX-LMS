@@ -21,9 +21,6 @@ public sealed class MonthDto
     public DateTime? NextLiveAt { get; init; }
 }
 
-/// <summary>One class together with its course, for the class cards.</summary>
-public sealed record ClassWithCourse(PackageDto Class, CourseSummary Course);
-
 /// <summary>The page of one class: its months.</summary>
 public sealed record ClassPage(PackageDto Class, CourseSummary Course, bool IsOwner, IReadOnlyList<MonthDto> Months);
 

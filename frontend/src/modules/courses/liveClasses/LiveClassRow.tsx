@@ -1,13 +1,12 @@
 import { Lock, Video } from 'lucide-react'
-import type { ReactNode } from 'react'
 import { formatDateTime, formatMonth } from '../../../lib/format'
 import type { LiveClass } from '../api/liveClassesApi'
 
-/** What LiveClassRow needs. `buttons` are the edit and delete buttons of the lecturer. */
-type LiveClassRowProps = { live: LiveClass; showCourse?: boolean; buttons?: ReactNode }
+/** What LiveClassRow needs. */
+type LiveClassRowProps = { live: LiveClass; showCourse?: boolean }
 
 /** One live class: when it starts, and a button to join. A closed month shows a lock. */
-export function LiveClassRow({ live, showCourse, buttons }: LiveClassRowProps) {
+export function LiveClassRow({ live, showCourse }: LiveClassRowProps) {
   const month = live.period ? `${formatMonth(live.period)}, ${live.packageName}` : 'Every student'
   return (
     <li>
@@ -25,7 +24,6 @@ export function LiveClassRow({ live, showCourse, buttons }: LiveClassRowProps) {
       ) : (
         <span className="muted small">Not in your months</span>
       )}
-      {buttons}
     </li>
   )
 }

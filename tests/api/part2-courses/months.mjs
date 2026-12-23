@@ -64,19 +64,13 @@ export async function lessons() {
   check('SECURITY: but no link and no description', !text.includes('example.com') && !text.includes('Secret'))
 }
 
-/** Students can look at every published course, to choose a class. */
-export async function browseClasses() {
+/** Who may look at the months of a class. */
+export async function classSecurity() {
   const { main } = ctx.months
-  let r = await student.get('/browse/classes')
-  const found = r.data?.find((item) => item.class.id === main)
-  check('the class list shows the class and what is inside', found?.class.papers === 1 && found.class.openMonthCount > 0)
   const draft = (await assign(12)).data.id
   const hidden = (await admin.get(`/courses/${draft}/packages`)).data[0].id
-  check('a draft course is not in the list', !r.data.some((item) => item.course.id === draft))
-  r = await student.get(`/packages/${hidden}`)
+  let r = await student.get(`/packages/${hidden}`)
   check('SECURITY: a class of a draft course is closed (404)', r.status === 404)
-  r = await lecturer.get('/me/classes')
-  check('the lecturer sees all own classes', r.data?.some((item) => item.class.id === hidden))
   r = await lecturer2.get(`/packages/${main}`)
   check('SECURITY: another lecturer cannot open the class (404)', r.status === 404)
 }

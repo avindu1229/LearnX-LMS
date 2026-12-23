@@ -6,8 +6,8 @@ import { LessonCard } from './LessonCard'
 import type { LessonItem } from './lessonLook'
 import { LiveCard } from './LiveCard'
 
-/** What LessonGrid needs. */
-type LessonGridProps = {
+/** What LessonList needs. */
+type LessonListProps = {
   items: LessonItem[]
   /** The month is not open for this student. */
   locked: boolean
@@ -16,8 +16,8 @@ type LessonGridProps = {
   buttons?: (item: LessonItem) => ReactNode
 }
 
-/** The lessons as cards, in the order of their dates. */
-export function LessonGrid({ items, locked, onOpen, buttons }: LessonGridProps) {
+/** The lessons as a list, in the order of their dates. */
+export function LessonList({ items, locked, onOpen, buttons }: LessonListProps) {
   if (items.length === 0)
     return (
       <Card>
@@ -29,7 +29,7 @@ export function LessonGrid({ items, locked, onOpen, buttons }: LessonGridProps) 
       </Card>
     )
   return (
-    <div className="lesson-grid">
+    <div className="lesson-list">
       {items.map((item) =>
         item.type === 'LIVE' ? (
           <LiveCard

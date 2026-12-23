@@ -76,11 +76,11 @@ flashcards, live classes, Ask my course and the AI tutor all use this rule. Exam
 ## 4. What works now in Module 2
 
 - An admin creates a course, assigns lecturers with a grade and classes, edits the details, and adds or removes classes (**Courses**).
-- The classes of a lecturer are cards. A class opens its months, also as cards. **Add month** adds one, **Ask for a class** sends every admin a message.
-- Inside a month the lecturer adds tutes, papers, recordings and live classes (Zoom). Every lesson shows its date.
-- The student sees the same cards. A closed month shows the titles and dates of its lessons, with a lock.
-- **Buy classes**: the student chooses a course, a class and a month. The price and the cart are from Module 5. The button is only there
-  when the cart can really sell that month (`frontend/src/modules/courses/buy/monthPrice.ts`). When Module 5 changes, change that file.
+- One course page, the same for the lecturer and the student: choose a class card, choose a month card, and the lessons are below.
+- The lecturer adds months, and adds tutes, papers, recordings and live classes (Zoom) to a month. Every lesson shows its date.
+  **Ask for a class** sends every admin a message.
+- A student sees the titles and dates of a closed month, with a lock and a link to the **Course marketplace**.
+- Module 2 sells nothing. Prices, the cart and payments are only in Module 5 (`/student/register-courses`).
 - An admin opens the whole course or one month for a student by hand (**Courses → Enrol a student**).
 - The student sees closed topics with a lock. The AI does not read closed months.
 - A student gets the Zoom link and the recordings only for opened months. The next live classes are also on **My courses**.

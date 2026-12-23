@@ -76,8 +76,6 @@ All endpoints are under `/api`. Swagger lists them all at http://localhost:5296/
 | `GET /courses/{id}/open-lessons` | everyone in the course | The lessons without a month, in the same shape |
 | `POST /packages/{id}/months` | owner | `{ period: "2026-12", title? }`. The same month twice: 409 |
 | `PUT /months/{id}`, `DELETE /months/{id}` | owner | `{ title? }`. Delete only an empty month (409) |
-| `GET /me/classes` | lecturer | `{ class, course }[]`, all my classes |
-| `GET /browse/classes` | student | `{ class, course }[]`, the classes of every published course |
 | `GET /courses/{id}/live-classes` | everyone in the course | The next classes. No `joinLink` when the month is closed |
 | `GET /me/live-classes` | student | The next classes I can join, at most 5 |
 | `POST /courses/{id}/live-classes`, `PUT /live-classes/{id}`, `DELETE /live-classes/{id}` | owner | `{ title, startsAt, minutes, joinLink, packageId? }` |

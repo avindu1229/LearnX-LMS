@@ -46,7 +46,7 @@ public sealed class TopicOrderController(CourseAccess access, NpgsqlDataSource d
         if (await topicStore.TopicInUseAsync(topicId))
             return this.Error(
                 409,
-                "This topic still has materials, questions or flashcards. Move or archive them first.",
+                "This topic still has lessons (removed ones count too), questions or flashcards. You can rename it and use it again.",
                 ErrorCodes.InUse
             );
         await using var conn = await db.OpenConnectionAsync();

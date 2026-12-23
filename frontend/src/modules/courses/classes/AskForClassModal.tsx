@@ -1,32 +1,33 @@
-import { MessageSquarePlus } from 'lucide-react'
 import { type FormEvent, useState } from 'react'
 import { Button } from '../../../components/Button'
-import { Card } from '../../../components/Card'
 import { TextField } from '../../../components/FormFields'
+import { Alert } from '../../../components/Messages'
+import { Modal } from '../../../components/Modal'
 import { notify } from '../../../lib/notify'
 import { errorMessage } from '../../../lib/useApi'
 import { packagesApi } from '../api/packagesApi'
 
 /** Only an admin adds classes. Here the lecturer asks for one, and the admins get a message. */
-export function AskForClassCard({ courseId }: { courseId: number }) {
+export function AskForClassModal({ courseId, onClose }: { courseId: number; onClose: () => void }) {
   const [name, setName] = useState('')
   const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
   const submit = async (e: FormEvent) => {
     e.preventDefault()
     setBusy(true)
     try {
       await packagesApi.ask(courseId, name)
       notify.success('Sent. You get a message when an admin adds the class.')
-      setName('')
+      onClose()
     } catch (err) {
-      notify.error(errorMessage(err))
-    } finally {
+      setError(errorMessage(err))
       setBusy(false)
     }
   }
   return (
-    <Card title="Do you need another class?" icon={MessageSquarePlus}>
+    <Modal open title="Ask an admin for one more class" onClose={onClose}>
       <form className="form" onSubmit={submit}>
+        {error ? <Alert>{error}</Alert> : null}
         <TextField
           label="Which class?"
           name="className"
@@ -39,10 +40,10 @@ export function AskForClassCard({ courseId }: { courseId: number }) {
         />
         <div className="form-actions">
           <Button type="submit" loading={busy}>
-            Ask for a class
+            Send
           </Button>
         </div>
       </form>
-    </Card>
+    </Modal>
   )
 }

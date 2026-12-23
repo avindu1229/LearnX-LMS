@@ -1,4 +1,4 @@
-import { BookOpen } from 'lucide-react'
+import { BookOpen, Store } from 'lucide-react'
 import { Link } from 'react-router'
 import { useCurrentUser } from '../../../app/AuthContext'
 import { Card } from '../../../components/Card'
@@ -24,13 +24,13 @@ export function MyCoursesPage() {
         title="My courses"
         subtitle={
           lecturer
-            ? 'The courses you teach. Open one to see its classes, students and prices.'
-            : 'Open a course to see its classes and months.'
+            ? 'The courses you teach. Open one to add lessons, see its students and set prices.'
+            : 'The courses you joined. Open one to see its lessons.'
         }
         actions={
           lecturer ? null : (
-            <Link className="btn btn-secondary" to="/buy-classes">
-              Buy classes
+            <Link className="btn btn-secondary" to="/student/register-courses">
+              <Store size={16} /> Course marketplace
             </Link>
           )
         }
@@ -64,7 +64,8 @@ function NoCourses({ lecturer }: { lecturer: boolean }) {
           'An admin assigns you to a course. You get a message when it is ready.'
         ) : (
           <>
-            Go to <Link to="/buy-classes">Buy classes</Link> to find your first course.
+            Go to the <Link to="/student/register-courses">Course marketplace</Link> to find your first
+            course.
           </>
         )}
       </EmptyState>

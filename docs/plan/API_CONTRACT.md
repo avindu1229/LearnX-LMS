@@ -527,7 +527,6 @@ type Flashcard = { id: number; front: string /*≤300*/; back: string /*≤1000*
 | `GET /courses/{courseId}/open-lessons` | can view course | – | the same shape, for lessons without a month |
 | `POST /packages/{id}/months` | owner | `{ period, title? }` | `Month`; `409` when the class has it already |
 | `PUT /months/{id}`, `DELETE /months/{id}` | owner | `{ title? }` | `Month` / `204`; `409` when topics, live classes or students use it |
-| `GET /me/classes`, `GET /browse/classes` | lecturer / student | – | `{ class, course }[]` |
 | `GET /courses/{courseId}/live-classes` | can view course | – | `LiveClass[]`, not over yet; `joinLink` is empty when the month is closed |
 | `GET /me/live-classes` | student | – | `LiveClass[]` that I can join, max 5 |
 | `POST /courses/{courseId}/live-classes`, `PUT /live-classes/{id}` | owner | `{ title, startsAt, minutes 15–480, joinLink (https), packageId? }` | `LiveClass`; the month is the month of `startsAt` |

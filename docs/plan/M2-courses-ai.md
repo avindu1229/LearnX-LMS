@@ -286,14 +286,12 @@ Exact shapes: `API_CONTRACT.md` §7. 🔸 = AI rate limit and daily quota.
 | Route | Role | Content |
 |---|---|---|
 | `/courses` ✅ | student, lecturer | course cards |
-| `/courses/:courseId` (new) | all with access | header + tabs: Topics · Materials · Flashcards · (lecturer) Students · Pricing (M5 component) · Settings |
+| `/courses/:courseId` | student, lecturer, admin | one page: class cards, month cards, and the lessons of the chosen month (`?class=3&month=2026-12`) |
 | `/ai-tutor` | student, lecturer | chat |
 | `/ask-my-course` | student | grounded Q&A with sources |
 | `/practice` | student | practice generator + history |
 | `/flashcards` | student | sets + study mode |
-| `/classes`, `/classes/:classId`, `/classes/:classId/:period` | lecturer, student, admin | class cards, month cards, and the lessons of one month |
-| `/buy-classes`, `/buy-classes/:subjectId` | student | choose a course, then a class |
-| `/lecturer/materials`, `/lecturer/flashcards` | lecturer | the same as `/classes`; review and publish shared sets |
+| `/lecturer/materials`, `/lecturer/flashcards` | lecturer | the same as `/courses`; review and publish shared sets |
 | `/admin/courses`, `/admin/courses/:subjectId` | admin | every course; one course with its lecturers and classes |
 
 Dashboard cards M2 makes real: student "Continue learning", "My courses" count in the KPI row; lecturer "Quick create" and course counts; admin AI status in the health panel.

@@ -1,7 +1,6 @@
-import { ArrowDown, ArrowUp, Layers, ListChecks, Pencil, Plus, Sparkles, Trash2 } from 'lucide-react'
+import { ArrowDown, ArrowUp, ListChecks, Pencil, Plus, Sparkles, Trash2 } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
-import { Card } from '../../../components/Card'
 import { plural } from '../../../lib/format'
 import type { Topic } from '../api/coursesApi'
 
@@ -16,7 +15,7 @@ export type TopicTools = {
 /** What TopicList needs. `tools` only for the lecturer, `study` only for a student who has the month. */
 type TopicListProps = { topics: Topic[]; tools?: TopicTools; study?: boolean }
 
-/** The topics of this month. Exams, practice and the AI use the same topics. */
+/** The topics of these lessons. Exams, practice and the AI use the same topics. */
 export function TopicList({ topics, tools, study }: TopicListProps) {
   const add = tools ? (
     <button className="chip chip-add" onClick={tools.onAdd}>
@@ -25,7 +24,11 @@ export function TopicList({ topics, tools, study }: TopicListProps) {
   ) : null
   if (topics.length === 0 && !tools) return null
   return (
-    <Card title="Topics of this month" icon={Layers} actions={add}>
+    <section className="month-topics">
+      <div className="row-between">
+        <h3>Topics</h3>
+        {add}
+      </div>
       {topics.length === 0 ? (
         <p className="muted">No topics yet. You can also make one when you add a lesson.</p>
       ) : null}
@@ -44,7 +47,7 @@ export function TopicList({ topics, tools, study }: TopicListProps) {
           </li>
         ))}
       </ul>
-    </Card>
+    </section>
   )
 }
 

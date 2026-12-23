@@ -33,7 +33,6 @@ export function CourseBanner({
           {course.lecturer.fullName}
           {when ? ` · ${when}` : ''}
         </p>
-        {course.description ? <p className="course-hero-about">{course.description}</p> : null}
         {actions ? <div className="hero-actions">{actions}</div> : null}
       </div>
       {side ? <div className="course-hero-side">{side}</div> : null}

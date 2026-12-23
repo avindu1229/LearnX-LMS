@@ -154,11 +154,9 @@ Every file in one line. The text comes from the comment at the top of each file.
 | `choices.css` | Choices as buttons, and the banner of the study pages. |
 | `tabs.css` | Tabs. |
 | `topic-table.css` | The class topic table and simple bars. |
-| `class-cards.css` | The class cards, and the big top of a class or a month. |
-| `month-cards.css` | The year with its twelve months, and the month cards. |
-| `lesson-cards.css` | Tutes, papers, recordings and live classes as cards with a date. |
+| `pick-cards.css` | The cards to choose a class and a month, and the box with the lessons. |
+| `lesson-cards.css` | Tutes, papers, recordings and live classes as a list with dates. |
 | `lesson-tools.css` | The "Add" buttons, the filter and the small buttons on a month page. |
-| `buy-classes.css` | The ticks and the price on a card, and the box on a locked month. |
 
 ### layout
 

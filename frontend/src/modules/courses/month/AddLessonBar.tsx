@@ -1,15 +1,7 @@
 import { Plus } from 'lucide-react'
 import { type ItemType, lessonLook } from './lessonLook'
 
-/** What the lecturer can add, in a few words. */
-const hints: Record<ItemType, string> = {
-  TUTE: 'A file, a note or a link',
-  PAPER: 'Questions to practise',
-  RECORDING: 'The link of a video',
-  LIVE: 'Date, time and Zoom link',
-}
-
-/** Four big buttons for the lecturer: add a tute, a paper, a recording or a live class. */
+/** The buttons of the lecturer: add a live class, a recording, a tute or a paper. */
 export function AddLessonBar({ types, onAdd }: { types: ItemType[]; onAdd: (type: ItemType) => void }) {
   return (
     <div className="add-lesson-bar">
@@ -17,12 +9,7 @@ export function AddLessonBar({ types, onAdd }: { types: ItemType[]; onAdd: (type
         const { name, icon: Icon, tone } = lessonLook[type]
         return (
           <button key={type} className={`add-lesson ${tone}`} onClick={() => onAdd(type)}>
-            <span>
-              <Icon size={20} />
-            </span>
-            <strong>Add {name.toLowerCase()}</strong>
-            <small>{hints[type]}</small>
-            <Plus size={18} />
+            <Plus size={16} /> Add {name.toLowerCase()} <Icon size={16} />
           </button>
         )
       })}

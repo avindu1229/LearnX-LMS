@@ -12,7 +12,8 @@ type MonthModalProps = {
   period: string
   month?: Month
   onClose: () => void
-  onSaved: () => void
+  /** Gives the month back, like 2026-12. */
+  onSaved: (period: string) => void
 }
 
 /** The window to add a month, or to change its title. */
@@ -27,7 +28,7 @@ export function MonthModal({ classId, period, month, onClose, onSaved }: MonthMo
     try {
       if (month) await monthsApi.rename(month.id, title)
       else await monthsApi.add(classId, chosen, title)
-      onSaved()
+      onSaved(chosen)
     } catch (err) {
       setError(errorMessage(err))
       setBusy(false)

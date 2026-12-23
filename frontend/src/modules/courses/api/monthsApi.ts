@@ -22,14 +22,10 @@ export interface Month {
   nextLiveAt?: string | null
 }
 
-/** One class together with its course, for the class cards. */
-export interface ClassWithCourse {
+/** One class with its course and its months. */
+export interface ClassPageData {
   class: CoursePackage
   course: CourseSummary
-}
-
-/** The page of one class. */
-export interface ClassPageData extends ClassWithCourse {
   isOwner: boolean
   months: Month[]
 }
@@ -48,8 +44,6 @@ export interface LessonsData {
 
 /** Calls for the classes, their months and the lessons of a month. */
 export const monthsApi = {
-  myClasses: () => api.get<ClassWithCourse[]>('/me/classes'),
-  browse: () => api.get<ClassWithCourse[]>('/browse/classes'),
   classPage: (classId: number) => api.get<ClassPageData>(`/packages/${classId}`),
   lessons: (classId: number, period: string) => api.get<LessonsData>(`/packages/${classId}/months/${period}`),
   openLessons: (courseId: number) => api.get<LessonsData>(`/courses/${courseId}/open-lessons`),
