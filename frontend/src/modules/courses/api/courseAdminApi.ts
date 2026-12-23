@@ -1,6 +1,6 @@
 import { api, query } from '../../../lib/api'
-import type { CourseSummary } from './coursesApi'
-import type { Paged } from './sharedTypes'
+import type { CourseInput, CourseSummary } from './coursesApi'
+import type { Paged, PersonRef } from './sharedTypes'
 
 /** One student in the course's student list. */
 export interface CourseStudent {
@@ -31,6 +31,9 @@ export type CourseSearch = { search?: string; status?: string; subjectId?: numbe
 export const courseAdminApi = {
   adminCourses: (p: CourseSearch) => api.get<Paged<CourseSummary>>(`/admin/courses${query(p)}`),
   overview: () => api.get<CourseOverview>('/admin/courses/overview'),
+  lecturerOptions: () => api.get<PersonRef[]>('/admin/lecturer-options'),
+  create: (lecturerId: number, course: CourseInput) =>
+    api.post<CourseSummary>('/admin/courses', { lecturerId, course }),
   hide: (id: number, reason: string) => api.post(`/admin/courses/${id}/hide`, { reason }),
   show: (id: number) => api.post(`/admin/courses/${id}/show`),
   students: (id: number, p: { search?: string; page: number }) =>

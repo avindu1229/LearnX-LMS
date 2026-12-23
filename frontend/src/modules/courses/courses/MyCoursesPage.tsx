@@ -12,6 +12,7 @@ import { PageHeader } from '../../../components/PageHeader'
 import { useApi } from '../../../lib/useApi'
 import { coursesApi } from '../api/coursesApi'
 import { learningPathApi } from '../api/learningPathApi'
+import { AddCourseCard } from './AddCourseCard'
 import { CourseCard } from './CourseCard'
 import { CourseForm } from './CourseForm'
 
@@ -62,6 +63,11 @@ export function MyCoursesPage() {
             </Card>
           ) : (
             <Stagger className="course-grid">
+              {lecturer ? (
+                <StaggerItem>
+                  <AddCourseCard text="Any subject, any grade" onClick={() => setCreating(true)} />
+                </StaggerItem>
+              ) : null}
               {courses.map((c) => (
                 <StaggerItem key={c.id}>
                   <CourseCard c={c} progress={progress.data?.find((p) => p.courseId === c.id)} />
@@ -72,7 +78,12 @@ export function MyCoursesPage() {
         }
       </Loader>
       <Modal open={creating} title="New course" onClose={() => setCreating(false)} wide>
-        <CourseForm onSaved={(c) => navigate(`/courses/${c.id}`)} />
+        <CourseForm
+          save={async (input) => {
+            const course = await coursesApi.create(input)
+            navigate(`/courses/${course.id}`)
+          }}
+        />
       </Modal>
     </>
   )

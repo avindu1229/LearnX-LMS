@@ -12,6 +12,7 @@ public sealed class CourseRow
     public string SubjectName { get; init; } = "";
     public int LecturerId { get; init; }
     public string LecturerName { get; init; } = "";
+    public int? Grade { get; init; } // 1 to 13, or empty for every grade
     public string? Semester { get; init; }
     public string? AcademicYear { get; init; }
     public string Status { get; init; } = "";
@@ -30,6 +31,7 @@ public sealed class CourseRow
             Title,
             new SubjectRef(SubjectId, SubjectName),
             new PersonRef(LecturerId, LecturerName),
+            Grade,
             Semester,
             AcademicYear,
             Status,
@@ -42,15 +44,15 @@ public sealed class CourseRow
 
 /// <summary>A course in a list.</summary>
 public sealed record CourseSummary(
-    int Id, string CourseCode, string Title, SubjectRef Subject, PersonRef Lecturer, string? Semester,
-    string? AcademicYear, string Status, int TopicCount, int StudentCount, decimal PriceLkr,
+    int Id, string CourseCode, string Title, SubjectRef Subject, PersonRef Lecturer, int? Grade,
+    string? Semester, string? AcademicYear, string Status, int TopicCount, int StudentCount, decimal PriceLkr,
     string? HiddenReason
 );
 
 /// <summary>Everything the course page needs.</summary>
 public sealed record CourseDetail(
-    int Id, string CourseCode, string Title, SubjectRef Subject, PersonRef Lecturer, string? Semester,
-    string? AcademicYear, string Status, int TopicCount, int StudentCount, decimal PriceLkr,
+    int Id, string CourseCode, string Title, SubjectRef Subject, PersonRef Lecturer, int? Grade,
+    string? Semester, string? AcademicYear, string Status, int TopicCount, int StudentCount, decimal PriceLkr,
     string? HiddenReason, string? Description, IReadOnlyList<TopicDto> Topics, bool IsOwner, string? EnrollmentStatus,
     DateTime CreatedAt, DateTime UpdatedAt
 );

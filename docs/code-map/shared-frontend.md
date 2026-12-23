@@ -141,6 +141,7 @@ Every file in one line. The text comes from the comment at the top of each file.
 | `ai-chat-welcome.css` | AI chat: the empty chat with ready questions. |
 | `answers.css` | Text boxes for answers, exam cards and the score ring. |
 | `course-cards.css` | Course cards. |
+| `add-course-card.css` | The empty card that opens the form for a new course. |
 | `exam-taking.css` | Taking an exam: the timer and the question buttons. |
 | `flashcards.css` | The big flashcard that turns around. |
 | `flashcard-sets.css` | The sets of flashcards as small piles of cards. |

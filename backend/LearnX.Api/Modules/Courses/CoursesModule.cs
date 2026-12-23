@@ -8,6 +8,8 @@ public static class CoursesModule
     {
         // Courses
         services.AddScoped<CourseStore>();
+        services.AddScoped<CourseCreator>();
+        services.AddScoped<LecturerOptionsStore>();
         services.AddScoped<CourseStudentStore>();
         services.AddScoped<CourseDetailBuilder>();
         services.AddScoped<CourseOverviewStore>();

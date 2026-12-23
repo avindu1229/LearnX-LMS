@@ -7,18 +7,20 @@ import { Pagination } from '../../../components/Pagination'
 import { useApi } from '../../../lib/useApi'
 import { courseAdminApi } from '../api/courseAdminApi'
 import type { CourseSummary } from '../api/coursesApi'
+import { AddCourseCard } from '../courses/AddCourseCard'
 import { AdminCourseCard } from './AdminCourseCard'
 
 /** What CourseGallery needs. */
 type CourseGalleryProps = {
   subjectId?: number
   version: number
+  onNew: () => void
   onHide: (course: CourseSummary) => void
   onChanged: () => void
 }
 
 /** All courses as cards, with a search box and a status filter. */
-export function CourseGallery({ subjectId, version, onHide, onChanged }: CourseGalleryProps) {
+export function CourseGallery({ subjectId, version, onNew, onHide, onChanged }: CourseGalleryProps) {
   const [page, setPage] = useState(1)
   const [search, setSearch] = useState('')
   const [status, setStatus] = useState('')
@@ -50,11 +52,14 @@ export function CourseGallery({ subjectId, version, onHide, onChanged }: CourseG
       </div>
       <Loader state={courses}>
         {(p) =>
-          p.items.length === 0 ? (
+          p.items.length === 0 && (search || status) ? (
             <EmptyState title="No courses found" />
           ) : (
             <>
               <Stagger className="course-grid">
+                <StaggerItem>
+                  <AddCourseCard text="Choose the subject, grade and lecturer" onClick={onNew} />
+                </StaggerItem>
                 {p.items.map((c) => (
                   <StaggerItem key={c.id}>
                     <AdminCourseCard course={c} onHide={() => onHide(c)} onChanged={onChanged} />

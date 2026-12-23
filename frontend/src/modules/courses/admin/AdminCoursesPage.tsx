@@ -1,4 +1,4 @@
-import { UserPlus } from 'lucide-react'
+import { Plus, UserPlus } from 'lucide-react'
 import { useState } from 'react'
 import { Button } from '../../../components/Button'
 import { Modal } from '../../../components/Modal'
@@ -11,16 +11,18 @@ import { CourseTotals } from './CourseTotals'
 import { EnrollForm } from './EnrollForm'
 import { HideCourseModal } from './HideCourseModal'
 import { NeedsLookCard } from './NeedsLookCard'
+import { NewCourseModal } from './NewCourseModal'
 import { SubjectBar } from './SubjectBar'
 
 /**
- * Module 2 (admin): watch every course. An admin manages the subjects and can hide a course,
- * but does not edit it. The content belongs to the lecturer.
+ * Module 2 (admin): watch every course. An admin manages the subjects, opens new courses for
+ * lecturers and can hide a course, but does not edit it. The content belongs to the lecturer.
  */
 export function AdminCoursesPage() {
   const [subjectId, setSubjectId] = useState<number | undefined>()
   const overview = useApi(courseAdminApi.overview, [])
   const [enrolling, setEnrolling] = useState(false)
+  const [creating, setCreating] = useState(false)
   const [hiding, setHiding] = useState<CourseSummary | null>(null)
   // Changes when something was saved, so the course list loads again.
   const [version, setVersion] = useState(0)
@@ -33,11 +35,16 @@ export function AdminCoursesPage() {
     <>
       <PageHeader
         title="Subjects & courses"
-        subtitle="Watch every course on LearnX. Lecturers write the content, you keep the quality high."
+        subtitle="Open courses and choose who teaches them. The lecturer adds the topics and materials."
         actions={
-          <Button variant="secondary" onClick={() => setEnrolling(true)}>
-            <UserPlus size={16} /> Enrol a student
-          </Button>
+          <>
+            <Button variant="secondary" onClick={() => setEnrolling(true)}>
+              <UserPlus size={16} /> Enrol a student
+            </Button>
+            <Button onClick={() => setCreating(true)}>
+              <Plus size={16} /> New course
+            </Button>
+          </>
         }
       />
       <CourseTotals overview={overview} />
@@ -47,8 +54,16 @@ export function AdminCoursesPage() {
         key={subjectId ?? 'all'}
         subjectId={subjectId}
         version={version}
+        onNew={() => setCreating(true)}
         onHide={setHiding}
         onChanged={reload}
+      />
+      <NewCourseModal
+        key={`new-${subjectId}`}
+        open={creating}
+        subjectId={subjectId}
+        onClose={() => setCreating(false)}
+        onCreated={reload}
       />
       <HideCourseModal course={hiding} onClose={() => setHiding(null)} onHidden={reload} />
       <Modal open={enrolling} title="Enrol a student" onClose={() => setEnrolling(false)}>

@@ -15,10 +15,12 @@ export async function createCourse() {
     courseCode: `PHY-${run}`,
     title: 'Grade 11 Physics',
     description: 'Forces and motion',
+    grade: 11,
     priceLkr: 2000,
   })
   check('lecturer creates a course (DRAFT)', r.status === 201 && r.data.status === 'DRAFT' && r.data.isOwner)
   ctx.courseId = r.data.id
+  check('the course has its grade', r.data.grade === 11)
   r = await lecturer.post(`/courses/${ctx.courseId}/status`, { status: 'PUBLISHED' })
   check('cannot publish a course with no topics (409)', r.status === 409)
   r = await lecturer.post(`/courses/${ctx.courseId}/topics`, { name: 'Forces' })

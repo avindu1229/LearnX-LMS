@@ -6,8 +6,8 @@ public sealed class CourseStore(NpgsqlDataSource db)
     /// <summary>The first part of every course query, so all of them read the same columns.</summary>
     public const string CourseSelect = """
         SELECT c.id, c.course_code, c.title, c.description, c.subject_id, s.name AS subject_name,
-               c.lecturer_id, u.full_name AS lecturer_name, c.semester, c.academic_year, c.status, c.price_lkr,
-               c.hidden_reason,
+               c.lecturer_id, u.full_name AS lecturer_name, c.grade, c.semester, c.academic_year, c.status,
+               c.price_lkr, c.hidden_reason,
                c.created_at, c.updated_at,
                (SELECT count(*)::int FROM course_topics t WHERE t.course_id = c.id) AS topic_count,
                (SELECT count(*)::int FROM enrollments e WHERE e.course_id = c.id

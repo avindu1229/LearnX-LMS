@@ -64,10 +64,13 @@ All endpoints are under `/api`. Swagger lists them all at http://localhost:5296/
 | `GET /me/courses/progress` | student | `{ courseId, materialCount, doneCount }[]` for the course cards |
 | `GET /courses/{id}/path` | student | The learning path: progress and three stars for each topic |
 | `GET /admin/courses/overview` | admin | Course numbers, and published courses that need a look |
+| `GET /admin/lecturer-options` | admin | Active lecturers, to choose one for a new course |
+| `POST /admin/courses` | admin | `{ lecturerId, course: CourseInput }`. A new draft course for this lecturer, who gets a notification |
 | `POST /admin/courses/{id}/hide` | admin | `{ reason }`. Closes a published course for students. The lecturer is told and cannot publish it |
 | `POST /admin/courses/{id}/show` | admin | Opens a hidden course again |
 
-Only the owner lecturer can create or change a course, its topics, materials and prices. An admin gets 403.
+A lecturer creates courses for themselves, an admin creates them for a lecturer. Only the owner lecturer can change
+a course, its topics, materials and prices. An admin gets 403.
 
 ## M5 starter
 

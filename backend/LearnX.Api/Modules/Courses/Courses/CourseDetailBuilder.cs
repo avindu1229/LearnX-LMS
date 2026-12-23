@@ -14,6 +14,7 @@ public sealed class CourseDetailBuilder(TopicStore topicStore, CourseStore cours
             c.Title,
             new SubjectRef(c.SubjectId, c.SubjectName),
             new PersonRef(c.LecturerId, c.LecturerName),
+            c.Grade,
             c.Semester,
             c.AcademicYear,
             c.Status,

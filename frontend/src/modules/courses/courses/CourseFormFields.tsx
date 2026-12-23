@@ -1,11 +1,14 @@
 import { SelectField, TextField } from '../../../components/FormFields'
 import type { ApiState } from '../../../lib/useApi'
 import type { Subject } from '../api/coursesApi'
+import { GradeField } from './GradeField'
 
 /** Everything the person can type in the course form. */
 export type CourseFields = {
   subjectId: number
   courseCode: string
+  /** 0 means every grade. */
+  grade: number
   title: string
   description: string
   semester: string
@@ -13,7 +16,7 @@ export type CourseFields = {
   priceLkr: number
 }
 
-/** The subject and the course code. */
+/** The subject, the grade and the course code. */
 export function SubjectAndCode({
   form,
   change,
@@ -25,14 +28,21 @@ export function SubjectAndCode({
 }) {
   return (
     <div className="form-row">
-      <SelectField label="Subject" value={form.subjectId} onChange={change('subjectId')} required>
-        <option value={0}>Choose a subject…</option>
+      <SelectField
+        label="Subject"
+        name="subjectId"
+        value={form.subjectId || ''}
+        onChange={change('subjectId')}
+        required
+      >
+        <option value="">Choose a subject…</option>
         {(subjects.data ?? []).map((s) => (
           <option key={s.id} value={s.id}>
             {s.name}
           </option>
         ))}
       </SelectField>
+      <GradeField value={form.grade} onChange={change('grade')} />
       <TextField
         label="Course code"
         name="courseCode"

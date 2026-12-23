@@ -11,7 +11,7 @@ namespace LearnX.Api.Modules.Courses;
 [Authorize]
 public sealed class CoursesController(
     CourseStore courseStore, CourseAccess access, CourseDetailBuilder courseDetailBuilder,
-    NpgsqlDataSource db, IActivityLogger activity
+    CourseCreator courseCreator, IActivityLogger activity
 ) : ControllerBase
 {
     /// <summary>Student: courses with an ACTIVE enrolment. Lecturer: the courses they teach (not archived).</summary>
@@ -36,42 +36,17 @@ public sealed class CoursesController(
         return Ok(await courseDetailBuilder.DetailAsync(course, me, role));
     }
 
-    /// <summary>POST /api/courses: a new course. Only lecturers make courses, not admins.</summary>
+    /// <summary>POST /api/courses: a lecturer makes a new course for themselves.</summary>
     [HttpPost("courses")]
     [Authorize(Roles = Roles.Lecturer)]
     public async Task<IActionResult> Create(CourseInput input)
     {
         var me = User.GetUserId();
-        await using var conn = await db.OpenConnectionAsync();
-        if (
-            !await conn.ExecuteScalarAsync<bool>(
-                "SELECT EXISTS (SELECT 1 FROM subjects WHERE id = @SubjectId)",
-                new { input.SubjectId }
-            )
-        )
-            return this.Error(400, "Choose a subject.");
         try
         {
-            var id = await conn.ExecuteScalarAsync<int>(
-                """
-                INSERT INTO courses (subject_id, lecturer_id, course_code, title, description, semester,
-                    academic_year, price_lkr, status)
-                VALUES (@SubjectId, @me, upper(@Code), @Title, @Description, @Semester, @AcademicYear,
-                    @PriceLkr, 'DRAFT')
-                RETURNING id
-                """,
-                new
-                {
-                    input.SubjectId,
-                    me, // a lecturer always creates courses for themselves
-                    Code = input.CourseCode.Trim(),
-                    Title = input.Title.Trim(),
-                    Description = TextInput.Clean(input.Description),
-                    Semester = TextInput.Clean(input.Semester),
-                    AcademicYear = TextInput.Clean(input.AcademicYear),
-                    input.PriceLkr,
-                }
-            );
+            // A lecturer always creates courses for themselves.
+            if (await courseCreator.CreateAsync(input, me) is not int id)
+                return this.Error(400, "Choose a subject.");
             await activity.LogAsync(
                 me, "COURSE_CREATED", $"Course {input.CourseCode.Trim().ToUpperInvariant()} created"
             );

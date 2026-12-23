@@ -28,8 +28,10 @@ Every file in one line. The text comes from the comment at the top of each file.
 | File | What it does |
 |---|---|
 | `AdminCoursesController.cs` | Admins see every course, the numbers and the courses that need a look. |
+| `AdminNewCourseController.cs` | An admin opens a new course and gives it to a lecturer. |
+| `CourseCreator.cs` | Saves a new course, for the lecturer page and for the admin page. |
 | `CourseDetailBuilder.cs` | Builds the full course answer (course + topics + my enrolment), used after every course action. |
-| `CourseInputs.cs` | The shape of the data: `CourseInput`, `CourseStatusInput`, `EnrollInput`. |
+| `CourseInputs.cs` | The shape of the data: `CourseInput`, `AdminCourseInput`, `CourseStatusInput`, `EnrollInput`. |
 | `CourseModels.cs` | The shape of the data: `CourseRow`, `CourseSummary`, `CourseDetail`, `CourseStudentDto`. |
 | `CourseOverviewModels.cs` | The numbers at the top of the admin page. |
 | `CourseOverviewStore.cs` | Reads these numbers from the database. |
@@ -38,6 +40,7 @@ Every file in one line. The text comes from the comment at the top of each file.
 | `CourseStudentStore.cs` | Reads the list of students in a course. |
 | `CourseStudentsController.cs` | Students in a course: list them, and an admin can add or remove one. |
 | `CoursesController.cs` | Courses: my courses, open one course, create a course. A course that is not yours answers 404, so nobody can guess ids. |
+| `LecturerOptionsStore.cs` | The lecturers that an admin can choose for a course. |
 | `HideCourseController.cs` | An admin hides a course that has a problem, or shows it again. |
 
 ### Flashcards
@@ -162,6 +165,7 @@ Every file in one line. The text comes from the comment at the top of each file.
 | `AdminCoursesPage.tsx` | Module 2 (admin): watch every course, manage the subjects, hide a course. |
 | `AdminCourseCard.tsx` | One course for the admin: look inside, hide it, or show it again. |
 | `CourseGallery.tsx` | All courses as cards, with search. |
+| `NewCourseModal.tsx` | The admin chooses a lecturer and opens a new course. |
 | `CourseTotals.tsx` | Four numbers about all courses. |
 | `HideCourseModal.tsx` | Asks the admin why the course must be hidden. |
 | `NeedsLookCard.tsx` | Published courses with empty topics or no students. |
@@ -234,8 +238,10 @@ Every file in one line. The text comes from the comment at the top of each file.
 | File | What it does |
 |---|---|
 | `CourseCard.tsx` | One course in the course list. |
-| `CourseForm.tsx` | The form for a new course, or to change one. Only lecturers use it. |
+| `AddCourseCard.tsx` | The empty card at the start of the course cards. A click opens the form. |
+| `CourseForm.tsx` | The form for a new course, or to change one. |
 | `CourseFormFields.tsx` | Everything the person can type in the course form. |
+| `GradeField.tsx` | Choose the school grade of a course. |
 | `MyCoursesPage.tsx` | Module 2: "My courses" for students (enrolled) and lecturers (teaching). |
 | `MyCoursesWidget.tsx` | Dashboard card: my first five courses. |
 

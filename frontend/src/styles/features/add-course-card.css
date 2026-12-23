@@ -1,0 +1,33 @@
+/* The empty card that opens the form for a new course. */
+.add-course-card {
+  display: grid;
+  gap: 0.35rem;
+  place-content: center;
+  justify-items: center;
+  min-height: 200px;
+  padding: 1.25rem;
+  border: 2px dashed var(--border);
+  border-radius: var(--radius-lg);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.2s;
+}
+.add-course-card:hover {
+  border-color: var(--brand);
+}
+.add-course-card span {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--brand-soft);
+  color: var(--brand);
+}
+.add-course-card small {
+  max-width: 24ch;
+  color: var(--text-muted);
+}

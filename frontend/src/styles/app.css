@@ -69,6 +69,7 @@
 @import './features/helpers.css';
 @import './features/tabs.css';
 @import './features/course-cards.css';
+@import './features/add-course-card.css';
 @import './features/course-cover.css';
 @import './features/course-hero.css';
 @import './features/learning-path.css';

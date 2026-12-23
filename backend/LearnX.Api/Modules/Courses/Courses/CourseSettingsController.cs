@@ -25,8 +25,8 @@ public sealed class CourseSettingsController(
             await conn.ExecuteAsync(
                 """
                 UPDATE courses SET subject_id = @SubjectId, course_code = upper(@Code), title = @Title,
-                    description = @Description, semester = @Semester, academic_year = @AcademicYear,
-                    price_lkr = @PriceLkr, updated_at = now()
+                    description = @Description, grade = @Grade::smallint, semester = @Semester,
+                    academic_year = @AcademicYear, price_lkr = @PriceLkr, updated_at = now()
                 WHERE id = @courseId
                 """,
                 new
@@ -36,6 +36,7 @@ public sealed class CourseSettingsController(
                     Code = input.CourseCode.Trim(),
                     Title = input.Title.Trim(),
                     Description = TextInput.Clean(input.Description),
+                    input.Grade,
                     Semester = TextInput.Clean(input.Semester),
                     AcademicYear = TextInput.Clean(input.AcademicYear),
                     input.PriceLkr,

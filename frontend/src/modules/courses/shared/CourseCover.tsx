@@ -10,7 +10,7 @@ export function CourseCover({
   course,
   children,
 }: {
-  course: { id: number; courseCode: string; subject: { name: string } }
+  course: { id: number; courseCode: string; grade?: number | null; subject: { name: string } }
   children?: ReactNode
 }) {
   const { icon: Icon, art } = subjectLook(course.subject.name)
@@ -24,7 +24,7 @@ export function CourseCover({
       </span>
       <span className="cover-text">
         <strong>{course.subject.name}</strong>
-        <small>{course.courseCode}</small>
+        <small>{course.grade ? `Grade ${course.grade} · ${course.courseCode}` : course.courseCode}</small>
       </span>
       {children}
     </div>

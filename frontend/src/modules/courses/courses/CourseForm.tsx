@@ -1,23 +1,26 @@
-import { type FormEvent, useState } from 'react'
+import { type FormEvent, type ReactNode, useState } from 'react'
 import { Button } from '../../../components/Button'
 import { TextArea, TextField } from '../../../components/FormFields'
 import { Alert } from '../../../components/Messages'
 import { errorMessage, useApi } from '../../../lib/useApi'
-import { type CourseDetail, coursesApi } from '../api/coursesApi'
+import { type CourseDetail, type CourseInput, coursesApi } from '../api/coursesApi'
 import { type CourseFields, PeriodAndPrice, SubjectAndCode } from './CourseFormFields'
 
-/** The form for a new course, or to change one. Only lecturers use it. */
-export function CourseForm({
-  course,
-  onSaved,
-}: {
+/** What CourseForm needs. `save` sends the course to the backend. `children` are extra fields at the top. */
+type CourseFormProps = {
   course?: CourseDetail
-  onSaved: (c: CourseDetail) => void
-}) {
+  subjectId?: number
+  save: (input: CourseInput) => Promise<unknown>
+  children?: ReactNode
+}
+
+/** The form for a new course, or to change one. */
+export function CourseForm({ course, subjectId, save, children }: CourseFormProps) {
   const subjects = useApi(coursesApi.subjects, [])
   const [form, setForm] = useState<CourseFields>({
-    subjectId: course?.subject.id ?? 0,
+    subjectId: course?.subject.id ?? subjectId ?? 0,
     courseCode: course?.courseCode ?? '',
+    grade: course?.grade ?? 0,
     title: course?.title ?? '',
     description: course?.description ?? '',
     semester: course?.semester ?? '',
@@ -29,7 +32,7 @@ export function CourseForm({
   const set = (k: keyof CourseFields) => (e: { target: { value: string } }) =>
     setForm({
       ...form,
-      [k]: ['subjectId', 'priceLkr'].includes(k) ? Number(e.target.value) : e.target.value,
+      [k]: ['subjectId', 'grade', 'priceLkr'].includes(k) ? Number(e.target.value) : e.target.value,
     })
 
   const submit = async (e: FormEvent) => {
@@ -37,7 +40,7 @@ export function CourseForm({
     setBusy(true)
     setError(null)
     try {
-      onSaved(course ? await coursesApi.update(course.id, form) : await coursesApi.create(form))
+      await save({ ...form, grade: form.grade || null })
     } catch (err) {
       setError(errorMessage(err))
     } finally {
@@ -48,6 +51,7 @@ export function CourseForm({
   return (
     <form className="form" onSubmit={submit}>
       {error ? <Alert>{error}</Alert> : null}
+      {children}
       <SubjectAndCode form={form} change={set} subjects={subjects} />
       <TextField
         label="Title"

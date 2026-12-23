@@ -1,6 +1,6 @@
 namespace LearnX.Api.Modules.Courses;
 
-/// <summary>Admins can see every course. They do not edit them: a course belongs to its lecturer.</summary>
+/// <summary>Admins can see every course. They do not edit the content: that belongs to the lecturer.</summary>
 [ApiController]
 [Route("api")]
 [Authorize]

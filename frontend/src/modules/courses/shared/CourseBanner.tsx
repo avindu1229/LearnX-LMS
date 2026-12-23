@@ -24,7 +24,8 @@ export function CourseBanner({
       </svg>
       <div className="course-hero-main">
         <span className="row course-hero-top">
-          <Icon size={16} /> {course.subject.name} · {course.courseCode}
+          <Icon size={16} /> {course.subject.name}
+          {course.grade ? ` · Grade ${course.grade}` : ''} · {course.courseCode}
           {badges}
         </span>
         <h1>{course.title}</h1>

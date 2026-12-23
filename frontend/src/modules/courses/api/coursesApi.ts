@@ -16,6 +16,8 @@ export interface CourseSummary {
   title: string
   subject: { id: number; name: string }
   lecturer: PersonRef
+  /** 1 to 13. Empty means the course is for every grade. */
+  grade?: number | null
   semester?: string | null
   academicYear?: string | null
   status: 'DRAFT' | 'PUBLISHED' | 'ARCHIVED'
@@ -52,6 +54,7 @@ export interface CourseInput {
   courseCode: string
   title: string
   description?: string
+  grade: number | null
   semester?: string
   academicYear?: string
   priceLkr: number
