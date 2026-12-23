@@ -26,6 +26,11 @@ public static class CoursesModule
         // Packages
         services.AddScoped<PackageStore>();
 
+        // Months
+        services.AddScoped<ClassAccess>();
+        services.AddScoped<MonthStore>();
+        services.AddScoped<LessonsReader>();
+
         // LiveClasses
         services.AddScoped<LiveClassStore>();
         services.AddScoped<LiveClassSaver>();
@@ -33,6 +38,7 @@ public static class CoursesModule
         // Materials
         services.AddScoped<MaterialAccess>();
         services.AddScoped<MaterialStore>();
+        services.AddScoped<MaterialSaver>();
         services.AddScoped<MaterialIndexer>();
 
         // AiTutor

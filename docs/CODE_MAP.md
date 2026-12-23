@@ -33,10 +33,12 @@ Backend paths start at `backend/LearnX.Api/Modules/`, frontend paths at `fronten
 | **Courses** | `Courses/Courses` | `courses/courses`, `courses/coursePage` |
 | **Learning path (student course page)** | `Courses/LearningPath` | `courses/learningPath` |
 | **Courses and their lecturers (admin)** | `Courses/Subjects`, `Courses/Courses` | `courses/admin` |
-| **Classes (theory, revision, paper) and months** | `Courses/Packages`, `Courses/Shared/TopicAccess.cs` | `courses/admin`, `courses/coursePage` |
+| **Classes (theory, revision, paper)** | `Courses/Packages`, `Courses/Shared/TopicAccess.cs` | `courses/admin`, `courses/classes` |
+| **Months and the lessons inside** | `Courses/Months` | `courses/classes`, `courses/month` |
+| **Buy classes (look and choose)** | `Courses/Months/ClassListController.cs` | `courses/buy` |
 | **Live classes** | `Courses/LiveClasses` | `courses/liveClasses` |
-| **Topics** | `Courses/Topics` | `courses/coursePage` |
-| **Materials: files, notes, links** | `Courses/Materials` | `courses/coursePage`, `courses/materials` |
+| **Topics** | `Courses/Topics` | `courses/month` |
+| **Tutes, papers, recordings** | `Courses/Materials` | `courses/month`, `courses/materials` |
 | **AI tutor, Ask My Course** | `Courses/AiTutor`, `Courses/Search` | `courses/aiTutor` |
 | **AI summaries** | `Courses/Summaries` | `courses/materials` |
 | **AI practice questions** | `Courses/Practice` | `courses/practice` |

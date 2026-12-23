@@ -78,8 +78,11 @@
 @import './features/chip.css';
 @import './features/lecturer-card.css';
 @import './features/choices.css';
-@import './features/topics.css';
-@import './features/topic-materials.css';
+@import './features/class-cards.css';
+@import './features/month-cards.css';
+@import './features/lesson-cards.css';
+@import './features/lesson-tools.css';
+@import './features/buy-classes.css';
 @import './features/ai-chat.css';
 @import './features/ai-chat-welcome.css';
 @import './features/ai-chat-input.css';

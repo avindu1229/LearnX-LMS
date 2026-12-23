@@ -6,7 +6,7 @@ import { coursesApi } from '../api/coursesApi'
 import { StudentCourse } from '../learningPath/StudentCourse'
 import { StaffCourse } from './StaffCourse'
 
-/** Module 2: one course. Students get the learning path. The lecturer and the admin get the topics list. */
+/** Module 2: one course. Students, and the lecturer or an admin, each get their own page with class cards. */
 export function CourseDetailPage() {
   const user = useCurrentUser()
   const { courseId } = useParams()

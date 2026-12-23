@@ -10,6 +10,15 @@ export interface CoursePackage {
   kind: PackageKind
   name: string
   topicCount: number
+  monthCount: number
+  /** How many months this student has. For a lecturer this is every month. */
+  openMonthCount: number
+  tutes: number
+  papers: number
+  recordings: number
+  /** Not published yet. Always 0 for a student. */
+  drafts: number
+  nextLiveAt?: string | null
 }
 
 /** The types with their names, for the buttons in the form. */

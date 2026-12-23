@@ -17,7 +17,7 @@ public sealed class PackagesController(
     {
         if (!await access.CanViewCourseAsync(courseId, User.GetUserId(), User.GetRole()))
             return NotFound();
-        return Ok(await packageStore.PackagesAsync(courseId));
+        return Ok(await packageStore.PackagesAsync(courseId, User.IsInRole(Roles.Student) ? User.GetUserId() : null));
     }
 
     /// <summary>POST /api/courses/{id}/packages: a new package.</summary>

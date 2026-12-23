@@ -17,6 +17,7 @@ public sealed class LiveClassDto
     public string? PackageName { get; init; }
     public string? Period { get; init; } // the month, like 2026-12
     public bool IsOpen { get; init; }
+    public bool IsOver { get; init; } // the class has ended
     public string? JoinLink { get; init; }
 }
 

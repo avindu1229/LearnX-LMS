@@ -4,7 +4,7 @@ namespace LearnX.Api.Modules.Courses;
 
 // Packages are the classes of a lecturer (theory, revision, paper). Here are their data, and opening one month for a student.
 
-/// <summary>One package, with the number of topics in it.</summary>
+/// <summary>One package, with the number of months and lessons in it.</summary>
 public sealed class PackageDto
 {
     public int Id { get; init; }
@@ -12,6 +12,13 @@ public sealed class PackageDto
     public string Kind { get; init; } = "";
     public string Name { get; init; } = "";
     public int TopicCount { get; init; }
+    public int MonthCount { get; init; }
+    public int OpenMonthCount { get; init; } // how many months this student has
+    public int Tutes { get; init; }
+    public int Papers { get; init; }
+    public int Recordings { get; init; }
+    public int Drafts { get; init; }
+    public DateTime? NextLiveAt { get; init; }
 }
 
 /// <summary>The type and the name of a package.</summary>

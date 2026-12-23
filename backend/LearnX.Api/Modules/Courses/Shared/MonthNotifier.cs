@@ -13,7 +13,8 @@ public sealed class MonthNotifier(NpgsqlDataSource db, INotificationService noti
             WHERE m.id = @materialId AND can_open_topic(e.student_id, m.topic_id)
             """;
         var request = new NotificationRequest(
-            "MATERIAL", "New material", $"New material: {title}", $"/courses/{courseId}", "MATERIAL", materialId
+            "MATERIAL", "New material", $"New material: {title}", $"/courses/{courseId}?material={materialId}",
+            "MATERIAL", materialId
         );
         await notifications.NotifyManyAsync(await StudentsAsync(sql, new { materialId }), request);
     }

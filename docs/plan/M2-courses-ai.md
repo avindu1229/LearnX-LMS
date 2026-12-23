@@ -262,7 +262,7 @@ UPDATE enrollments SET source = 'SEED';   -- rows that exist now came from the d
 ```
 
 **Added on 2026-12-23:** `290_course_grade.sql`, `291_course_packages.sql`, `292_month_access.sql`, `293_recordings.sql` and
-`294_live_classes.sql` (grade, packages, months, which months a student can open, recordings and live classes). The design, the access rule and the hand-over for Module 5 are in [M2-course-model.md](M2-course-model.md).
+`294_live_classes.sql`, later `295` to `297` (class name, months of a class, lesson type and date) (grade, packages, months, which months a student can open, recordings and live classes). The design, the access rule and the hand-over for Module 5 are in [M2-course-model.md](M2-course-model.md).
 
 ## 6. API (routes owned by M2)
 
@@ -291,7 +291,9 @@ Exact shapes: `API_CONTRACT.md` §7. 🔸 = AI rate limit and daily quota.
 | `/ask-my-course` | student | grounded Q&A with sources |
 | `/practice` | student | practice generator + history |
 | `/flashcards` | student | sets + study mode |
-| `/lecturer/materials`, `/lecturer/flashcards` | lecturer | all my materials; review and publish shared sets |
+| `/classes`, `/classes/:classId`, `/classes/:classId/:period` | lecturer, student, admin | class cards, month cards, and the lessons of one month |
+| `/buy-classes`, `/buy-classes/:subjectId` | student | choose a course, then a class |
+| `/lecturer/materials`, `/lecturer/flashcards` | lecturer | the same as `/classes`; review and publish shared sets |
 | `/admin/courses`, `/admin/courses/:subjectId` | admin | every course; one course with its lecturers and classes |
 
 Dashboard cards M2 makes real: student "Continue learning", "My courses" count in the KPI row; lecturer "Quick create" and course counts; admin AI status in the health panel.

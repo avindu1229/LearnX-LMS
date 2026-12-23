@@ -522,6 +522,12 @@ type Flashcard = { id: number; front: string /*≤300*/; back: string /*≤1000*
 | `PUT /packages/{id}` | admin | `{ kind, name }` | `CoursePackage` |
 | `DELETE /packages/{id}` | admin | – | `204`; `409 in_use` if it has topics or students |
 | `POST /admin/month-access` | admin | `{ studentId, packageId, period }` | `201`; the month never expires |
+| `GET /packages/{id}` | can view course, or a student when it is published | – | `{ class, course, isOwner, months: Month[] }` |
+| `GET /packages/{id}/months/{period}` | the same | – | `{ class, month, course, isOwner, isOpen, topics, lessons: Material[], liveClasses }`; when closed, a lesson has only title, topic, type and date |
+| `GET /courses/{courseId}/open-lessons` | can view course | – | the same shape, for lessons without a month |
+| `POST /packages/{id}/months` | owner | `{ period, title? }` | `Month`; `409` when the class has it already |
+| `PUT /months/{id}`, `DELETE /months/{id}` | owner | `{ title? }` | `Month` / `204`; `409` when topics, live classes or students use it |
+| `GET /me/classes`, `GET /browse/classes` | lecturer / student | – | `{ class, course }[]` |
 | `GET /courses/{courseId}/live-classes` | can view course | – | `LiveClass[]`, not over yet; `joinLink` is empty when the month is closed |
 | `GET /me/live-classes` | student | – | `LiveClass[]` that I can join, max 5 |
 | `POST /courses/{courseId}/live-classes`, `PUT /live-classes/{id}` | owner | `{ title, startsAt, minutes 15–480, joinLink (https), packageId? }` | `LiveClass`; the month is the month of `startsAt` |
@@ -534,8 +540,8 @@ type Flashcard = { id: number; front: string /*≤300*/; back: string /*≤1000*
 |---|---|---|---|
 | `GET /courses/{courseId}/materials?topicId&language&status` | can view course | – | `Material[]`; students see only PUBLISHED |
 | `GET /materials/{id}` | can view course | – | `Material` |
-| `POST /courses/{courseId}/materials` | owner | multipart: `file` **or** `text` (≤50 000 chars, kind NOTE) **or** `url` (kind LINK, or VIDEO with `isRecording: true`); `topicId`, `title ≤150`, `description? ≤1000`, `language`, `publish: true\|false` | `201 Material`; text extraction starts in the background |
-| `PUT /materials/{id}` | owner | `{ title, description?, topicId, language, status }` | `Material`; notifies students when it first becomes PUBLISHED |
+| `POST /courses/{courseId}/materials` | owner | multipart: `file` **or** `text` (≤50 000 chars, kind NOTE) **or** `url` (kind LINK, or VIDEO with `isRecording: true`); `isPaper?`, `lessonDate?` (today when empty); `topicId`, `title ≤150`, `description? ≤1000`, `language`, `publish: true\|false` | `201 Material`; text extraction starts in the background |
+| `PUT /materials/{id}` | owner | `{ title, description?, topicId, language, status, lessonDate?, isPaper? }` | `Material`; notifies students when it first becomes PUBLISHED |
 | `POST /materials/{id}/file` | owner | multipart `file` (replace) | `Material` (re-indexed) |
 | `DELETE /materials/{id}` | owner | – | `204` (status ARCHIVED; file kept for history) |
 | `GET /materials/{id}/download` | can view course | – | the file (`inline` for PDF) |

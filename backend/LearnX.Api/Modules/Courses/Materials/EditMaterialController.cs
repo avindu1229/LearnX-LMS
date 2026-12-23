@@ -24,7 +24,9 @@ public sealed class EditMaterialController(
         await conn.ExecuteAsync(
             """
             UPDATE course_materials SET title = @Title, description = @Description, topic_id = @TopicId,
-                language = @Language, status = @Status, published_at = CASE WHEN @Status = 'PUBLISHED'
+                language = @Language, status = @Status,
+                lesson_date = COALESCE(@LessonDate, lesson_date),
+                is_paper = kind <> 'VIDEO' AND COALESCE(@IsPaper, is_paper), published_at = CASE WHEN @Status = 'PUBLISHED'
               AND published_at IS NULL THEN now() ELSE published_at END, updated_at = now()
             WHERE id = @id
             """,
@@ -36,6 +38,8 @@ public sealed class EditMaterialController(
                 input.TopicId,
                 input.Language,
                 input.Status,
+                input.LessonDate,
+                input.IsPaper,
             },
             tx
         );

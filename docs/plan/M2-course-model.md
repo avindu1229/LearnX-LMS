@@ -26,36 +26,39 @@ This file explains the database design, what Module 2 does now, and what the Mod
 ## 2. The tables
 
 ```
-subjects 1───n courses 1───n course_packages 1───n course_topics (one month each) 1───n course_materials
-                  │                  │
-                  n                  n
-             enrollments        month_access
-        (is in the course)   (which months are open)
-                  n                  n
-                  └────── users ─────┘
+subjects 1───n courses 1───n course_packages 1───n class_months 1───n course_topics 1───n course_materials
+                  │                                    │
+                  n                                    n
+             enrollments                          month_access
+        (is in the course)                 (which months are open)
+                  n                                    n
+                  └─────────────── users ──────────────┘
 ```
 
-`live_classes` belong to a course and to one month of a package, in the same way as `course_topics`.
+`live_classes` belong to a course and to one month of a class, in the same way as `course_topics`.
 
 | Table | Columns that matter | Why |
 |---|---|---|
 | `subjects` | `name` | The course, for example Physics. Only an admin adds one |
 | `courses` | `subject_id`, `lecturer_id`, `grade` | One lecturer in one course for one grade. An empty grade means every grade |
 | `course_packages` | `course_id`, `kind`, `name` | The classes. `kind` is MAIN (theory), REVISION, PAPER or OTHER. The admin chooses them when assigning the lecturer |
+| `class_months` | `package_id`, `period`, `title` | The months of a class. The lecturer adds them. The title says what is taught |
 | `course_topics` | `package_id`, `period` | `period` is a month such as `2026-12`. Both columns are filled in, or both are empty |
 | `month_access` | `student_id`, `package_id`, `period`, `source`, `opened_at` | One row for each opened month. There is no end date, because a month never expires |
 | `live_classes` | `package_id`, `period`, `starts_at`, `minutes`, `join_link` | An online class. Its month is the month of its date, in Sri Lankan time. Without a package, every student of the course can join |
-| `course_materials` | `kind` | New kind `VIDEO`: the link of a recording. It opens with the month of its topic |
+| `course_materials` | `kind`, `is_paper`, `lesson_date` | `kind = VIDEO` is a recording. `is_paper = true` is a paper. Everything else is a tute. `lesson_date` is the day of the lesson |
 | `enrollments` | `status`, `full_access` | `full_access = true`: the whole course. `false`: only the months in `month_access` |
 
 The database itself stops wrong data:
 
 - a topic cannot use a class of another lecturer (foreign key on `package_id, course_id`);
+- a topic, a live class and an opened month must use a month of `class_months`. When it is missing, a trigger adds it, so other modules do not have to;
+- a month with topics, live classes or students cannot be deleted;
 - the same month cannot be opened twice for one student (`UNIQUE`);
 - a class with topics or students cannot be deleted.
 
 Files: `290_course_grade.sql`, `291_course_packages.sql`, `292_month_access.sql`, `293_recordings.sql`, `294_live_classes.sql`,
-`295_theory_class_name.sql`. They add columns and tables, and the last one renames "Main class" to "Theory class". Students who
+`295_theory_class_name.sql` (renames "Main class" to "Theory class"), `296_class_months.sql`, `297_lesson_type_and_date.sql`. Students who
 were in a course before keep the whole course.
 
 ## 3. Who can open a topic
@@ -73,9 +76,11 @@ flashcards, live classes, Ask my course and the AI tutor all use this rule. Exam
 ## 4. What works now in Module 2
 
 - An admin creates a course, assigns lecturers with a grade and classes, edits the details, and adds or removes classes (**Courses**).
-- A lecturer works inside one class at a time, and chooses the month of each topic. **Ask for a class** sends every admin a message.
-- The student can look at one class of a course: theory, revision or paper.
-- The lecturer adds recordings to a topic, and live classes with a Zoom link (**Live classes** tab).
+- The classes of a lecturer are cards. A class opens its months, also as cards. **Add month** adds one, **Ask for a class** sends every admin a message.
+- Inside a month the lecturer adds tutes, papers, recordings and live classes (Zoom). Every lesson shows its date.
+- The student sees the same cards. A closed month shows the titles and dates of its lessons, with a lock.
+- **Buy classes**: the student chooses a course, a class and a month. The price and the cart are from Module 5. The button is only there
+  when the cart can really sell that month (`frontend/src/modules/courses/buy/monthPrice.ts`). When Module 5 changes, change that file.
 - An admin opens the whole course or one month for a student by hand (**Courses → Enrol a student**).
 - The student sees closed topics with a lock. The AI does not read closed months.
 - A student gets the Zoom link and the recordings only for opened months. The next live classes are also on **My courses**.

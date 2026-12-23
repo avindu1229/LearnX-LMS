@@ -12,6 +12,8 @@ export interface LiveClass {
   packageName?: string | null
   period?: string | null
   isOpen: boolean
+  /** The class has ended. */
+  isOver: boolean
   joinLink?: string | null
 }
 

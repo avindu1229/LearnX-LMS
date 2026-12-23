@@ -24,13 +24,13 @@ export function MyCoursesPage() {
         title="My courses"
         subtitle={
           lecturer
-            ? 'The courses you teach. Open one to manage its topics, materials and live classes.'
-            : 'Open a course and follow your learning path.'
+            ? 'The courses you teach. Open one to see its classes, students and prices.'
+            : 'Open a course to see its classes and months.'
         }
         actions={
           lecturer ? null : (
-            <Link className="btn btn-secondary" to="/student/register-courses">
-              Find more courses
+            <Link className="btn btn-secondary" to="/buy-classes">
+              Buy classes
             </Link>
           )
         }
@@ -64,7 +64,7 @@ function NoCourses({ lecturer }: { lecturer: boolean }) {
           'An admin assigns you to a course. You get a message when it is ready.'
         ) : (
           <>
-            Browse the <Link to="/student/register-courses">course marketplace</Link> to join a course.
+            Go to <Link to="/buy-classes">Buy classes</Link> to find your first course.
           </>
         )}
       </EmptyState>

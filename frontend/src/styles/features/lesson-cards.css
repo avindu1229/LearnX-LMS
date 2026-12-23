@@ -1,0 +1,103 @@
+/* The lessons of a month as cards. Each type has its own colour: --tone and --tone-soft. */
+
+.tone-live {
+  --tone: var(--red);
+  --tone-soft: var(--red-soft);
+}
+.tone-recording {
+  --tone: var(--blue);
+  --tone-soft: var(--blue-soft);
+}
+.tone-tute {
+  --tone: var(--green);
+  --tone-soft: var(--green-soft);
+}
+.tone-paper {
+  --tone: var(--amber);
+  --tone-soft: var(--amber-soft);
+}
+.lesson-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+}
+.lesson-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: 1fr auto;
+  gap: 0.9rem;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  transition: box-shadow 0.25s;
+}
+.lesson-card:hover {
+  box-shadow: var(--shadow-lg);
+}
+/* The date of the lesson, like a leaf of a calendar. */
+.date-block {
+  width: 62px;
+  align-self: start;
+  display: grid;
+  justify-items: center;
+  padding: 0.45rem 0;
+  border-radius: 12px;
+  background: var(--tone-soft);
+  color: var(--tone);
+  line-height: 1.2;
+}
+.date-block strong {
+  font-size: 1.5rem;
+}
+.date-block small {
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.lesson-main {
+  min-width: 0;
+}
+.lesson-main h3 {
+  margin: 0.25rem 0 0.15rem;
+  font-size: 1.05rem;
+  overflow-wrap: anywhere;
+}
+.lesson-type {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--tone);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+.lesson-type em {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  margin-left: auto;
+  color: var(--green);
+  font-style: normal;
+}
+.lesson-foot {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.lesson-locked {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--text-muted);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+.lesson-card.locked,
+.lesson-card.over {
+  background: var(--surface-2);
+  box-shadow: none;
+}

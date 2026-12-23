@@ -9,7 +9,9 @@ public sealed record MaterialUpdateInput(
     [StringLength(1000)] string? Description,
     [Range(1, int.MaxValue)] int TopicId,
     [Required, RegularExpression(Lang.Pattern, ErrorMessage = Lang.Message)] string Language,
-    [Required, RegularExpression("^(DRAFT|PUBLISHED|ARCHIVED)$")] string Status
+    [Required, RegularExpression("^(DRAFT|PUBLISHED|ARCHIVED)$")] string Status,
+    DateOnly? LessonDate, // empty: the date stays
+    bool? IsPaper // empty: a paper stays a paper
 );
 
 /// <summary>Multipart form for a new material: a file, OR text (a note), OR a url (a link).</summary>
@@ -25,6 +27,12 @@ public sealed class MaterialForm
 
     /// <summary>True when the url is the recording of a class.</summary>
     public bool IsRecording { get; init; }
+
+    /// <summary>True for a question paper. Everything else that is not a recording is a tute.</summary>
+    public bool IsPaper { get; init; }
+
+    /// <summary>The date of the lesson. Empty means today.</summary>
+    public DateOnly? LessonDate { get; init; }
 
     [Range(1, int.MaxValue, ErrorMessage = "Choose a topic.")]
     public int TopicId { get; init; }

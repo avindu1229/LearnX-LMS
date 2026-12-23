@@ -46,7 +46,7 @@ export function LiveClassesTab({ courseId, manage }: { courseId: number; manage:
         {(list) =>
           list.length === 0 ? (
             <EmptyState title="No live classes planned" icon={Video}>
-              After a class, add its recording to the topic under Topics & materials.
+              Add one here, or inside a month of a class.
             </EmptyState>
           ) : (
             <ul className="list">

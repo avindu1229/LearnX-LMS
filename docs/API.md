@@ -67,10 +67,17 @@ All endpoints are under `/api`. Swagger lists them all at http://localhost:5296/
 | `GET /admin/lecturer-options` | admin | Active lecturers, to choose one for a new course |
 | `POST /admin/courses` | admin | `{ subjectId, lecturerId, grade?, classes: ["MAIN"] }`. Assigns the lecturer, who gets a notification. Starts as a draft |
 | `PUT /admin/courses/{id}`, `DELETE /admin/courses/{id}` | admin | Change the details. Delete only while there are no topics, students or prices (409) |
-| `GET /courses/{id}/packages` | everyone in the course | `{ id, courseId, kind, name, topicCount }[]` |
+| `GET /courses/{id}/packages` | everyone in the course | The classes, with the number of months, tutes, papers and recordings |
 | `POST /courses/{id}/class-requests` | owner | `{ name }`. The lecturer asks for a class, every admin gets a message |
 | `POST /courses/{id}/packages`, `PUT /packages/{id}` | admin | `{ kind: MAIN\|REVISION\|PAPER\|OTHER, name }`. Same name twice: 409 |
 | `DELETE /packages/{id}` | admin | 409 when it has topics or students |
+| `GET /packages/{id}` | in the course, or any student when it is published | One class with its course and all months |
+| `GET /packages/{id}/months/{period}` | the same | The lessons of one month. A closed month shows only titles, topics and dates |
+| `GET /courses/{id}/open-lessons` | everyone in the course | The lessons without a month, in the same shape |
+| `POST /packages/{id}/months` | owner | `{ period: "2026-12", title? }`. The same month twice: 409 |
+| `PUT /months/{id}`, `DELETE /months/{id}` | owner | `{ title? }`. Delete only an empty month (409) |
+| `GET /me/classes` | lecturer | `{ class, course }[]`, all my classes |
+| `GET /browse/classes` | student | `{ class, course }[]`, the classes of every published course |
 | `GET /courses/{id}/live-classes` | everyone in the course | The next classes. No `joinLink` when the month is closed |
 | `GET /me/live-classes` | student | The next classes I can join, at most 5 |
 | `POST /courses/{id}/live-classes`, `PUT /live-classes/{id}`, `DELETE /live-classes/{id}` | owner | `{ title, startsAt, minutes, joinLink, packageId? }` |
