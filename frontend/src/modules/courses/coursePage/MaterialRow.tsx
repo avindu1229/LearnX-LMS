@@ -16,7 +16,7 @@ export function MaterialRow({
   buttons?: ReactNode
 }) {
   const Icon = kindIcon[material.kind]
-  const what = material.kind === 'FILE' ? material.fileName : material.kind === 'LINK' ? 'Web link' : 'Note'
+  const words = { FILE: material.fileName, NOTE: 'Note', LINK: 'Web link', VIDEO: 'Recording' }
   return (
     <div className="material">
       <button className="material-open" onClick={onOpen}>
@@ -26,7 +26,7 @@ export function MaterialRow({
         <span className="task-text">
           <strong>{material.title}</strong>
           <small>
-            {what} · {langLabel(material.language)} · {formatDate(material.uploadedAt)}
+            {words[material.kind]} · {langLabel(material.language)} · {formatDate(material.uploadedAt)}
           </small>
         </span>
       </button>
@@ -39,9 +39,9 @@ export function MaterialRow({
   )
 }
 
-/** Tells the lecturer if the AI can use this material for answers and questions. A web link has no text. */
+/** Tells the lecturer if the AI can use this material for answers and questions. A link or a recording has no text. */
 function AiReading({ material }: { material: Material }) {
-  if (material.kind === 'LINK') return null
+  if (material.kind === 'LINK' || material.kind === 'VIDEO') return null
   if (material.textStatus === 'INDEXED')
     return (
       <span className="badge badge-violet" title="The AI can use this material">

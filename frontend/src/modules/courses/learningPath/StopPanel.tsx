@@ -45,7 +45,7 @@ export function StopPanel({
       ) : (
         <>
           <h3>
-            1. Read <small>{`${progress.doneCount} of ${progress.materialCount} done`}</small>
+            1. Read and watch <small>{`${progress.doneCount} of ${progress.materialCount} done`}</small>
           </h3>
           {materials.map((m) => (
             <StopTask

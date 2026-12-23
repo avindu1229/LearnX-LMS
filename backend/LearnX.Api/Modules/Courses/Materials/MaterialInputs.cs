@@ -23,6 +23,9 @@ public sealed class MaterialForm
     [StringLength(500), Url]
     public string? Url { get; init; }
 
+    /// <summary>True when the url is the recording of a class.</summary>
+    public bool IsRecording { get; init; }
+
     [Range(1, int.MaxValue, ErrorMessage = "Choose a topic.")]
     public int TopicId { get; init; }
 

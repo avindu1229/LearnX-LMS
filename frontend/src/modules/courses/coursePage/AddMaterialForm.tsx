@@ -7,7 +7,7 @@ import type { Topic } from '../api/coursesApi'
 import { LanguageAndPublish, MaterialContentFields } from './MaterialContentFields'
 import { useAddMaterial } from './useAddMaterial'
 
-/** Add a file, a note or a link to a topic. */
+/** Add a file, a note, a link or a recording to a topic. */
 export function AddMaterialForm({
   courseId,
   topic,
@@ -47,6 +47,7 @@ export function AddMaterialForm({
           { value: 'FILE', label: 'Upload a file' },
           { value: 'NOTE', label: 'Write a note' },
           { value: 'LINK', label: 'Add a link' },
+          { value: 'VIDEO', label: 'Add a recording' },
         ]}
       />
       <TextField

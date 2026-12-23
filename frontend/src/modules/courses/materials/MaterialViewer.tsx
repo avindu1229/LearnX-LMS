@@ -1,4 +1,4 @@
-import { CheckCircle2, ExternalLink, FileText } from 'lucide-react'
+import { CheckCircle2 } from 'lucide-react'
 import { useState } from 'react'
 import { Badge } from '../../../components/Badge'
 import { Button } from '../../../components/Button'
@@ -9,6 +9,7 @@ import { errorMessage, useApi } from '../../../lib/useApi'
 import { type Material, materialsApi } from '../api/materialsApi'
 import { fileSize } from '../shared/courseLook'
 import { langLabel } from './materialLook'
+import { OpenMaterialButton } from './OpenMaterialButton'
 import { SummaryBox } from './SummaryBox'
 
 /** A note's text, or a link/file to open. Students can mark it done and ask the AI for a summary. */
@@ -62,16 +63,7 @@ function MaterialBody({
           {m.noteText}
         </div>
       ) : null}
-      {m.kind === 'FILE' ? (
-        <a className="btn btn-primary" href={materialsApi.downloadUrl(m.id)} target="_blank" rel="noreferrer">
-          <FileText size={16} /> Open file
-        </a>
-      ) : null}
-      {m.kind === 'LINK' && m.url ? (
-        <a className="btn btn-primary" href={m.url} target="_blank" rel="noreferrer noopener">
-          <ExternalLink size={16} /> Open link
-        </a>
-      ) : null}
+      <OpenMaterialButton m={m} />
       {student ? (
         <div className="row">
           <Button

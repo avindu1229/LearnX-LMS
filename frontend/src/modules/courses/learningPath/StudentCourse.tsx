@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router'
 import { Loader } from '../../../components/Loader'
 import type { CourseDetail } from '../api/coursesApi'
 import { NoTopics } from '../coursePage/NoTopics'
+import { LiveClassesCard } from '../liveClasses/LiveClassesCard'
 import { MaterialViewer } from '../materials/MaterialViewer'
 import { CourseBanner } from '../shared/CourseBanner'
 import { findNextStep, isReady, type Stop } from './nextStep'
@@ -54,6 +55,7 @@ function PathView({
         actions={stops.some(isReady) ? <NextStepButton step={step} onOpenMaterial={onOpenMaterial} /> : null}
         side={stops.length ? <PathProgress stops={stops} /> : null}
       />
+      <LiveClassesCard courseId={course.id} />
       {stops.length === 0 ? (
         <NoTopics manage={false} />
       ) : (

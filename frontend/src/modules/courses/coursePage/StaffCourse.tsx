@@ -3,6 +3,7 @@ import { Alert } from '../../../components/Messages'
 import { Tabs } from '../../../components/Tabs'
 import { PricingPanel } from '../../engagement/marketplace/PricingPanel'
 import type { CourseDetail } from '../api/coursesApi'
+import { LiveClassesTab } from '../liveClasses/LiveClassesTab'
 import { ContentTab } from './ContentTab'
 import { CourseHeader } from './CourseHeader'
 import { EditCourseModal } from './EditCourseModal'
@@ -10,7 +11,7 @@ import { PackagesTab } from './PackagesTab'
 import { StudentsTab } from './StudentsTab'
 
 /** The tabs of the course page. */
-type Tab = 'content' | 'packages' | 'students' | 'pricing'
+type Tab = 'content' | 'packages' | 'live' | 'students' | 'pricing'
 
 /** The course page for its lecturer, who can change everything, and for an admin, who can only look. */
 export function StaffCourse({ course, onChange }: { course: CourseDetail; onChange: () => void }) {
@@ -20,6 +21,7 @@ export function StaffCourse({ course, onChange }: { course: CourseDetail; onChan
   const tabs: { value: Tab; label: string }[] = [
     { value: 'content', label: 'Topics & materials' },
     { value: 'packages', label: 'Packages & months' },
+    { value: 'live', label: 'Live classes' },
     { value: 'students', label: `Students (${course.studentCount})` },
   ]
   if (manage) tabs.push({ value: 'pricing', label: 'Monthly prices' })
@@ -37,6 +39,8 @@ export function StaffCourse({ course, onChange }: { course: CourseDetail; onChan
         <ContentTab course={course} manage={manage} onChange={onChange} />
       ) : tab === 'packages' ? (
         <PackagesTab course={course} manage={manage} />
+      ) : tab === 'live' ? (
+        <LiveClassesTab courseId={course.id} manage={manage} />
       ) : tab === 'students' ? (
         <StudentsTab courseId={course.id} showInsight={manage} />
       ) : (

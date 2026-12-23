@@ -41,7 +41,7 @@ export function TopicPanel({
           <Plus size={18} />
           <span>
             <strong>Add material</strong>
-            <small>A file, a note or a web link</small>
+            <small>A file, a note, a link or a recording</small>
           </span>
         </button>
       ) : null}

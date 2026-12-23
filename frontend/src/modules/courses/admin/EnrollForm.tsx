@@ -17,7 +17,9 @@ export function EnrollForm({ onDone }: { onDone: () => void }) {
     [search],
   )
   const courses = useApi(() => courseAdminApi.adminCourses({ status: 'PUBLISHED', page: 1 }), [])
-  const [studentId, setStudentId] = useState(0)
+  const [chosenId, setChosenId] = useState(0)
+  // A new search can take the chosen student off the list. Then nobody is chosen any more.
+  const studentId = students.data?.items.some((s) => s.id === chosenId) ? chosenId : 0
   const [courseId, setCourseId] = useState(0)
   const [what, setWhat] = useState<OpenChoice>({ packageId: 0, period: '' })
   const [error, setError] = useState<string | null>(null)
@@ -49,7 +51,7 @@ export function EnrollForm({ onDone }: { onDone: () => void }) {
         label="Student"
         name="studentId"
         value={studentId}
-        onChange={(e) => setStudentId(Number(e.target.value))}
+        onChange={(e) => setChosenId(Number(e.target.value))}
         required
       >
         <option value={0}>Choose…</option>

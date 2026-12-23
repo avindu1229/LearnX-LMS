@@ -26,10 +26,13 @@ public static class CoursesModule
         // Packages
         services.AddScoped<PackageStore>();
 
+        // LiveClasses
+        services.AddScoped<LiveClassStore>();
+        services.AddScoped<LiveClassSaver>();
+
         // Materials
         services.AddScoped<MaterialAccess>();
         services.AddScoped<MaterialStore>();
-        services.AddScoped<MaterialNotifier>();
         services.AddScoped<MaterialIndexer>();
 
         // AiTutor
@@ -59,6 +62,7 @@ public static class CoursesModule
         // Shared with other modules
         services.AddScoped<CourseAccess>();
         services.AddScoped<TopicAccess>();
+        services.AddScoped<MonthNotifier>();
         services.AddScoped<IMonthAccessService, MonthAccessService>();
         services.AddScoped<IEnrollmentService, EnrollmentService>();
         services.AddScoped<ILearningResources, LearningResources>();

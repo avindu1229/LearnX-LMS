@@ -2,8 +2,8 @@ import type { Dispatch, SetStateAction } from 'react'
 import { SelectField, TextArea, TextField } from '../../../components/FormFields'
 import { type Lang, LANGS } from '../api/sharedTypes'
 
-/** The three ways to add a material. */
-export type MaterialKind = 'FILE' | 'NOTE' | 'LINK'
+/** The ways to add a material. */
+export type MaterialKind = 'FILE' | 'NOTE' | 'LINK' | 'VIDEO'
 
 /** What MaterialContentFields needs. */
 type MaterialContentFieldsProps = {
@@ -15,7 +15,7 @@ type MaterialContentFieldsProps = {
   setUrl: Dispatch<SetStateAction<string>>
 }
 
-/** A file, a note or a link: the form shows only the one you chose. */
+/** The file, note or link: the form shows only the one you chose. */
 export function MaterialContentFields({
   kind,
   setFile,
@@ -48,13 +48,14 @@ export function MaterialContentFields({
           onChange={(e) => setText(e.target.value)}
         />
       ) : null}
-      {kind === 'LINK' ? (
+      {kind === 'LINK' || kind === 'VIDEO' ? (
         <TextField
-          label="Link"
+          label={kind === 'VIDEO' ? 'Link of the recording' : 'Link'}
           name="url"
           type="url"
           required
           placeholder="https://"
+          hint={kind === 'VIDEO' ? 'For example an unlisted YouTube video or a Zoom recording.' : undefined}
           value={url}
           onChange={(e) => setUrl(e.target.value)}
         />

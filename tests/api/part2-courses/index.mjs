@@ -6,6 +6,7 @@ import { learningPath } from './learning-path.mjs'
 import { adminCourses } from './admin-courses.mjs'
 import { packages } from './packages.mjs'
 import { monthAccess, wholeCourse } from './month-access.mjs'
+import { liveClasses, recordings } from './live-classes.mjs'
 
 /** Part 2: courses, topics and materials. The steps must run in this order. */
 export async function part2() {
@@ -18,4 +19,6 @@ export async function part2() {
   await packages()
   await monthAccess()
   await wholeCourse()
+  await recordings()
+  await liveClasses()
 }

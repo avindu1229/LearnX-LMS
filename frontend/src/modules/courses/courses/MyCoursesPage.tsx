@@ -12,6 +12,7 @@ import { PageHeader } from '../../../components/PageHeader'
 import { useApi } from '../../../lib/useApi'
 import { coursesApi } from '../api/coursesApi'
 import { learningPathApi } from '../api/learningPathApi'
+import { LiveClassesCard } from '../liveClasses/LiveClassesCard'
 import { AddCourseCard } from './AddCourseCard'
 import { CourseCard } from './CourseCard'
 import { CourseForm } from './CourseForm'
@@ -46,6 +47,7 @@ export function MyCoursesPage() {
           )
         }
       />
+      {lecturer ? null : <LiveClassesCard />}
       <Loader state={state}>
         {(courses) =>
           courses.length === 0 ? (

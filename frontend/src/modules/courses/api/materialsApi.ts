@@ -1,7 +1,7 @@
 import { api, query } from '../../../lib/api'
 import type { Lang, PersonRef } from './sharedTypes'
 
-/** One learning material: a file, a link or a note. */
+/** One learning material: a file, a link, a note or the recording of a class. */
 export interface Material {
   id: number
   courseId: number
@@ -9,7 +9,7 @@ export interface Material {
   topicName: string
   title: string
   description?: string | null
-  kind: 'FILE' | 'NOTE' | 'LINK'
+  kind: 'FILE' | 'NOTE' | 'LINK' | 'VIDEO'
   language: Lang
   status: 'DRAFT' | 'PUBLISHED' | 'ARCHIVED'
   textStatus: 'PENDING' | 'INDEXED' | 'NO_TEXT' | 'FAILED'

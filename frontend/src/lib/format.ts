@@ -9,6 +9,12 @@ export const formatDate = (iso: string) => new Date(iso).toLocaleDateString('en-
 export const formatMonth = (period: string) =>
   period ? new Date(`${period}-01T00:00`).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }) : ''
 
+/** A saved time, in the form that a date and time field needs: "2026-12-24T18:30". */
+export const toLocalInput = (iso: string) => {
+  const date = new Date(iso)
+  return new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 16)
+}
+
 /** Money in rupees: "LKR 2,500.00". */
 export const formatLkr = (amount: number) =>
   `LKR ${amount.toLocaleString('en-LK', { minimumFractionDigits: 2 })}`

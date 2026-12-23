@@ -30,10 +30,11 @@ export function useAddMaterial(topic: Topic, courseId: number, onSaved: () => vo
     form.set('publish', String(publish))
     if (kind === 'FILE' && file) form.set('file', file)
     if (kind === 'NOTE') form.set('text', text)
-    if (kind === 'LINK') form.set('url', url)
+    if (kind === 'LINK' || kind === 'VIDEO') form.set('url', url)
+    form.set('isRecording', String(kind === 'VIDEO'))
     try {
       const m = await materialsApi.createMaterial(courseId, form)
-      notify.success(m.textStatus === 'INDEXED' ? 'Uploaded. The AI can now use this material.' : 'Uploaded.')
+      notify.success(m.textStatus === 'INDEXED' ? 'Uploaded. The AI can now use this material.' : 'Added.')
       onSaved()
     } catch (err) {
       setError(errorMessage(err))

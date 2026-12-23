@@ -6,7 +6,7 @@ namespace LearnX.Api.Modules.Courses;
 [Authorize]
 public sealed class EditMaterialController(
     MaterialStore materialStore, CourseAccess access, NpgsqlDataSource db,
-    MaterialNotifier materialNotifier
+    MonthNotifier monthNotifier
 ) : ControllerBase
 {
     /// <summary>Saves changes to a material.</summary>
@@ -46,7 +46,7 @@ public sealed class EditMaterialController(
         );
         await tx.CommitAsync();
         if (input.Status == "PUBLISHED" && row.PublishedAt is null)
-            await materialNotifier.NotifyPublishedAsync(row.CourseId, id, input.Title.Trim());
+            await monthNotifier.MaterialAsync(row.CourseId, id, input.Title.Trim());
         return Ok((await materialStore.LoadAsync(id, null))!.ToDto(true));
     }
 
