@@ -173,15 +173,18 @@ Every file in one line. The text comes from the comment at the top of each file.
 
 | File | What it does |
 |---|---|
-| `AiChatPage.tsx` | AI tutor (mode TUTOR) and Ask My Course (mode COURSE) share this page. COURSE answers come only from the course's published materials and show their sources. |
+| `AiChatPage.tsx` | AI tutor (mode TUTOR) and Ask my course (mode COURSE) share this page. |
 | `AiTutorWidget.tsx` | Student dashboard teaser for the AI tutor (violet = AI). |
 | `ChatList.tsx` | My chats, newest first. |
-| `ChatOptions.tsx` | Choose the course and the answer language. |
 | `ChatWindow.tsx` | The open chat: the messages and the box to type in. |
+| `ChatWelcome.tsx` | An empty chat: choose a topic, then click a ready question. |
+| `chatIdeas.ts` | The ready questions, and the short questions after an answer. Change the words here. |
 | `MessageList.tsx` | All messages of this chat. |
+| `MessageBubble.tsx` | One message, and the moving dots while the AI writes. |
+| `SourceList.tsx` | The notes that the AI used for its answer. |
 | `QuestionBox.tsx` | Type a question. Enter sends it, Shift+Enter makes a new line. |
 | `useChat.ts` | Loads the messages of a chat, and sends new questions to the AI. |
-| `useChatActions.ts` | Starts a new chat, or deletes one. |
+| `useChats.ts` | My saved chats: open, start and delete one. |
 
 ### api
 
@@ -215,10 +218,13 @@ Every file in one line. The text comes from the comment at the top of each file.
 | `MaterialContentFields.tsx` | A file, a note or a link: the form shows only the one you chose. |
 | `MaterialRow.tsx` | One material in a topic. |
 | `StudentsTab.tsx` | The students in this course. |
-| `TopicButtons.tsx` | Move, rename or delete a topic, or add a material to it. |
-| `TopicMaterials.tsx` | The materials inside one topic. |
+| `TopicButtons.tsx` | Move, rename or delete a topic. |
 | `TopicModal.tsx` | The window to add or rename a topic. |
-| `TopicSection.tsx` | One topic. Click it to open or close it. |
+| `TopicsBoard.tsx` | The road of topics on the left, and the open topic on the right. |
+| `TopicStops.tsx` | The topics as stops on a road. |
+| `TopicPanel.tsx` | The open topic with its materials. |
+| `topicStatus.ts` | Says how far a topic is: published, only drafts, or empty. |
+| `CourseTodo.tsx` | Tells the lecturer what is still missing in the course. |
 | `useAddMaterial.ts` | Keeps what the person types, and sends the new material to the server. |
 | `useContentActions.ts` | Move and delete topics, and publish or archive materials. |
 | `useCourseStatus.ts` | Publishes or archives the course. |
@@ -237,17 +243,21 @@ Every file in one line. The text comes from the comment at the top of each file.
 
 | File | What it does |
 |---|---|
-| `EditCards.tsx` | Change, add or remove cards. |
-| `FlashcardsPage.tsx` | Students: their own flashcards plus the sets lecturers shared, with spaced review. Lecturers: AI drafts they review, edit and publish to the class. |
-| `NewSetForm.tsx` | Let the AI write a set, or start an empty one. |
-| `NewSetModal.tsx` | The window for a new set. |
-| `NewSetOptions.tsx` | Topic, language and number of cards. |
-| `OpenSetModal.tsx` | The window that shows one set. |
+| `FlashcardsPage.tsx` | Shows all sets, one open set, or the cards for today. |
+| `FlashcardsHome.tsx` | The banner with the cards for today, and all sets of one course. |
+| `SetCard.tsx` | One set. It looks like a small pile of cards. |
+| `OpenSet.tsx` | One open set: students study it, lecturers check it. |
+| `TodayReview.tsx` | All cards that are for today, from every set of the course. |
+| `StudyMode.tsx` | Shows one card at a time. |
+| `useStudy.ts` | Keeps the pile of cards and saves how well you knew each one. |
+| `FlipCard.tsx` | The big card that turns around. |
+| `RatingButtons.tsx` | How well did you know it? Four buttons from red to green. |
+| `StudyDone.tsx` | The end of a study round. |
+| `CardPairs.tsx` | All cards with front and back side by side, for the lecturer. |
 | `SetButtons.tsx` | Edit, publish or delete a set. |
-| `SetCard.tsx` | One set of flashcards. Click it to open it. |
-| `SetView.tsx` | One set: students study it, lecturers check it. |
-| `StudyButtons.tsx` | How well did you know it? Easy cards come back later. |
-| `StudyMode.tsx` | Shows one card at a time. Click to see the answer, then rate it. |
+| `EditCards.tsx` | Change, add or remove cards. |
+| `NewSetForm.tsx` | Let the AI write a set, or start an empty one. |
+| `NewSetOptions.tsx` | Topic, language and number of cards. |
 
 ### learningPath
 
@@ -271,22 +281,25 @@ Every file in one line. The text comes from the comment at the top of each file.
 |---|---|
 | `LecturerMaterialsPage.tsx` | Lecturer shortcut: pick a course to manage its topics and materials. |
 | `MaterialViewer.tsx` | A note's text, or a link/file to open. Students can mark it done and ask the AI for a summary. |
-| `SummaryBox.tsx` | "Summarise with AI" (violet = AI). Cached on the server per material, length and language. |
+| `SummaryBox.tsx` | "Summarise with AI" for one topic or one material. |
 | `materialLook.ts` | The icon for each kind of material. |
 
 ### practice
 
 | File | What it does |
 |---|---|
-| `AnswerFeedback.tsx` | Right or wrong, the correct answer and why. |
-| `HistoryCard.tsx` | My earlier practice sets. |
-| `NewPracticeCard.tsx` | Ask the AI for new practice questions. |
-| `PracticeOptionsRow.tsx` | Course, topic, type, level, number and language. |
-| `PracticePage.tsx` | AI practice questions and topic summaries. The server keeps the answers and marks them. |
-| `PracticeQuestionCard.tsx` | One question with its answer options. |
-| `PracticeRunner.tsx` | One practice set: answer the questions, then check them. |
-| `practiceOptions.ts` | What kind of questions the student wants. |
+| `PracticePage.tsx` | Shows the page to start a practice, or the open practice. |
+| `PracticeSetup.tsx` | Start a practice: choose the topic, then the questions. |
+| `TopicPicker.tsx` | The topics as cards, with my stars and best score. |
+| `PracticeOptionsRow.tsx` | Type, level, number and language of the questions. |
+| `practiceOptions.ts` | The choices for a practice, and the score for the third star. |
+| `PracticeRunner.tsx` | One question on the screen at a time. |
+| `QuestionSteps.tsx` | One small bar for each question. |
+| `AnswerInput.tsx` | Where the student answers: big buttons or a text box. |
 | `usePracticeAnswers.ts` | Keeps my answers, and lets the server check them. |
+| `PracticeResultView.tsx` | The score, what to do next, and all answers. |
+| `AnswerReview.tsx` | One question after the check: my answer, the correct answer and why. |
+| `HistoryCard.tsx` | My earlier practices in this course. |
 
 ### shared
 
@@ -296,3 +309,9 @@ Every file in one line. The text comes from the comment at the top of each file.
 | `coverArt.tsx` | The line drawings on the course covers. |
 | `CourseCover.tsx` | The cover picture on a course card. |
 | `CourseBanner.tsx` | The big top of a course page. |
+| `StudyBanner.tsx` | The big top of the AI tutor, Practice and Flashcards pages. |
+| `studyArt.tsx` | The line drawings for these banners. |
+| `Choices.tsx` | A question with a few answers as buttons. |
+| `CourseChoices.tsx` | All my courses as buttons. |
+| `LanguageChoices.tsx` | English, Sinhala or Singlish as buttons. |
+| `JoinCourseFirst.tsx` | Shown to a student who has no course yet. |

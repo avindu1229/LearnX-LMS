@@ -138,16 +138,23 @@ Every file in one line. The text comes from the comment at the top of each file.
 | `achievements.css` | Leaderboard points, badges and the streak squares. |
 | `ai-chat-input.css` | AI chat: the sources, the text box and the typing dots. |
 | `ai-chat.css` | AI chat: the chat list and the messages. |
+| `ai-chat-welcome.css` | AI chat: the empty chat with ready questions. |
 | `answers.css` | Text boxes for answers, exam cards and the score ring. |
 | `course-cards.css` | Course cards. |
 | `exam-taking.css` | Taking an exam: the timer and the question buttons. |
-| `flashcards.css` | Flashcards that turn around. |
+| `flashcards.css` | The big flashcard that turns around. |
+| `flashcard-sets.css` | The sets of flashcards as small piles of cards. |
+| `flashcard-study.css` | Studying: the progress bar, the four answers and the end. |
 | `helpers.css` | Small helper classes: rows, columns and small text. |
 | `payment-reference.css` | The payment reference, big numbers and link buttons. |
 | `questions.css` | AI text, and questions with their answer options. |
+| `practice-setup.css` | The page to start a practice. |
+| `practice-quiz.css` | One question at a time, and the result. |
+| `choices.css` | Choices as buttons, and the banner of the study pages. |
 | `tabs.css` | Tabs. |
 | `topic-table.css` | The class topic table and simple bars. |
-| `topics.css` | Topics that open and close, with their materials. |
+| `topics.css` | The lecturer's topics as stops on a straight road. |
+| `topic-materials.css` | The open topic of the lecturer: materials, "Add material" and the to-do line. |
 
 ### layout
 

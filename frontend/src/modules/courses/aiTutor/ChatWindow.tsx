@@ -1,46 +1,37 @@
 import { Card } from '../../../components/Card'
 import type { Lang } from '../api/sharedTypes'
+import type { ChatMode } from './chatIdeas'
+import { ChatWelcome } from './ChatWelcome'
 import { MessageList } from './MessageList'
 import { QuestionBox } from './QuestionBox'
 import { useChat } from './useChat'
 
-/** The open chat: the messages and the box to type in. */
-export function ChatWindow({
-  conversationId,
-  language,
-  ensure,
-  mode,
-  initial,
-  onSent,
-}: {
-  conversationId: number | null
+/** What ChatWindow needs. */
+type ChatWindowProps = {
+  mode: ChatMode
+  chatId: number | null
+  courseId: number
   language: Lang
-  ensure: () => Promise<number | null>
-  mode: 'TUTOR' | 'COURSE'
-  initial: string
+  firstTopic: number
+  firstQuestion: string
+  startChat: () => Promise<number>
   onSent: () => void
-}) {
-  const { messages, text, setText, busy, end, send } = useChat(
-    initial,
-    conversationId,
-    ensure,
-    language,
-    onSent,
-  )
+}
 
-  const starters =
-    mode === 'TUTOR'
-      ? ['Explain photosynthesis simply', 'Give me 3 tips to remember formulas', 'ඕම් නියමය සරලව පැහැදිලි කරන්න']
-      : [
-          'Summarise the main points of this course',
-          'What are the key formulas?',
-          'Explain the first topic with an example',
-        ]
+/** The open chat: the messages and the box to type in. */
+export function ChatWindow(props: ChatWindowProps) {
+  const { mode, chatId, courseId, language, firstTopic, firstQuestion, startChat, onSent } = props
+  const { messages, busy, ask, box } = useChat(chatId, startChat, language, onSent)
+  const empty = chatId === null && messages.length === 0
   return (
     <Card ai className="chat-window">
-      <MessageList messages={messages} starters={starters} setText={setText} busy={busy} end={end} />
-      <QuestionBox send={send} text={text} setText={setText} busy={busy} />
-      <p className="muted small" style={{ margin: '0.5rem 0 0' }}>
+      {empty ? (
+        <ChatWelcome key={courseId} mode={mode} courseId={courseId} firstTopic={firstTopic} ask={ask} />
+      ) : (
+        <MessageList messages={messages} courseId={courseId} busy={busy} ask={ask} box={box} />
+      )}
+      <QuestionBox initial={firstQuestion} busy={busy} ask={ask} />
+      <p className="muted small chat-note">
         AI can make mistakes. Check important facts with your lecturer. Never share personal details in a
         chat.
       </p>

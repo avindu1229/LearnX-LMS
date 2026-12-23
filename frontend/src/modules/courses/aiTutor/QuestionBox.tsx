@@ -1,22 +1,38 @@
 import { Send } from 'lucide-react'
-import type { Dispatch, FormEvent, SetStateAction } from 'react'
+import { useState } from 'react'
 import { Button } from '../../../components/Button'
 
-/** What QuestionBox needs. */
-type QuestionBoxProps = {
-  send: (e?: FormEvent) => Promise<void>
-  text: string
-  setText: Dispatch<SetStateAction<string>>
-  busy: boolean
-}
-
 /** Type a question. Enter sends it, Shift+Enter makes a new line. */
-export function QuestionBox({ send, text, setText, busy }: QuestionBoxProps) {
+export function QuestionBox({
+  initial,
+  busy,
+  ask,
+}: {
+  initial: string
+  busy: boolean
+  ask: (question: string) => Promise<boolean>
+}) {
+  const [text, setText] = useState(initial)
+
+  /** Sends the question. If it fails, the text comes back so nothing is lost. */
+  const send = async () => {
+    if (!text.trim() || busy) return
+    setText('')
+    if (!(await ask(text))) setText(text)
+  }
+
   return (
-    <form className="chat-input" onSubmit={send}>
+    <form
+      className="chat-input"
+      onSubmit={(e) => {
+        e.preventDefault()
+        send()
+      }}
+    >
       <textarea
         aria-label="Your question"
         placeholder="Type your question…"
+        rows={1}
         maxLength={2000}
         value={text}
         onChange={(e) => setText(e.target.value)}

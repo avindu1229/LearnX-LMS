@@ -59,3 +59,6 @@ export function useContentActions(
   }
   return { move, removeTopic, setMaterialStatus, archive }
 }
+
+/** Everything that useContentActions gives back. */
+export type ContentActions = ReturnType<typeof useContentActions>

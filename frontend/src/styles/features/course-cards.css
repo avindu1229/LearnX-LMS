@@ -58,12 +58,6 @@
   color: var(--red);
   font-size: 0.82rem;
 }
-/* The thin coloured line on a flashcard set. */
-.course-banner {
-  height: 6px;
-  border-radius: 999px;
-  background: var(--brand-gradient);
-}
 .meta {
   display: flex;
   gap: 0.35rem 0.9rem;

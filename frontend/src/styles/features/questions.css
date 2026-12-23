@@ -50,3 +50,11 @@
   font-weight: 700;
   color: var(--brand);
 }
+.question > p {
+  margin: 0;
+}
+.answer-why {
+  padding: 0.55rem 0.75rem;
+  border-radius: var(--radius);
+  background: var(--surface-2);
+}

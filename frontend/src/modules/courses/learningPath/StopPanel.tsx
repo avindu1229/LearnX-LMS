@@ -87,7 +87,7 @@ function PractiseTasks({ stop }: { stop: Stop }) {
         icon={Sparkles}
         title="Ask my course"
         detail="The AI answers from your course materials"
-        to={`/ask-my-course?course=${topic.courseId}`}
+        to={`/ask-my-course?course=${topic.courseId}&topic=${topic.id}`}
       />
     </>
   )

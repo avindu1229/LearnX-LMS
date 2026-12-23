@@ -1,63 +1,49 @@
 import { BrainCircuit } from 'lucide-react'
-import { useState } from 'react'
+import { Card } from '../../../components/Card'
 import { EmptyState } from '../../../components/Messages'
-import { celebrate, notify } from '../../../lib/notify'
-import { errorMessage } from '../../../lib/useApi'
-import { flashcardsApi, type FlashcardSetDetail } from '../api/flashcardsApi'
-import { MoveButtons, RatingButtons } from './StudyButtons'
+import { FlipCard } from './FlipCard'
+import { RatingButtons } from './RatingButtons'
+import { StudyDone } from './StudyDone'
+import { type StudyCard, useStudy } from './useStudy'
 
-/** Shows one card at a time. Click to see the answer, then rate it. */
-export function StudyMode({ set }: { set: FlashcardSetDetail }) {
-  const [i, setI] = useState(0)
-  const [flipped, setFlipped] = useState(false)
-  const [reviewed, setReviewed] = useState(0)
-  const card = set.cards[i]
-  if (!card) return <EmptyState title="This set has no cards" icon={BrainCircuit} />
-  const rate = async (rating: 'AGAIN' | 'HARD' | 'GOOD' | 'EASY') => {
-    try {
-      await flashcardsApi.review(set.id, card.id, rating)
-      const n = reviewed + 1
-      setReviewed(n)
-      if (n === set.cards.length) {
-        celebrate()
-        notify.success('Set reviewed! Great work.')
-      }
-      setFlipped(false)
-      setI((i + 1) % set.cards.length)
-    } catch (e) {
-      notify.error(errorMessage(e))
-    }
-  }
+/** Shows one card at a time. Turn it, then say how well you knew it. */
+export function StudyMode({ cards, onClose }: { cards: StudyCard[]; onClose: () => void }) {
+  const study = useStudy(cards)
+  if (cards.length === 0)
+    return (
+      <Card>
+        <EmptyState title="Nothing to study here now" icon={BrainCircuit} />
+      </Card>
+    )
+  if (!study.current) return <StudyDone total={cards.length} forgotten={study.forgotten} onClose={onClose} />
   return (
-    <div className="stack">
-      <div className="row-between small muted">
-        <span>
-          Card {i + 1} of {set.cards.length}
+    <section className="study">
+      <div className="study-progress">
+        <span className="study-bar">
+          <i style={{ width: `${(100 * study.known) / cards.length}%` }} />
         </span>
-        <span>{reviewed} reviewed this session</span>
+        <strong>
+          {study.known} of {cards.length}
+        </strong>
       </div>
-      <div
-        className={`flashcard ${flipped ? 'flipped' : ''}`}
-        onClick={() => setFlipped(!flipped)}
-        role="button"
-        tabIndex={0}
-        onKeyDown={(e) => {
-          if (e.key === ' ' || e.key === 'Enter') setFlipped(!flipped)
-        }}
-      >
-        <div className="flashcard-inner">
-          <div className="flashcard-face">{card.front}</div>
-          <div className="flashcard-face flashcard-back">{card.back}</div>
-        </div>
-      </div>
-      <p className="muted small" style={{ textAlign: 'center', margin: 0 }}>
-        Click the card to flip it.
-      </p>
-      {flipped ? (
-        <RatingButtons rate={rate} />
+      <FlipCard
+        key={study.current.card.id}
+        card={study.current.card}
+        flipped={study.flipped}
+        onFlip={study.flip}
+      />
+      {study.flipped ? (
+        <RatingButtons onRate={study.rate} />
       ) : (
-        <MoveButtons setFlipped={setFlipped} setI={setI} index={i} set={set} />
+        <div className="study-hint">
+          <span className="muted">Think of the answer, then click the card.</span>
+          {cards.length - study.known > 1 ? (
+            <button className="link-btn" onClick={study.skip}>
+              Skip for now
+            </button>
+          ) : null}
+        </div>
       )}
-    </div>
+    </section>
   )
 }

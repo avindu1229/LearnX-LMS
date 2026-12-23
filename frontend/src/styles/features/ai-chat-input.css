@@ -3,25 +3,67 @@
 .sources {
   display: grid;
   gap: 0.35rem;
-  margin-top: 0.5rem;
+  margin-top: 0.7rem;
 }
 .source {
-  font-size: 0.78rem;
-  background: var(--surface);
+  padding: 0.45rem 0.6rem;
   border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 0.4rem 0.55rem;
+  border-radius: var(--radius);
+  background: var(--surface);
+  font-size: 0.83rem;
   white-space: normal;
+}
+.source summary {
+  cursor: pointer;
+  list-style: none;
+  font-weight: 600;
+}
+.source summary::-webkit-details-marker {
+  display: none;
+}
+.source p {
+  margin: 0.4rem 0;
+}
+.source-number {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  margin-right: 0.45rem;
+  border-radius: 6px;
+  background: var(--ai);
+  color: #fff;
+  font-size: 0.75rem;
 }
 .chat-input {
   display: flex;
+  align-items: center;
   gap: 0.5rem;
-  margin-top: 0.75rem;
+  margin-top: 0.9rem;
+  padding: 0.4rem 0.4rem 0.4rem 0.9rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 16px;
+  background: var(--surface);
+}
+.chat-input:focus-within {
+  border-color: var(--ai);
+  box-shadow: 0 0 0 4px var(--ai-soft);
 }
 .chat-input textarea {
   flex: 1;
-  min-height: 48px;
-  resize: vertical;
+  min-width: 0;
+  max-height: 160px;
+  padding: 0.45rem 0;
+  border: 0;
+  outline: none;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  resize: none;
+  field-sizing: content;
+}
+.chat-note {
+  margin: 0.5rem 0 0;
 }
 .typing {
   display: inline-flex;

@@ -1,0 +1,68 @@
+/* Choices as buttons (course, topic, language, level), and the row that holds them. The chip is in subject-bar.css. */
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+.choices-label {
+  min-width: 74px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+.chip-icon {
+  width: 22px;
+  height: 22px;
+  margin-left: -0.35rem;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: #fff;
+}
+.chip-ai {
+  border-color: transparent;
+  background: var(--ai-soft);
+  color: var(--ai);
+}
+.chip-ai:hover {
+  border-color: var(--ai);
+}
+.study-options {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.7rem 2rem;
+}
+
+/* The banner of the study pages is lower than the banner of a course. */
+.study-banner {
+  padding: 1.4rem 1.9rem;
+}
+.study-banner h1 {
+  margin-top: 0;
+}
+.banner-number {
+  display: grid;
+  justify-items: center;
+  padding: 0.7rem 1.2rem;
+  border-radius: var(--radius-lg);
+  background: rgb(10 20 51 / 0.45);
+}
+.banner-number strong {
+  font-size: 2rem;
+  line-height: 1.1;
+}
+.banner-number small {
+  color: rgb(255 255 255 / 0.85);
+}
+@media (max-width: 640px) {
+  .choices-label {
+    width: 100%;
+  }
+}
+/* The drawing stands left of the number, so both can be seen. */
+.study-banner:has(.course-hero-side) .cover-art {
+  width: calc(100% - 200px);
+}

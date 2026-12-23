@@ -1,10 +1,13 @@
-/* Flashcards that turn around. */
+/* The big flashcard that turns around. */
 
-/* Flashcards */
 .flashcard {
-  perspective: 1200px;
-  height: 240px;
+  perspective: 1400px;
+  height: 330px;
   cursor: pointer;
+  border-radius: 24px;
+}
+.flashcard:focus-visible {
+  outline: 4px solid var(--brand-ring);
 }
 .flashcard-inner {
   position: relative;
@@ -20,18 +23,28 @@
   position: absolute;
   inset: 0;
   backface-visibility: hidden;
-  border-radius: 18px;
   display: grid;
   place-items: center;
-  padding: 1.5rem;
-  text-align: center;
-  font-size: 1.15rem;
-  font-weight: 600;
+  padding: 2.6rem 1.8rem 1.5rem;
+  overflow-y: auto;
   border: 1px solid var(--border);
+  border-radius: 24px;
   background: var(--surface);
   box-shadow: var(--shadow-lg);
+  text-align: center;
+  font-size: 1.45rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.flashcard-face small {
+  position: absolute;
+  top: 1.1rem;
+  font-size: 0.8rem;
+  color: var(--text-muted);
 }
 .flashcard-back {
   transform: rotateY(180deg);
-  background: var(--ai-soft);
+  border-color: transparent;
+  background: var(--brand-soft);
+  font-size: 1.2rem;
 }

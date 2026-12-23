@@ -50,6 +50,9 @@
 .stop-panel p {
   margin: 0;
 }
+.stop-panel h2 {
+  font-size: 1.3rem;
+}
 .stop-panel h3 {
   margin: 0.7rem 0 0;
   font-size: 0.95rem;

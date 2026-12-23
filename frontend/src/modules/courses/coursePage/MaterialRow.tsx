@@ -1,82 +1,57 @@
-import { CheckCircle2, type LucideIcon } from 'lucide-react'
-import type { Dispatch, SetStateAction } from 'react'
-import type { SetURLSearchParams } from 'react-router'
-import { Button } from '../../../components/Button'
+import { Sparkles } from 'lucide-react'
+import type { ReactNode } from 'react'
+import { Badge } from '../../../components/Badge'
 import { formatDate } from '../../../lib/format'
 import type { Material } from '../api/materialsApi'
-import { langLabel } from '../materials/materialLook'
-import { MaterialButtons } from './MaterialButtons'
+import { kindIcon, langLabel } from '../materials/materialLook'
 
-/** What MaterialRow needs. */
-type MaterialRowProps = {
-  material: Material
-  Icon: LucideIcon
-  setParams: SetURLSearchParams
-  manage: boolean
-  setMaterialStatus: (m: Material, status: string) => Promise<void>
-  setEditMaterial: Dispatch<SetStateAction<Material | null>>
-  archive: (m: Material) => Promise<void>
-}
-
-/** One material in a topic. */
+/** One material in a topic. Click the title to read it. */
 export function MaterialRow({
   material,
-  Icon,
-  setParams,
-  manage,
-  setMaterialStatus,
-  setEditMaterial,
-  archive,
-}: MaterialRowProps) {
+  onOpen,
+  buttons,
+}: {
+  material: Material
+  onOpen: () => void
+  buttons?: ReactNode
+}) {
+  const Icon = kindIcon[material.kind]
+  const what = material.kind === 'FILE' ? material.fileName : material.kind === 'LINK' ? 'Web link' : 'Note'
   return (
-    <div className={`material ${material.isCompleted ? 'done' : ''}`}>
-      <MaterialInfo material={material} Icon={Icon} setParams={setParams} />
-      <span className="row">
-        {manage ? (
-          <MaterialButtons
-            material={material}
-            setMaterialStatus={setMaterialStatus}
-            setEditMaterial={setEditMaterial}
-            archive={archive}
-          />
-        ) : (
-          <Button
-            className="btn-sm"
-            variant="secondary"
-            onClick={() => setParams({ material: String(material.id) })}
-          >
-            Open
-          </Button>
-        )}
+    <div className="material">
+      <button className="material-open" onClick={onOpen}>
+        <span className="material-icon">
+          <Icon size={17} />
+        </span>
+        <span className="task-text">
+          <strong>{material.title}</strong>
+          <small>
+            {what} · {langLabel(material.language)} · {formatDate(material.uploadedAt)}
+          </small>
+        </span>
+      </button>
+      <span className="material-side">
+        <AiReading material={material} />
+        <Badge value={material.status} />
+        {buttons}
       </span>
     </div>
   )
 }
 
-/** The icon, the title and the details of a material. */
-function MaterialInfo({
-  material,
-  Icon,
-  setParams,
-}: {
-  material: Material
-  Icon: LucideIcon
-  setParams: SetURLSearchParams
-}) {
-  return (
-    <span className="row" style={{ minWidth: 0, flex: 1 }}>
-      <span className="material-icon">
-        {material.isCompleted ? <CheckCircle2 size={17} color="var(--green)" /> : <Icon size={17} />}
+/** Tells the lecturer if the AI can use this material for answers and questions. A web link has no text. */
+function AiReading({ material }: { material: Material }) {
+  if (material.kind === 'LINK') return null
+  if (material.textStatus === 'INDEXED')
+    return (
+      <span className="badge badge-violet" title="The AI can use this material">
+        <Sparkles size={11} /> AI can use it
       </span>
-      <span style={{ display: 'grid', minWidth: 0 }}>
-        <button className="link-btn" onClick={() => setParams({ material: String(material.id) })}>
-          <strong>{material.title}</strong>
-        </button>
-        <span className="muted small">
-          {material.kind === 'FILE' ? material.fileName : material.kind === 'LINK' ? 'Web link' : 'Note'} ·{' '}
-          {langLabel(material.language)} · {formatDate(material.uploadedAt)}
-        </span>
-      </span>
-    </span>
-  )
+    )
+  const words = {
+    PENDING: 'AI is reading it…',
+    NO_TEXT: 'No text for the AI',
+    FAILED: 'AI could not read it',
+  }
+  return <span className="muted small">{words[material.textStatus]}</span>
 }

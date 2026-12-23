@@ -1,0 +1,83 @@
+/* Studying flashcards: the progress bar, the four answers and the end. */
+
+.study-page {
+  width: 100%;
+  max-width: 680px;
+  margin-inline: auto;
+}
+.study {
+  display: grid;
+  gap: 1.1rem;
+}
+.study-progress {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+.study-bar {
+  flex: 1;
+  height: 10px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--border);
+}
+.study-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--brand-gradient);
+  transition: width 0.4s var(--ease);
+}
+.study-hint {
+  display: grid;
+  justify-items: center;
+  gap: 0.4rem;
+}
+.study-hint .link-btn {
+  color: var(--brand);
+}
+.ratings {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+.rating {
+  display: grid;
+  gap: 0.1rem;
+  padding: 0.75rem 0.4rem;
+  border: 2px solid transparent;
+  border-radius: 14px;
+  background: var(--soft);
+  color: var(--strong);
+  font: inherit;
+  cursor: pointer;
+  transition: border-color 0.2s;
+}
+.rating:hover {
+  border-color: var(--strong);
+}
+.study-done {
+  display: grid;
+  justify-items: center;
+  gap: 0.7rem;
+  padding: 2.5rem 1.5rem;
+  text-align: center;
+}
+.study-done h2,
+.study-done p {
+  margin: 0;
+}
+.study-trophy {
+  width: 76px;
+  height: 76px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+@media (max-width: 560px) {
+  .ratings {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

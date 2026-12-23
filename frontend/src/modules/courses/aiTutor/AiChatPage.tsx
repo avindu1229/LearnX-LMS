@@ -1,94 +1,99 @@
-import { BookOpen, Sparkles } from 'lucide-react'
 import { useState } from 'react'
 import { useSearchParams } from 'react-router'
-import { Card } from '../../../components/Card'
-import { EmptyState } from '../../../components/Messages'
-import { PageHeader } from '../../../components/PageHeader'
+import { Loader } from '../../../components/Loader'
 import { useApi } from '../../../lib/useApi'
-import { coursesApi } from '../api/coursesApi'
+import { type CourseSummary, coursesApi } from '../api/coursesApi'
 import type { Lang } from '../api/sharedTypes'
 import { tutorApi } from '../api/tutorApi'
+import { CourseChoices } from '../shared/CourseChoices'
+import { JoinCourseFirst } from '../shared/JoinCourseFirst'
+import { LanguageChoices } from '../shared/LanguageChoices'
+import { BannerNumber, StudyBanner } from '../shared/StudyBanner'
+import type { ChatMode } from './chatIdeas'
 import { ChatList } from './ChatList'
-import { ChatOptions } from './ChatOptions'
 import { ChatWindow } from './ChatWindow'
-import { useChatActions } from './useChatActions'
+import { useChats } from './useChats'
 
-/**
- * AI tutor (mode TUTOR) and Ask My Course (mode COURSE) share this page.
- * COURSE answers come only from the course's published materials and show their sources.
- */
-export function AiChatPage({ mode }: { mode: 'TUTOR' | 'COURSE' }) {
-  const [params] = useSearchParams()
+/** The words and the drawing at the top of the two chat pages. */
+const looks = {
+  TUTOR: {
+    title: 'AI tutor',
+    subtitle: 'Ask anything you do not understand, in English, සිංහල or Singlish.',
+    art: 'network',
+  },
+  COURSE: {
+    title: 'Ask my course',
+    subtitle: 'Every answer comes from your lecturer’s notes, and shows where it was found.',
+    art: 'book',
+  },
+} as const
+
+/** AI tutor (mode TUTOR) and Ask my course (mode COURSE) share this page. */
+export function AiChatPage({ mode }: { mode: ChatMode }) {
   const courses = useApi(coursesApi.mine, [])
-  const [courseId, setCourseId] = useState<number>(Number(params.get('course')) || 0)
-  const effectiveCourse = courseId || (mode === 'COURSE' ? (courses.data?.[0]?.id ?? 0) : 0)
-  const convs = useApi(() => tutorApi.conversations(), [])
-  const list = (convs.data ?? []).filter(
-    (c) => c.mode === mode && (mode === 'TUTOR' || c.courseId === effectiveCourse),
-  )
-  const [active, setActive] = useState<number | null>(null)
-  const [language, setLanguage] = useState<Lang>('EN')
   const usage = useApi(tutorApi.usage, [])
+  const left = usage.data ? Math.max(0, usage.data.dailyLimit - usage.data.usedToday) : null
+  return (
+    <div className="stack">
+      <StudyBanner
+        ai
+        {...looks[mode]}
+        side={left === null ? null : <BannerNumber value={left} label="AI questions left today" />}
+      />
+      <Loader state={courses}>
+        {(list) =>
+          mode === 'COURSE' && list.length === 0 ? (
+            <JoinCourseFirst />
+          ) : (
+            <Chat mode={mode} courses={list} onSent={usage.reload} />
+          )
+        }
+      </Loader>
+    </div>
+  )
+}
 
-  const { newChat, remove } = useChatActions(mode, effectiveCourse, language, convs, setActive, active)
+/** The course, the language, my chats and the open chat. */
+function Chat({ mode, courses, onSent }: { mode: ChatMode; courses: CourseSummary[]; onSent: () => void }) {
+  const [params] = useSearchParams()
+  const firstCourse = mode === 'COURSE' ? courses[0].id : 0
+  const [courseId, setCourseId] = useState(Number(params.get('course')) || firstCourse)
+  const [language, setLanguage] = useState<Lang>('EN')
+  const chats = useChats(mode, courseId, language)
 
-  const title = mode === 'TUTOR' ? 'AI tutor' : 'Ask my course'
-  const subtitle =
-    mode === 'TUTOR'
-      ? 'Your personal learning assistant. Ask anything, in English, සිංහල or Singlish.'
-      : 'Answers come only from your course materials, with the source shown under each answer.'
+  /** Another course starts an empty chat. */
+  const changeCourse = (id: number) => {
+    setCourseId(id)
+    chats.open(null)
+  }
   return (
     <>
-      <PageHeader
-        title={title}
-        subtitle={subtitle}
-        actions={
-          usage.data ? (
-            <span className="badge badge-violet">
-              <Sparkles size={12} /> {usage.data.usedToday} / {usage.data.dailyLimit} AI questions today
-            </span>
-          ) : null
-        }
-      />
-      <ChatOptions
-        mode={mode}
-        effectiveCourse={effectiveCourse}
-        setCourseId={setCourseId}
-        setActive={setActive}
-        courses={courses}
-        language={language}
-        setLanguage={setLanguage}
-      />
-      {mode === 'COURSE' && courses.data && courses.data.length === 0 ? (
-        <Card>
-          <EmptyState title="Join a course first" icon={BookOpen}>
-            Ask my course works with the materials of a course you are enrolled in.
-          </EmptyState>
-        </Card>
-      ) : (
-        <div className="chat">
-          <ChatList
-            newChat={newChat}
-            allChats={convs}
-            chats={list}
-            active={active}
-            setActive={setActive}
-            remove={remove}
-          />
-          <ChatWindow
-            key={active ?? 'new'}
-            conversationId={active}
-            language={language}
-            ensure={newChat}
-            mode={mode}
-            initial={params.get('q') ?? ''}
-            onSent={() => {
-              convs.reload()
-              usage.reload()
-            }}
-          />
-        </div>
-      )}
+      <div className="study-options">
+        <CourseChoices
+          courses={courses}
+          value={courseId}
+          onChange={changeCourse}
+          anyLabel={mode === 'TUTOR' ? 'Any subject' : undefined}
+        />
+        <LanguageChoices value={language} onChange={setLanguage} />
+      </div>
+      <div className="chat">
+        <ChatList chats={chats.chats} openId={chats.openId} onOpen={chats.open} onDelete={chats.remove} />
+        <ChatWindow
+          key={chats.windowKey}
+          mode={mode}
+          chatId={chats.openId}
+          courseId={courseId}
+          language={language}
+          firstTopic={Number(params.get('topic')) || 0}
+          firstQuestion={chats.windowKey === 0 ? (params.get('q') ?? '') : ''}
+          startChat={chats.start}
+          onSent={() => {
+            chats.reload()
+            onSent()
+          }}
+        />
+      </div>
     </>
   )
 }
