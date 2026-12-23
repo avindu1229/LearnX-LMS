@@ -1,0 +1,59 @@
+/* The bottom of the sidebar, and the folded sidebar. */
+
+.sidebar-foot {
+  margin-top: auto;
+  display: grid;
+  gap: 0.5rem;
+}
+.sidebar-card {
+  border: 1px solid var(--sidebar-border);
+  background: rgb(255 255 255 / 0.03);
+  border-radius: 12px;
+  padding: 0.8rem;
+  font-size: 0.82rem;
+}
+.sidebar-card strong {
+  color: #fff;
+  display: block;
+  margin-bottom: 0.15rem;
+}
+.collapse-btn {
+  background: transparent;
+  border: 1px solid var(--sidebar-border);
+  color: var(--sidebar-text);
+  border-radius: 10px;
+  padding: 0.45rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font: inherit;
+  font-size: 0.82rem;
+}
+.collapse-btn:hover {
+  color: #fff;
+  background: var(--sidebar-active);
+}
+.app.collapsed .nav-label,
+.app.collapsed .nav-group-label,
+.app.collapsed .role-pill,
+.app.collapsed .brand-name,
+.app.collapsed .sidebar-card,
+.app.collapsed .nav-ai-tag,
+.app.collapsed .collapse-label {
+  display: none;
+}
+.app.collapsed .nav a {
+  justify-content: center;
+  padding: 0.6rem;
+}
+.app.collapsed .brand {
+  justify-content: center;
+  padding: 0;
+}
+.app.collapsed .nav-group + .nav-group {
+  margin-top: 0.6rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--sidebar-border);
+}

@@ -1,0 +1,48 @@
+/* The "Your modules" tiles: the links. */
+
+.mod-tile ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.1rem;
+}
+.mod-tile a {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.4rem 0.5rem;
+  border-radius: 8px;
+  color: var(--text);
+  font-size: 0.9rem;
+  transition:
+    background 0.2s,
+    padding 0.2s var(--ease);
+}
+.mod-tile a svg:first-child {
+  color: var(--tone);
+  flex: none;
+}
+.mod-tile a.ai svg:first-child {
+  color: var(--ai);
+}
+.mod-tile a span {
+  flex: 1;
+}
+.mod-tile a .go {
+  opacity: 0;
+  transform: translate(-4px, 4px);
+  transition:
+    opacity 0.2s,
+    transform 0.2s var(--ease);
+  color: var(--text-muted);
+}
+.mod-tile a:hover {
+  background: var(--surface-2);
+  text-decoration: none;
+  padding-left: 0.7rem;
+}
+.mod-tile a:hover .go {
+  opacity: 1;
+  transform: none;
+}

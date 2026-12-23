@@ -1,0 +1,93 @@
+/* Alerts, spinner, empty pages and loading blocks. */
+
+/* ---------- Feedback ---------- */
+.alert {
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius);
+  border: 1px solid;
+}
+.alert-error {
+  background: var(--red-soft);
+  border-color: #fecaca;
+  color: #991b1b;
+}
+.alert-success {
+  background: var(--green-soft);
+  border-color: #bbf7d0;
+  color: #166534;
+}
+.alert-info {
+  background: var(--blue-soft);
+  border-color: #bae6fd;
+  color: #075985;
+}
+.alert-warning {
+  background: var(--amber-soft);
+  border-color: #fde68a;
+  color: #92400e;
+}
+.loading {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--text-muted);
+  padding: 1rem 0;
+}
+.spinner {
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--border);
+  border-top-color: var(--brand);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  display: inline-block;
+}
+.spinner-sm {
+  width: 14px;
+  height: 14px;
+  border-color: rgb(255 255 255 / 0.4);
+  border-top-color: #fff;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.empty {
+  text-align: center;
+  padding: 2rem 1rem;
+  display: grid;
+  gap: 0.25rem;
+  justify-items: center;
+}
+.empty-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  background: var(--surface-2);
+  color: var(--text-muted);
+  margin-bottom: 0.4rem;
+}
+
+/* Skeleton: a shimmering grey block shown while data loads */
+.skeleton {
+  border-radius: 8px;
+  background: linear-gradient(
+    90deg,
+    var(--surface-2) 0%,
+    #e8ebf3 40%,
+    var(--surface-2) 80%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+@keyframes shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}

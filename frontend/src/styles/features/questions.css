@@ -1,0 +1,52 @@
+/* AI text, and questions with their answer options. */
+
+/* Markdown-ish AI text */
+.ai-text h3,
+.ai-text h4 {
+  margin: 0.6rem 0 0.3rem;
+}
+.ai-text ul {
+  margin: 0.3rem 0;
+  padding-left: 1.2rem;
+}
+.ai-text p {
+  margin: 0.35rem 0;
+}
+
+/* Practice / exam questions */
+.question {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem;
+  display: grid;
+  gap: 0.6rem;
+  background: var(--surface);
+}
+.question.correct {
+  border-color: var(--green);
+  background: color-mix(in srgb, var(--green-soft) 50%, var(--surface));
+}
+.question.wrong {
+  border-color: var(--red);
+  background: color-mix(in srgb, var(--red-soft) 50%, var(--surface));
+}
+.option {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  cursor: pointer;
+}
+.option:hover {
+  background: var(--surface-hover);
+}
+.option.selected {
+  border-color: var(--brand);
+  background: var(--brand-soft);
+}
+.q-num {
+  font-weight: 700;
+  color: var(--brand);
+}

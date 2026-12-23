@@ -1,35 +1,67 @@
+import { Award, Bell, CreditCard, Megaphone, Receipt, ShoppingCart, Store, Trophy, Zap } from 'lucide-react'
 import type { AppModule } from '../../app/types'
-import { AnnouncementsPage } from './AnnouncementsPage'
-import { CourseRegistrationPage } from './CourseRegistrationPage'
-import { GamificationPage, GamificationWidget } from './GamificationPage'
-import { NotificationsPage, NotificationsWidget } from './NotificationsPage'
-import { PaymentVerificationPage } from './PaymentVerificationPage'
+import { AchievementsPage } from './achievements/AchievementsPage'
+import { AdminEngagementPage } from './achievements/AdminEngagementPage'
+import { AnnouncementsPage } from './announcements/AnnouncementsPage'
+import { BadgesWidget } from './achievements/BadgesWidget'
+import { LeaderboardPage } from './achievements/LeaderboardPage'
+import { LeaderboardWidget } from './achievements/LeaderboardWidget'
+import { NotificationsPage } from './notifications/NotificationsPage'
+import { NotificationsWidget } from './notifications/NotificationsWidget'
+import { AdminPaymentsPage } from './paymentReview/AdminPaymentsPage'
+import { CartPage } from './cart/CartPage'
+import { MarketplacePage } from './marketplace/MarketplacePage'
+import { PaymentsPage } from './payments/PaymentsPage'
 
-/** Module 5 — Engagement, notifications & course registration (owner: M5). */
+/**
+ * Module 5 — Engagement, Communication & Course Registration (owner: M5).
+ * Notifications, announcements, XP/badges/streaks, leaderboard, course marketplace, cart, bank-slip payments and admin verification.
+ */
 export const engagementModule: AppModule = {
   name: 'Engagement',
+  number: 5,
+  section: { student: 'Enrol & rewards', lecturer: 'Messages', admin: 'Payments & news' },
+  sectionHint: {
+    student: 'Join courses, payments, badges and news',
+    lecturer: 'Announcements and notifications',
+    admin: 'Payments, engagement and announcements',
+  },
+  sidebarOrder: { student: 40, lecturer: 40, admin: 30 },
   routes: [
     { path: '/notifications', element: <NotificationsPage />, roles: ['student', 'lecturer', 'admin'] },
-    { path: '/announcements', element: <AnnouncementsPage />, roles: ['student', 'lecturer', 'admin'] },
-    { path: '/student/gamification', element: <GamificationPage />, roles: ['student'] },
-    { path: '/student/register-courses', element: <CourseRegistrationPage />, roles: ['student'] },
-    { path: '/lecturer/announcements', element: <AnnouncementsPage />, roles: ['lecturer'] },
-    { path: '/lecturer/payments', element: <PaymentVerificationPage />, roles: ['lecturer'] },
-    { path: '/admin/announcements', element: <AnnouncementsPage />, roles: ['admin'] },
-    { path: '/admin/payments', element: <PaymentVerificationPage />, roles: ['admin'] },
+    { path: '/student/register-courses', roles: ['student'], element: <MarketplacePage /> },
+    { path: '/student/cart', roles: ['student'], element: <CartPage /> },
+    { path: '/student/payments', roles: ['student'], element: <PaymentsPage /> },
+    { path: '/student/achievements', roles: ['student'], element: <AchievementsPage /> },
+    { path: '/student/leaderboard', roles: ['student'], element: <LeaderboardPage /> },
+    { path: '/announcements', roles: ['student', 'lecturer', 'admin'], element: <AnnouncementsPage /> },
+    { path: '/admin/payments', roles: ['admin'], element: <AdminPaymentsPage /> },
+    { path: '/admin/engagement', roles: ['admin'], element: <AdminEngagementPage /> },
   ],
   nav: [
-    { label: 'Course registration', to: '/student/register-courses', roles: ['student'], icon: '🛒' },
-    { label: 'Achievements', to: '/student/gamification', roles: ['student'], icon: '🏆' },
-    { label: 'Announcements', to: '/announcements', roles: ['student'], icon: '📣' },
-    { label: 'Announcements', to: '/lecturer/announcements', roles: ['lecturer'], icon: '📣' },
-    { label: 'Payment verification', to: '/lecturer/payments', roles: ['lecturer'], icon: '💳' },
-    { label: 'Announcements', to: '/admin/announcements', roles: ['admin'], icon: '📣' },
-    { label: 'Payments', to: '/admin/payments', roles: ['admin'], icon: '💳' },
-    { label: 'Notifications', to: '/notifications', roles: ['student', 'lecturer', 'admin'], icon: '🔔' },
+    { label: 'Course marketplace', to: '/student/register-courses', roles: ['student'], icon: Store },
+    { label: 'Cart & checkout', to: '/student/cart', roles: ['student'], icon: ShoppingCart },
+    { label: 'My payments', to: '/student/payments', roles: ['student'], icon: Receipt },
+    { label: 'Achievements', to: '/student/achievements', roles: ['student'], icon: Award },
+    { label: 'Leaderboard', to: '/student/leaderboard', roles: ['student'], icon: Trophy },
+    { label: 'Payment verification', to: '/admin/payments', roles: ['admin'], icon: CreditCard },
+    { label: 'Engagement', to: '/admin/engagement', roles: ['admin'], icon: Zap },
+    {
+      label: 'Announcements',
+      to: '/announcements',
+      roles: ['student', 'lecturer', 'admin'],
+      icon: Megaphone,
+    },
+    { label: 'Notifications', to: '/notifications', roles: ['student', 'lecturer', 'admin'], icon: Bell },
   ],
   widgets: [
-    { id: 'gamification', roles: ['student'], component: GamificationWidget, order: 15 },
-    { id: 'notifications', roles: ['student', 'lecturer', 'admin'], component: NotificationsWidget, order: 30 },
+    {
+      id: 'notifications',
+      roles: ['student', 'lecturer', 'admin'],
+      component: NotificationsWidget,
+      order: 30,
+    },
+    { id: 'leaderboard', roles: ['student'], component: LeaderboardWidget, order: 25 },
+    { id: 'badges', roles: ['student'], component: BadgesWidget, order: 35 },
   ],
 }

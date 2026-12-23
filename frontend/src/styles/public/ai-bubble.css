@@ -1,0 +1,78 @@
+/* Landing page: the floating cards and the AI chat example. */
+
+.float-card {
+  position: absolute;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: var(--shadow-lg);
+  padding: 0.7rem 0.85rem;
+  font-size: 0.85rem;
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  z-index: 2;
+}
+.float-card small {
+  display: block;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+}
+.float-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.ai-bubble {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 270px;
+  z-index: 3;
+  background: var(--surface);
+  border-radius: 16px;
+  border: 1px solid #ddd0fb;
+  box-shadow: 0 20px 50px -15px rgb(124 58 237 / 0.35);
+  padding: 0.85rem;
+  font-size: 0.85rem;
+  display: grid;
+  gap: 0.5rem;
+}
+.ai-head {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-weight: 700;
+  color: var(--ai);
+  font-size: 0.8rem;
+}
+.ai-q {
+  justify-self: end;
+  background: var(--surface-2);
+  padding: 0.4rem 0.65rem;
+  border-radius: 12px 12px 4px 12px;
+}
+.ai-a {
+  background: var(--ai-soft);
+  color: #3b1d80;
+  padding: 0.5rem 0.7rem;
+  border-radius: 12px 12px 12px 4px;
+  min-height: 2.6em;
+}
+.caret {
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  background: var(--ai);
+  vertical-align: -2px;
+  margin-left: 1px;
+  animation: blink 1s steps(1) infinite;
+}
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}

@@ -14,6 +14,8 @@ export default tseslint.config(
     rules: {
       ...reactHooks.configs.recommended.rules,
       'react-refresh/only-export-components': 'off',
+      // Short files are easier to understand (see docs/CODE_STYLE.md).
+      'max-lines': ['error', 100],
     },
   },
 )

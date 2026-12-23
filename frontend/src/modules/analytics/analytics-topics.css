@@ -1,0 +1,50 @@
+/* Module 4: the topic rows and their bars. */
+
+.topic-row {
+  display: grid;
+  grid-template-columns: minmax(130px, 1.2fr) 3fr auto;
+  gap: 0.75rem;
+  align-items: center;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--border);
+}
+.topic-row:last-child {
+  border-bottom: 0;
+}
+.topic-name small {
+  display: block;
+  color: var(--text-muted);
+}
+.bar {
+  background: var(--gray-soft);
+  border-radius: 999px;
+  height: 10px;
+  overflow: hidden;
+}
+.bar-fill {
+  height: 100%;
+  border-radius: 999px;
+}
+.bar-weak {
+  background: var(--red);
+}
+.bar-needs_improvement {
+  background: var(--amber);
+}
+.bar-good {
+  background: var(--blue);
+}
+.bar-strong {
+  background: var(--green);
+}
+.topic-score {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 8rem;
+}
+.topic-score strong {
+  min-width: 2.75rem;
+  text-align: right;
+}

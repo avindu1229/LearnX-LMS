@@ -1,0 +1,90 @@
+/* The role label and the links in the sidebar. */
+
+.role-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  justify-self: start;
+  margin-left: 0.45rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #dbe3ff;
+  background: rgb(255 255 255 / 0.06);
+  border: 1px solid var(--sidebar-border);
+  border-radius: 999px;
+  padding: 0.2rem 0.65rem;
+}
+.role-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #5b7cff;
+  box-shadow: 0 0 0 3px rgb(91 124 255 / 0.25);
+}
+.role-pill-lecturer .role-dot {
+  background: #22d3ee;
+  box-shadow: 0 0 0 3px rgb(34 211 238 / 0.25);
+}
+.role-pill-admin .role-dot {
+  background: #f59e0b;
+  box-shadow: 0 0 0 3px rgb(245 158 11 / 0.25);
+}
+.nav a {
+  position: relative;
+  isolation: isolate;
+  color: var(--sidebar-text);
+  padding: 0.55rem 0.8rem;
+  border-radius: 10px;
+  display: flex;
+  gap: 0.7rem;
+  align-items: center;
+  font-weight: 500;
+  font-size: 0.92rem;
+  white-space: nowrap;
+  transition: color 0.2s;
+}
+.nav a:hover {
+  text-decoration: none;
+  color: #fff;
+  background: var(--sidebar-active);
+}
+.nav a.active {
+  color: #fff;
+}
+.nav a.active .nav-icon {
+  color: #9fb3ff;
+}
+.nav-pill {
+  position: absolute;
+  inset: 0;
+  border-radius: 10px;
+  background: linear-gradient(
+    90deg,
+    rgb(91 124 255 / 0.22),
+    rgb(91 124 255 / 0.06)
+  );
+  border: 1px solid rgb(159 179 255 / 0.18);
+  z-index: -1;
+}
+.nav a > :not(.nav-pill) {
+  position: relative;
+}
+.nav-icon {
+  width: 1.25rem;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.nav-ai .nav-icon {
+  color: #c4b5fd !important;
+}
+.nav-ai-tag {
+  margin-left: auto;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: #ddd6fe;
+  background: rgb(124 58 237 / 0.35);
+  border-radius: 999px;
+  padding: 0.05rem 0.4rem;
+}

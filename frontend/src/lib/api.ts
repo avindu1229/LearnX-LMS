@@ -1,11 +1,4 @@
-/**
- * The only way the frontend talks to the backend.
- *
- *   const courses = await api.get<Course[]>('/courses/mine')
- *   await api.post('/notifications/5/read')
- *
- * The session cookie is sent automatically. Errors throw ApiError with the backend's message.
- */
+/** An error from the backend, with the message to show to the user. */
 export class ApiError extends Error {
   readonly status: number
   readonly code?: string
@@ -21,8 +14,10 @@ export class ApiError extends Error {
 
 /** Fired when the session ends (signed out elsewhere, suspended, expired). AuthProvider listens. */
 export const SESSION_ENDED_EVENT = 'learnx:session-ended'
+/** Fired when the user must choose a new password first. */
 export const PASSWORD_CHANGE_REQUIRED_EVENT = 'learnx:password-change-required'
 
+/** Sends one request, and turns every problem into an ApiError. */
 async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
   const isForm = body instanceof FormData
   let response: Response
@@ -40,15 +35,29 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
   if (response.status === 204) return undefined as T
   const data = await response.json().catch(() => null)
 
+  // Something went wrong: tell the app if the session ended, then throw the error.
   if (!response.ok) {
-    if (response.status === 401 && !path.startsWith('/auth/')) window.dispatchEvent(new Event(SESSION_ENDED_EVENT))
-    if (data?.code === 'password_change_required') window.dispatchEvent(new Event(PASSWORD_CHANGE_REQUIRED_EVENT))
-    const fallback = response.status === 403 ? 'You do not have permission to do that.' : `Request failed (${response.status}).`
+    if (response.status === 401 && !path.startsWith('/auth/'))
+      window.dispatchEvent(new Event(SESSION_ENDED_EVENT))
+    if (data?.code === 'password_change_required')
+      window.dispatchEvent(new Event(PASSWORD_CHANGE_REQUIRED_EVENT))
+    const fallback =
+      response.status === 403
+        ? 'You do not have permission to do that.'
+        : `Request failed (${response.status}).`
     throw new ApiError(response.status, data?.error ?? fallback, data?.code, data?.errors)
   }
   return data as T
 }
 
+/**
+ * The only way the frontend talks to the backend.
+ *
+ *   const courses = await api.get<Course[]>('/courses/mine')
+ *   await api.post('/notifications/5/read')
+ *
+ * The session cookie is sent automatically. Errors throw ApiError with the backend's message.
+ */
 export const api = {
   get: <T>(path: string) => request<T>('GET', path),
   post: <T = void>(path: string, body?: unknown) => request<T>('POST', path, body ?? {}),

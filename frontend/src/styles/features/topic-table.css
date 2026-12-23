@@ -1,0 +1,48 @@
+/* The class topic table and simple bars. */
+
+/* Heatmap table */
+.heat-table td.cell {
+  text-align: center;
+  font-weight: 600;
+  border-radius: 6px;
+}
+.tone-weak {
+  background: var(--red-soft);
+  color: var(--red);
+}
+.tone-needs {
+  background: var(--amber-soft);
+  color: var(--amber);
+}
+.tone-good {
+  background: var(--blue-soft);
+  color: var(--blue);
+}
+.tone-strong {
+  background: var(--green-soft);
+  color: var(--green);
+}
+.tone-none {
+  background: var(--surface-2);
+  color: var(--text-muted);
+}
+
+/* Bars */
+.bar-row {
+  display: grid;
+  grid-template-columns: minmax(110px, 1fr) 3fr 52px;
+  gap: 0.6rem;
+  align-items: center;
+  font-size: 0.88rem;
+}
+.bar {
+  height: 10px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+.bar > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+}

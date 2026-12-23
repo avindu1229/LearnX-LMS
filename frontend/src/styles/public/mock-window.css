@@ -1,0 +1,87 @@
+/* Landing page: the small picture of the product. */
+
+/* Product mock-up in the hero */
+.mock {
+  position: relative;
+  height: 440px;
+}
+.mock-window {
+  position: absolute;
+  inset: 44px 30px 40px 10px;
+  background: var(--surface);
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  box-shadow: 0 30px 80px -20px rgb(10 20 51 / 0.25);
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: 56px 1fr;
+}
+.mock-side {
+  background: var(--sidebar-bg);
+  display: grid;
+  align-content: start;
+  gap: 0.7rem;
+  padding: 0.9rem 0;
+  justify-items: center;
+}
+.mock-side i {
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  background: rgb(255 255 255 / 0.1);
+  display: block;
+}
+.mock-side i.on {
+  background: var(--brand-gradient);
+}
+.mock-body {
+  padding: 1rem;
+  display: grid;
+  gap: 0.8rem;
+  align-content: start;
+}
+.mock-banner {
+  border-radius: 12px;
+  padding: 0.9rem;
+  color: #fff;
+  background: linear-gradient(120deg, #0a1433, #2f54eb);
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+.mock-banner small {
+  display: block;
+  font-weight: 500;
+  opacity: 0.7;
+  font-size: 0.72rem;
+}
+.mock-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.6rem;
+}
+.mock-tile {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.55rem;
+  font-size: 0.68rem;
+  color: var(--text-muted);
+}
+.mock-tile b {
+  display: block;
+  color: var(--text);
+  font-size: 1.05rem;
+}
+.mock-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  height: 90px;
+  padding: 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+.mock-bars span {
+  flex: 1;
+  border-radius: 4px 4px 0 0;
+  background: var(--brand-gradient);
+}

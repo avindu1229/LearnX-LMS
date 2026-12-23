@@ -1,6 +1,3 @@
-using Dapper;
-using Npgsql;
-
 namespace LearnX.Api.Common.Activity;
 
 /// <summary>Event names for Account Activity. Add new ones here so the UI can show them nicely.</summary>
@@ -20,6 +17,7 @@ public static class ActivityTypes
     public const string LecturerRejected = "LECTURER_REJECTED";
 }
 
+/// <summary>Writes security events (sign-in, password change ...) to the activity log.</summary>
 public interface IActivityLogger
 {
     /// <summary>
@@ -31,24 +29,29 @@ public interface IActivityLogger
     Task LogAsync(int? userId, string activityType, string? description = null, int? actorId = null);
 }
 
+/// <summary>Saves the events in the activity_logs table.</summary>
 public sealed class ActivityLogger(NpgsqlDataSource db, IHttpContextAccessor http) : IActivityLogger
 {
+    /// <summary>Saves one event.</summary>
     public async Task LogAsync(int? userId, string activityType, string? description = null, int? actorId = null)
     {
         var ctx = http.HttpContext;
         var agent = ctx?.Request.Headers.UserAgent.ToString();
         await using var conn = await db.OpenConnectionAsync();
-        await conn.ExecuteAsync("""
+        await conn.ExecuteAsync(
+            """
             INSERT INTO account_activity (user_id, activity_type, description, actor_id, ip_address, user_agent)
             VALUES (@userId, @activityType, @description, @actorId, @ip, @agent)
-            """, new
-        {
-            userId,
-            activityType,
-            description = description is { Length: > 300 } ? description[..300] : description,
-            actorId,
-            ip = ctx?.Connection.RemoteIpAddress?.ToString(),
-            agent = agent is { Length: > 300 } ? agent[..300] : agent,
-        });
+            """,
+            new
+            {
+                userId,
+                activityType,
+                description = description is { Length: > 300 } ? description[..300] : description,
+                actorId,
+                ip = ctx?.Connection.RemoteIpAddress?.ToString(),
+                agent = agent is { Length: > 300 } ? agent[..300] : agent,
+            }
+        );
     }
 }

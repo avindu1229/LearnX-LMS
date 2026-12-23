@@ -1,0 +1,49 @@
+/* Public pages on tablets and phones. */
+
+@media (max-width: 960px) {
+  .lp-hero-grid,
+  .lp-roles {
+    grid-template-columns: 1fr;
+  }
+  .mock {
+    height: 400px;
+  }
+  .lp-features,
+  .lp-steps {
+    grid-template-columns: 1fr 1fr;
+  }
+  .lp-links {
+    display: none;
+  }
+  .auth {
+    grid-template-columns: 1fr;
+  }
+  .auth-side {
+    display: none;
+  }
+  .auth-top .brand {
+    visibility: visible;
+  }
+  .auth-main {
+    padding-top: 5rem;
+  }
+}
+@media (max-width: 640px) {
+  .lp-features,
+  .lp-steps,
+  .lp-role-list {
+    grid-template-columns: 1fr;
+  }
+  .lp-strip-inner {
+    grid-template-columns: 1fr 1fr;
+  }
+  .lp-strip-item:nth-child(3) {
+    border-left: 0;
+  }
+  .mock {
+    display: none;
+  }
+  .lp-hero {
+    padding-top: 2.5rem;
+  }
+}
