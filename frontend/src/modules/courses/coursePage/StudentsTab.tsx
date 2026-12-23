@@ -7,7 +7,7 @@ import { TextField } from '../../../components/FormFields'
 import { Loader } from '../../../components/Loader'
 import { EmptyState } from '../../../components/Messages'
 import { Pagination } from '../../../components/Pagination'
-import { formatDate } from '../../../lib/format'
+import { formatDate, plural } from '../../../lib/format'
 import { useApi } from '../../../lib/useApi'
 import { courseAdminApi } from '../api/courseAdminApi'
 
@@ -45,6 +45,7 @@ export function StudentsTab({ courseId, showInsight }: { courseId: number; showI
                       <th>Student</th>
                       <th>Number</th>
                       <th>Status</th>
+                      <th>Can open</th>
                       <th>Joined by</th>
                       <th>Since</th>
                       <th />
@@ -60,6 +61,7 @@ export function StudentsTab({ courseId, showInsight }: { courseId: number; showI
                         <td>
                           <Badge value={s.status} />
                         </td>
+                        <td>{s.fullAccess ? 'Whole course' : plural(s.monthCount, 'month')}</td>
                         <td>
                           {s.source === 'PAYMENT' ? 'Payment' : s.source === 'ADMIN' ? 'Admin' : 'Demo data'}
                         </td>

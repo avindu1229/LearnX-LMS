@@ -6,7 +6,7 @@ public sealed class CourseDetailBuilder(TopicStore topicStore, CourseStore cours
     /// <summary>Puts the course page together: the course, its topics and what this user may do.</summary>
     public async Task<CourseDetail> DetailAsync(CourseRow c, int me, string role)
     {
-        var topics = await topicStore.TopicsAsync(c.Id, role == Roles.Student);
+        var topics = await topicStore.TopicsAsync(c.Id, role == Roles.Student ? me : null);
         var enrollment = role == Roles.Student ? await courseStore.EnrollmentStatusAsync(c.Id, me) : null;
         return new CourseDetail(
             c.Id,

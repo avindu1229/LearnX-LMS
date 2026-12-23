@@ -8,7 +8,7 @@ namespace LearnX.Api.Modules.Courses;
 [Route("api")]
 [Authorize]
 public sealed class ChatController(
-    ConversationStore conversationStore, CourseAccess access, CourseAnswerService courseAnswerService,
+    ConversationStore conversationStore, CourseAccess access, TopicAccess topicAccess, CourseAnswerService courseAnswerService,
     TutorAnswerService tutorAnswerService, IEngagementService engagement
 ) : ControllerBase
 {
@@ -31,6 +31,8 @@ public sealed class ChatController(
             && (conv.CourseId is null || await access.GetCourseIdForTopicAsync(topicId) != conv.CourseId)
         )
             return this.Error(400, "Choose a topic of this course.");
+        if (input.TopicId is int lesson && !await topicAccess.CanOpenAsync(lesson, me, role))
+            return this.Error(403, "This month is not open for you yet.", ErrorCodes.NotEnrolled);
 
         var lang = input.Language ?? conv.Language;
         var history = await conversationStore.HistoryTextAsync(id);

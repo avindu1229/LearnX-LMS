@@ -193,7 +193,7 @@ Only the owner writes to a table. Others **read** it (with SQL joins) or call th
 | Tables | Owner | Others may |
 |---|---|---|
 | `users`, `student_profiles`, `lecturer_profiles`, `user_sessions`, `password_reset_tokens`, `account_activity` | M1 | read names/numbers for display (`users.full_name`, `student_profiles.student_number`) |
-| `subjects`, `courses`, `course_topics`, `enrollments` | M2 | read; **M5 inserts/updates `enrollments`** through `IEnrollmentService` (5.6) |
+| `subjects`, `courses`, `course_packages`, `course_topics`, `enrollments`, `month_access` | M2 | read; **M5 inserts/updates `enrollments`** through `IEnrollmentService` (5.6), and opens a paid month through `IMonthAccessService` ([course model](M2-course-model.md)) |
 | `course_materials`, `material_sections`, `ai_*`, `practice_*`, `flashcard_*`, `material_progress` | M2 | M4 reads through `ILearningResources` (5.7) and view `v_practice_outcomes` |
 | `questions`, `question_options`, `question_versions`, `exams`, `exam_questions`, `exam_attempts`, `attempt_answers`, `attempt_uploads`, `results`, `attempt_events`, `past_papers` | M3 | M4 and M5 read **only** the views in 4.3; M2 reads PUBLISHED `past_papers` for `ILearningResources` |
 | `analytics_settings`, `topic_performance`, `student_performance`, `topic_performance_history`, `recommendations`, `study_plans`, `study_plan_items`, `exam_readiness` | M4 | – |
@@ -460,7 +460,9 @@ type CourseInput = {           // POST/PUT body
   grade?: number /*1-13, empty = every grade*/
   semester?: string /*≤20*/; academicYear?: string /*"2026/2027"*/; priceLkr: number /*≥0*/
   /* the lecturer is the person who creates it; an admin sends { lecturerId, course } */ }
-type Topic = { id: number; courseId: number; name: string; description?: string; orderNo: number; materialCount: number }
+type Topic = { id: number; courseId: number; name: string; description?: string; orderNo: number; materialCount: number
+  packageId?: number; packageName?: string; period?: string /*"2026-12"*/; isOpen: boolean /*for this student*/ }
+type CoursePackage = { id: number; courseId: number; kind: 'MAIN' | 'REVISION' | 'PAPER' | 'OTHER'; name: string; topicCount: number }
 type Material = {
   id: number; courseId: number; topicId: number; topicName: string
   title: string; description?: string; kind: 'FILE' | 'NOTE' | 'LINK'
@@ -498,7 +500,7 @@ type Flashcard = { id: number; front: string /*≤300*/; back: string /*≤1000*
 | `PUT /courses/{courseId}` | owner | `CourseInput` | `CourseDetail` |
 | `POST /courses/{courseId}/status` | owner | `{ status: 'DRAFT'\|'PUBLISHED'\|'ARCHIVED' }` | `CourseDetail`; publishing needs ≥1 topic (`409 invalid_state`) |
 | `GET /admin/courses?search&status&subjectId&lecturerId&page&pageSize` | admin | – | `Paged<CourseSummary>` |
-| `GET /courses/{courseId}/students?search&page` | owner, admin | – | `Paged<{ studentId, fullName, studentNumber, status, source, enrolledAt }>` |
+| `GET /courses/{courseId}/students?search&page` | owner, admin | – | `Paged<{ studentId, fullName, studentNumber, status, source, enrolledAt, fullAccess, monthCount }>` |
 | `POST /admin/enrollments` | admin | `{ studentId, courseId }` | `201` (source ADMIN; for testing and special cases) |
 | `DELETE /admin/enrollments/{studentId}/{courseId}` | admin | – | `204` (sets CANCELLED) |
 
@@ -507,9 +509,14 @@ type Flashcard = { id: number; front: string /*≤300*/; back: string /*≤1000*
 | Method & path | Who | Request | Response |
 |---|---|---|---|
 | `GET /courses/{courseId}/topics` | can view course | – | `Topic[]` by `orderNo` |
-| `POST /courses/{courseId}/topics` | owner | `{ name ≤150, description? ≤500 }` | `201 Topic` (added last) |
-| `PUT /topics/{topicId}` | owner | `{ name, description? }` | `Topic` |
+| `POST /courses/{courseId}/topics` | owner | `{ name ≤150, description? ≤500, packageId?, period? }` (both or none) | `201 Topic` (added last) |
+| `PUT /topics/{topicId}` | owner | `{ name, description?, packageId?, period? }` | `Topic` |
 | `PUT /courses/{courseId}/topics/order` | owner | `{ topicIds: number[] }` (all topics, new order) | `204` |
+| `GET /courses/{courseId}/packages` | can view course | – | `CoursePackage[]` |
+| `POST /courses/{courseId}/packages` | owner | `{ kind, name ≤100 }` | `201 CoursePackage`; `409 duplicate` name |
+| `PUT /packages/{id}` | owner | `{ kind, name }` | `CoursePackage` |
+| `DELETE /packages/{id}` | owner | – | `204`; `409 in_use` if it has topics or students |
+| `POST /admin/month-access` | admin | `{ studentId, packageId, period }` | `201`; the month never expires |
 | `DELETE /topics/{topicId}` | owner | – | `204`; `409 in_use` if it has materials, questions or flashcards |
 
 ### 7.4 Materials

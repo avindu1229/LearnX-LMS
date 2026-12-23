@@ -32,8 +32,10 @@ export function PracticeSetup({
   )
   const [options, setOptions] = useState(firstOptions)
   const [busy, setBusy] = useState(false)
-  // Until the student clicks a topic, the first topic with materials is chosen.
-  const chosen = topicId || data.data?.[1].find((stop) => stop.materialCount > 0)?.topicId || 0
+  // Until the student clicks a topic, the first open topic with materials is chosen.
+  const [topics = [], path = []] = data.data ?? []
+  const isOpen = (id: number) => topics.some((topic) => topic.id === id && topic.isOpen)
+  const chosen = topicId || path.find((stop) => stop.materialCount > 0 && isOpen(stop.topicId))?.topicId || 0
 
   const start = async () => {
     setBusy(true)

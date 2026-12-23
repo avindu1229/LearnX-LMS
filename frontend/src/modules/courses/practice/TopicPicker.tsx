@@ -9,7 +9,7 @@ function topicStatus(stop: PathStop | undefined) {
   return `Best score: ${stop.bestPractice}%`
 }
 
-/** The topics of the course as cards, with my stars. A topic without materials cannot be chosen. */
+/** The topics of the course as cards, with my stars. A locked topic, or one without materials, cannot be chosen. */
 export function TopicPicker({
   topics,
   path,
@@ -26,18 +26,19 @@ export function TopicPicker({
     <div className="topic-picker">
       {topics.map((topic, i) => {
         const stop = path.find((p) => p.topicId === topic.id)
+        const canUse = topic.isOpen && !!stop?.materialCount
         return (
           <button
             key={topic.id}
             className={`topic-pick ${topic.id === chosen ? 'on' : ''}`}
             aria-pressed={topic.id === chosen}
-            disabled={!stop?.materialCount}
+            disabled={!canUse}
             onClick={() => onChoose(topic.id)}
           >
             <span className="topic-number">{i + 1}</span>
             <span className="task-text">
               <strong>{topic.name}</strong>
-              <small>{topicStatus(stop)}</small>
+              <small>{topic.isOpen ? topicStatus(stop) : 'This month is not open yet'}</small>
             </span>
             {stop ? <StopStars stars={stop.stars} /> : null}
           </button>

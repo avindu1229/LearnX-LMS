@@ -50,7 +50,7 @@ public sealed class ReviewController(
             JOIN flashcards c ON c.set_id = f.id
             JOIN enrollments e ON e.course_id = f.course_id AND e.student_id = @me AND e.status = 'ACTIVE'
             LEFT JOIN flashcard_reviews r ON r.flashcard_id = c.id AND r.student_id = @me
-            WHERE f.status = 'PUBLISHED' AND (f.owner_id = @me OR f.visibility = 'SHARED')
+            WHERE f.status = 'PUBLISHED' AND (f.owner_id = @me OR (f.visibility = 'SHARED' AND can_open_topic(@me, f.topic_id)))
               AND (@courseId::int IS NULL OR f.course_id = @courseId)
               AND (r.next_due_at IS NULL OR r.next_due_at <= now())
             ORDER BY r.next_due_at NULLS LAST, f.id, c.order_no LIMIT 30

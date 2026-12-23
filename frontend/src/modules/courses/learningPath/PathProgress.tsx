@@ -1,11 +1,11 @@
 import { Star } from 'lucide-react'
 import { ProgressRing } from '../../../components/charts/ProgressRing'
 import { percent } from '../api/learningPathApi'
-import { isEmpty, type Stop, starCount } from './nextStep'
+import { isReady, type Stop, starCount } from './nextStep'
 
 /** The ring and the stars on the right side of the banner. */
 export function PathProgress({ stops }: { stops: Stop[] }) {
-  const ready = stops.filter((stop) => !isEmpty(stop))
+  const ready = stops.filter(isReady)
   const total = ready.reduce((sum, stop) => sum + stop.progress.materialCount, 0)
   const done = ready.reduce((sum, stop) => sum + stop.progress.doneCount, 0)
   const stars = ready.reduce((sum, stop) => sum + starCount(stop), 0)

@@ -4,6 +4,8 @@
 
 **You own the shared core tables** `subjects`, `courses`, `course_topics` and `enrollments` (`Sql/002_courses_core.sql`). M3, M4 and M5 all use them, so announce any change in the group chat before making it.
 
+The course model with packages and months, and what Module 5 still has to do: [M2-course-model.md](../plan/M2-course-model.md).
+
 ## Already there
 
 - The core tables, with demo data: Science and Mathematics; SCI-101 with 3 topics; MAT-101 with 2 topics.
@@ -50,6 +52,6 @@ The frontend never sees the key.
 
 ## Integration
 
-- **M5** sets `enrollments.status` from `PENDING_PAYMENT` to `ACTIVE` after payment; your access checks already respect it.
+- **M5** sets `enrollments.status` from `PENDING_PAYMENT` to `ACTIVE` after payment; your access checks already respect it. For one paid month, M5 calls `IMonthAccessService.OpenAsync` (see the course model).
 - **M3** builds questions and exams on top of `course_topics`.
 - Notify students about new materials with `INotificationService`.

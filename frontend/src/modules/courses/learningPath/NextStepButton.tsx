@@ -13,7 +13,7 @@ export function NextStepButton({
   if (step.kind === 'finished')
     return (
       <span className="next-finished">
-        <Trophy size={18} /> You finished this course with every star!
+        <Trophy size={18} /> You have every star in the topics that are open for you!
       </span>
     )
   if (step.kind === 'read')

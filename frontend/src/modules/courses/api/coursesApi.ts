@@ -34,6 +34,12 @@ export interface Topic {
   courseId: number
   name: string
   description?: string | null
+  /** The package and the month of the topic. Empty means every student of the course can open it. */
+  packageId?: number | null
+  packageName?: string | null
+  period?: string | null
+  /** false when this student does not have the month yet. */
+  isOpen: boolean
   orderNo: number
   materialCount: number
 }
@@ -60,6 +66,14 @@ export interface CourseInput {
   priceLkr: number
 }
 
+/** What a lecturer fills in for a topic. */
+export interface TopicInput {
+  name: string
+  description?: string
+  packageId: number | null
+  period: string | null
+}
+
 /** Calls for subjects, courses and topics. */
 export const coursesApi = {
   subjects: () => api.get<Subject[]>('/subjects'),
@@ -73,9 +87,8 @@ export const coursesApi = {
   update: (id: number, b: CourseInput) => api.put<CourseDetail>(`/courses/${id}`, b),
   setStatus: (id: number, status: string) => api.post<CourseDetail>(`/courses/${id}/status`, { status }),
   topics: (courseId: number) => api.get<Topic[]>(`/courses/${courseId}/topics`),
-  createTopic: (courseId: number, b: { name: string; description?: string }) =>
-    api.post<Topic>(`/courses/${courseId}/topics`, b),
-  updateTopic: (id: number, b: { name: string; description?: string }) => api.put<Topic>(`/topics/${id}`, b),
+  createTopic: (courseId: number, b: TopicInput) => api.post<Topic>(`/courses/${courseId}/topics`, b),
+  updateTopic: (id: number, b: TopicInput) => api.put<Topic>(`/topics/${id}`, b),
   reorderTopics: (courseId: number, topicIds: number[]) =>
     api.put(`/courses/${courseId}/topics/order`, { topicIds }),
   deleteTopic: (id: number) => api.delete(`/topics/${id}`),

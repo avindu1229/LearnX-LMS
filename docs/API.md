@@ -66,8 +66,15 @@ All endpoints are under `/api`. Swagger lists them all at http://localhost:5296/
 | `GET /admin/courses/overview` | admin | Course numbers, and published courses that need a look |
 | `GET /admin/lecturer-options` | admin | Active lecturers, to choose one for a new course |
 | `POST /admin/courses` | admin | `{ lecturerId, course: CourseInput }`. A new draft course for this lecturer, who gets a notification |
+| `GET /courses/{id}/packages` | everyone in the course | `{ id, courseId, kind, name, topicCount }[]` |
+| `POST /courses/{id}/packages`, `PUT /packages/{id}` | owner | `{ kind: MAIN\|REVISION\|PAPER\|OTHER, name }`. Same name twice: 409 |
+| `DELETE /packages/{id}` | owner | 409 when it has topics or students |
+| `POST /admin/month-access` | admin | `{ studentId, packageId, period: "2026-12" }`. Opens the month for ever |
 | `POST /admin/courses/{id}/hide` | admin | `{ reason }`. Closes a published course for students. The lecturer is told and cannot publish it |
 | `POST /admin/courses/{id}/show` | admin | Opens a hidden course again |
+
+A student can open a topic when they have the whole course, or its month, or when it has no month. See
+[the course model](plan/M2-course-model.md).
 
 A lecturer creates courses for themselves, an admin creates them for a lecturer. Only the owner lecturer can change
 a course, its topics, materials and prices. An admin gets 403.

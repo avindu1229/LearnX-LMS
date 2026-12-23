@@ -90,6 +90,15 @@ Every file in one line. The text comes from the comment at the top of each file.
 | `TextSection.cs` | One searchable piece of a material (about one page or ~1 500 characters). |
 | `TextSplitter.cs` | Cuts long text into small sections. Small sections make search and AI answers more exact. |
 
+### Packages
+
+| File | What it does |
+|---|---|
+| `OpenMonthController.cs` | An admin opens one month of a course for a student by hand. |
+| `PackageModels.cs` | The shape of the data: `PackageDto`, `PackageInput`, `OpenMonthInput`. |
+| `PackageStore.cs` | Reads packages from the database. |
+| `PackagesController.cs` | The packages of a course: list, add, change, delete. |
+
 ### Practice
 
 | File | What it does |
@@ -121,6 +130,8 @@ Every file in one line. The text comes from the comment at the top of each file.
 | `AiJson.cs` | Reads JSON that the AI wrote. We never trust it: missing or wrong parts become null. |
 | `AiPrompts.cs` | The instructions we send to the AI. Change the words here to change how the AI answers. |
 | `CourseAccess.cs` | Ownership checks shared by every module (owner: M2). |
+| `MonthAccessService.cs` | Opens one month of a package for a student. M5 can call it after a payment. |
+| `TopicAccess.cs` | Who may open the lessons of one topic. |
 | `EnrollmentService.cs` | Puts students into courses (owner: M2). M5 calls ActivateAsync(studentId, courseId, "PAYMENT") after a payment is approved; the admin screen uses source "ADMIN". |
 | `LearningResources.cs` | One thing a student can study for a topic. Kind: MATERIAL, FLASHCARD_SET, PRACTICE, AI_TUTOR, PAST_PAPER. |
 | `SharedTypes.cs` | The shape of the data: `PersonRef`, `SubjectRef`, `Lang`. |
@@ -148,7 +159,7 @@ Every file in one line. The text comes from the comment at the top of each file.
 | `TopicModels.cs` | The shape of the data: `TopicDto`, `TopicInput`, `TopicOrderInput`. |
 | `TopicOrderController.cs` | Topics of a course: change their order, or delete one that is empty. |
 | `TopicStore.cs` | Reads topics from the database. |
-| `TopicsController.cs` | Topics of a course: list, add and rename. |
+| `TopicsController.cs` | Topics of a course: list, add and change. |
 
 ## Frontend: `frontend/src/modules/courses/`
 
@@ -170,7 +181,8 @@ Every file in one line. The text comes from the comment at the top of each file.
 | `HideCourseModal.tsx` | Asks the admin why the course must be hidden. |
 | `NeedsLookCard.tsx` | Published courses with empty topics or no students. |
 | `SubjectBar.tsx` | All subjects as buttons. |
-| `EnrollForm.tsx` | Put a student into a course by hand. |
+| `EnrollForm.tsx` | Put a student into a course by hand: the whole course or one month. |
+| `OpenWhat.tsx` | The choice between the whole course and one month. |
 | `SubjectModal.tsx` | The window to add or change a subject. |
 
 ### aiTutor
@@ -198,6 +210,7 @@ Every file in one line. The text comes from the comment at the top of each file.
 | `coursesApi.ts` | Calls for subjects, courses and topics. |
 | `flashcardsApi.ts` | Calls for flashcards. |
 | `learningPathApi.ts` | Calls for the learning path. |
+| `packagesApi.ts` | Calls for packages, and for opening a month. |
 | `materialsApi.ts` | Calls for learning materials. |
 | `practiceApi.ts` | Calls for AI practice questions. |
 | `sharedTypes.ts` | The shape of the data: `Lang`, `Difficulty`, `Paged`, `PersonRef`, `LearningResource`. |
@@ -221,9 +234,14 @@ Every file in one line. The text comes from the comment at the top of each file.
 | `MaterialButtons.tsx` | The lecturer's buttons for one material. |
 | `MaterialContentFields.tsx` | A file, a note or a link: the form shows only the one you chose. |
 | `MaterialRow.tsx` | One material in a topic. |
+| `PackagesTab.tsx` | The packages of a course. |
+| `PackageCard.tsx` | One package with its months and topics. |
+| `AddPackageCard.tsx` | The form for a new package. |
 | `StudentsTab.tsx` | The students in this course. |
-| `TopicButtons.tsx` | Move, rename or delete a topic. |
-| `TopicModal.tsx` | The window to add or rename a topic. |
+| `TopicButtons.tsx` | Move, change or delete a topic. |
+| `TopicModal.tsx` | The window to add or change a topic. |
+| `TopicForm.tsx` | The form inside that window. |
+| `TopicMonthFields.tsx` | Choose the package and the month of a topic. |
 | `TopicsBoard.tsx` | The road of topics on the left, and the open topic on the right. |
 | `TopicStops.tsx` | The topics as stops on a road. |
 | `TopicPanel.tsx` | The open topic with its materials. |
@@ -278,6 +296,7 @@ Every file in one line. The text comes from the comment at the top of each file.
 | `roadShape.ts` | Where the stops are, and how the road turns. |
 | `PathStop.tsx` | One circle on the road with the topic name. |
 | `StopStars.tsx` | The three stars of a topic. |
+| `LockedStop.tsx` | Shown in a topic when its month is not open for the student. |
 | `StopPanel.tsx` | Everything inside the open topic: read, practise and ask. |
 | `StopTask.tsx` | One thing to do in a topic. |
 
@@ -320,4 +339,5 @@ Every file in one line. The text comes from the comment at the top of each file.
 | `Choices.tsx` | A question with a few answers as buttons. |
 | `CourseChoices.tsx` | All my courses as buttons. |
 | `LanguageChoices.tsx` | English, Sinhala or Singlish as buttons. |
+| `TopicMonth.tsx` | The month and package of a topic, as small text. |
 | `JoinCourseFirst.tsx` | Shown to a student who has no course yet. |

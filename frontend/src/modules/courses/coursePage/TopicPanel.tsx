@@ -2,6 +2,7 @@ import { Plus } from 'lucide-react'
 import { motion } from 'motion/react'
 import type { ReactNode } from 'react'
 import type { Topic } from '../api/coursesApi'
+import { TopicMonth } from '../shared/TopicMonth'
 
 /** The open topic: its name, the buttons to change it, and its materials. */
 export function TopicPanel({
@@ -27,7 +28,9 @@ export function TopicPanel({
       transition={{ duration: 0.25 }}
     >
       <div className="row-between">
-        <span className="muted small">Topic {number}</span>
+        <span className="muted small">
+          Topic {number} <TopicMonth topic={topic} />
+        </span>
         {tools}
       </div>
       <h2>{topic.name}</h2>

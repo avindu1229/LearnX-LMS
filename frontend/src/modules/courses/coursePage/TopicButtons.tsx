@@ -9,12 +9,12 @@ type TopicButtonsProps = {
   onDelete: () => void
 }
 
-/** Move, rename or delete a topic. */
+/** Move, change or delete a topic. */
 export function TopicButtons({ first, last, onMove, onRename, onDelete }: TopicButtonsProps) {
   const buttons = [
     { label: 'Move up', icon: ArrowUp, onClick: () => onMove(-1), off: first },
     { label: 'Move down', icon: ArrowDown, onClick: () => onMove(1), off: last },
-    { label: 'Rename topic', icon: Pencil, onClick: onRename },
+    { label: 'Change topic', icon: Pencil, onClick: onRename },
     { label: 'Delete topic', icon: Trash2, onClick: onDelete },
   ]
   return (

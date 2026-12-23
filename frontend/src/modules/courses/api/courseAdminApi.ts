@@ -9,6 +9,9 @@ export interface CourseStudent {
   studentNumber: string
   status: string
   source: string
+  /** true: the whole course. false: only the opened months. */
+  fullAccess: boolean
+  monthCount: number
   enrolledAt: string
 }
 

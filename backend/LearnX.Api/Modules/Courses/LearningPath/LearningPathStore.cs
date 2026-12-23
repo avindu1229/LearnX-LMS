@@ -30,7 +30,7 @@ public sealed class LearningPathStore(NpgsqlDataSource db)
         );
     }
 
-    /// <summary>For each of my courses: how many materials it has, and how many I finished.</summary>
+    /// <summary>For each of my courses: how many open materials it has, and how many I finished.</summary>
     public async Task<IEnumerable<CourseProgress>> ProgressAsync(int studentId)
     {
         await using var conn = await db.OpenConnectionAsync();
@@ -39,6 +39,7 @@ public sealed class LearningPathStore(NpgsqlDataSource db)
             SELECT e.course_id, count(m.id)::int AS material_count, count(p.completed_at)::int AS done_count
             FROM enrollments e
             LEFT JOIN course_materials m ON m.course_id = e.course_id AND m.status = 'PUBLISHED'
+                AND can_open_topic(e.student_id, m.topic_id)
             LEFT JOIN material_progress p ON p.material_id = m.id AND p.student_id = e.student_id
             WHERE e.student_id = @studentId AND e.status = 'ACTIVE'
             GROUP BY e.course_id

@@ -17,7 +17,10 @@ export function NewSetForm({
   courseId: number
   onCreated: (s: FlashcardSet) => void
 }) {
-  const topics = useApi(() => coursesApi.topics(courseId), [courseId])
+  const topics = useApi(
+    async () => (await coursesApi.topics(courseId)).filter((topic) => topic.isOpen),
+    [courseId],
+  )
   const [topicId, setTopicId] = useState(0)
   const tid = topicId || topics.data?.[0]?.id || 0
   const [language, setLanguage] = useState<Lang>('EN')

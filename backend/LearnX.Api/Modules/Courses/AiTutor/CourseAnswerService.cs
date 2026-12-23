@@ -15,7 +15,9 @@ public sealed class CourseAnswerService(CourseSearch courseSearch, IAiService ai
         int me, string role, int courseId, string lang, string history, NewMessageInput input
     )
     {
-        var hits = await courseSearch.SearchAsync(courseId, input.Content, input.TopicId);
+        // The AI only reads the months that this student can open.
+        var studentId = role == Roles.Student ? me : (int?)null;
+        var hits = await courseSearch.SearchAsync(courseId, input.Content, input.TopicId, studentId);
         if (hits.Count == 0)
         {
             var hintPrompt =

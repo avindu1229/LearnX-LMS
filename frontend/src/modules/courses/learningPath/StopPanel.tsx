@@ -3,7 +3,9 @@ import { motion } from 'motion/react'
 import { EmptyState } from '../../../components/Messages'
 import { formatDate } from '../../../lib/format'
 import { kindIcon, langLabel } from '../materials/materialLook'
-import { isEmpty, practiceLink, type Stop } from './nextStep'
+import { TopicMonth } from '../shared/TopicMonth'
+import { LockedStop } from './LockedStop'
+import { isEmpty, isLocked, practiceLink, type Stop } from './nextStep'
 import { StopStars } from './StopStars'
 import { StopTask } from './StopTask'
 
@@ -27,12 +29,16 @@ export function StopPanel({
       transition={{ duration: 0.3 }}
     >
       <div className="row-between">
-        <span className="muted small">Topic {number}</span>
+        <span className="muted small">
+          Topic {number} <TopicMonth topic={topic} />
+        </span>
         <StopStars stars={progress.stars} size={20} />
       </div>
       <h2>{topic.name}</h2>
       {topic.description ? <p className="muted">{topic.description}</p> : null}
-      {isEmpty(stop) ? (
+      {isLocked(stop) ? (
+        <LockedStop topic={topic} />
+      ) : isEmpty(stop) ? (
         <EmptyState title="Coming soon" icon={Hourglass}>
           Your lecturer has not added materials to this topic yet.
         </EmptyState>

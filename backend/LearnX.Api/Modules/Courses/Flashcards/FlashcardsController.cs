@@ -26,7 +26,8 @@ public sealed class FlashcardsController(
                 + """
                  WHERE f.course_id = @courseId AND (@topicId::int IS NULL OR f.topic_id = @topicId)
                    AND f.status <> 'ARCHIVED'
-                   AND (f.owner_id = @me OR (f.visibility = 'SHARED' AND (@lecturer OR f.status = 'PUBLISHED')))
+                   AND (f.owner_id = @me OR (f.visibility = 'SHARED' 
+                       AND (@lecturer OR (f.status = 'PUBLISHED' AND can_open_topic(@me, f.topic_id)))))
                  ORDER BY f.created_at DESC
                 """,
             new { courseId, topicId, me, lecturer }

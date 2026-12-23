@@ -5,7 +5,7 @@ import type { CourseDetail } from '../api/coursesApi'
 import { NoTopics } from '../coursePage/NoTopics'
 import { MaterialViewer } from '../materials/MaterialViewer'
 import { CourseBanner } from '../shared/CourseBanner'
-import { findNextStep, type Stop } from './nextStep'
+import { findNextStep, isReady, type Stop } from './nextStep'
 import { NextStepButton } from './NextStepButton'
 import { PathProgress } from './PathProgress'
 import { PathRoad } from './PathRoad'
@@ -51,7 +51,7 @@ function PathView({
     <>
       <CourseBanner
         course={course}
-        actions={stops.length ? <NextStepButton step={step} onOpenMaterial={onOpenMaterial} /> : null}
+        actions={stops.some(isReady) ? <NextStepButton step={step} onOpenMaterial={onOpenMaterial} /> : null}
         side={stops.length ? <PathProgress stops={stops} /> : null}
       />
       {stops.length === 0 ? (

@@ -11,6 +11,12 @@ export const isDone = (stop: Stop) => stop.progress.stars.read && stop.progress.
 /** The lecturer did not publish anything in this topic yet. */
 export const isEmpty = (stop: Stop) => stop.progress.materialCount === 0
 
+/** The student does not have the month of this topic yet. */
+export const isLocked = (stop: Stop) => !stop.topic.isOpen
+
+/** The student can learn this topic now. */
+export const isReady = (stop: Stop) => !isLocked(stop) && !isEmpty(stop)
+
 /** How many of the three stars I have. */
 export const starCount = (stop: Stop) => Object.values(stop.progress.stars).filter(Boolean).length
 
@@ -26,7 +32,7 @@ export type NextStep =
  * 3. when all topics are done: get a better score where the third star is missing.
  */
 export function findNextStep(stops: Stop[]): NextStep {
-  const ready = stops.filter((stop) => !isEmpty(stop))
+  const ready = stops.filter(isReady)
   for (const stop of ready) {
     const material = stop.materials.find((m) => !m.isCompleted)
     if (material) return { kind: 'read', stop, material }

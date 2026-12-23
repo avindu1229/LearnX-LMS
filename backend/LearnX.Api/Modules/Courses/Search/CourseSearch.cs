@@ -20,8 +20,10 @@ public sealed partial class CourseSearch(NpgsqlDataSource db)
         return words.Count == 0 ? null : string.Join(" | ", words);
     }
 
-    /// <summary>Finds the parts of the course materials that fit the question best.</summary>
-    public async Task<IReadOnlyList<SearchHit>> SearchAsync(int courseId, string question, int? topicId, int max = 5)
+    /// <summary>Finds the parts of the course materials that fit the question best. With a student: only their open months.</summary>
+    public async Task<IReadOnlyList<SearchHit>> SearchAsync(
+        int courseId, string question, int? topicId, int? studentId, int max = 5
+    )
     {
         var q = ToQuery(question);
         if (q is null)
@@ -35,11 +37,12 @@ public sealed partial class CourseSearch(NpgsqlDataSource db)
                 FROM material_sections s
                 JOIN course_materials m ON m.id = s.material_id AND m.status = 'PUBLISHED'
                 WHERE s.course_id = @courseId AND (@topicId::int IS NULL OR s.topic_id = @topicId)
+                  AND (@studentId::int IS NULL OR can_open_topic(@studentId, m.topic_id))
                   AND s.search_vector @@ to_tsquery('simple', @q)
                 ORDER BY ts_rank(s.search_vector, to_tsquery('simple', @q)) DESC
                 LIMIT @max
                 """,
-                new { courseId, topicId, q, max }
+                new { courseId, topicId, studentId, q, max }
             )
         ).AsList();
     }

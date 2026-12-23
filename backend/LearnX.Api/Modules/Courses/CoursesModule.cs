@@ -23,6 +23,9 @@ public static class CoursesModule
         // Topics
         services.AddScoped<TopicStore>();
 
+        // Packages
+        services.AddScoped<PackageStore>();
+
         // Materials
         services.AddScoped<MaterialAccess>();
         services.AddScoped<MaterialStore>();
@@ -55,6 +58,8 @@ public static class CoursesModule
 
         // Shared with other modules
         services.AddScoped<CourseAccess>();
+        services.AddScoped<TopicAccess>();
+        services.AddScoped<IMonthAccessService, MonthAccessService>();
         services.AddScoped<IEnrollmentService, EnrollmentService>();
         services.AddScoped<ILearningResources, LearningResources>();
     }

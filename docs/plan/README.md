@@ -179,5 +179,5 @@ Review what the agent writes. You must be able to explain every line in the code
 ## 9. Asking for changes
 
 - Need a new field, route or table that another module uses? Ask the team lead first. The change goes into `API_CONTRACT.md` and announced in the group chat.
-- Need a change to a shared table (`users`, `courses`, `course_topics`, `enrollments`, `notifications`)? Only its owner writes the `ALTER TABLE` migration.
+- Need a change to a shared table (`users`, `courses`, `course_packages`, `course_topics`, `enrollments`, `month_access`, `notifications`)? Only its owner writes the `ALTER TABLE` migration.
 - Blocked by another module? Use the "unblock trick" for your case in `ROADMAP.md` and keep going.

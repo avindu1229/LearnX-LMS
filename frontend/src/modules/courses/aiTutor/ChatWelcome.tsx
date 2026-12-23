@@ -20,7 +20,7 @@ export function ChatWelcome({
 }) {
   const topics = useApi(() => (courseId ? coursesApi.topics(courseId) : Promise.resolve([])), [courseId])
   const [topicId, setTopicId] = useState(firstTopic)
-  const list = topics.data ?? []
+  const list = (topics.data ?? []).filter((t) => t.isOpen)
   const topic = list.find((t) => t.id === topicId) ?? list[0]
   const ideas = topic ? topicIdeas(mode, topic.name) : generalIdeas
   return (

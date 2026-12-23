@@ -65,5 +65,7 @@ public sealed class CourseStudentDto
     public string StudentNumber { get; init; } = "";
     public string Status { get; init; } = "";
     public string Source { get; init; } = "";
+    public bool FullAccess { get; init; } // true: the whole course. false: only the opened months
+    public int MonthCount { get; init; }
     public DateTime EnrolledAt { get; init; }
 }

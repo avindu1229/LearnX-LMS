@@ -5,6 +5,10 @@ export const formatDateTime = (iso: string) =>
 /** Only the date: "22 Dec 2026". */
 export const formatDate = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { dateStyle: 'medium' })
 
+/** A month: "2026-12" → "December 2026". */
+export const formatMonth = (period: string) =>
+  period ? new Date(`${period}-01T00:00`).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }) : ''
+
 /** Money in rupees: "LKR 2,500.00". */
 export const formatLkr = (amount: number) =>
   `LKR ${amount.toLocaleString('en-LK', { minimumFractionDigits: 2 })}`

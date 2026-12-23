@@ -13,7 +13,7 @@
 
 | Area | M2 is responsible for |
 |---|---|
-| Academic structure | Subjects (admin), courses (lecturer owns; admin sees all), topics in teaching order. **`course_topics.id` is the topic key the whole system uses** (M3 questions, M4 analytics) |
+| Academic structure | Subjects (admin), courses (lecturer owns; admin sees all and can open one for a lecturer), packages, topics in teaching order and in a month. **`course_topics.id` is the topic key the whole system uses** (M3 questions, M4 analytics) |
 | Access | Enrolments table and the `CourseAccess` checks every module uses; `IEnrollmentService` that M5 calls after payment |
 | Materials | Upload PDFs, slides, documents, notes and links per topic and language; replace, publish, archive; protected downloads; "continue learning" progress |
 | Retrieval | Extract text, split into sections, full-text search (PostgreSQL), so AI answers come from the lecturer's own content |
@@ -261,6 +261,9 @@ ALTER TABLE enrollments
 UPDATE enrollments SET source = 'SEED';   -- rows that exist now came from the demo seeder
 ```
 
+**Added on 2026-12-23:** `290_course_grade.sql`, `291_course_packages.sql` and `292_month_access.sql` (grade, packages, months, and which
+months a student can open). The design, the access rule and the hand-over for Module 5 are in [M2-course-model.md](M2-course-model.md).
+
 ## 6. API (routes owned by M2)
 
 Exact shapes: `API_CONTRACT.md` §7. 🔸 = AI rate limit and daily quota.
@@ -268,8 +271,9 @@ Exact shapes: `API_CONTRACT.md` §7. 🔸 = AI rate limit and daily quota.
 | Area | Routes |
 |---|---|
 | Subjects | `GET /api/subjects` · `POST /api/admin/subjects` · `PUT /api/admin/subjects/{id}` · `DELETE /api/admin/subjects/{id}` |
-| Courses | `GET /api/courses/mine` ✅ · `GET /api/courses/{courseId}` · `POST /api/courses` · `PUT /api/courses/{courseId}` · `POST /api/courses/{courseId}/status` · `GET /api/admin/courses` · `GET /api/courses/{courseId}/students` |
+| Courses | `GET /api/courses/mine` ✅ · `GET /api/courses/{courseId}` · `POST /api/courses` · `PUT /api/courses/{courseId}` · `POST /api/courses/{courseId}/status` · `GET /api/admin/courses` · `POST /api/admin/courses` · `GET /api/admin/lecturer-options` · `GET /api/courses/{courseId}/students` |
 | Enrolment (admin) | `POST /api/admin/enrollments` · `DELETE /api/admin/enrollments/{studentId}/{courseId}` |
+| Packages, months | `GET /api/courses/{courseId}/packages` · `POST /api/courses/{courseId}/packages` · `PUT /api/packages/{id}` · `DELETE /api/packages/{id}` · `POST /api/admin/month-access` |
 | Topics | `GET /api/courses/{courseId}/topics` · `POST /api/courses/{courseId}/topics` · `PUT /api/topics/{topicId}` · `PUT /api/courses/{courseId}/topics/order` · `DELETE /api/topics/{topicId}` |
 | Materials | `GET /api/courses/{courseId}/materials` · `GET /api/materials/{id}` · `POST /api/courses/{courseId}/materials` · `PUT /api/materials/{id}` · `POST /api/materials/{id}/file` · `DELETE /api/materials/{id}` · `GET /api/materials/{id}/download` · `POST /api/materials/{id}/reindex` · `POST /api/materials/{id}/complete` · `GET /api/me/learning/continue` · `GET /api/topics/{topicId}/resources` |
 | AI tutor | `GET /api/ai/conversations` · `POST /api/ai/conversations` · `GET /api/ai/conversations/{id}` · `POST /api/ai/conversations/{id}/messages` 🔸 · `DELETE /api/ai/conversations/{id}` · `GET /api/ai/usage` · `GET /api/admin/ai/status` |
