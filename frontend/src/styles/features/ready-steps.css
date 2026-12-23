@@ -1,4 +1,4 @@
-/* The steps before students can buy a course, on the lecturer's course page. */
+/* The steps before students can buy a course, and the same news as one line on the course card. */
 
 .ready-steps {
   margin-top: 1rem;
@@ -36,4 +36,33 @@
 .ready-steps .done > span {
   color: var(--text-muted);
   font-weight: 400;
+}
+.quick-price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.quick-price label {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--text-muted);
+}
+.quick-price input {
+  width: 110px;
+}
+.sale-status {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+  color: var(--amber);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+.sale-status.on {
+  color: var(--green);
+}
+.sale-status svg {
+  flex: none;
 }

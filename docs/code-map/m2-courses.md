@@ -274,6 +274,9 @@ Every file in one line. The text comes from the comment at the top of each file.
 | `CourseFacts.tsx` | The number of topics and students, on the right side of the banner. |
 | `CourseHeader.tsx` | The top of the course page for a lecturer or an admin. The lecturer decides when students can see it. |
 | `NoTopics.tsx` | Shown to a student while the course has no topics yet. |
+| `saleSteps.ts` | The three things a course needs before it shows in the Course marketplace. |
+| `SaleStatus.tsx` | One line on the lecturer's course card: can students buy this course, and if not, what is missing? |
+| `QuickPrice.tsx` | A small form for the price of this month, inside the step list. |
 | `ReadyForStudents.tsx` | For the lecturer: what is still missing before students can find and buy this course. |
 | `StaffCourse.tsx` | The course page for its lecturer, who manages the content, and for an admin, who can only look. |
 | `StudentsTab.tsx` | The students in this course. Only the lecturer gets the link to a student's insight page. |

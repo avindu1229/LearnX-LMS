@@ -4,10 +4,14 @@ import { Badge } from '../../../components/Badge'
 import { plural } from '../../../lib/format'
 import type { CourseSummary } from '../api/coursesApi'
 import { type CourseProgress, percent } from '../api/learningPathApi'
+import { SaleStatus } from '../coursePage/SaleStatus'
 import { CourseCover } from '../shared/CourseCover'
 
+/** What a course card needs. */
+type CourseCardProps = { c: CourseSummary; progress?: CourseProgress; lecturer: boolean }
+
 /** One course in the course list. With `progress` it is a student's card, without it a lecturer's card. */
-export function CourseCard({ c, progress }: { c: CourseSummary; progress?: CourseProgress }) {
+export function CourseCard({ c, progress, lecturer }: CourseCardProps) {
   return (
     <Link to={`/courses/${c.id}`} className="course-card">
       <CourseCover course={c}>
@@ -28,6 +32,7 @@ export function CourseCard({ c, progress }: { c: CourseSummary; progress?: Cours
           </span>
         </div>
         {progress ? <CardProgress progress={progress} /> : null}
+        {lecturer ? <SaleStatus course={c} /> : null}
       </div>
     </Link>
   )

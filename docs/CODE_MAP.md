@@ -17,6 +17,7 @@ frontend/src/
   lib/              calls to the backend, dates and pop-up messages
   modules/          one folder per module, and inside it one folder per feature
   styles/           colours and looks
+tools/              remove-demo-data.sql: deletes the demo people and courses, keeps the real ones
 tests/api/          a test that uses the whole system like real people do
 ```
 

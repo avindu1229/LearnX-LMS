@@ -44,7 +44,11 @@ export function MyCoursesPage() {
             <Stagger className="course-grid">
               {courses.map((c) => (
                 <StaggerItem key={c.id}>
-                  <CourseCard c={c} progress={progress.data?.find((p) => p.courseId === c.id)} />
+                  <CourseCard
+                    c={c}
+                    lecturer={lecturer}
+                    progress={progress.data?.find((p) => p.courseId === c.id)}
+                  />
                 </StaggerItem>
               ))}
             </Stagger>

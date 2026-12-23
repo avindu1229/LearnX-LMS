@@ -4,6 +4,8 @@ import { useApi } from '../../../lib/useApi'
 import { marketplaceApi } from '../../engagement/api/marketplaceApi'
 import type { CourseDetail } from '../api/coursesApi'
 import { thisMonth } from '../classes/classLook'
+import { QuickPrice } from './QuickPrice'
+import { saleSteps } from './saleSteps'
 import { useCourseStatus } from './useCourseStatus'
 
 /** What ReadyForStudents needs. `tab` is the open tab, so the prices are read again after a visit there. */
@@ -22,13 +24,15 @@ export function ReadyForStudents(props: ReadyForStudentsProps) {
   const { busy, setStatus } = useCourseStatus(course, onChange)
   if (!prices.data) return null
 
-  const hasTopic = course.topicCount > 0
-  const hasPrice = prices.data.some((price) => price.isActive && price.period >= thisMonth())
-  const published = course.status === 'PUBLISHED'
-  if (hasTopic && hasPrice && published) return null
+  const { hasTopic, hasPrice, published, onSale } = saleSteps(course, prices.data)
+  if (onSale) return null
+  // This month has a price, but it is switched off. The lecturer switches it on in the prices tab.
+  const switchedOff = prices.data.some((price) => price.period === thisMonth())
   return (
     <section className="card ready-steps">
-      <h2>Students cannot buy this course yet</h2>
+      <h2>
+        {published ? 'Published, but students cannot buy it yet' : 'Students cannot buy this course yet'}
+      </h2>
       <p className="muted">Finish these steps. Then it shows in the Course marketplace.</p>
       <ol>
         <Step done={hasTopic} text="Add a month with at least one topic">
@@ -37,9 +41,13 @@ export function ReadyForStudents(props: ReadyForStudentsProps) {
           </Button>
         </Step>
         <Step done={hasPrice} text="Set a price for this month or a later month">
-          <Button variant="secondary" className="btn-sm" onClick={onOpenPrices}>
-            Set a price
-          </Button>
+          {switchedOff ? (
+            <Button variant="secondary" className="btn-sm" onClick={onOpenPrices}>
+              Open prices
+            </Button>
+          ) : (
+            <QuickPrice courseId={course.id} onSaved={prices.reload} />
+          )}
         </Step>
         <Step done={published} text="Publish the course">
           <Button

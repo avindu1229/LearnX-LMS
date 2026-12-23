@@ -45,6 +45,12 @@ The first time it starts, the backend:
 - creates the admin account from `ADMIN_EMAIL` / `ADMIN_PASSWORD` and makes it the super admin;
 - if `SEED_DEMO_DATA=true`, creates demo data.
 
+### Remove the demo data
+
+1. Make a backup of the database.
+2. Set `SEED_DEMO_DATA=false` in `.env`, or the demo data comes back at the next start.
+3. Run `tools/remove-demo-data.sql` (the command is at the top of that file). It keeps admins and every real account and course.
+
 ### Demo accounts (when `SEED_DEMO_DATA=true`)
 
 | Role | Email | Password |
