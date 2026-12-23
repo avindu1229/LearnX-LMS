@@ -69,6 +69,9 @@ All endpoints are under `/api`. Swagger lists them all at http://localhost:5296/
 | `GET /courses/{id}/packages` | everyone in the course | `{ id, courseId, kind, name, topicCount }[]` |
 | `POST /courses/{id}/packages`, `PUT /packages/{id}` | owner | `{ kind: MAIN\|REVISION\|PAPER\|OTHER, name }`. Same name twice: 409 |
 | `DELETE /packages/{id}` | owner | 409 when it has topics or students |
+| `GET /courses/{id}/live-classes` | everyone in the course | The next classes. No `joinLink` when the month is closed |
+| `GET /me/live-classes` | student | The next classes I can join, at most 5 |
+| `POST /courses/{id}/live-classes`, `PUT /live-classes/{id}`, `DELETE /live-classes/{id}` | owner | `{ title, startsAt, minutes, joinLink, packageId? }` |
 | `POST /admin/month-access` | admin | `{ studentId, packageId, period: "2026-12" }`. Opens the month for ever |
 | `POST /admin/courses/{id}/hide` | admin | `{ reason }`. Closes a published course for students. The lecturer is told and cannot publish it |
 | `POST /admin/courses/{id}/show` | admin | Opens a hidden course again |

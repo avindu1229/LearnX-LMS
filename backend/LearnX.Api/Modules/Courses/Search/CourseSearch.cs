@@ -20,9 +20,10 @@ public sealed partial class CourseSearch(NpgsqlDataSource db)
         return words.Count == 0 ? null : string.Join(" | ", words);
     }
 
-    /// <summary>Finds the parts of the course materials that fit the question best. With a student: only their open months.</summary>
+    /// <summary>Finds the parts of the course materials that fit the question best. With a student: only their open months.
+    /// Without a course: all published courses, so then a student is needed.</summary>
     public async Task<IReadOnlyList<SearchHit>> SearchAsync(
-        int courseId, string question, int? topicId, int? studentId, int max = 5
+        int? courseId, string question, int? topicId, int? studentId, int max = 5
     )
     {
         var q = ToQuery(question);
@@ -32,11 +33,14 @@ public sealed partial class CourseSearch(NpgsqlDataSource db)
         return (
             await conn.QueryAsync<SearchHit>(
                 """
-                SELECT s.id AS section_id, s.material_id, m.title AS material_title, s.page_number,
+                SELECT s.id AS section_id, s.course_id, s.material_id, m.title AS material_title, s.page_number,
                     s.section_text
                 FROM material_sections s
                 JOIN course_materials m ON m.id = s.material_id AND m.status = 'PUBLISHED'
-                WHERE s.course_id = @courseId AND (@topicId::int IS NULL OR s.topic_id = @topicId)
+                JOIN courses c ON c.id = s.course_id
+                WHERE (s.course_id = @courseId
+                        OR (@courseId::int IS NULL AND @studentId::int IS NOT NULL AND c.status = 'PUBLISHED'))
+                  AND (@topicId::int IS NULL OR s.topic_id = @topicId)
                   AND (@studentId::int IS NULL OR can_open_topic(@studentId, m.topic_id))
                   AND s.search_vector @@ to_tsquery('simple', @q)
                 ORDER BY ts_rank(s.search_vector, to_tsquery('simple', @q)) DESC

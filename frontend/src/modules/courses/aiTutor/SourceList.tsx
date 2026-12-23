@@ -7,7 +7,7 @@ export function SourceList({ sources, courseId }: { sources: Source[]; courseId:
   return (
     <div className="sources">
       <span className="small muted row">
-        <BookOpenCheck size={14} /> From your course materials
+        <BookOpenCheck size={14} /> From your lessons
       </span>
       {sources.map((source, i) => (
         <details key={source.sectionId} className="source">
@@ -17,7 +17,7 @@ export function SourceList({ sources, courseId }: { sources: Source[]; courseId:
             {source.pageNumber ? `, page ${source.pageNumber}` : ''}
           </summary>
           <p>{source.snippet}</p>
-          <Link to={`/courses/${courseId}?material=${source.materialId}`}>
+          <Link to={`/courses/${source.courseId ?? courseId}?material=${source.materialId}`}>
             Open the material <ExternalLink size={12} />
           </Link>
         </details>

@@ -25,12 +25,16 @@ subjects 1───n courses 1───n course_packages 1───n course_topi
                   └────── users ─────┘
 ```
 
+`live_classes` belong to a course and to one month of a package, in the same way as `course_topics`.
+
 | Table | Columns that matter | Why |
 |---|---|---|
 | `courses` | `subject_id`, `lecturer_id`, `grade` | Subject, then grade, then lecturer. An empty grade means every grade |
 | `course_packages` | `course_id`, `kind`, `name` | `kind` is MAIN, REVISION, PAPER or OTHER. Every new course starts with a main class |
 | `course_topics` | `package_id`, `period` | `period` is a month such as `2026-12`. Both columns are filled in, or both are empty |
 | `month_access` | `student_id`, `package_id`, `period`, `source`, `opened_at` | One row for each opened month. There is no end date, because a month never expires |
+| `live_classes` | `package_id`, `period`, `starts_at`, `minutes`, `join_link` | An online class. Its month is the month of its date, in Sri Lankan time. Without a package, every student of the course can join |
+| `course_materials` | `kind` | New kind `VIDEO`: the link of a recording. It opens with the month of its topic |
 | `enrollments` | `status`, `full_access` | `full_access = true`: the whole course. `false`: only the months in `month_access` |
 
 The database itself stops wrong data:
@@ -39,26 +43,34 @@ The database itself stops wrong data:
 - the same month cannot be opened twice for one student (`UNIQUE`);
 - a package with topics or students cannot be deleted.
 
-Files: `290_course_grade.sql`, `291_course_packages.sql`, `292_month_access.sql`. They only add columns and tables. Students who
+Files: `290_course_grade.sql`, `291_course_packages.sql`, `292_month_access.sql`, `293_recordings.sql`, `294_live_classes.sql`. They only add columns and tables. Students who
 were in a course before keep the whole course.
 
 ## 3. Who can open a topic
 
-There is one rule, the database function `can_open_topic(student, topic)`. The student must be in the course, and one of these is true:
+There is one rule, the database function `can_open_month(student, course, package, period)`. Topics use it through
+`can_open_topic(student, topic)`. The student must be in the course, and one of these is true:
 
 1. the student has the whole course;
-2. the topic has no month;
-3. the topic's month is in `month_access`.
+2. the topic or live class has no month;
+3. its month is in `month_access`.
 
 C# code asks `TopicAccess.CanOpenAsync(topicId, userId, role)`. Materials, downloads, AI summaries, practice, shared
-flashcards and Ask my course all use this rule. Exams (Module 3) still check the course only, not the month.
+flashcards, live classes, Ask my course and the AI tutor all use this rule. Exams (Module 3) still check the course only, not the month.
 
 ## 4. What works now in Module 2
 
 - An admin or a lecturer adds a course.
 - The lecturer adds packages, and chooses the package and month of each topic.
+- The lecturer adds recordings to a topic, and live classes with a Zoom link (**Live classes** tab).
 - An admin opens the whole course or one month for a student by hand (**Subjects & courses → Enrol a student**).
 - The student sees closed topics with a lock. The AI does not read closed months.
+- A student gets the Zoom link and the recordings only for opened months. The next live classes are also on **My courses**.
+- The AI tutor knows which lessons the student has. It uses the lecturer's notes when they fit the question and shows them,
+  in Sinhala, English or Singlish.
+
+Limits: the AI reads notes and files, not the sound of a recording. A person who has a Zoom or video link can still share it,
+so lecturers should use unlisted videos and a Zoom waiting room.
 
 ## 5. Hand-over for the Module 5 owner
 

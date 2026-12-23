@@ -4,6 +4,7 @@ namespace LearnX.Api.Modules.Courses;
 public sealed class SearchHit
 {
     public int SectionId { get; init; }
+    public int CourseId { get; init; }
     public int MaterialId { get; init; }
     public string MaterialTitle { get; init; } = "";
     public int? PageNumber { get; init; }

@@ -18,7 +18,7 @@ import { useChats } from './useChats'
 const looks = {
   TUTOR: {
     title: 'AI tutor',
-    subtitle: 'Ask anything you do not understand, in English, සිංහල or Singlish.',
+    subtitle: 'It knows your lessons. Ask anything, in English, සිංහල or Singlish.',
     art: 'network',
   },
   COURSE: {

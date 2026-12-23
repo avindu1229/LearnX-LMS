@@ -21,7 +21,8 @@ Every file in one line. The text comes from the comment at the top of each file.
 | `ConversationStore.cs` | Reads and saves AI chats in the database. |
 | `ConversationsController.cs` | The user's AI chats: list and start. A chat belongs to one user. Nobody else can read it, not even an admin. |
 | `CourseAnswerService.cs` | "Ask My Course": the AI answers only from the course materials and shows where the answer came from. |
-| `TutorAnswerService.cs` | "AI Tutor": the AI answers like a friendly teacher, without reading the materials. |
+| `StudentLessons.cs` | Tells the AI tutor which lessons the student has. |
+| `TutorAnswerService.cs` | "AI tutor": a friendly teacher that knows the student's lessons and uses their notes. |
 
 ### Courses
 
@@ -74,7 +75,7 @@ Every file in one line. The text comes from the comment at the top of each file.
 
 | File | What it does |
 |---|---|
-| `AddMaterialController.cs` | Add a new material: a file, a note or a link. |
+| `AddMaterialController.cs` | Add a new material: a file, a note, a link or a recording. |
 | `EditMaterialController.cs` | Edit a material or archive it. |
 | `LearningProgressController.cs` | Student progress: mark a material as finished, and "continue learning". |
 | `MaterialAccess.cs` | Finds a material only if this user may see it. |
@@ -82,13 +83,22 @@ Every file in one line. The text comes from the comment at the top of each file.
 | `MaterialIndexer.cs` | Saves the text sections of a material in the database, so it can be searched. |
 | `MaterialInputs.cs` | The shape of the data: `MaterialUpdateInput`, `MaterialForm`. |
 | `MaterialModels.cs` | The shape of the data: `MaterialRow`, `MaterialDto`. |
-| `MaterialNotifier.cs` | Tells the students of a course that there is a new material. |
 | `MaterialStore.cs` | Reads one material from the database, and remembers when a student opened it. |
 | `MaterialsController.cs` | Open learning materials: list, view and download. Students only see PUBLISHED materials of courses they are enrolled in. |
 | `OfficeTextReader.cs` | Reads Word and PowerPoint files. They are zip files with XML inside. |
 | `TextExtractor.cs` | Takes the text out of notes, PDF, Word, PowerPoint and text files, so search and the AI can use it. |
 | `TextSection.cs` | One searchable piece of a material (about one page or ~1 500 characters). |
 | `TextSplitter.cs` | Cuts long text into small sections. Small sections make search and AI answers more exact. |
+
+### LiveClasses
+
+| File | What it does |
+|---|---|
+| `EditLiveClassController.cs` | The lecturer adds, changes and deletes live classes. |
+| `LiveClassModels.cs` | The shape of the data: `LiveClassDto`, `LiveClassInput`. |
+| `LiveClassSaver.cs` | Saves and deletes live classes. |
+| `LiveClassStore.cs` | Reads the next live classes. |
+| `LiveClassesController.cs` | The lists of live classes, for a course and for me. |
 
 ### Packages
 
@@ -131,6 +141,7 @@ Every file in one line. The text comes from the comment at the top of each file.
 | `AiPrompts.cs` | The instructions we send to the AI. Change the words here to change how the AI answers. |
 | `CourseAccess.cs` | Ownership checks shared by every module (owner: M2). |
 | `MonthAccessService.cs` | Opens one month of a package for a student. M5 can call it after a payment. |
+| `MonthNotifier.cs` | Sends news only to students who can open the month. |
 | `TopicAccess.cs` | Who may open the lessons of one topic. |
 | `EnrollmentService.cs` | Puts students into courses (owner: M2). M5 calls ActivateAsync(studentId, courseId, "PAYMENT") after a payment is approved; the admin screen uses source "ADMIN". |
 | `LearningResources.cs` | One thing a student can study for a topic. Kind: MATERIAL, FLASHCARD_SET, PRACTICE, AI_TUTOR, PAST_PAPER. |
@@ -210,6 +221,7 @@ Every file in one line. The text comes from the comment at the top of each file.
 | `coursesApi.ts` | Calls for subjects, courses and topics. |
 | `flashcardsApi.ts` | Calls for flashcards. |
 | `learningPathApi.ts` | Calls for the learning path. |
+| `liveClassesApi.ts` | Calls for live classes. |
 | `packagesApi.ts` | Calls for packages, and for opening a month. |
 | `materialsApi.ts` | Calls for learning materials. |
 | `practiceApi.ts` | Calls for AI practice questions. |
@@ -300,12 +312,22 @@ Every file in one line. The text comes from the comment at the top of each file.
 | `StopPanel.tsx` | Everything inside the open topic: read, practise and ask. |
 | `StopTask.tsx` | One thing to do in a topic. |
 
+### liveClasses
+
+| File | What it does |
+|---|---|
+| `LiveClassForm.tsx` | Add or change a live class: title, time, Zoom link, who can join. |
+| `LiveClassRow.tsx` | One live class with its join button, or a lock. |
+| `LiveClassesCard.tsx` | The next live classes of a student. |
+| `LiveClassesTab.tsx` | The live classes of a course, for its lecturer. |
+
 ### materials
 
 | File | What it does |
 |---|---|
 | `LecturerMaterialsPage.tsx` | Lecturer shortcut: pick a course to manage its topics and materials. |
-| `MaterialViewer.tsx` | A note's text, or a link/file to open. Students can mark it done and ask the AI for a summary. |
+| `OpenMaterialButton.tsx` | The button that opens a file, a link or a recording. |
+| `MaterialViewer.tsx` | A note's text, or a file, link or recording to open. Students can mark it done and ask the AI for a summary. |
 | `SummaryBox.tsx` | "Summarise with AI" for one topic or one material. |
 | `materialLook.ts` | The icon for each kind of material. |
 

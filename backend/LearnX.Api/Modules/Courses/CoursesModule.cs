@@ -38,6 +38,7 @@ public static class CoursesModule
         // AiTutor
         services.AddScoped<ConversationStore>();
         services.AddScoped<CourseAnswerService>();
+        services.AddScoped<StudentLessons>();
         services.AddScoped<TutorAnswerService>();
 
         // Summaries

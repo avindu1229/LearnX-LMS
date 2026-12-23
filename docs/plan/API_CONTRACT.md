@@ -193,7 +193,7 @@ Only the owner writes to a table. Others **read** it (with SQL joins) or call th
 | Tables | Owner | Others may |
 |---|---|---|
 | `users`, `student_profiles`, `lecturer_profiles`, `user_sessions`, `password_reset_tokens`, `account_activity` | M1 | read names/numbers for display (`users.full_name`, `student_profiles.student_number`) |
-| `subjects`, `courses`, `course_packages`, `course_topics`, `enrollments`, `month_access` | M2 | read; **M5 inserts/updates `enrollments`** through `IEnrollmentService` (5.6), and opens a paid month through `IMonthAccessService` ([course model](M2-course-model.md)) |
+| `subjects`, `courses`, `course_packages`, `course_topics`, `enrollments`, `month_access`, `live_classes` | M2 | read; **M5 inserts/updates `enrollments`** through `IEnrollmentService` (5.6), and opens a paid month through `IMonthAccessService` ([course model](M2-course-model.md)) |
 | `course_materials`, `material_sections`, `ai_*`, `practice_*`, `flashcard_*`, `material_progress` | M2 | M4 reads through `ILearningResources` (5.7) and view `v_practice_outcomes` |
 | `questions`, `question_options`, `question_versions`, `exams`, `exam_questions`, `exam_attempts`, `attempt_answers`, `attempt_uploads`, `results`, `attempt_events`, `past_papers` | M3 | M4 and M5 read **only** the views in 4.3; M2 reads PUBLISHED `past_papers` for `ILearningResources` |
 | `analytics_settings`, `topic_performance`, `student_performance`, `topic_performance_history`, `recommendations`, `study_plans`, `study_plan_items`, `exam_readiness` | M4 | – |
@@ -462,10 +462,12 @@ type CourseInput = {           // POST/PUT body
   /* the lecturer is the person who creates it; an admin sends { lecturerId, course } */ }
 type Topic = { id: number; courseId: number; name: string; description?: string; orderNo: number; materialCount: number
   packageId?: number; packageName?: string; period?: string /*"2026-12"*/; isOpen: boolean /*for this student*/ }
+type LiveClass = { id: number; courseId: number; courseTitle: string; title: string; startsAt: string; minutes: number
+  packageId?: number; packageName?: string; period?: string; isOpen: boolean; joinLink?: string }
 type CoursePackage = { id: number; courseId: number; kind: 'MAIN' | 'REVISION' | 'PAPER' | 'OTHER'; name: string; topicCount: number }
 type Material = {
   id: number; courseId: number; topicId: number; topicName: string
-  title: string; description?: string; kind: 'FILE' | 'NOTE' | 'LINK'
+  title: string; description?: string; kind: 'FILE' | 'NOTE' | 'LINK' | 'VIDEO'
   language: 'EN' | 'SI' | 'BI'; status: 'DRAFT' | 'PUBLISHED' | 'ARCHIVED'
   textStatus: 'PENDING' | 'INDEXED' | 'NO_TEXT' | 'FAILED'
   fileName?: string; fileSize?: number; contentType?: string; url?: string
@@ -517,6 +519,10 @@ type Flashcard = { id: number; front: string /*≤300*/; back: string /*≤1000*
 | `PUT /packages/{id}` | owner | `{ kind, name }` | `CoursePackage` |
 | `DELETE /packages/{id}` | owner | – | `204`; `409 in_use` if it has topics or students |
 | `POST /admin/month-access` | admin | `{ studentId, packageId, period }` | `201`; the month never expires |
+| `GET /courses/{courseId}/live-classes` | can view course | – | `LiveClass[]`, not over yet; `joinLink` is empty when the month is closed |
+| `GET /me/live-classes` | student | – | `LiveClass[]` that I can join, max 5 |
+| `POST /courses/{courseId}/live-classes`, `PUT /live-classes/{id}` | owner | `{ title, startsAt, minutes 15–480, joinLink (https), packageId? }` | `LiveClass`; the month is the month of `startsAt` |
+| `DELETE /live-classes/{id}` | owner | – | `204` |
 | `DELETE /topics/{topicId}` | owner | – | `204`; `409 in_use` if it has materials, questions or flashcards |
 
 ### 7.4 Materials
@@ -525,7 +531,7 @@ type Flashcard = { id: number; front: string /*≤300*/; back: string /*≤1000*
 |---|---|---|---|
 | `GET /courses/{courseId}/materials?topicId&language&status` | can view course | – | `Material[]`; students see only PUBLISHED |
 | `GET /materials/{id}` | can view course | – | `Material` |
-| `POST /courses/{courseId}/materials` | owner | multipart: `file` **or** `text` (≤50 000 chars, kind NOTE) **or** `url` (kind LINK); `topicId`, `title ≤150`, `description? ≤1000`, `language`, `publish: true\|false` | `201 Material`; text extraction starts in the background |
+| `POST /courses/{courseId}/materials` | owner | multipart: `file` **or** `text` (≤50 000 chars, kind NOTE) **or** `url` (kind LINK, or VIDEO with `isRecording: true`); `topicId`, `title ≤150`, `description? ≤1000`, `language`, `publish: true\|false` | `201 Material`; text extraction starts in the background |
 | `PUT /materials/{id}` | owner | `{ title, description?, topicId, language, status }` | `Material`; notifies students when it first becomes PUBLISHED |
 | `POST /materials/{id}/file` | owner | multipart `file` (replace) | `Material` (re-indexed) |
 | `DELETE /materials/{id}` | owner | – | `204` (status ARCHIVED; file kept for history) |
@@ -548,7 +554,7 @@ type Flashcard = { id: number; front: string /*≤300*/; back: string /*≤1000*
 | `GET /admin/ai/status` | admin | – | `{ provider, model, fallbackModel, configured: boolean, callsToday, failuresToday }` |
 
 - `COURSE` mode: check access to the course again on every message, search `material_sections` (PostgreSQL full-text search, `simple` config, top 5 published sections, filtered by `topicId` if given), send them as `ReferenceText`, and return them as `sources`. If nothing matches, answer "I couldn't find this in the course materials" plus a general hint, with `sources: []`.
-- `TUTOR` mode: general explanation, simple words, in the requested language. If `courseId` is set, use course title and topic names only.
+- `TUTOR` mode: general explanation, simple words, in the requested language. A student's question is searched in all their open lessons (or in one course when `courseId` is set). The AI also gets the course titles and topic names. `sources` holds the notes that the answer cites, else it is empty.
 - Only the last 6 messages are sent as history. Records `TUTOR_QUESTION`.
 
 ### 7.6 Summaries, practice, flashcards

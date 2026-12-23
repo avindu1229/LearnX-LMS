@@ -261,8 +261,8 @@ ALTER TABLE enrollments
 UPDATE enrollments SET source = 'SEED';   -- rows that exist now came from the demo seeder
 ```
 
-**Added on 2026-12-23:** `290_course_grade.sql`, `291_course_packages.sql` and `292_month_access.sql` (grade, packages, months, and which
-months a student can open). The design, the access rule and the hand-over for Module 5 are in [M2-course-model.md](M2-course-model.md).
+**Added on 2026-12-23:** `290_course_grade.sql`, `291_course_packages.sql`, `292_month_access.sql`, `293_recordings.sql` and
+`294_live_classes.sql` (grade, packages, months, which months a student can open, recordings and live classes). The design, the access rule and the hand-over for Module 5 are in [M2-course-model.md](M2-course-model.md).
 
 ## 6. API (routes owned by M2)
 
@@ -274,6 +274,7 @@ Exact shapes: `API_CONTRACT.md` §7. 🔸 = AI rate limit and daily quota.
 | Courses | `GET /api/courses/mine` ✅ · `GET /api/courses/{courseId}` · `POST /api/courses` · `PUT /api/courses/{courseId}` · `POST /api/courses/{courseId}/status` · `GET /api/admin/courses` · `POST /api/admin/courses` · `GET /api/admin/lecturer-options` · `GET /api/courses/{courseId}/students` |
 | Enrolment (admin) | `POST /api/admin/enrollments` · `DELETE /api/admin/enrollments/{studentId}/{courseId}` |
 | Packages, months | `GET /api/courses/{courseId}/packages` · `POST /api/courses/{courseId}/packages` · `PUT /api/packages/{id}` · `DELETE /api/packages/{id}` · `POST /api/admin/month-access` |
+| Live classes | `GET /api/courses/{courseId}/live-classes` · `POST /api/courses/{courseId}/live-classes` · `PUT /api/live-classes/{id}` · `DELETE /api/live-classes/{id}` · `GET /api/me/live-classes` |
 | Topics | `GET /api/courses/{courseId}/topics` · `POST /api/courses/{courseId}/topics` · `PUT /api/topics/{topicId}` · `PUT /api/courses/{courseId}/topics/order` · `DELETE /api/topics/{topicId}` |
 | Materials | `GET /api/courses/{courseId}/materials` · `GET /api/materials/{id}` · `POST /api/courses/{courseId}/materials` · `PUT /api/materials/{id}` · `POST /api/materials/{id}/file` · `DELETE /api/materials/{id}` · `GET /api/materials/{id}/download` · `POST /api/materials/{id}/reindex` · `POST /api/materials/{id}/complete` · `GET /api/me/learning/continue` · `GET /api/topics/{topicId}/resources` |
 | AI tutor | `GET /api/ai/conversations` · `POST /api/ai/conversations` · `GET /api/ai/conversations/{id}` · `POST /api/ai/conversations/{id}/messages` 🔸 · `DELETE /api/ai/conversations/{id}` · `GET /api/ai/usage` · `GET /api/admin/ai/status` |
@@ -335,7 +336,7 @@ Dashboard cards M2 makes real: student "Continue learning", "My courses" count i
 - [ ] `POST /materials/{id}/reindex`; show text status chip to the lecturer ("Searchable", "No text found — scanned PDF?").
 
 ### Step 5: AI tutor
-- [ ] Conversation endpoints (`/ai/conversations…`). `TUTOR` mode: system prompt = friendly tutor for school students, simple words, answer in the requested language (`SI` = Sinhala script; `BI` = Sinhala explanation with English technical terms), refuse non-learning requests politely.
+- [ ] Conversation endpoints (`/ai/conversations…`). `TUTOR` mode: knows the student's open lessons and uses their notes; system prompt = friendly tutor for school students, simple words, answer in the requested language (`SI` = Sinhala script; `BI` = Sinhala explanation with English technical terms), refuse non-learning requests politely.
 - [ ] Frontend `/ai-tutor`: chat layout (conversation list left, chat right), language switch (EN / සිං / Both) that is always visible, course picker (optional), "AI can make mistakes" note, violet AI accent (DESIGN.md), typing indicator, Markdown rendering **without raw HTML**.
 - [ ] Show remaining daily AI calls from `/ai/usage`; friendly message on `429 ai_limit_reached` and `503 ai_unavailable`.
 
