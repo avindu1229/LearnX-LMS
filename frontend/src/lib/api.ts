@@ -19,6 +19,14 @@ export const PASSWORD_CHANGE_REQUIRED_EVENT = 'learnx:password-change-required'
 /** Fired when the server says "not allowed". Maybe another account signed in from another tab. */
 export const NOT_ALLOWED_EVENT = 'learnx:not-allowed'
 
+/** The message when the server only sends a number. */
+function problemText(status: number) {
+  if (status === 403) return 'You do not have permission to do that.'
+  if (status === 404) return 'We could not find this, or it is not open for you.'
+  if (status >= 500) return 'The server has a problem. Please try again in a minute.'
+  return `Something went wrong (${status}). Please try again.`
+}
+
 /** Sends one request, and turns every problem into an ApiError. */
 async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
   const isForm = body instanceof FormData
@@ -44,11 +52,7 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
     if (data?.code === 'password_change_required')
       window.dispatchEvent(new Event(PASSWORD_CHANGE_REQUIRED_EVENT))
     if (response.status === 403) window.dispatchEvent(new Event(NOT_ALLOWED_EVENT))
-    const fallback =
-      response.status === 403
-        ? 'You do not have permission to do that.'
-        : `Request failed (${response.status}).`
-    throw new ApiError(response.status, data?.error ?? fallback, data?.code, data?.errors)
+    throw new ApiError(response.status, data?.error ?? problemText(response.status), data?.code, data?.errors)
   }
   return data as T
 }

@@ -1,5 +1,3 @@
-using LearnX.Api.Common.Notifications;
-
 namespace LearnX.Api.Modules.Courses;
 
 /// <summary>A lecturer checks a set first, then publishes it for students, or archives it.</summary>
@@ -8,7 +6,7 @@ namespace LearnX.Api.Modules.Courses;
 [Authorize(Roles = Roles.StudentOrLecturer)]
 public sealed class PublishFlashcardsController(
     FlashcardStore flashcardStore, CourseAccess access, NpgsqlDataSource db,
-    INotificationService notifications
+    MonthNotifier monthNotifier
 ) : ControllerBase
 {
     /// <summary>A lecturer publishes a reviewed SHARED set: students can now see it and are notified.</summary>
@@ -31,13 +29,7 @@ public sealed class PublishFlashcardsController(
                 new { id }
             );
         if (set.Status != "PUBLISHED")
-            await notifications.NotifyCourseStudentsAsync(
-                set.CourseId,
-                new NotificationRequest(
-                    "MATERIAL", "New flashcards", $"New flashcards: {set.Title}",
-                    $"/flashcards?set={id}", "MATERIAL", id
-                )
-            );
+            await monthNotifier.FlashcardsAsync(id, set.Title);
         return Ok(FlashcardStore.ToDto((await flashcardStore.LoadSetAsync(id, me))!, me));
     }
 

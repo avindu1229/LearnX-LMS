@@ -18,6 +18,19 @@ public sealed class MonthNotifier(NpgsqlDataSource db, INotificationService noti
         await notifications.NotifyManyAsync(await StudentsAsync(sql, new { materialId }), request);
     }
 
+    /// <summary>Tells the students about new flashcards of a topic.</summary>
+    public async Task FlashcardsAsync(int setId, string title)
+    {
+        const string sql = """
+            SELECT e.student_id FROM flashcard_sets f JOIN enrollments e ON e.course_id = f.course_id
+            WHERE f.id = @setId AND can_open_topic(e.student_id, f.topic_id)
+            """;
+        var request = new NotificationRequest(
+            "MATERIAL", "New flashcards", $"New flashcards: {title}", $"/flashcards?set={setId}", "MATERIAL", setId
+        );
+        await notifications.NotifyManyAsync(await StudentsAsync(sql, new { setId }), request);
+    }
+
     /// <summary>Tells the students about a new live class.</summary>
     public async Task LiveClassAsync(LiveClassDto live)
     {
