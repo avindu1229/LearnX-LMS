@@ -9,6 +9,7 @@ Every file in one line. The text comes from the comment at the top of each file.
 | File | What it does |
 |---|---|
 | `AuthContext.tsx` | What every page can ask about the signed-in user. */ interface AuthState { /** undefined = still checking, null = signed out */ user: CurrentUser \| null \| undefined signIn: (email: string, password: string) => Promise<CurrentUser> signOut: () => Promise<void> refresh: () => Promise<void> sessionEnded: boolean } |
+| `useAccountWatch.ts` | Notices when another account signs in from another tab of the same browser. |
 | `guards.tsx` | Hides a page from people who are signed out or have the wrong role. This is for user experience only: the BACKEND must still check every request. |
 | `modules.ts` | Every module of the app. Sidebar links appear in this order. You should not need to edit this file: change your own module's index.tsx instead. |
 | `router.tsx` | Every page address in the app, and which page it opens. |

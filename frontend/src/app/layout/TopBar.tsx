@@ -21,7 +21,12 @@ export function TopBar({ setMobileOpen, current, locked, setPaletteOpen }: TopBa
           <Menu size={20} />
         </button>
         <div className="crumb">
-          LearnX <ChevronRight size={14} /> <strong>{current?.label ?? 'Page'}</strong>
+          LearnX
+          {current ? (
+            <>
+              <ChevronRight size={14} /> <strong>{current.label}</strong>
+            </>
+          ) : null}
         </div>
       </div>
       <div className="topbar-right">

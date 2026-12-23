@@ -16,6 +16,8 @@ export class ApiError extends Error {
 export const SESSION_ENDED_EVENT = 'learnx:session-ended'
 /** Fired when the user must choose a new password first. */
 export const PASSWORD_CHANGE_REQUIRED_EVENT = 'learnx:password-change-required'
+/** Fired when the server says "not allowed". Maybe another account signed in from another tab. */
+export const NOT_ALLOWED_EVENT = 'learnx:not-allowed'
 
 /** Sends one request, and turns every problem into an ApiError. */
 async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
@@ -41,6 +43,7 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
       window.dispatchEvent(new Event(SESSION_ENDED_EVENT))
     if (data?.code === 'password_change_required')
       window.dispatchEvent(new Event(PASSWORD_CHANGE_REQUIRED_EVENT))
+    if (response.status === 403) window.dispatchEvent(new Event(NOT_ALLOWED_EVENT))
     const fallback =
       response.status === 403
         ? 'You do not have permission to do that.'

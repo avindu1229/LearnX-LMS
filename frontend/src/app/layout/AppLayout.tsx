@@ -16,7 +16,8 @@ export function AppLayout() {
   const { pathname } = useLocation()
   const sections = sectionsFor(user)
   const links = sections.flatMap((g) => g.items)
-  const current = links.find((l) => l.to === pathname)
+  // A page inside another page, such as one course, shows the name of its parent.
+  const current = links.find((l) => l.to === pathname) ?? links.find((l) => pathname.startsWith(`${l.to}/`))
 
   const [collapsed, setCollapsed] = useState(() => localStorage.getItem('learnx:sidebar') === 'collapsed')
   const [mobileOpen, setMobileOpen] = useState(false)
@@ -68,9 +69,9 @@ export function AppLayout() {
           setPaletteOpen={setPaletteOpen}
         />
         <main className="content">
-          {/* Each page fades in when you open it. */}
+          {/* Each page fades in when you open it. A new account also gets a fresh page. */}
           <motion.div
-            key={pathname}
+            key={`${user.id}:${pathname}`}
             style={{ display: 'grid', gap: '1.25rem', alignContent: 'start' }}
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
