@@ -7,6 +7,7 @@ import { CourseLessons } from '../classes/CourseLessons'
 import { usePlace } from '../classes/usePlace'
 import { MaterialViewer } from '../materials/MaterialViewer'
 import { CourseHeader } from './CourseHeader'
+import { ReadyForStudents } from './ReadyForStudents'
 import { StudentsTab } from './StudentsTab'
 
 /** The tabs of the course page. */
@@ -33,9 +34,18 @@ export function StaffCourse({ course, onChange }: { course: CourseDetail; onChan
           You can look at this course. Only {course.lecturer.fullName} can change its content.
         </Alert>
       )}
+      {manage && !course.hiddenReason ? (
+        <ReadyForStudents
+          course={course}
+          tab={tab}
+          onOpenLessons={() => setTab('lessons')}
+          onOpenPrices={() => setTab('pricing')}
+          onChange={onChange}
+        />
+      ) : null}
       <Tabs value={tab} onChange={setTab} tabs={tabs} />
       {tab === 'lessons' ? (
-        <CourseLessons course={course} version={0} />
+        <CourseLessons course={course} version={0} onChange={onChange} />
       ) : tab === 'students' ? (
         <StudentsTab courseId={course.id} showInsight={manage} />
       ) : (

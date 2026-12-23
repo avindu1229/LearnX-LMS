@@ -155,6 +155,7 @@ Every file in one line. The text comes from the comment at the top of each file.
 | `tabs.css` | Tabs. |
 | `topic-table.css` | The class topic table and simple bars. |
 | `pick-cards.css` | The cards to choose a class and a month, and the box with the lessons. |
+| `ready-steps.css` | The steps before students can buy a course, on the lecturer's course page. |
 | `lesson-cards.css` | Tutes, papers, recordings and live classes as a list with dates. |
 | `lesson-tools.css` | The "Add" buttons, the filter and the small buttons on a month page. |
 

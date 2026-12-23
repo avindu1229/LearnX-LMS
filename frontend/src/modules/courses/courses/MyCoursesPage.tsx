@@ -65,7 +65,7 @@ function NoCourses({ lecturer }: { lecturer: boolean }) {
         ) : (
           <>
             Go to the <Link to="/student/register-courses">Course marketplace</Link> to find your first
-            course.
+            course. After you pay, an admin checks your receipt, and the course shows here.
           </>
         )}
       </EmptyState>

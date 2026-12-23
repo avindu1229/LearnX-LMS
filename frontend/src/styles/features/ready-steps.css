@@ -1,0 +1,39 @@
+/* The steps before students can buy a course, on the lecturer's course page. */
+
+.ready-steps {
+  margin-top: 1rem;
+  border-left: 5px solid var(--accent);
+}
+.ready-steps h2 {
+  margin: 0;
+}
+.ready-steps p {
+  margin: 0.2rem 0 0.7rem;
+}
+.ready-steps ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ready-steps li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.7rem;
+  min-height: 48px;
+  border-top: 1px solid var(--border);
+}
+.ready-steps li > svg {
+  color: var(--text-muted);
+}
+.ready-steps li > span {
+  flex: 1 1 200px;
+  font-weight: 600;
+}
+.ready-steps .done > svg {
+  color: var(--green);
+}
+.ready-steps .done > span {
+  color: var(--text-muted);
+  font-weight: 400;
+}
