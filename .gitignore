@@ -11,6 +11,7 @@ frontend/.vite/
 # .NET
 **/bin/
 **/obj/
+**/App_Data/
 
 # Editors and OS
 .vscode/
