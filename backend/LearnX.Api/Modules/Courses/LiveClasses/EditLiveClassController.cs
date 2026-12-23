@@ -55,7 +55,7 @@ public sealed class EditLiveClassController(
         if (input.StartsAt.AddMinutes(input.Minutes) <= DateTimeOffset.UtcNow)
             return "Choose a date and time in the future.";
         if (input.PackageId is int id && (await packageStore.PackageAsync(id))?.CourseId != courseId)
-            return "Choose a package of this course.";
+            return "Choose a class of this course.";
         return null;
     }
 }

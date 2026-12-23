@@ -85,7 +85,7 @@ export function LiveClassForm({ courseId, live, onSaved }: LiveClassFormProps) {
         options={[{ value: 0, label: 'Every student' }, ...choices]}
         onChange={setPackageId}
       />
-      <p className="muted small">With a package, only students who have the month of this date can join.</p>
+      <p className="muted small">With a class, only students who have the month of this date can join.</p>
       <div className="form-actions">
         <Button type="submit">Save live class</Button>
       </div>

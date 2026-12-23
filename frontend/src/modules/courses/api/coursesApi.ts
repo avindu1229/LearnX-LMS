@@ -1,15 +1,17 @@
 import { api } from '../../../lib/api'
 import type { PersonRef } from './sharedTypes'
 
-/** A subject, for example Science. */
+/** What people see as a course, for example Physics. In the code and the database it is a subject. */
 export interface Subject {
   id: number
   name: string
   description?: string | null
   courseCount: number
+  lecturerCount: number
+  studentCount: number
 }
 
-/** A course in a list. */
+/** One lecturer's place in a course: this lecturer, for this subject and grade. */
 export interface CourseSummary {
   id: number
   courseCode: string
@@ -23,7 +25,6 @@ export interface CourseSummary {
   status: 'DRAFT' | 'PUBLISHED' | 'ARCHIVED'
   topicCount: number
   studentCount: number
-  priceLkr: number
   /** Why an admin has hidden this course. Empty when it is not hidden. */
   hiddenReason?: string | null
 }
@@ -34,7 +35,7 @@ export interface Topic {
   courseId: number
   name: string
   description?: string | null
-  /** The package and the month of the topic. Empty means every student of the course can open it. */
+  /** The class and the month of the topic. Empty means every student of the course can open it. */
   packageId?: number | null
   packageName?: string | null
   period?: string | null
@@ -54,16 +55,14 @@ export interface CourseDetail extends CourseSummary {
   updatedAt: string
 }
 
-/** What a lecturer fills in for a course. */
+/** What an admin can change. */
 export interface CourseInput {
-  subjectId: number
   courseCode: string
   title: string
   description?: string
   grade: number | null
   semester?: string
   academicYear?: string
-  priceLkr: number
 }
 
 /** What a lecturer fills in for a topic. */
@@ -83,8 +82,6 @@ export const coursesApi = {
   deleteSubject: (id: number) => api.delete(`/admin/subjects/${id}`),
   mine: () => api.get<CourseSummary[]>('/courses/mine'),
   course: (id: number) => api.get<CourseDetail>(`/courses/${id}`),
-  create: (b: CourseInput) => api.post<CourseDetail>('/courses', b),
-  update: (id: number, b: CourseInput) => api.put<CourseDetail>(`/courses/${id}`, b),
   setStatus: (id: number, status: string) => api.post<CourseDetail>(`/courses/${id}/status`, { status }),
   topics: (courseId: number) => api.get<Topic[]>(`/courses/${courseId}/topics`),
   createTopic: (courseId: number, b: TopicInput) => api.post<Topic>(`/courses/${courseId}/topics`, b),

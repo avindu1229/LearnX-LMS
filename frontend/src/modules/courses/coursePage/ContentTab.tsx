@@ -6,7 +6,9 @@ import { Loader } from '../../../components/Loader'
 import { useApi } from '../../../lib/useApi'
 import type { CourseDetail, Topic } from '../api/coursesApi'
 import { type Material, materialsApi } from '../api/materialsApi'
+import { packagesApi } from '../api/packagesApi'
 import { MaterialViewer } from '../materials/MaterialViewer'
+import { type ClassChoice, ClassPicker, inClass } from '../shared/ClassPicker'
 import { AddMaterialModal } from './AddMaterialModal'
 import { EditMaterialModal } from './EditMaterialModal'
 import { NoTopics } from './NoTopics'
@@ -26,6 +28,10 @@ export function ContentTab({
 }) {
   const [params, setParams] = useSearchParams()
   const materials = useApi(() => materialsApi.materials(course.id), [course.id])
+  const classes = useApi(() => packagesApi.packages(course.id), [course.id])
+  // Which class is on the page: theory, revision, paper, or all of them.
+  const [chosen, setChosen] = useState<ClassChoice>('all')
+  const topics = course.topics.filter((topic) => inClass(topic, chosen))
   const actions = useContentActions(course, onChange, materials)
   // The windows that can be open: add a material, add or rename a topic, change a material.
   const [adding, setAdding] = useState<Topic | null>(null)
@@ -34,7 +40,8 @@ export function ContentTab({
 
   return (
     <>
-      {course.topics.length === 0 ? (
+      <ClassPicker classes={classes.data ?? []} topics={course.topics} value={chosen} onChange={setChosen} />
+      {topics.length === 0 ? (
         <>
           <NoTopics manage={manage} />
           {manage ? (
@@ -47,7 +54,8 @@ export function ContentTab({
         <Loader state={materials}>
           {(list) => (
             <TopicsBoard
-              topics={course.topics}
+              key={chosen}
+              topics={topics}
               materials={list}
               manage={manage}
               actions={actions}
@@ -71,7 +79,13 @@ export function ContentTab({
         materials={materials}
         onChange={onChange}
       />
-      <TopicModal topicForm={topicForm} setTopicForm={setTopicForm} course={course} onChange={onChange} />
+      <TopicModal
+        topicForm={topicForm}
+        setTopicForm={setTopicForm}
+        course={course}
+        packageId={chosen === 'all' ? 0 : chosen}
+        onChange={onChange}
+      />
       <EditMaterialModal
         editMaterial={editMaterial}
         setEditMaterial={setEditMaterial}

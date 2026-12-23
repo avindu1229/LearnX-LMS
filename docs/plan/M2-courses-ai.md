@@ -13,7 +13,7 @@
 
 | Area | M2 is responsible for |
 |---|---|
-| Academic structure | Subjects (admin), courses (lecturer owns; admin sees all and can open one for a lecturer), packages, topics in teaching order and in a month. **`course_topics.id` is the topic key the whole system uses** (M3 questions, M4 analytics) |
+| Academic structure | Courses, their lecturers and classes (only the admin), topics in teaching order and in a month (only the lecturer). Names and rules: [M2-course-model.md](M2-course-model.md). **`course_topics.id` is the topic key the whole system uses** (M3 questions, M4 analytics) |
 | Access | Enrolments table and the `CourseAccess` checks every module uses; `IEnrollmentService` that M5 calls after payment |
 | Materials | Upload PDFs, slides, documents, notes and links per topic and language; replace, publish, archive; protected downloads; "continue learning" progress |
 | Retrieval | Extract text, split into sections, full-text search (PostgreSQL), so AI answers come from the lecturer's own content |
@@ -27,7 +27,7 @@
 
 | Direction | What |
 |---|---|
-| M1 → M2 | Signed-in identity and role; only ACTIVE lecturers create courses; `preferred_language` for students |
+| M1 → M2 | Signed-in identity and role; an admin can assign only ACTIVE lecturers to a course; `preferred_language` for students |
 | M2 → M3, M4, M5 | Tables `subjects`, `courses`, `course_topics`, `enrollments`; `CourseAccess` |
 | M5 → M2 | `IEnrollmentService.ActivateAsync(studentId, courseId, "PAYMENT")` after a payment is approved |
 | M2 → M4 | `ILearningResources.ForTopicAsync(topicId, language)` and view `v_practice_outcomes` |
@@ -285,14 +285,14 @@ Exact shapes: `API_CONTRACT.md` §7. 🔸 = AI rate limit and daily quota.
 
 | Route | Role | Content |
 |---|---|---|
-| `/courses` ✅ | student, lecturer | course cards (lecturer: + "New course") |
+| `/courses` ✅ | student, lecturer | course cards |
 | `/courses/:courseId` (new) | all with access | header + tabs: Topics · Materials · Flashcards · (lecturer) Students · Pricing (M5 component) · Settings |
 | `/ai-tutor` | student, lecturer | chat |
 | `/ask-my-course` | student | grounded Q&A with sources |
 | `/practice` | student | practice generator + history |
 | `/flashcards` | student | sets + study mode |
 | `/lecturer/materials`, `/lecturer/flashcards` | lecturer | all my materials; review and publish shared sets |
-| `/admin/courses` | admin | courses + subjects tab |
+| `/admin/courses`, `/admin/courses/:subjectId` | admin | every course; one course with its lecturers and classes |
 
 Dashboard cards M2 makes real: student "Continue learning", "My courses" count in the KPI row; lecturer "Quick create" and course counts; admin AI status in the health panel.
 
@@ -311,6 +311,7 @@ Dashboard cards M2 makes real: student "Continue learning", "My courses" count i
 
 
 ### Step 1: Subjects and courses (lecturer + admin)
+> Changed on 2026-12-23: only an admin creates courses, see [M2-course-model.md](M2-course-model.md). The steps below are the first plan.
 - [ ] `SubjectsController`: `GET /subjects`, admin CRUD (`/admin/subjects`).
 - [ ] `CoursesController`: `GET /courses/{id}`, `POST /courses`, `PUT /courses/{id}`, `POST /courses/{id}/status`, extend `/courses/mine` to `CourseSummary`.
 - [ ] `GET /admin/courses` paged with filters.

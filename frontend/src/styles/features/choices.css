@@ -1,4 +1,4 @@
-/* Choices as buttons (course, topic, language, level), and the row that holds them. The chip is in subject-bar.css. */
+/* Choices as buttons (course, topic, language, level), and the row that holds them. The chip is in chip.css. */
 
 .choices {
   display: flex;

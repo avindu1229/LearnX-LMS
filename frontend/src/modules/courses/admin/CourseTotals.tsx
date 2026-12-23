@@ -9,7 +9,7 @@ export function CourseTotals({ overview }: { overview: ApiState<CourseOverview> 
   const { published, draft, hidden, learners } = overview.data.totals
   return (
     <div className="stats">
-      <StatCard label="Published courses" value={published} icon={Library} hint="Students can join these" />
+      <StatCard label="Published" value={published} icon={Library} hint="Lecturers with an open course" />
       <StatCard
         label="Learners"
         value={learners}

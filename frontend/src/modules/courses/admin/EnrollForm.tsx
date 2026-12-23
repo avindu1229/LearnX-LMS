@@ -16,7 +16,10 @@ export function EnrollForm({ onDone }: { onDone: () => void }) {
     () => usersApi.users({ search, role: 'student', status: 'ACTIVE', page: 1 }),
     [search],
   )
-  const courses = useApi(() => courseAdminApi.adminCourses({ status: 'PUBLISHED', page: 1 }), [])
+  const courses = useApi(
+    () => courseAdminApi.adminCourses({ status: 'PUBLISHED', page: 1, pageSize: 100 }),
+    [],
+  )
   const [chosenId, setChosenId] = useState(0)
   // A new search can take the chosen student off the list. Then nobody is chosen any more.
   const studentId = students.data?.items.some((s) => s.id === chosenId) ? chosenId : 0
@@ -74,7 +77,7 @@ export function EnrollForm({ onDone }: { onDone: () => void }) {
         <option value={0}>Choose…</option>
         {(courses.data?.items ?? []).map((c) => (
           <option key={c.id} value={c.id}>
-            {c.courseCode} · {c.title}
+            {c.title} · {c.lecturer.fullName}
           </option>
         ))}
       </SelectField>

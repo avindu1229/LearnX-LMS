@@ -57,7 +57,7 @@ export function TopicsBoard(props: TopicsBoardProps) {
                 last={index === topics.length - 1}
                 onMove={(direction) => {
                   setClicked(open.id)
-                  actions.move(index, direction)
+                  actions.swap(open, topics[index + direction])
                 }}
                 onRename={() => onTopicForm({ open: true, topic: open })}
                 onDelete={() => actions.removeTopic(open)}

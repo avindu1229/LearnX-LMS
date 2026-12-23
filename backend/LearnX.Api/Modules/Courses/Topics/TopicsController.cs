@@ -23,7 +23,7 @@ public sealed class TopicsController(CourseAccess access, TopicStore topicStore,
         if (!await access.CanManageCourseAsync(courseId, User.GetUserId(), User.GetRole()))
             return NotFound();
         if (!await IsMonthRightAsync(courseId, input))
-            return this.Error(400, "Choose a package of this course and a month, or none of them.");
+            return this.Error(400, "Choose a class of this course and a month, or none of them.");
         await using var conn = await db.OpenConnectionAsync();
         var id = await conn.ExecuteScalarAsync<int>(
             """
@@ -53,7 +53,7 @@ public sealed class TopicsController(CourseAccess access, TopicStore topicStore,
         if (courseId is null || !await access.CanManageCourseAsync(courseId.Value, User.GetUserId(), User.GetRole()))
             return NotFound();
         if (!await IsMonthRightAsync(courseId.Value, input))
-            return this.Error(400, "Choose a package of this course and a month, or none of them.");
+            return this.Error(400, "Choose a class of this course and a month, or none of them.");
         await using var conn = await db.OpenConnectionAsync();
         await conn.ExecuteAsync(
             """

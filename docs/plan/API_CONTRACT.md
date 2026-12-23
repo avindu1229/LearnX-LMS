@@ -445,7 +445,8 @@ Status changes allowed: `ACTIVE → SUSPENDED | DEACTIVATED`, `SUSPENDED → ACT
 
 ### 7.1 Types
 ```ts
-type Subject = { id: number; name: string; description?: string; courseCount: number }
+// People see a Subject as a "course" (Physics), a Course as "a lecturer in that course", and a Package as a "class". See M2-course-model.md
+type Subject = { id: number; name: string; description?: string; courseCount: number; lecturerCount: number; studentCount: number }
 type PersonRef = { id: number; fullName: string }
 type CourseSummary = {
   id: number; courseCode: string; title: string; subject: { id: number; name: string }
@@ -455,11 +456,12 @@ type CourseDetail = CourseSummary & {
   description?: string; topics: Topic[]
   isOwner: boolean; enrollmentStatus?: 'PENDING_PAYMENT' | 'ACTIVE' | 'CANCELLED'
   createdAt: string; updatedAt: string }
-type CourseInput = {           // POST/PUT body
-  subjectId: number; courseCode: string /*≤20*/; title: string /*≤150*/; description?: string /*≤4000*/
+type CourseInput = {           // PUT body, only an admin
+  courseCode: string /*≤20*/; title: string /*≤150*/; description?: string /*≤4000*/
   grade?: number /*1-13, empty = every grade*/
-  semester?: string /*≤20*/; academicYear?: string /*"2026/2027"*/; priceLkr: number /*≥0*/
-  /* the lecturer is the person who creates it; an admin sends { lecturerId, course } */ }
+  semester?: string /*≤20*/; academicYear?: string /*"2026/2027"*/ }
+type AssignLecturerInput = {   // POST body, only an admin. The server makes the title and the code
+  subjectId: number; lecturerId: number; grade?: number; description?: string; classes: ('MAIN' | 'REVISION' | 'PAPER')[] /*≥1*/ }
 type Topic = { id: number; courseId: number; name: string; description?: string; orderNo: number; materialCount: number
   packageId?: number; packageName?: string; period?: string /*"2026-12"*/; isOpen: boolean /*for this student*/ }
 type LiveClass = { id: number; courseId: number; courseTitle: string; title: string; startsAt: string; minutes: number
@@ -493,13 +495,13 @@ type Flashcard = { id: number; front: string /*≤300*/; back: string /*≤1000*
 | `GET /subjects` | signed in | – | `Subject[]` (by name) |
 | `POST /admin/subjects` | admin | `{ name ≤100, description? ≤500 }` | `201 Subject`; `409 duplicate` |
 | `PUT /admin/subjects/{id}` | admin | same | `Subject` |
-| `DELETE /admin/subjects/{id}` | admin | – | `204`; `409 in_use` if it has courses |
+| `DELETE /admin/subjects/{id}` | admin | – | `204`; `409 in_use` if it has lecturers |
 | `GET /courses/mine` ✅ (extend to `CourseSummary[]`) | student, lecturer | – | student: ACTIVE enrolments; lecturer: own courses (not archived) |
 | `GET /courses/{courseId}` | owner, ACTIVE student, admin | – | `CourseDetail`; students get only PUBLISHED courses |
-| `POST /courses` | lecturer | `CourseInput` | `201 CourseDetail` (status DRAFT); `409 duplicate` code |
 | `GET /admin/lecturer-options` | admin | – | `PersonRef[]` (active lecturers) |
-| `POST /admin/courses` | admin | `{ lecturerId, course: CourseInput }` | `201 CourseSummary` (status DRAFT); `409 duplicate` code |
-| `PUT /courses/{courseId}` | owner | `CourseInput` | `CourseDetail` |
+| `POST /admin/courses` | admin | `AssignLecturerInput` | `201 CourseSummary` (status DRAFT); `409 duplicate` when the lecturer already teaches this course and grade |
+| `PUT /admin/courses/{courseId}` | admin | `CourseInput` | `CourseSummary`; `409 duplicate` code |
+| `DELETE /admin/courses/{courseId}` | admin | – | `204`; `409 in_use` if it has topics, students or prices |
 | `POST /courses/{courseId}/status` | owner | `{ status: 'DRAFT'\|'PUBLISHED'\|'ARCHIVED' }` | `CourseDetail`; publishing needs ≥1 topic (`409 invalid_state`) |
 | `GET /admin/courses?search&status&subjectId&lecturerId&page&pageSize` | admin | – | `Paged<CourseSummary>` |
 | `GET /courses/{courseId}/students?search&page` | owner, admin | – | `Paged<{ studentId, fullName, studentNumber, status, source, enrolledAt, fullAccess, monthCount }>` |
@@ -515,9 +517,10 @@ type Flashcard = { id: number; front: string /*≤300*/; back: string /*≤1000*
 | `PUT /topics/{topicId}` | owner | `{ name, description?, packageId?, period? }` | `Topic` |
 | `PUT /courses/{courseId}/topics/order` | owner | `{ topicIds: number[] }` (all topics, new order) | `204` |
 | `GET /courses/{courseId}/packages` | can view course | – | `CoursePackage[]` |
-| `POST /courses/{courseId}/packages` | owner | `{ kind, name ≤100 }` | `201 CoursePackage`; `409 duplicate` name |
-| `PUT /packages/{id}` | owner | `{ kind, name }` | `CoursePackage` |
-| `DELETE /packages/{id}` | owner | – | `204`; `409 in_use` if it has topics or students |
+| `POST /courses/{courseId}/class-requests` | owner | `{ name ≤200 }` | `201`; every admin gets a message |
+| `POST /courses/{courseId}/packages` | admin | `{ kind, name ≤100 }` | `201 CoursePackage`; `409 duplicate` name |
+| `PUT /packages/{id}` | admin | `{ kind, name }` | `CoursePackage` |
+| `DELETE /packages/{id}` | admin | – | `204`; `409 in_use` if it has topics or students |
 | `POST /admin/month-access` | admin | `{ studentId, packageId, period }` | `201`; the month never expires |
 | `GET /courses/{courseId}/live-classes` | can view course | – | `LiveClass[]`, not over yet; `joinLink` is empty when the month is closed |
 | `GET /me/live-classes` | student | – | `LiveClass[]` that I can join, max 5 |

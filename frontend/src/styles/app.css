@@ -75,7 +75,8 @@
 @import './features/learning-path.css';
 @import './features/path-stops.css';
 @import './features/path-tasks.css';
-@import './features/subject-bar.css';
+@import './features/chip.css';
+@import './features/lecturer-card.css';
 @import './features/choices.css';
 @import './features/topics.css';
 @import './features/topic-materials.css';

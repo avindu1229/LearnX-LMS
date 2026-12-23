@@ -32,8 +32,8 @@ Backend paths start at `backend/LearnX.Api/Modules/`, frontend paths at `fronten
 | Users and lecturer approval (admin) | `Identity/Admin` | `identity/admin` |
 | **Courses** | `Courses/Courses` | `courses/courses`, `courses/coursePage` |
 | **Learning path (student course page)** | `Courses/LearningPath` | `courses/learningPath` |
-| **Subjects** | `Courses/Subjects` | `courses/admin` |
-| **Packages and months** | `Courses/Packages`, `Courses/Shared/TopicAccess.cs` | `courses/coursePage` |
+| **Courses and their lecturers (admin)** | `Courses/Subjects`, `Courses/Courses` | `courses/admin` |
+| **Classes (theory, revision, paper) and months** | `Courses/Packages`, `Courses/Shared/TopicAccess.cs` | `courses/admin`, `courses/coursePage` |
 | **Live classes** | `Courses/LiveClasses` | `courses/liveClasses` |
 | **Topics** | `Courses/Topics` | `courses/coursePage` |
 | **Materials: files, notes, links** | `Courses/Materials` | `courses/coursePage`, `courses/materials` |

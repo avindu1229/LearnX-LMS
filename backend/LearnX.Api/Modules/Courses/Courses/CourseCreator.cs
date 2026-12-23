@@ -1,37 +1,56 @@
 namespace LearnX.Api.Modules.Courses;
 
-/// <summary>Saves a new course. A lecturer makes one for themselves, an admin makes one for a lecturer.</summary>
+/// <summary>Saves a lecturer's place in a course. The title and the code are made here, so the admin types less.</summary>
 public sealed class CourseCreator(NpgsqlDataSource db)
 {
-    /// <summary>Saves the course as a draft with its main class, and gives its id. Null when the subject does not exist.</summary>
-    public async Task<int?> CreateAsync(CourseInput input, int lecturerId)
+    /// <summary>Saves it as a draft with its classes. Null when the lecturer already teaches this course and grade.</summary>
+    public async Task<int?> CreateAsync(AssignLecturerInput input, string subjectName)
     {
         await using var conn = await db.OpenConnectionAsync();
-        return await conn.ExecuteScalarAsync<int?>(
+        await using var tx = await conn.BeginTransactionAsync();
+        // Only one admin at a time, so two courses never get the same code.
+        await conn.ExecuteAsync("LOCK TABLE courses IN SHARE ROW EXCLUSIVE MODE", transaction: tx);
+        var id = await conn.ExecuteScalarAsync<int?>(
             """
-            WITH new_course AS (
-            INSERT INTO courses (subject_id, lecturer_id, course_code, title, description, grade, semester,
-                academic_year, price_lkr, status)
-            SELECT s.id, @lecturerId, upper(@Code), @Title, @Description, @Grade::smallint, @Semester,
-                @AcademicYear, @PriceLkr, 'DRAFT'
-            FROM subjects s WHERE s.id = @SubjectId
-            RETURNING id),
-            main_class AS (
-            INSERT INTO course_packages (course_id, kind, name) SELECT id, 'MAIN', 'Main class' FROM new_course)
-            SELECT id FROM new_course
+            INSERT INTO courses (subject_id, lecturer_id, course_code, title, description, grade, status)
+            SELECT @SubjectId, @LecturerId, @code, @title, @Description, @Grade::smallint, 'DRAFT'
+            WHERE NOT EXISTS (SELECT 1 FROM courses WHERE subject_id = @SubjectId
+                AND lecturer_id = @LecturerId AND grade IS NOT DISTINCT FROM @Grade::smallint)
+            RETURNING id
             """,
             new
             {
                 input.SubjectId,
-                lecturerId,
-                Code = input.CourseCode.Trim(),
-                Title = input.Title.Trim(),
+                input.LecturerId,
+                code = await NextCodeAsync(conn, tx, subjectName),
+                title = input.Grade is int grade ? $"Grade {grade} {subjectName}" : subjectName,
                 Description = TextInput.Clean(input.Description),
                 input.Grade,
-                Semester = TextInput.Clean(input.Semester),
-                AcademicYear = TextInput.Clean(input.AcademicYear),
-                input.PriceLkr,
-            }
+            },
+            tx
         );
+        if (id is null)
+            return null;
+        foreach (var kind in input.Classes.Distinct())
+            await conn.ExecuteAsync(
+                "INSERT INTO course_packages (course_id, kind, name) VALUES (@id, @kind, @name)",
+                new { id, kind, name = ClassNames.All[kind] },
+                tx
+            );
+        await tx.CommitAsync();
+        return id;
+    }
+
+    /// <summary>The first free code: three letters of the course and a number, for example PHY-101.</summary>
+    private static async Task<string> NextCodeAsync(NpgsqlConnection conn, NpgsqlTransaction tx, string subjectName)
+    {
+        var letters = new string(subjectName.Where(char.IsAsciiLetter).Take(3).ToArray()).ToUpperInvariant();
+        var prefix = letters.Length == 3 ? letters : "CRS"; // for example a name in Sinhala
+        const string sql = """
+            SELECT @prefix || '-' || n FROM generate_series(101, 99999) AS n
+            WHERE NOT EXISTS (SELECT 1 FROM courses WHERE lower(course_code) = lower(@prefix || '-' || n))
+            ORDER BY n LIMIT 1
+            """;
+        return (await conn.ExecuteScalarAsync<string>(sql, new { prefix }, tx))!;
     }
 }

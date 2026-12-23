@@ -18,7 +18,7 @@ public sealed class OpenMonthController(
     {
         var package = await packageStore.PackageAsync(input.PackageId);
         if (package is null || !await IsActiveStudentAsync(input.StudentId))
-            return this.Error(400, "Choose an active student and an existing package.");
+            return this.Error(400, "Choose an active student and an existing class.");
 
         await using var conn = await db.OpenConnectionAsync();
         await using var tx = await conn.BeginTransactionAsync();

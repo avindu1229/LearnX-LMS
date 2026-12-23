@@ -29,18 +29,19 @@ Every file in one line. The text comes from the comment at the top of each file.
 | File | What it does |
 |---|---|
 | `AdminCoursesController.cs` | Admins see every course, the numbers and the courses that need a look. |
-| `AdminNewCourseController.cs` | An admin opens a new course and gives it to a lecturer. |
-| `CourseCreator.cs` | Saves a new course, for the lecturer page and for the admin page. |
+| `AssignLecturerController.cs` | An admin puts a lecturer into a course, with the classes the lecturer needs. |
+| `CourseCreator.cs` | Saves a lecturer's place in a course. Makes the title and the code. |
 | `CourseDetailBuilder.cs` | Builds the full course answer (course + topics + my enrolment), used after every course action. |
-| `CourseInputs.cs` | The shape of the data: `CourseInput`, `AdminCourseInput`, `CourseStatusInput`, `EnrollInput`. |
+| `CourseInputs.cs` | The shape of the data: `CourseInput`, `AssignLecturerInput`, `CourseStatusInput`, `HideCourseInput`, `EnrollInput`. |
 | `CourseModels.cs` | The shape of the data: `CourseRow`, `CourseSummary`, `CourseDetail`, `CourseStudentDto`. |
 | `CourseOverviewModels.cs` | The numbers at the top of the admin page. |
 | `CourseOverviewStore.cs` | Reads these numbers from the database. |
-| `CourseSettingsController.cs` | The lecturer changes their own course: edit its details, or publish and archive it. |
+| `CourseStatusController.cs` | The lecturer publishes their own course, or archives it. |
 | `CourseStore.cs` | Reads courses from the database. Controllers check who may see them before calling this. |
 | `CourseStudentStore.cs` | Reads the list of students in a course. |
 | `CourseStudentsController.cs` | Students in a course: list them, and an admin can add or remove one. |
-| `CoursesController.cs` | Courses: my courses, open one course, create a course. A course that is not yours answers 404, so nobody can guess ids. |
+| `CoursesController.cs` | Courses: my courses, and open one course. A course that is not yours answers 404, so nobody can guess ids. |
+| `EditCourseController.cs` | An admin changes the details of a lecturer's course, or removes a lecturer who has not started. |
 | `LecturerOptionsStore.cs` | The lecturers that an admin can choose for a course. |
 | `HideCourseController.cs` | An admin hides a course that has a problem, or shows it again. |
 
@@ -105,9 +106,11 @@ Every file in one line. The text comes from the comment at the top of each file.
 | File | What it does |
 |---|---|
 | `OpenMonthController.cs` | An admin opens one month of a course for a student by hand. |
-| `PackageModels.cs` | The shape of the data: `PackageDto`, `PackageInput`, `OpenMonthInput`. |
+| `PackageModels.cs` | The shape of the data: `PackageDto`, `PackageInput`, `ClassRequestInput`, `OpenMonthInput`. |
 | `PackageStore.cs` | Reads packages from the database. |
-| `PackagesController.cs` | The packages of a course: list, add, change, delete. |
+| `PackagesController.cs` | The classes of a lecturer: list them. Only an admin adds, changes and deletes them. |
+| `ClassNames.cs` | The usual classes: theory, revision, paper. |
+| `ClassRequestController.cs` | A lecturer asks for one more class. The admins get a message. |
 
 ### Practice
 
@@ -153,7 +156,7 @@ Every file in one line. The text comes from the comment at the top of each file.
 |---|---|
 | `SubjectModels.cs` | The shape of the data: `SubjectDto`, `SubjectInput`. |
 | `SubjectStore.cs` | Reads subjects from the database. |
-| `SubjectsController.cs` | Subjects: everyone signed in can read them, only an admin can change them. |
+| `SubjectsController.cs` | The courses, for example Physics (a subject in the code). Everyone can read them, only an admin can change them. |
 
 ### Summaries
 
@@ -184,17 +187,24 @@ Every file in one line. The text comes from the comment at the top of each file.
 
 | File | What it does |
 |---|---|
-| `AdminCoursesPage.tsx` | Module 2 (admin): watch every course, manage the subjects, hide a course. |
-| `AdminCourseCard.tsx` | One course for the admin: look inside, hide it, or show it again. |
-| `CourseGallery.tsx` | All courses as cards, with search. |
-| `NewCourseModal.tsx` | The admin chooses a lecturer and opens a new course. |
+| `AdminCoursesPage.tsx` | The admin's page with every course, for example Physics. |
+| `SubjectCard.tsx` | One course on the admin's page. |
+| `AddCourseCard.tsx` | The empty card that opens the form for a new course. |
+| `AdminCoursePage.tsx` | One course with its lecturers and their classes. |
+| `SubjectHeader.tsx` | The top of one course: name, edit, delete, assign. |
+| `AssignLecturerModal.tsx` | The window to put a lecturer into a course. |
+| `ClassCheckboxes.tsx` | Choose one or more classes. |
+| `LecturerCard.tsx` | One lecturer in a course, with the buttons of the admin. |
+| `LecturerClasses.tsx` | The classes of one lecturer as small labels. |
+| `AddClassForm.tsx` | The admin adds a class, for example a paper class. |
+| `CourseDetailsForm.tsx` | The form in that window. |
+| `EditCourseModal.tsx` | The window where an admin changes the title, grade and other details. |
 | `CourseTotals.tsx` | Four numbers about all courses. |
 | `HideCourseModal.tsx` | Asks the admin why the course must be hidden. |
 | `NeedsLookCard.tsx` | Published courses with empty topics or no students. |
-| `SubjectBar.tsx` | All subjects as buttons. |
 | `EnrollForm.tsx` | Put a student into a course by hand: the whole course or one month. |
 | `OpenWhat.tsx` | The choice between the whole course and one month. |
-| `SubjectModal.tsx` | The window to add or change a subject. |
+| `SubjectModal.tsx` | The window to add or rename a course. |
 
 ### aiTutor
 
@@ -234,21 +244,20 @@ Every file in one line. The text comes from the comment at the top of each file.
 |---|---|
 | `AddMaterialForm.tsx` | Add a file, a note or a link to a topic. |
 | `AddMaterialModal.tsx` | The window to add a material. |
+| `AskForClassCard.tsx` | The lecturer asks the admins for one more class. |
+| `ClassCard.tsx` | One class with its months and topics. |
+| `ClassesTab.tsx` | The classes of this lecturer. |
 | `ContentTab.tsx` | All topics of the course with their materials. |
 | `CourseDetailPage.tsx` | Opens the learning path for students, or the topics list for the lecturer and the admin. |
 | `CourseHeader.tsx` | The top of the course page for a lecturer or an admin. |
 | `CourseFacts.tsx` | Topics, students and the monthly fee in the banner. |
 | `NoTopics.tsx` | Shown when the course has no topics yet. |
 | `StaffCourse.tsx` | The course page for its lecturer (can change) and for an admin (can only look). |
-| `EditCourseModal.tsx` | The window to change the course. |
 | `EditMaterialForm.tsx` | Change the title, topic, language or status of a material. |
 | `EditMaterialModal.tsx` | The window to change a material. |
 | `MaterialButtons.tsx` | The lecturer's buttons for one material. |
 | `MaterialContentFields.tsx` | A file, a note or a link: the form shows only the one you chose. |
 | `MaterialRow.tsx` | One material in a topic. |
-| `PackagesTab.tsx` | The packages of a course. |
-| `PackageCard.tsx` | One package with its months and topics. |
-| `AddPackageCard.tsx` | The form for a new package. |
 | `StudentsTab.tsx` | The students in this course. |
 | `TopicButtons.tsx` | Move, change or delete a topic. |
 | `TopicModal.tsx` | The window to add or change a topic. |
@@ -268,10 +277,6 @@ Every file in one line. The text comes from the comment at the top of each file.
 | File | What it does |
 |---|---|
 | `CourseCard.tsx` | One course in the course list. |
-| `AddCourseCard.tsx` | The empty card at the start of the course cards. A click opens the form. |
-| `CourseForm.tsx` | The form for a new course, or to change one. |
-| `CourseFormFields.tsx` | Everything the person can type in the course form. |
-| `GradeField.tsx` | Choose the school grade of a course. |
 | `MyCoursesPage.tsx` | Module 2: "My courses" for students (enrolled) and lecturers (teaching). |
 | `MyCoursesWidget.tsx` | Dashboard card: my first five courses. |
 
@@ -358,6 +363,8 @@ Every file in one line. The text comes from the comment at the top of each file.
 | `CourseBanner.tsx` | The big top of a course page. |
 | `StudyBanner.tsx` | The big top of the AI tutor, Practice and Flashcards pages. |
 | `studyArt.tsx` | The line drawings for these banners. |
+| `ClassPicker.tsx` | Buttons to look into one class: theory, revision or paper. |
+| `GradeField.tsx` | Choose the school grade. |
 | `Choices.tsx` | A question with a few answers as buttons. |
 | `CourseChoices.tsx` | All my courses as buttons. |
 | `LanguageChoices.tsx` | English, Sinhala or Singlish as buttons. |

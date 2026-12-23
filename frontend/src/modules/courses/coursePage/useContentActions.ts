@@ -9,11 +9,9 @@ export function useContentActions(
   onChange: () => void,
   materials: ApiState<Material[]>,
 ) {
-  const move = async (index: number, dir: -1 | 1) => {
-    const ids = course.topics.map((t) => t.id)
-    const j = index + dir
-    if (j < 0 || j >= ids.length) return
-    ;[ids[index], ids[j]] = [ids[j], ids[index]]
+  /** Two topics change places. They can be far apart when the page shows only one class. */
+  const swap = async (a: Topic, b: Topic) => {
+    const ids = course.topics.map((t) => (t.id === a.id ? b.id : t.id === b.id ? a.id : t.id))
     try {
       await coursesApi.reorderTopics(course.id, ids)
       onChange()
@@ -57,7 +55,7 @@ export function useContentActions(
       notify.error(errorMessage(e))
     }
   }
-  return { move, removeTopic, setMaterialStatus, archive }
+  return { swap, removeTopic, setMaterialStatus, archive }
 }
 
 /** Everything that useContentActions gives back. */

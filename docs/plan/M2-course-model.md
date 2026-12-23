@@ -1,17 +1,27 @@
-# Course model: subject, lecturer, package, month
+# Course model: course, lecturer, class, month
 
-LearnX works like an education centre. A student chooses a subject, then a lecturer, then the months and packages they need.
+LearnX works like an education centre. A student chooses a course, then a lecturer, then the classes and months they need.
 This file explains the database design, what Module 2 does now, and what the Module 5 owner has to add.
+
+**Names.** People see "course" and "class". The code and the database have older names, because other modules use them:
+
+| People see | Example | Table | In the code |
+|---|---|---|---|
+| Course | Physics | `subjects` | `Subject` |
+| A lecturer in a course | Grade 12 Physics by Mr Perera | `courses` | `Course` |
+| Class | Theory, revision, paper | `course_packages` | `Package` |
 
 ## 1. The rules
 
-- A subject has many courses. A course is one lecturer's class for one subject and one grade.
-- One lecturer can have many courses, also in different subjects.
-- A course has packages: main class, revision class, paper class.
-- A topic belongs to one month of one package. A topic without a month is open to every student of the course.
+- Only an admin creates a course, and assigns lecturers to it. One course can have many lecturers.
+- One lecturer can teach many courses. The same lecturer can teach one course for more than one grade.
+- Only an admin adds classes to a lecturer: theory, revision, paper, or another name. A lecturer can ask for one.
+- Only the lecturer manages what is inside: topics, months, materials, recordings and live classes. The admin can look, but not change.
+- The lecturer publishes the course when the content is ready. An admin can hide it with a reason.
+- A topic belongs to one month of one class. A topic without a month is open to every student of that lecturer's course.
 - An opened month never expires.
 - A card payment opens the month at once. **(Module 5, not built)**
-- A bank transfer opens the month after an admin approves the receipt. **(Module 5, today it opens the whole course)**
+- A bank transfer opens the month after an admin approves the receipt. **(Module 5, today it opens all months of that lecturer's course)**
 
 ## 2. The tables
 
@@ -29,8 +39,9 @@ subjects 1───n courses 1───n course_packages 1───n course_topi
 
 | Table | Columns that matter | Why |
 |---|---|---|
-| `courses` | `subject_id`, `lecturer_id`, `grade` | Subject, then grade, then lecturer. An empty grade means every grade |
-| `course_packages` | `course_id`, `kind`, `name` | `kind` is MAIN, REVISION, PAPER or OTHER. Every new course starts with a main class |
+| `subjects` | `name` | The course, for example Physics. Only an admin adds one |
+| `courses` | `subject_id`, `lecturer_id`, `grade` | One lecturer in one course for one grade. An empty grade means every grade |
+| `course_packages` | `course_id`, `kind`, `name` | The classes. `kind` is MAIN (theory), REVISION, PAPER or OTHER. The admin chooses them when assigning the lecturer |
 | `course_topics` | `package_id`, `period` | `period` is a month such as `2026-12`. Both columns are filled in, or both are empty |
 | `month_access` | `student_id`, `package_id`, `period`, `source`, `opened_at` | One row for each opened month. There is no end date, because a month never expires |
 | `live_classes` | `package_id`, `period`, `starts_at`, `minutes`, `join_link` | An online class. Its month is the month of its date, in Sri Lankan time. Without a package, every student of the course can join |
@@ -39,11 +50,12 @@ subjects 1───n courses 1───n course_packages 1───n course_topi
 
 The database itself stops wrong data:
 
-- a topic cannot use a package of another course (foreign key on `package_id, course_id`);
+- a topic cannot use a class of another lecturer (foreign key on `package_id, course_id`);
 - the same month cannot be opened twice for one student (`UNIQUE`);
-- a package with topics or students cannot be deleted.
+- a class with topics or students cannot be deleted.
 
-Files: `290_course_grade.sql`, `291_course_packages.sql`, `292_month_access.sql`, `293_recordings.sql`, `294_live_classes.sql`. They only add columns and tables. Students who
+Files: `290_course_grade.sql`, `291_course_packages.sql`, `292_month_access.sql`, `293_recordings.sql`, `294_live_classes.sql`,
+`295_theory_class_name.sql`. They add columns and tables, and the last one renames "Main class" to "Theory class". Students who
 were in a course before keep the whole course.
 
 ## 3. Who can open a topic
@@ -60,10 +72,11 @@ flashcards, live classes, Ask my course and the AI tutor all use this rule. Exam
 
 ## 4. What works now in Module 2
 
-- An admin or a lecturer adds a course.
-- The lecturer adds packages, and chooses the package and month of each topic.
+- An admin creates a course, assigns lecturers with a grade and classes, edits the details, and adds or removes classes (**Courses**).
+- A lecturer works inside one class at a time, and chooses the month of each topic. **Ask for a class** sends every admin a message.
+- The student can look at one class of a course: theory, revision or paper.
 - The lecturer adds recordings to a topic, and live classes with a Zoom link (**Live classes** tab).
-- An admin opens the whole course or one month for a student by hand (**Subjects & courses → Enrol a student**).
+- An admin opens the whole course or one month for a student by hand (**Courses → Enrol a student**).
 - The student sees closed topics with a lock. The AI does not read closed months.
 - A student gets the Zoom link and the recordings only for opened months. The next live classes are also on **My courses**.
 - The AI tutor knows which lessons the student has. It uses the lecturer's notes when they fit the question and shows them,
@@ -79,14 +92,15 @@ Module 2 did not change any Module 5 file or table. Until this list is done:
 - an approved bank transfer opens the **whole course**, not only the paid month;
 - a student who is already in a course cannot buy another month (`CartController` refuses it);
 - past months cannot be bought (`CatalogController`, `CatalogReader` and `CartController` only accept this month or later);
-- packages have no price of their own;
-- there is no card payment.
+- classes have no price of their own;
+- there is no card payment;
+- the lecturer sets the monthly price (**Monthly prices** tab). If the admin should set it, change `PricingController` and show the tab to admins.
 
 ### 5.1 Database (new file in the 500 range)
 
 | Table | Change |
 |---|---|
-| `course_pricing` | Add `package_id` (old rows get the main class of their course). Replace `UNIQUE (course_id, period)` with `UNIQUE (package_id, period)` |
+| `course_pricing` | Add `package_id` (old rows get the theory class, `kind = 'MAIN'`). Replace `UNIQUE (course_id, period)` with `UNIQUE (package_id, period)` |
 | `course_registrations` | Add `package_id`. The "one live row" index becomes student + package + period |
 | `payments` | Allow `CARD` in `payment_method`. Add `card_reference`, unique, for the payment company's number, so one payment cannot be used twice |
 | `payment_history` | Allow the action `CARD_PAID` |
@@ -116,7 +130,8 @@ month. Calling it twice is safe.
 
 ### 5.4 Shop and cart
 
-- Show subject, then lecturer, then packages with their months and prices. `GET /api/courses/{id}/packages` needs access to the course,
+- Show course (`subjects`), then lecturer (`courses`), then classes (`course_packages`) with their months and prices.
+  The words on the shop pages should be "Course" and "Class", not "Subject" and "Package". `GET /api/courses/{id}/packages` needs access to the course,
   so the public shop has to read `course_packages` itself.
 - Let a student buy a past month, and more months of a course they are already in.
 - Refuse a month that is already in `month_access`, and refuse a student who has `full_access`.

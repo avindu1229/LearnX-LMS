@@ -22,7 +22,11 @@ export function FlashcardsPage() {
       <Loader state={courses}>
         {(list) => {
           if (list.length > 0) return <Flashcards courses={list} lecturer={lecturer} />
-          return lecturer ? <EmptyState title="Create a course first" /> : <JoinCourseFirst />
+          return lecturer ? (
+            <EmptyState title="An admin has not assigned you to a course yet" />
+          ) : (
+            <JoinCourseFirst />
+          )
         }}
       </Loader>
     </div>

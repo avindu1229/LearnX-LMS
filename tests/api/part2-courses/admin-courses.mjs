@@ -1,11 +1,11 @@
 import { check } from '../lib/checks.mjs'
-import { adminNewCourse } from './admin-new-course.mjs'
+import { assignLecturer } from './assign-lecturer.mjs'
 import { admin, lecturer, lecturer2, student2, ctx } from '../lib/users.mjs'
 
 /** An admin can look at a course and hide it, but not change it. */
 export async function adminCourses() {
   const course = `/courses/${ctx.courseId}`
-  await adminNewCourse()
+  await assignLecturer()
   let r = await admin.get(course)
   check('admin looks inside a course', r.status === 200)
   r = await admin.post(`${course}/topics`, { name: 'From the admin' })

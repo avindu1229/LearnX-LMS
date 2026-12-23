@@ -65,10 +65,12 @@ All endpoints are under `/api`. Swagger lists them all at http://localhost:5296/
 | `GET /courses/{id}/path` | student | The learning path: progress and three stars for each topic |
 | `GET /admin/courses/overview` | admin | Course numbers, and published courses that need a look |
 | `GET /admin/lecturer-options` | admin | Active lecturers, to choose one for a new course |
-| `POST /admin/courses` | admin | `{ lecturerId, course: CourseInput }`. A new draft course for this lecturer, who gets a notification |
+| `POST /admin/courses` | admin | `{ subjectId, lecturerId, grade?, classes: ["MAIN"] }`. Assigns the lecturer, who gets a notification. Starts as a draft |
+| `PUT /admin/courses/{id}`, `DELETE /admin/courses/{id}` | admin | Change the details. Delete only while there are no topics, students or prices (409) |
 | `GET /courses/{id}/packages` | everyone in the course | `{ id, courseId, kind, name, topicCount }[]` |
-| `POST /courses/{id}/packages`, `PUT /packages/{id}` | owner | `{ kind: MAIN\|REVISION\|PAPER\|OTHER, name }`. Same name twice: 409 |
-| `DELETE /packages/{id}` | owner | 409 when it has topics or students |
+| `POST /courses/{id}/class-requests` | owner | `{ name }`. The lecturer asks for a class, every admin gets a message |
+| `POST /courses/{id}/packages`, `PUT /packages/{id}` | admin | `{ kind: MAIN\|REVISION\|PAPER\|OTHER, name }`. Same name twice: 409 |
+| `DELETE /packages/{id}` | admin | 409 when it has topics or students |
 | `GET /courses/{id}/live-classes` | everyone in the course | The next classes. No `joinLink` when the month is closed |
 | `GET /me/live-classes` | student | The next classes I can join, at most 5 |
 | `POST /courses/{id}/live-classes`, `PUT /live-classes/{id}`, `DELETE /live-classes/{id}` | owner | `{ title, startsAt, minutes, joinLink, packageId? }` |
@@ -79,8 +81,8 @@ All endpoints are under `/api`. Swagger lists them all at http://localhost:5296/
 A student can open a topic when they have the whole course, or its month, or when it has no month. See
 [the course model](plan/M2-course-model.md).
 
-A lecturer creates courses for themselves, an admin creates them for a lecturer. Only the owner lecturer can change
-a course, its topics, materials and prices. An admin gets 403.
+Only an admin creates courses, assigns lecturers and adds classes. Only the lecturer changes the topics, materials,
+live classes and prices inside. The other one gets 403.
 
 ## M5 starter
 

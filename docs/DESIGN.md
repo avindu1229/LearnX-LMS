@@ -45,7 +45,7 @@ export const assessmentModule: AppModule = {
 | Module | Student | Lecturer | Admin |
 |---|---|---|---|
 | M1 Users & platform | My profile | My profile, account activity | Users, create lecturer, approvals, security activity |
-| M2 Course & AI | My courses, AI tutor, Ask my course, Practice, Flashcards | My courses, topics & materials, AI flashcards | Subjects & courses |
+| M2 Course & AI | My courses, AI tutor, Ask my course, Practice, Flashcards | My courses, topics & materials, AI flashcards | Courses |
 | M3 Assessment | My exams, results, past papers | Question bank, AI questions, exams, marking & results | – |
 | M4 Analytics | My performance, study plan, exam readiness, AI assistant | Class analytics, topic heatmap, student insights | – |
 | M5 Engagement | Marketplace, cart, payments, achievements, leaderboard, announcements, notifications | Announcements, notifications | Payment verification, engagement, announcements, notifications |

@@ -1,11 +1,5 @@
-/* The row of subject buttons on the admin's courses page. */
+/* The chip: a round button for one choice. */
 
-.subject-bar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  align-items: center;
-}
 .chip {
   display: inline-flex;
   align-items: center;
@@ -39,7 +33,4 @@
 .chip-add {
   border-style: dashed;
   color: var(--brand);
-}
-.subject-tools {
-  display: inline-flex;
 }

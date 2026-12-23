@@ -3,7 +3,7 @@ import { useApi } from '../../../lib/useApi'
 import { packagesApi } from '../api/packagesApi'
 import { Choices } from '../shared/Choices'
 
-/** What TopicMonthFields needs. The package 0 means no month. */
+/** What TopicMonthFields needs. The class 0 means no month. */
 type TopicMonthFieldsProps = {
   courseId: number
   packageId: number
@@ -12,7 +12,7 @@ type TopicMonthFieldsProps = {
   setPeriod: (period: string) => void
 }
 
-/** Choose the package and the month of a topic. */
+/** Choose the class and the month of a topic. */
 export function TopicMonthFields(props: TopicMonthFieldsProps) {
   const { courseId, packageId, setPackageId, period, setPeriod } = props
   const packages = useApi(() => packagesApi.packages(courseId), [courseId])

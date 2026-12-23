@@ -1,6 +1,9 @@
 namespace LearnX.Api.Modules.Courses;
 
-/// <summary>Subjects: everyone signed in can read them, only an admin can change them.</summary>
+/// <summary>
+/// The courses of LearnX, for example Physics. In the code and the database a course is called a subject.
+/// Everyone signed in can read them, only an admin can change them.
+/// </summary>
 [ApiController]
 [Route("api")]
 [Authorize]
@@ -26,7 +29,7 @@ public sealed class SubjectsController(SubjectStore subjectStore, NpgsqlDataSour
         }
         catch (PostgresException e) when (e.SqlState == PostgresErrorCodes.UniqueViolation)
         {
-            return this.Error(409, "A subject with this name already exists.", ErrorCodes.Duplicate);
+            return this.Error(409, "A course with this name already exists.", ErrorCodes.Duplicate);
         }
     }
 
@@ -51,11 +54,11 @@ public sealed class SubjectsController(SubjectStore subjectStore, NpgsqlDataSour
         }
         catch (PostgresException e) when (e.SqlState == PostgresErrorCodes.UniqueViolation)
         {
-            return this.Error(409, "A subject with this name already exists.", ErrorCodes.Duplicate);
+            return this.Error(409, "A course with this name already exists.", ErrorCodes.Duplicate);
         }
     }
 
-    /// <summary>Removes a subject that no course uses.</summary>
+    /// <summary>Removes a subject that has no lecturers.</summary>
     [HttpDelete("admin/subjects/{id:int}")]
     [Authorize(Roles = Roles.Admin)]
     public async Task<IActionResult> DeleteSubject(int id)
@@ -64,7 +67,7 @@ public sealed class SubjectsController(SubjectStore subjectStore, NpgsqlDataSour
         if (subject is null)
             return NotFound();
         if (subject.CourseCount > 0)
-            return this.Error(409, "This subject still has courses. Move or delete them first.", ErrorCodes.InUse);
+            return this.Error(409, "This course still has lecturers. Remove them first.", ErrorCodes.InUse);
         await using var conn = await db.OpenConnectionAsync();
         await conn.ExecuteAsync("DELETE FROM subjects WHERE id = @id", new { id });
         return NoContent();

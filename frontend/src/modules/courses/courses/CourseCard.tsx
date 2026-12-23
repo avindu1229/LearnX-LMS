@@ -1,7 +1,7 @@
 import { ArrowRight, Layers, Users } from 'lucide-react'
 import { Link } from 'react-router'
 import { Badge } from '../../../components/Badge'
-import { formatLkr, plural } from '../../../lib/format'
+import { plural } from '../../../lib/format'
 import type { CourseSummary } from '../api/coursesApi'
 import { type CourseProgress, percent } from '../api/learningPathApi'
 import { CourseCover } from '../shared/CourseCover'
@@ -26,7 +26,6 @@ export function CourseCard({ c, progress }: { c: CourseSummary; progress?: Cours
           <span>
             <Layers size={14} /> {plural(c.topicCount, 'topic')}
           </span>
-          {progress ? null : <span>{c.priceLkr > 0 ? `${formatLkr(c.priceLkr)} / month` : 'Free'}</span>}
         </div>
         {progress ? <CardProgress progress={progress} /> : null}
       </div>

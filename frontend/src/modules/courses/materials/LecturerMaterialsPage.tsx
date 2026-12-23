@@ -1,5 +1,4 @@
 import { FileText } from 'lucide-react'
-import { Link } from 'react-router'
 import { Card } from '../../../components/Card'
 import { Loader } from '../../../components/Loader'
 import { EmptyState } from '../../../components/Messages'
@@ -23,7 +22,7 @@ export function LecturerMaterialsPage() {
           courses.length === 0 ? (
             <Card>
               <EmptyState title="No courses yet" icon={FileText}>
-                Create a course on <Link to="/courses">My courses</Link> first.
+                An admin assigns you to a course. Then it shows up here.
               </EmptyState>
             </Card>
           ) : (

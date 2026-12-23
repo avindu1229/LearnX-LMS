@@ -6,14 +6,14 @@ import { errorMessage } from '../../../lib/useApi'
 import { coursesApi, type Topic } from '../api/coursesApi'
 import { TopicMonthFields } from './TopicMonthFields'
 
-/** What TopicForm needs. Without a topic it adds a new one. */
-type TopicFormProps = { courseId: number; topic?: Topic; onSaved: () => void }
+/** What TopicForm needs. Without a topic it adds a new one, in the class `startPackageId`. */
+type TopicFormProps = { courseId: number; topic?: Topic; startPackageId: number; onSaved: () => void }
 
 /** Add a topic, or change its name and its month. */
-export function TopicForm({ courseId, topic, onSaved }: TopicFormProps) {
+export function TopicForm({ courseId, topic, startPackageId, onSaved }: TopicFormProps) {
   const [name, setName] = useState(topic?.name ?? '')
   const [description, setDescription] = useState(topic?.description ?? '')
-  const [packageId, setPackageId] = useState(topic?.packageId ?? 0)
+  const [packageId, setPackageId] = useState(topic ? (topic.packageId ?? 0) : startPackageId)
   const [period, setPeriod] = useState(topic?.period ?? '')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -21,7 +21,7 @@ export function TopicForm({ courseId, topic, onSaved }: TopicFormProps) {
     e.preventDefault()
     setBusy(true)
     setError(null)
-    // Without a package the topic has no month, so every student of the course can open it.
+    // Without a class the topic has no month, so every student of the course can open it.
     const input = {
       name,
       description,

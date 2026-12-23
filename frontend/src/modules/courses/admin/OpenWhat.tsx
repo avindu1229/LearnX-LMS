@@ -3,13 +3,13 @@ import { useApi } from '../../../lib/useApi'
 import { packagesApi } from '../api/packagesApi'
 import { Choices } from '../shared/Choices'
 
-/** What to open for the student. The package 0 means the whole course. */
+/** What to open for the student. The class 0 means the whole course. */
 export type OpenChoice = { packageId: number; period: string }
 
 /** What OpenWhat needs. */
 type OpenWhatProps = { courseId: number; value: OpenChoice; onChange: (value: OpenChoice) => void }
 
-/** The admin chooses: open the whole course, or one month of one package. */
+/** The admin chooses: open the whole course, or one month of one class. */
 export function OpenWhat({ courseId, value, onChange }: OpenWhatProps) {
   const packages = useApi(() => packagesApi.packages(courseId), [courseId])
   const list = packages.data ?? []
@@ -28,7 +28,7 @@ export function OpenWhat({ courseId, value, onChange }: OpenWhatProps) {
       {oneMonth ? (
         <div className="form-row">
           <SelectField
-            label="Package"
+            label="Class"
             name="packageId"
             value={value.packageId}
             onChange={(e) => onChange({ ...value, packageId: Number(e.target.value) })}

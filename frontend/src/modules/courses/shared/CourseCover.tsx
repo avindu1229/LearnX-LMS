@@ -8,9 +8,12 @@ import { coverArt } from './coverArt'
  */
 export function CourseCover({
   course,
+  note,
   children,
 }: {
-  course: { id: number; courseCode: string; grade?: number | null; subject: { name: string } }
+  course: { id: number; courseCode?: string; grade?: number | null; subject: { name: string } }
+  /** The small text. Without it, the grade and the code. */
+  note?: string
   children?: ReactNode
 }) {
   const { icon: Icon, art } = subjectLook(course.subject.name)
@@ -24,7 +27,9 @@ export function CourseCover({
       </span>
       <span className="cover-text">
         <strong>{course.subject.name}</strong>
-        <small>{course.grade ? `Grade ${course.grade} · ${course.courseCode}` : course.courseCode}</small>
+        <small>
+          {note ?? (course.grade ? `Grade ${course.grade} · ${course.courseCode}` : course.courseCode)}
+        </small>
       </span>
       {children}
     </div>

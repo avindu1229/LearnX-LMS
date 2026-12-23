@@ -5,6 +5,7 @@ import type { CourseDetail } from '../api/coursesApi'
 import { NoTopics } from '../coursePage/NoTopics'
 import { LiveClassesCard } from '../liveClasses/LiveClassesCard'
 import { MaterialViewer } from '../materials/MaterialViewer'
+import { type ClassChoice, ClassPicker, inClass } from '../shared/ClassPicker'
 import { CourseBanner } from '../shared/CourseBanner'
 import { findNextStep, isReady, type Stop } from './nextStep'
 import { NextStepButton } from './NextStepButton'
@@ -33,21 +34,22 @@ export function StudentCourse({ course }: { course: CourseDetail }) {
   )
 }
 
-/** The banner, the road, and the open topic next to it. */
-function PathView({
-  course,
-  stops,
-  onOpenMaterial,
-}: {
-  course: CourseDetail
-  stops: Stop[]
-  onOpenMaterial: (id: number) => void
-}) {
-  const step = findNextStep(stops)
-  const nextIndex = step.kind === 'finished' ? -1 : stops.indexOf(step.stop)
+/** The banner, the classes, the road, and the open topic next to it. */
+function PathView(props: { course: CourseDetail; stops: Stop[]; onOpenMaterial: (id: number) => void }) {
+  const { course, stops: allStops, onOpenMaterial } = props
+  const [chosen, setChosen] = useState<ClassChoice>('all')
   // Until the student clicks a stop, the next one is open.
   const [clicked, setClicked] = useState<number | null>(null)
+  const topics = allStops.map((stop) => stop.topic)
+  const stops = allStops.filter((stop) => inClass(stop.topic, chosen))
+  const step = findNextStep(stops)
+  const nextIndex = step.kind === 'finished' ? -1 : stops.indexOf(step.stop)
   const openIndex = clicked ?? Math.max(nextIndex, 0)
+  // Every class of these topics once.
+  const names = new Map(
+    topics.flatMap((t) => (t.packageId ? [[t.packageId, t.packageName ?? ''] as const] : [])),
+  )
+  const classes = [...names].map(([id, name]) => ({ id, name }))
   return (
     <>
       <CourseBanner
@@ -56,6 +58,17 @@ function PathView({
         side={stops.length ? <PathProgress stops={stops} /> : null}
       />
       <LiveClassesCard courseId={course.id} />
+      {classes.length > 0 ? (
+        <ClassPicker
+          classes={classes}
+          topics={topics}
+          value={chosen}
+          onChange={(value) => {
+            setChosen(value)
+            setClicked(null)
+          }}
+        />
+      ) : null}
       {stops.length === 0 ? (
         <NoTopics manage={false} />
       ) : (

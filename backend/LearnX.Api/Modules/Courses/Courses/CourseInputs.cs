@@ -2,10 +2,9 @@ using System.ComponentModel.DataAnnotations;
 
 namespace LearnX.Api.Modules.Courses;
 
-// What the browser sends when somebody creates or changes a course. The rules in [ ] are checked automatically.
+// What the browser sends when an admin assigns a lecturer or changes a course. The rules in [ ] are checked automatically.
 
 public sealed record CourseInput(
-    [Range(1, int.MaxValue, ErrorMessage = "Choose a subject.")] int SubjectId,
     [
         Required,
         StringLength(20, MinimumLength = 2),
@@ -16,13 +15,16 @@ public sealed record CourseInput(
     [StringLength(4000)] string? Description,
     [Range(1, 13)] int? Grade, // empty = for every grade
     [StringLength(20)] string? Semester,
-    [RegularExpression(@"^\d{4}/\d{4}$", ErrorMessage = "Academic year looks like 2026/2027.")] string? AcademicYear,
-    [Range(0, 1_000_000)] decimal PriceLkr
+    [RegularExpression(@"^\d{4}/\d{4}$", ErrorMessage = "Academic year looks like 2026/2027.")] string? AcademicYear
 );
 
-/// <summary>A new course that an admin makes for a lecturer.</summary>
-public sealed record AdminCourseInput(
-    [Range(1, int.MaxValue, ErrorMessage = "Choose a lecturer.")] int LecturerId, [Required] CourseInput Course
+/// <summary>The lecturer an admin puts into a course, and the classes they start with (MAIN, REVISION, PAPER).</summary>
+public sealed record AssignLecturerInput(
+    [Range(1, int.MaxValue, ErrorMessage = "Choose a course.")] int SubjectId,
+    [Range(1, int.MaxValue, ErrorMessage = "Choose a lecturer.")] int LecturerId,
+    [Range(1, 13)] int? Grade, // empty = for every grade
+    [StringLength(4000)] string? Description,
+    [Required, MinLength(1, ErrorMessage = "Choose at least one class.")] string[] Classes
 );
 
 /// <summary>The new status of a course.</summary>

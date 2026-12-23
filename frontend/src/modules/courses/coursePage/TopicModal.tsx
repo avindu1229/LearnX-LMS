@@ -11,11 +11,13 @@ type TopicModalProps = {
   topicForm: TopicFormState
   setTopicForm: Dispatch<SetStateAction<TopicFormState>>
   course: CourseDetail
+  /** The class of a new topic. 0 means every student. */
+  packageId: number
   onChange: () => void
 }
 
 /** The window to add or change a topic. */
-export function TopicModal({ topicForm, setTopicForm, course, onChange }: TopicModalProps) {
+export function TopicModal({ topicForm, setTopicForm, course, packageId, onChange }: TopicModalProps) {
   return (
     <Modal
       open={topicForm.open}
@@ -26,6 +28,7 @@ export function TopicModal({ topicForm, setTopicForm, course, onChange }: TopicM
         <TopicForm
           courseId={course.id}
           topic={topicForm.topic}
+          startPackageId={packageId}
           onSaved={() => {
             setTopicForm({ open: false })
             onChange()

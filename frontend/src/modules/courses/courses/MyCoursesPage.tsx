@@ -1,29 +1,21 @@
-import { BookOpen, Plus } from 'lucide-react'
-import { useState } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { BookOpen } from 'lucide-react'
+import { Link } from 'react-router'
 import { useCurrentUser } from '../../../app/AuthContext'
-import { Button } from '../../../components/Button'
 import { Card } from '../../../components/Card'
 import { Loader } from '../../../components/Loader'
 import { EmptyState } from '../../../components/Messages'
-import { Modal } from '../../../components/Modal'
 import { Stagger, StaggerItem } from '../../../components/motion/Stagger'
 import { PageHeader } from '../../../components/PageHeader'
 import { useApi } from '../../../lib/useApi'
 import { coursesApi } from '../api/coursesApi'
 import { learningPathApi } from '../api/learningPathApi'
 import { LiveClassesCard } from '../liveClasses/LiveClassesCard'
-import { AddCourseCard } from './AddCourseCard'
 import { CourseCard } from './CourseCard'
-import { CourseForm } from './CourseForm'
 
-/** Module 2: "My courses" for students (enrolled) and lecturers (teaching). */
+/** Module 2: "My courses" for students (enrolled) and lecturers (teaching). Only an admin adds courses. */
 export function MyCoursesPage() {
-  const user = useCurrentUser()
-  const navigate = useNavigate()
+  const lecturer = useCurrentUser().role === 'lecturer'
   const state = useApi(coursesApi.mine, [])
-  const [creating, setCreating] = useState(false)
-  const lecturer = user.role === 'lecturer'
   // Only students have progress in a course.
   const progress = useApi(() => (lecturer ? Promise.resolve([]) : learningPathApi.progress()), [lecturer])
   return (
@@ -32,15 +24,11 @@ export function MyCoursesPage() {
         title="My courses"
         subtitle={
           lecturer
-            ? 'Courses you teach. Open one to manage topics, materials and students.'
+            ? 'The courses you teach. Open one to manage its topics, materials and live classes.'
             : 'Open a course and follow your learning path.'
         }
         actions={
-          lecturer ? (
-            <Button onClick={() => setCreating(true)}>
-              <Plus size={16} /> New course
-            </Button>
-          ) : (
+          lecturer ? null : (
             <Link className="btn btn-secondary" to="/student/register-courses">
               Find more courses
             </Link>
@@ -51,25 +39,9 @@ export function MyCoursesPage() {
       <Loader state={state}>
         {(courses) =>
           courses.length === 0 ? (
-            <Card>
-              <EmptyState title="No courses yet" icon={BookOpen}>
-                {lecturer ? (
-                  'Create your first course to start adding topics and materials.'
-                ) : (
-                  <>
-                    Browse the <Link to="/student/register-courses">course marketplace</Link> to join a
-                    course.
-                  </>
-                )}
-              </EmptyState>
-            </Card>
+            <NoCourses lecturer={lecturer} />
           ) : (
             <Stagger className="course-grid">
-              {lecturer ? (
-                <StaggerItem>
-                  <AddCourseCard text="Any subject, any grade" onClick={() => setCreating(true)} />
-                </StaggerItem>
-              ) : null}
               {courses.map((c) => (
                 <StaggerItem key={c.id}>
                   <CourseCard c={c} progress={progress.data?.find((p) => p.courseId === c.id)} />
@@ -79,14 +51,23 @@ export function MyCoursesPage() {
           )
         }
       </Loader>
-      <Modal open={creating} title="New course" onClose={() => setCreating(false)} wide>
-        <CourseForm
-          save={async (input) => {
-            const course = await coursesApi.create(input)
-            navigate(`/courses/${course.id}`)
-          }}
-        />
-      </Modal>
     </>
+  )
+}
+
+/** Shown while there are no courses. A lecturer waits for the admin, a student can join one. */
+function NoCourses({ lecturer }: { lecturer: boolean }) {
+  return (
+    <Card>
+      <EmptyState title="No courses yet" icon={BookOpen}>
+        {lecturer ? (
+          'An admin assigns you to a course. You get a message when it is ready.'
+        ) : (
+          <>
+            Browse the <Link to="/student/register-courses">course marketplace</Link> to join a course.
+          </>
+        )}
+      </EmptyState>
+    </Card>
   )
 }
