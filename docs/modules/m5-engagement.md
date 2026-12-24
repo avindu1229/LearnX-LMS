@@ -25,10 +25,12 @@
    - The enrolment is created as `PENDING_PAYMENT`.
 4. **Manual payment:**
    - Show the bank-transfer instructions.
+   - The admin writes the bank account and a WhatsApp number on the payments page.
+   - The student sends the slip to that WhatsApp number (LearnX opens it with a ready message), or uploads it here.
    - The student uploads a payment slip: image or PDF, type and size checked, stored outside the web root, downloadable only by the student and the admin.
 5. **Verification:**
    - The admin approves or rejects a slip, with a reason.
-   - Approval makes the enrolment **`ACTIVE`** and notifies the student.
+   - Approval makes the enrolment **`ACTIVE`**, opens only the paid month, and notifies the student.
    - Rejection notifies the student too.
 6. **Engagement:** XP points, badges and streaks, plus a basic leaderboard.
 

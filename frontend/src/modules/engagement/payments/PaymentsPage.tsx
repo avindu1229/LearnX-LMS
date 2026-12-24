@@ -16,7 +16,7 @@ export function PaymentsPage() {
     <>
       <PageHeader
         title="My payments"
-        subtitle="Upload slips, see what is approved, and why a slip was rejected."
+        subtitle="Send your slips, see what is approved, and why a slip was rejected."
       />
       <Loader state={state}>
         {(rows) =>

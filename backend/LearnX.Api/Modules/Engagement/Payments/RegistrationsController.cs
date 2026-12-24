@@ -39,7 +39,12 @@ public sealed class RegistrationsController(NpgsqlDataSource db) : ControllerBas
                 ErrorCodes.InvalidState
             );
         await conn.ExecuteAsync(
-            "UPDATE course_registrations SET status = 'CANCELLED', updated_at = now() WHERE id = @id",
+            """
+            UPDATE course_registrations SET status = 'CANCELLED', updated_at = now() WHERE id = @id;
+            UPDATE payments p SET status = 'CANCELLED'
+            WHERE p.id = (SELECT payment_id FROM course_registrations WHERE id = @id) AND NOT EXISTS (
+                SELECT 1 FROM course_registrations r WHERE r.payment_id = p.id AND r.status <> 'CANCELLED');
+            """,
             new { id }
         );
         return Ok((await RegistrationReader.RegistrationsAsync(conn, "r.id = @id", new { id })).Single());

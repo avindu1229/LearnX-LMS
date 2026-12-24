@@ -8,7 +8,9 @@ export interface Payment {
   reference: string
   amount: number
   currency: 'LKR'
-  status: 'AWAITING_SLIP' | 'PENDING' | 'APPROVED' | 'REJECTED'
+  status: 'AWAITING_SLIP' | 'PENDING' | 'APPROVED' | 'REJECTED' | 'CANCELLED'
+  /** How the slip came to the admin. */
+  slipChannel?: 'UPLOAD' | 'WHATSAPP' | null
   paymentMethod?: string | null
   paymentDate?: string | null
   submittedAt?: string | null
@@ -18,15 +20,16 @@ export interface Payment {
   createdAt: string
   registrations: Registration[]
   slips: { id: number; fileName: string; uploadedAt: string }[]
-  student?: { id: number; fullName: string; studentNumber?: string | null } | null
+  student?: { id: number; fullName: string; studentNumber?: string | null; whatsapp?: string | null } | null
 }
 
-/** The bank account that students pay into. */
+/** The bank account that students pay into, and the WhatsApp number for the slips. Empty until an admin fills it in. */
 export interface Bank {
-  bankName: string
-  accountName: string
-  accountNumber: string
-  branch: string
+  bankName?: string | null
+  accountName?: string | null
+  accountNumber?: string | null
+  branch?: string | null
+  whatsappNumber?: string | null
 }
 
 /** The admin's payment page: the numbers at the top and one page of payments. */
@@ -38,6 +41,9 @@ export interface PaymentOverview {
 /** Calls for payments and bank slips. */
 export const paymentsApi = {
   bank: () => api.get<Bank>('/payments/bank-details'),
+  saveBank: (bank: Bank) => api.put<Bank>('/admin/payment-settings', bank),
+  slipOnWhatsApp: (id: number) => api.post<Payment>(`/payments/${id}/slip-on-whatsapp`),
+  cancel: (id: number) => api.post<Payment>(`/payments/${id}/cancel`),
   myPayments: () => api.get<Payment[]>('/me/payments'),
   uploadSlip: (paymentId: number, form: FormData) => api.upload<Payment>(`/payments/${paymentId}/slip`, form),
   slipUrl: (paymentId: number, slipId: number) => `/api/payments/${paymentId}/slips/${slipId}/download`,

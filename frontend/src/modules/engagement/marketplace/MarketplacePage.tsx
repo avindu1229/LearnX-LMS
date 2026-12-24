@@ -1,75 +1,72 @@
-import { Search, ShoppingCart, Store } from 'lucide-react'
+import { Store } from 'lucide-react'
 import { useState } from 'react'
-import { Link } from 'react-router'
-import { Button } from '../../../components/Button'
 import { Card } from '../../../components/Card'
-import { TextField } from '../../../components/FormFields'
 import { Loader } from '../../../components/Loader'
 import { EmptyState } from '../../../components/Messages'
-import { PageHeader } from '../../../components/PageHeader'
+import { Stagger, StaggerItem } from '../../../components/motion/Stagger'
 import { Pagination } from '../../../components/Pagination'
 import { useApi } from '../../../lib/useApi'
 import { marketplaceApi } from '../api/marketplaceApi'
+import type { Payment } from '../api/paymentsApi'
 import { CatalogCard } from './CatalogCard'
+import { EnrolWindow } from './EnrolWindow'
+import { MarketplaceTop } from './MarketplaceTop'
+import { SubjectButtons } from './SubjectButtons'
 
 /** All courses that a student can buy. */
 export function MarketplacePage() {
   const [search, setSearch] = useState('')
-  const [applied, setApplied] = useState('')
+  const [subject, setSubject] = useState('')
   const [page, setPage] = useState(1)
-  const state = useApi(() => marketplaceApi.catalog({ search: applied || undefined, page }), [applied, page])
+  const [order, setOrder] = useState<Payment | null>(null)
+  const state = useApi(
+    () => marketplaceApi.catalog({ search: search || undefined, subject: subject || undefined, page }),
+    [search, subject, page],
+  )
   return (
-    <>
-      <PageHeader
-        title="Course marketplace"
-        subtitle="Pick a course and the month you want, add it to your cart, then pay by bank transfer."
-        actions={
-          <Link className="btn btn-secondary" to="/student/cart">
-            <ShoppingCart size={16} />
-            My cart
-          </Link>
-        }
-      />
-      <form
-        className="row"
-        style={{ marginBottom: '1rem', alignItems: 'end' }}
-        onSubmit={(e) => {
-          e.preventDefault()
+    <div className="stack">
+      <MarketplaceTop
+        onSearch={(text) => {
           setPage(1)
-          setApplied(search.trim())
+          setSearch(text)
         }}
-      >
-        <TextField
-          label="Search"
-          placeholder="Course name, code or subject"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-        />
-        <Button variant="secondary">
-          <Search size={16} />
-          Search
-        </Button>
-      </form>
+      />
+      <SubjectButtons
+        chosen={subject}
+        onChoose={(name) => {
+          setPage(1)
+          setSubject(name)
+        }}
+      />
       <Loader state={state}>
         {(data) =>
           data.items.length === 0 ? (
             <Card>
               <EmptyState title="No courses found" icon={Store}>
-                Try another search.
+                {search || subject ? 'Try another search or subject.' : 'New courses will show here soon.'}
               </EmptyState>
             </Card>
           ) : (
             <>
-              <div className="grid-3">
+              <Stagger className="course-grid market-grid">
                 {data.items.map((c) => (
-                  <CatalogCard key={c.id} course={c} onAdded={state.reload} />
+                  <StaggerItem key={c.id}>
+                    <CatalogCard course={c} onOrder={setOrder} onChange={state.reload} />
+                  </StaggerItem>
                 ))}
-              </div>
+              </Stagger>
               <Pagination page={data.page} pageSize={data.pageSize} total={data.total} onPage={setPage} />
             </>
           )
         }
       </Loader>
-    </>
+      <EnrolWindow
+        order={order}
+        onClose={() => {
+          setOrder(null)
+          state.reload()
+        }}
+      />
+    </div>
   )
 }

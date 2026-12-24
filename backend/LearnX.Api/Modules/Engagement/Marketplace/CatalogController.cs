@@ -11,30 +11,34 @@ public sealed class CatalogController(NpgsqlDataSource db) : ControllerBase
     public async Task<IActionResult> Catalog(
         [FromQuery] string? search,
         [FromQuery] int? subjectId,
+        [FromQuery] string? subject,
         [FromQuery] PageQuery paging
     )
     {
         var me =
             User.Identity?.IsAuthenticated == true && User.GetRole() == Roles.Student ? User.GetUserId() : (int?)null;
-        const string where = """
-             WHERE c.status = 'PUBLISHED' AND EXISTS (SELECT 1 FROM course_pricing p WHERE p.course_id = c.id
-                 AND p.is_active AND p.period >= to_char(now(), 'YYYY-MM'))
+        const string where = $"""
+             WHERE {MonthForSale.CourseOnSaleSql}
+               AND (@subject::text IS NULL OR s.name = @subject)
                AND (@subjectId::int IS NULL OR c.subject_id = @subjectId)
                AND (@search::text IS NULL OR c.title ILIKE '%' || @search || '%'
-                   OR c.course_code ILIKE '%' || @search || '%')
+                   OR c.course_code ILIKE '%' || @search || '%' OR s.name ILIKE '%' || @search || '%'
+                   OR u.full_name ILIKE '%' || @search || '%')
             """;
+        const string from = " FROM courses c JOIN subjects s ON s.id = c.subject_id JOIN users u ON u.id = c.lecturer_id";
         var p = new
         {
             search = TextInput.Clean(search),
             subjectId,
+            subject = TextInput.Clean(subject),
             paging.Limit,
             paging.Offset,
         };
         await using var conn = await db.OpenConnectionAsync();
-        var total = await conn.ExecuteScalarAsync<int>("SELECT count(*)::int FROM courses c" + where, p);
+        var total = await conn.ExecuteScalarAsync<int>("SELECT count(*)::int" + from + where, p);
         var ids = (
             await conn.QueryAsync<int>(
-                "SELECT c.id FROM courses c" + where + " ORDER BY c.title LIMIT @Limit OFFSET @Offset",
+                "SELECT c.id" + from + where + " ORDER BY c.title LIMIT @Limit OFFSET @Offset",
                 p
             )
         ).ToList();

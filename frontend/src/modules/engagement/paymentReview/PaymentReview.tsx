@@ -1,12 +1,12 @@
-import { Download } from 'lucide-react'
 import { useState } from 'react'
 import { Badge } from '../../../components/Badge'
 import { Loader } from '../../../components/Loader'
-import { formatDateTime } from '../../../lib/format'
+import { formatDateTime, humanize } from '../../../lib/format'
 import { useApi } from '../../../lib/useApi'
 import { paymentsApi } from '../api/paymentsApi'
 import { PaymentDetails } from './PaymentDetails'
 import { ReviewButtons } from './ReviewButtons'
+import { SlipPlace } from './SlipPlace'
 import { useReviewPayment } from './useReviewPayment'
 
 /** One payment with its slip, ready to approve or reject. */
@@ -27,27 +27,16 @@ export function PaymentReview({ id, onDone }: { id: number; onDone: () => void }
             <Badge value={p.status} />
           </div>
           <PaymentDetails payment={p} />
-          {p.slips.length ? (
-            <p className="row">
-              {p.slips.map((s) => (
-                <a
-                  key={s.id}
-                  className="btn btn-secondary btn-sm"
-                  href={paymentsApi.slipUrl(p.id, s.id)}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  <Download size={14} />
-                  Open slip: {s.fileName}
-                </a>
-              ))}
-            </p>
-          ) : (
-            <p className="muted">No slip uploaded yet.</p>
-          )}
+          <SlipPlace payment={p} />
           {history.length ? <PaymentHistory history={history} /> : null}
-          {p.status === 'PENDING' ? (
-            <ReviewButtons reason={reason} setReason={setReason} act={act} busy={busy} />
+          {p.status === 'PENDING' || p.status === 'AWAITING_SLIP' ? (
+            <ReviewButtons
+              canReject={p.status === 'PENDING'}
+              reason={reason}
+              setReason={setReason}
+              act={act}
+              busy={busy}
+            />
           ) : null}
         </div>
       )}
@@ -66,7 +55,7 @@ function PaymentHistory({
       {history.map((h, i) => (
         <li key={i}>
           <div className="list-main">
-            <strong>{h.action}</strong>
+            <strong>{humanize(h.action).replace('whatsapp', 'WhatsApp')}</strong>
             <small className="muted">
               {h.by} · {formatDateTime(h.at)}
               {h.reason ? ` · ${h.reason}` : ''}

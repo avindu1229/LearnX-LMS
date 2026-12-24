@@ -2,6 +2,8 @@ import { notifications } from './notifications.mjs'
 import { postAnnouncements } from './post-announcements.mjs'
 import { readAnnouncements } from './read-announcements.mjs'
 import { xpAndBadges } from './xp-and-badges.mjs'
+import { paymentSettings } from './payment-settings.mjs'
+import { whatsAppSlip } from './whatsapp-slip.mjs'
 import { priceAndCart } from './price-and-cart.mjs'
 import { uploadSlip } from './upload-slip.mjs'
 import { reviewPayment } from './review-payment.mjs'
@@ -13,8 +15,10 @@ export async function part6() {
   await postAnnouncements()
   await readAnnouncements()
   await xpAndBadges()
+  await paymentSettings()
   await priceAndCart()
   await uploadSlip()
   await reviewPayment()
   await paymentHistory()
+  await whatsAppSlip()
 }

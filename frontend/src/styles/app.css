@@ -72,6 +72,9 @@
 @import './features/add-course-card.css';
 @import './features/course-cover.css';
 @import './features/course-hero.css';
+@import './features/market-card.css';
+@import './features/market-parts.css';
+@import './features/pay-steps.css';
 @import './features/learning-path.css';
 @import './features/path-stops.css';
 @import './features/path-tasks.css';

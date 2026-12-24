@@ -830,7 +830,7 @@ Badges seeded in `530_badges_seed.sql`: `FIRST_STEP` (first activity), `SEVEN_DA
 
 | Method & path | Who | Request | Response |
 |---|---|---|---|
-| `GET /catalog/courses?search&subjectId&page` | anyone (signed-in adds `myStatus`) | – | `Paged<CatalogCourse>` PUBLISHED courses with ≥1 active period |
+| `GET /catalog/courses?search&subjectId&subject&page` | anyone (signed-in adds `myStatus`) | – | `Paged<CatalogCourse>` PUBLISHED courses with ≥1 active period |
 | `GET /catalog/courses/{courseId}` | anyone | – | `CatalogCourse & { topics: { name }[] }` |
 | `GET /courses/{courseId}/pricing` | owner, admin | – | `{ id, period, price, currency, isActive, registrations: number }[]` |
 | `POST /courses/{courseId}/pricing` | owner, admin | `{ period "YYYY-MM", price ≥0, currency: 'LKR' }` | `201`; `409 duplicate` for the same period |
@@ -842,23 +842,28 @@ Badges seeded in `530_badges_seed.sql`: `FIRST_STEP` (first activity), `SEVEN_DA
 | `POST /registrations/checkout` | student | – (uses the cart) | `201 { payment: Payment, bank: { bankName, accountName, accountNumber, branch }, instructions: string }`; creates one PENDING_PAYMENT registration per item and one `AWAITING_SLIP` payment with a unique reference; empties the cart; `409` if the cart is empty or a price changed (`priceChanged`) |
 | `GET /me/registrations?status` | student | – | `Registration[]` |
 | `POST /registrations/{id}/cancel` | owner | – | `Registration`; only PENDING_PAYMENT or REJECTED |
-| `GET /payments/bank-details` | signed in | – | `{ bankName, accountName, accountNumber, branch }` (from `.env`: `PAYMENT_BANK_NAME`, `PAYMENT_ACCOUNT_NAME`, `PAYMENT_ACCOUNT_NUMBER`, `PAYMENT_BRANCH`) |
+| `POST /registrations/enrol` | student | `{ pricingId }` | `201 Payment`; one course and one month without the cart; `409 duplicate` when the month is open or waiting |
+| `GET /catalog/subjects` | anyone | – | `{ name, courses: number }[]`, only subjects with a course on sale |
+| `GET /payments/bank-details` | signed in | – | `{ whatsappNumber?, bankName?, accountName?, accountNumber?, branch? }`; empty until an admin fills it in |
+| `PUT /admin/payment-settings` | admin | the same fields | the saved settings; the WhatsApp number is saved with its country code |
 
 ### 10.6 Payments
 
 | Method & path | Who | Request | Response |
 |---|---|---|---|
 | `POST /payments/{paymentId}/slip` | owner student | multipart `file`, `paymentDate` (not future), `paymentMethod`, `amount` (must equal payment amount), `note? ≤300` | `Payment` (status PENDING; registrations → PAYMENT_SUBMITTED); allowed when AWAITING_SLIP or REJECTED (re-submit); notifies verifiers (`PAYMENT`) |
+| `POST /payments/{id}/slip-on-whatsapp` | owner student | – | `Payment` (PENDING, `slipChannel: "WHATSAPP"`); notifies admins; a second call changes nothing |
+| `POST /payments/{id}/cancel` | owner student | – | `Payment` (CANCELLED); only AWAITING_SLIP or REJECTED |
 | `GET /me/payments?status` | student | – | `Payment[]` (without `student`) |
 | `GET /me/payments/{id}` | owner | – | `Payment` |
 | `GET /payments/{paymentId}/slips/{slipId}/download` | owner student, verifier | – | file |
 | `GET /admin/payments?status&search&page` | admin | – | `{ counts: { pending, approvedToday, rejected, awaitingSlip }, page: Paged<Payment> }` (oldest PENDING first) |
 | `GET /admin/payments/{id}` | admin | – | `Payment & { history: { action, by, at, reason? }[] }` |
-| `POST /admin/payments/{id}/approve` | admin | – | `Payment`; one transaction: payment APPROVED, registrations ACTIVE, `IEnrollmentService.ActivateAsync` per course; notifies student (`PAYMENT`, email) |
+| `POST /admin/payments/{id}/approve` | admin | – | `Payment`; one transaction: payment APPROVED, registrations ACTIVE, `IMonthAccessService.OpenAsync` for the paid month in every class of the course; notifies student (`PAYMENT`, email) |
 | `POST /admin/payments/{id}/reject` | admin | `{ reason 5–500 }` | `Payment`; registrations REJECTED; notifies student |
 | `GET /lecturer/payments?status` · `GET /lecturer/payments/{id}` · `POST …/approve` · `POST …/reject` | lecturer, only if `PAYMENT_LECTURER_VERIFY=true` **and** every registration in the payment is for their own course | same as admin | same |
 
-Only `PENDING` payments can be approved or rejected (`409 invalid_state`). The browser can never set a registration or enrolment to ACTIVE directly. Every approve/reject is written to `IActivityLogger` and to the payment history.
+Only `PENDING` payments can be rejected. `PENDING` and `AWAITING_SLIP` payments can be approved, because the slip can be on WhatsApp (`409 invalid_state`). The browser can never set a registration or enrolment to ACTIVE directly. Every approve/reject is written to `IActivityLogger` and to the payment history.
 
 ---
 

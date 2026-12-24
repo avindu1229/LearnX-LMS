@@ -43,6 +43,8 @@ Every file in one line. The text comes from the comment at the top of each file.
 | `CartReader.cs` | Reads the cart with today's prices. |
 | `CatalogController.cs` | The course marketplace. Everybody can look at it, also without an account. |
 | `CatalogReader.cs` | Builds one course card for the marketplace. |
+| `CatalogSubjectsController.cs` | The subjects in the marketplace, for the filter buttons at the top. |
+| `MonthForSale.cs` | Finds a month that is on sale, and checks if a student has it already. |
 | `PeriodText.cs` | Shows a month such as 2026-12 as "December 2026". |
 | `PricingController.cs` | Monthly prices of a course, set by its lecturer or an admin. |
 
@@ -60,17 +62,24 @@ Every file in one line. The text comes from the comment at the top of each file.
 | File | What it does |
 |---|---|
 | `AdminPaymentsController.cs` | All payments for the admin, those waiting for checking first. |
-| `ApprovePaymentController.cs` | The admin approves a payment. The student gets the courses at the same moment. |
-| `BankDetails.cs` | The bank account that students pay into. It comes from the .env file. |
+| `ApprovePaymentController.cs` | The admin approves a payment. The student gets the paid months at the same moment. |
+| `CancelPaymentController.cs` | The student changed their mind and cancels the whole order. |
 | `CheckoutController.cs` | Turns the cart into one payment with a reference number. |
 | `CheckoutSteps.cs` | The database steps of a checkout. All of them run in one transaction. |
+| `EnrolNowController.cs` | "Enrol now" on a course card: one course and one month, without the cart. |
 | `MyPaymentsController.cs` | The student's payments, and downloading a slip. |
+| `PaidMonths.cs` | Opens the months of an approved payment. Other months of the course stay closed. |
 | `PaymentInputs.cs` | The shape of the data: `PricingInput`, `PricingUpdate`, `CartAdd`, `RejectInput`, `SlipForm`. |
 | `PaymentReader.cs` | Reads one payment with its courses and slips. |
+| `PaymentSettings.cs` | The bank account and the WhatsApp number. Reads and saves them. |
+| `PaymentSettingsController.cs` | Everybody reads the payment settings, only an admin changes them. |
 | `RegistrationReader.cs` | Reads course registrations with the course and payment. |
 | `RegistrationsController.cs` | The student's course registrations. |
 | `RejectPaymentController.cs` | The admin rejects a payment and writes the reason. |
+| `SlipSteps.cs` | The steps after a student sent a slip. The same for an uploaded slip and for WhatsApp. |
 | `UploadSlipController.cs` | The student uploads the bank slip of a payment. |
+| `WhatsAppNumber.cs` | Makes a phone number ready for a WhatsApp link. |
+| `WhatsAppSlipController.cs` | The student sends the slip to the admin on WhatsApp. LearnX only remembers that it was sent. |
 
 ## Frontend: `frontend/src/modules/engagement/`
 
@@ -130,10 +139,17 @@ Every file in one line. The text comes from the comment at the top of each file.
 | File | What it does |
 |---|---|
 | `AddPriceCard.tsx` | Open the course for one more month. |
-| `CatalogCard.tsx` | One course in the marketplace, with an "Add to cart" button. |
+| `CardBuy.tsx` | The bottom of a course card: the price, and the button that fits the chosen month. |
+| `CardFacts.tsx` | The title, the lecturer, the classes and how much is inside. |
+| `CatalogCard.tsx` | One course in the marketplace: the cover, the lecturer, the months and the "Enrol now" button. |
+| `EnrolWindow.tsx` | Opens after "Enrol now" and shows how to pay. |
 | `MarketplacePage.tsx` | All courses that a student can buy. |
+| `MarketplaceTop.tsx` | The banner of the marketplace, with the search box and the cart. |
+| `MonthButtons.tsx` | The months of a course as buttons. |
 | `PriceTable.tsx` | All months with their prices. |
 | `PricingPanel.tsx` | For the lecturer: the months and prices of a course. |
+| `SubjectButtons.tsx` | One button for each subject on sale. |
+| `useBuyMonth.ts` | The two ways to buy a month: enrol at once, or put it in the cart. |
 | `usePriceActions.ts` | Adds and changes prices. |
 
 ### notifications
@@ -154,9 +170,12 @@ Every file in one line. The text comes from the comment at the top of each file.
 | `PaymentDetails.tsx` | Who paid, how much and when. |
 | `PaymentFilters.tsx` | Search payments by status, name or reference. |
 | `PaymentReview.tsx` | One payment with its slip, ready to approve or reject. |
+| `PaymentSettingsCard.tsx` | Where students pay and send the slip. The admin sees at once what is missing. |
+| `PaymentSettingsForm.tsx` | The admin changes the WhatsApp number and the bank account. |
 | `PaymentTable.tsx` | One page of payments. |
-| `ReviewButtons.tsx` | Approve the payment, or reject it with a reason. |
+| `ReviewButtons.tsx` | Activate the paid months, or reject the slip with a reason. |
 | `ReviewPaymentModal.tsx` | The window to check one payment. |
+| `SlipPlace.tsx` | Where the admin finds the slip: here in LearnX, or in WhatsApp. |
 | `useReviewPayment.ts` | Sends the admin's decision to the server. |
 
 ### payments
@@ -164,6 +183,11 @@ Every file in one line. The text comes from the comment at the top of each file.
 | File | What it does |
 |---|---|
 | `BankBox.tsx` | The bank account, the amount and the reference. |
+| `HowToPay.tsx` | How to pay, in three steps: pay, send the slip, wait for the admin. |
+| `PayActions.tsx` | What the student can do now: pay and send the slip, open WhatsApp again, or cancel. |
 | `PaymentCard.tsx` | One of my payments, with its status and slips. |
+| `PaymentMessage.tsx` | What the status of the payment means for the student. |
 | `PaymentsPage.tsx` | All my payments. |
 | `SlipForm.tsx` | Upload the bank slip. |
+| `whatsAppLink.ts` | The WhatsApp link and the ready message. |
+| `WhatsAppSlipButton.tsx` | Opens the admin's WhatsApp with a ready message. |

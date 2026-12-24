@@ -21,7 +21,7 @@ This file explains the database design, what Module 2 does now, and what the Mod
 - A topic belongs to one month of one class. A topic without a month is open to every student of that lecturer's course.
 - An opened month never expires.
 - A card payment opens the month at once. **(Module 5, not built)**
-- A bank transfer opens the month after an admin approves the receipt. **(Module 5, today it opens all months of that lecturer's course)**
+- A bank transfer opens the month after an admin approves the receipt. The slip comes by upload or on WhatsApp. **(built, 24 December)**
 
 ## 2. The tables
 
@@ -92,10 +92,11 @@ so lecturers should use unlisted videos and a Zoom waiting room.
 
 ## 5. Hand-over for the Module 5 owner
 
-Module 2 did not change any Module 5 file or table. Until this list is done:
+Done on 24 December 2026, in Module 5: an approved payment opens **only the paid month**, in every class of that lecturer's course
+(`PaidMonths.cs`); a student can buy more months later (`MonthForSale.cs`); the slip can come on WhatsApp (`570_whatsapp_slips.sql`).
 
-- an approved bank transfer opens the **whole course**, not only the paid month;
-- a student who is already in a course cannot buy another month (`CartController` refuses it);
+Still open:
+
 - past months cannot be bought (`CatalogController`, `CatalogReader` and `CartController` only accept this month or later);
 - classes have no price of their own;
 - there is no card payment;
@@ -116,6 +117,8 @@ Be careful: `Sql/dev/540_m5_sample_pricing.sql` uses the old rule `UNIQUE (cours
 real migrations and will fail when that rule is gone. It needs a replacement for the new rule.
 
 ### 5.2 Open the paid month
+
+**Done for the bank transfer** (`PaidMonths.cs`). When a class gets its own price, open only the paid class. The first plan was:
 
 In `ApprovePaymentController`, inside the same transaction, replace `enrollments.ActivateAsync(...)` with one call for each paid registration:
 

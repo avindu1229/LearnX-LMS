@@ -6,14 +6,9 @@ namespace LearnX.Api.Modules.Engagement;
 [ApiController]
 [Route("api")]
 public sealed class MyPaymentsController(
-    BankDetails bankDetails, NpgsqlDataSource db, PaymentReader paymentReader, IFileStorage files
+    NpgsqlDataSource db, PaymentReader paymentReader, IFileStorage files
 ) : ControllerBase
 {
-    /// <summary>The bank account that students pay into.</summary>
-    [HttpGet("payments/bank-details")]
-    [Authorize]
-    public IActionResult BankDetails() => Ok(bankDetails.Bank());
-
     /// <summary>All my payments.</summary>
     [HttpGet("me/payments")]
     [Authorize(Roles = Roles.Student)]

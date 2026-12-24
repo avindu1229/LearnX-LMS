@@ -9,6 +9,7 @@ import { StatCard } from '../../../components/StatCard'
 import { useApi } from '../../../lib/useApi'
 import { paymentsApi } from '../api/paymentsApi'
 import { PaymentFilters } from './PaymentFilters'
+import { PaymentSettingsCard } from './PaymentSettingsCard'
 import { PaymentTable } from './PaymentTable'
 import { ReviewPaymentModal } from './ReviewPaymentModal'
 
@@ -27,7 +28,7 @@ export function AdminPaymentsPage() {
     <>
       <PageHeader
         title="Payment verification"
-        subtitle="Check each slip against the bank statement, then approve or reject it."
+        subtitle="Check each slip against the bank statement, then activate the month for the student."
       />
       <Loader state={state}>
         {({ counts, page: data }) => (
@@ -36,8 +37,9 @@ export function AdminPaymentsPage() {
               <StatCard label="Waiting for review" value={counts.pending} tone="amber" icon={Receipt} />
               <StatCard label="Approved today" value={counts.approvedToday} tone="green" icon={BadgeCheck} />
               <StatCard label="Rejected" value={counts.rejected} tone="red" icon={XCircle} />
-              <StatCard label="Waiting for slip" value={counts.awaitingSlip} tone="sky" icon={Upload} />
+              <StatCard label="Enrolled, no slip yet" value={counts.awaitingSlip} tone="sky" icon={Upload} />
             </div>
+            <PaymentSettingsCard />
             <Card>
               <PaymentFilters
                 setPage={setPage}

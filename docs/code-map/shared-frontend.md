@@ -147,6 +147,9 @@ Every file in one line. The text comes from the comment at the top of each file.
 | `flashcard-sets.css` | The sets of flashcards as small piles of cards. |
 | `flashcard-study.css` | Studying: the progress bar, the four answers and the end. |
 | `helpers.css` | Small helper classes: rows, columns and small text. |
+| `market-card.css` | The course cards of the marketplace. |
+| `market-parts.css` | The marketplace: the search box in the banner, and the month buttons on a card. |
+| `pay-steps.css` | How to pay in three steps, the bank account, and the WhatsApp button. |
 | `payment-reference.css` | The payment reference, big numbers and link buttons. |
 | `questions.css` | AI text, and questions with their answer options. |
 | `practice-setup.css` | The page to start a practice. |

@@ -1,79 +1,51 @@
-import { ShoppingCart } from 'lucide-react'
 import { useState } from 'react'
 import { Badge } from '../../../components/Badge'
-import { Button } from '../../../components/Button'
-import { Card } from '../../../components/Card'
-import { SelectField } from '../../../components/FormFields'
-import { formatLkr } from '../../../lib/format'
-import { notify } from '../../../lib/notify'
-import { errorMessage } from '../../../lib/useApi'
-import { type CatalogCourse, marketplaceApi } from '../api/marketplaceApi'
+import { CourseCover } from '../../courses/shared/CourseCover'
+import type { CatalogCourse } from '../api/marketplaceApi'
+import type { Payment } from '../api/paymentsApi'
+import { CardBuy } from './CardBuy'
+import { CardFacts } from './CardFacts'
+import { MonthButtons } from './MonthButtons'
 
-/** One course in the marketplace, with an "Add to cart" button. */
-export function CatalogCard({ course, onAdded }: { course: CatalogCourse; onAdded: () => void }) {
-  const [pricingId, setPricingId] = useState(course.periods[0]?.pricingId ?? 0)
-  const [busy, setBusy] = useState(false)
-  const chosen = course.periods.find((p) => p.pricingId === pricingId)
-  const add = async () => {
-    setBusy(true)
-    try {
-      await marketplaceApi.addToCart(pricingId)
-      notify.success(`${course.title} added to your cart`)
-      onAdded()
-    } catch (e) {
-      notify.error(errorMessage(e))
-    } finally {
-      setBusy(false)
-    }
-  }
+/** What CatalogCard needs. */
+type CatalogCardProps = {
+  course: CatalogCourse
+  /** The student pressed "Enrol now", and this is the new order. */
+  onOrder: (order: Payment) => void
+  /** Something changed, so the list must load again. */
+  onChange: () => void
+}
+
+/** One course in the marketplace: the cover, the lecturer, the months and the "Enrol now" button. */
+export function CatalogCard({ course, onOrder, onChange }: CatalogCardProps) {
+  // The first month that the student does not have yet is chosen at the start.
+  const first = course.periods.find((m) => m.state === 'NONE') ?? course.periods[0]
+  const [chosenId, setChosenId] = useState(first?.pricingId)
+  const month = course.periods.find((m) => m.pricingId === chosenId) ?? first
+  const subject = course.subject ?? { name: course.title }
   return (
-    <Card className="exam-card">
-      <div className="row-between">
-        <span className="muted">
-          {course.courseCode}
-          {course.subject ? ` · ${course.subject.name}` : ''}
-        </span>
-        {course.myStatus !== 'NONE' ? (
-          <Badge
-            value={
-              course.myStatus === 'ACTIVE'
-                ? 'ACTIVE'
-                : course.myStatus === 'PENDING'
-                  ? 'PENDING'
-                  : 'SCHEDULED'
-            }
-            label={
-              course.myStatus === 'ACTIVE'
-                ? 'Registered'
-                : course.myStatus === 'PENDING'
-                  ? 'Payment pending'
-                  : 'In cart'
-            }
-          />
+    <article className="course-card market-card">
+      <CourseCover course={{ ...course, subject }}>
+        {course.myStatus === 'ACTIVE' ? <Badge value="ACTIVE" label="My course" /> : null}
+      </CourseCover>
+      <div className="course-card-body">
+        <CardFacts course={course} />
+        <MonthButtons months={course.periods} chosenId={month?.pricingId} onChoose={setChosenId} />
+        {month ? (
+          <>
+            <p className="market-topics">
+              {month.topics.length ? (
+                <>
+                  <strong>You learn:</strong> {month.topics.join(', ')}
+                </>
+              ) : (
+                'The lecturer adds the topics of this month soon.'
+              )}
+            </p>
+            <CardBuy courseId={course.id} month={month} onOrder={onOrder} onChange={onChange} />
+          </>
         ) : null}
       </div>
-      <h3 style={{ margin: '0.4rem 0' }}>{course.title}</h3>
-      <p className="muted" style={{ margin: 0 }}>
-        {course.lecturer.fullName} · {course.topicCount} topics
-      </p>
-      {course.description ? <p style={{ marginTop: '0.5rem' }}>{course.description}</p> : null}
-      {course.periods.length === 0 ? (
-        <p className="muted">Not open for registration yet.</p>
-      ) : (
-        <div className="row" style={{ alignItems: 'end', marginTop: '0.75rem' }}>
-          <SelectField label="Month" value={pricingId} onChange={(e) => setPricingId(Number(e.target.value))}>
-            {course.periods.map((p) => (
-              <option key={p.pricingId} value={p.pricingId}>
-                {p.label} · {formatLkr(p.price)}
-              </option>
-            ))}
-          </SelectField>
-          <Button onClick={add} loading={busy} disabled={!chosen}>
-            <ShoppingCart size={16} />
-            Add to cart
-          </Button>
-        </div>
-      )}
-    </Card>
+    </article>
   )
 }

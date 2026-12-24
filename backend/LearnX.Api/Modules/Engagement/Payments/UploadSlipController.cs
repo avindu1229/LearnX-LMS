@@ -1,5 +1,4 @@
 using LearnX.Api.Common.Files;
-using LearnX.Api.Common.Notifications;
 using Microsoft.AspNetCore.RateLimiting;
 
 namespace LearnX.Api.Modules.Engagement;
@@ -8,8 +7,7 @@ namespace LearnX.Api.Modules.Engagement;
 [ApiController]
 [Route("api")]
 public sealed class UploadSlipController(
-    NpgsqlDataSource db, IFileStorage files, INotificationService notifications,
-    PaymentReader paymentReader
+    NpgsqlDataSource db, IFileStorage files, SlipSteps slipSteps, PaymentReader paymentReader
 ) : ControllerBase
 {
     /// <summary>Upload the bank slip. Amount must match; date not in the future. Works again after a rejection.</summary>
@@ -20,13 +18,13 @@ public sealed class UploadSlipController(
     {
         var me = User.GetUserId();
         await using var conn = await db.OpenConnectionAsync();
-        var p = await conn.QuerySingleOrDefaultAsync<(decimal Amount, string Status, string Reference)?>(
-            "SELECT amount, status, reference FROM payments WHERE id = @paymentId AND student_id = @me",
+        var p = await conn.QuerySingleOrDefaultAsync<(decimal Amount, string Status, string Reference, string? Channel)?>(
+            "SELECT amount, status, reference, slip_channel FROM payments WHERE id = @paymentId AND student_id = @me",
             new { paymentId, me }
         );
         if (p is null)
             return NotFound();
-        if (p.Value.Status is not ("AWAITING_SLIP" or "REJECTED"))
+        if (p.Value.Status is not ("AWAITING_SLIP" or "REJECTED") && !(p.Value.Status == "PENDING" && p.Value.Channel == "WHATSAPP"))
             return this.Error(409, "A slip was already sent for this payment.", ErrorCodes.InvalidState);
         if (form.Amount != p.Value.Amount)
             return this.Error(400, $"The amount must be exactly LKR {p.Value.Amount:N2}.");
@@ -41,12 +39,7 @@ public sealed class UploadSlipController(
             tx
         );
         await conn.ExecuteAsync(
-            """
-            UPDATE payments SET status = 'PENDING', payment_method = @PaymentMethod, payment_date = @date,
-                note = @note, submitted_at = now(), rejection_reason = NULL, verified_at = NULL,
-                verified_by = NULL
-            WHERE id = @paymentId
-            """,
+            "UPDATE payments SET payment_method = @PaymentMethod, payment_date = @date, note = @note WHERE id = @paymentId",
             new
             {
                 paymentId,
@@ -56,30 +49,16 @@ public sealed class UploadSlipController(
             },
             tx
         );
-        await conn.ExecuteAsync(
-            """
-            UPDATE course_registrations SET status = 'PAYMENT_SUBMITTED', updated_at = now()
-            WHERE payment_id = @paymentId AND status IN ('PENDING_PAYMENT', 'REJECTED')
-            """,
-            new { paymentId },
-            tx
-        );
-        await conn.ExecuteAsync(
-            """
-            INSERT INTO payment_history (payment_id, action, by_user) VALUES (@paymentId, 'SLIP_UPLOADED', @me)
-            """,
-            new { paymentId, me },
-            tx
-        );
+        try
+        {
+            await SlipSteps.WaitForAdminAsync(conn, tx, paymentId, me, "UPLOAD");
+        }
+        catch (PostgresException ex) when (ex.SqlState == PostgresErrorCodes.UniqueViolation)
+        {
+            return this.Error(409, "You have a newer payment for this month. Use that one.", ErrorCodes.Duplicate);
+        }
         await tx.CommitAsync();
-        var admins = await conn.QueryAsync<int>("SELECT id FROM users WHERE role = 'admin' AND status = 'ACTIVE'");
-        await notifications.NotifyManyAsync(
-            admins,
-            new NotificationRequest(
-                "PAYMENT", "Payment slip to check", $"Slip uploaded for {p.Value.Reference}.",
-                "/admin/payments", "PAYMENT", paymentId
-            )
-        );
+        await slipSteps.TellAdminsAsync(conn, paymentId, $"Slip uploaded for {p.Value.Reference}.");
         return Ok(await paymentReader.PaymentAsync(paymentId, includeStudent: false));
     }
 }
