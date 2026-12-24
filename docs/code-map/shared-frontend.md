@@ -11,6 +11,7 @@ Every file in one line. The text comes from the comment at the top of each file.
 | `AuthContext.tsx` | What every page can ask about the signed-in user. */ interface AuthState { /** undefined = still checking, null = signed out */ user: CurrentUser \| null \| undefined signIn: (email: string, password: string) => Promise<CurrentUser> signOut: () => Promise<void> refresh: () => Promise<void> sessionEnded: boolean } |
 | `guards.tsx` | Hides a page from people who are signed out or have the wrong role. This is for user experience only: the BACKEND must still check every request. |
 | `modules.ts` | Every module of the app. Sidebar links appear in this order. You should not need to edit this file: change your own module's index.tsx instead. |
+| `publicRoutes.tsx` | The pages that open without signing in: landing, sign-in, sign-up and forgotten password. |
 | `router.tsx` | Every page address in the app, and which page it opens. |
 | `sections.ts` | One foldable group of links in the sidebar. |
 | `types.ts` | The three kinds of users. |

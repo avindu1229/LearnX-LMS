@@ -23,6 +23,8 @@ Every file in one line. The text comes from the comment at the top of each file.
 | `AdminUsersController.cs` | All users: search and open an account, and see what happened in it. |
 | `CreateAdminRequest.cs` | What a super admin fills in for a new admin account. |
 | `CreateLecturerRequest.cs` | What an admin fills in for a new lecturer account. |
+| `LecturerPasswordController.cs` | Helps a lecturer who cannot sign in: the admin sets a new temporary password. |
+| `TemporaryPasswordRequest.cs` | The new temporary password that an admin gives to a lecturer. |
 | `UserSearchStore.cs` | User list and account activity for the admin. |
 
 ### Profile
@@ -75,15 +77,19 @@ Every file in one line. The text comes from the comment at the top of each file.
 
 | File | What it does |
 |---|---|
+| `ApplicationCard.tsx` | One lecturer application: the details, and the buttons to approve or reject it. |
 | `CreateAdminPage.tsx` | For the super admin: make an account for another admin. |
 | `CreateLecturerFields.tsx` | What the admin types in the form. |
 | `CreateLecturerPage.tsx` | For the admin: make an account for a lecturer. |
 | `CreatedNotice.tsx` | Shows the sign-in details once, after the account is made. |
-| `LecturerApprovalsPage.tsx` | Lecturers who applied for an account and wait for an answer. |
+| `LecturerApprovalsPage.tsx` | Lecturers who applied for an account. The admin approves or rejects them here. |
 | `LecturerDetailsCard.tsx` | For the admin: what the lecturer wrote about the qualifications and the teaching. |
+| `LecturerDetailsList.tsx` | The qualifications and the teaching experience of one lecturer, line by line. |
+| `LecturerPasswordCard.tsx` | For the admin: give a lecturer who cannot sign in a new temporary password. |
 | `LecturerReviewButtons.tsx` | Approve or reject a lecturer. |
 | `SecurityActivityPage.tsx` | Page where the admin sees sign-ins and account changes, with filters. |
-| `TemporaryPassword.tsx` | The first password. The lecturer must change it. |
+| `SignInDetails.tsx` | The email and password that the admin gives to the new user, with a copy button. |
+| `TemporaryPassword.tsx` | The first password, picked by the admin. |
 | `UserActionsCard.tsx` | Approve, activate, suspend or deactivate the account. |
 | `UserDetailsPage.tsx` | For the admin: one account, its details and its activity. |
 | `UserFilters.tsx` | Search by name, role and status. |
@@ -132,6 +138,7 @@ Every file in one line. The text comes from the comment at the top of each file.
 | `ProfilePage.tsx` | My profile. |
 | `RoleProfileFields.tsx` | What the person can change on the profile page. |
 | `SecurityPanel.tsx` | Account security: last sign-in, failed tries, and devices that are signed in. |
+| `TemporaryPasswordReminder.tsx` | Reminds a lecturer to replace the password from the admin. It goes away after the change. |
 
 ### shared
 
@@ -157,12 +164,14 @@ Every file in one line. The text comes from the comment at the top of each file.
 | `LecturerSignUpClosed.tsx` | Shown when lecturers cannot apply by themselves. |
 | `LecturerTeachingFields.tsx` | Part 3 of the application: what you teach and your experience. |
 | `lecturerForm.ts` | What a lecturer types in the application form. |
-| `LoginPage.tsx` | The sign-in page. |
+| `LoginPage.tsx` | The sign-in page for everyone. The account decides which dashboard opens. |
 | `PasswordInput.tsx` | The password box, with an eye button to show the password. |
 | `RegisterLecturerPage.tsx` | Apply for a lecturer account. An admin checks the details before the account opens. |
 | `RegisterStudentPage.tsx` | Sign up as a student. |
 | `ResetPasswordPage.tsx` | Set a new password with the link from the email. |
+| `SignInForm.tsx` | Email, password and the sign-in button. Students, lecturers and admins use the same form. |
 | `StudentDetails.tsx` | Email, phone, school and learning language. |
+| `useSignIn.ts` | The logic of the sign-in form: send the details, then open the right page. |
 
 ### widgets
 
