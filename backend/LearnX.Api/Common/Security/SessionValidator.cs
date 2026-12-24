@@ -22,7 +22,7 @@ public static class SessionValidator
 
         var db = context.HttpContext.RequestServices.GetRequiredService<NpgsqlDataSource>();
         await using var conn = await db.OpenConnectionAsync();
-        var row = await conn.QuerySingleOrDefaultAsync<(string Role, string Status, bool MustChangePassword)>(
+        var row = await conn.QuerySingleOrDefaultAsync<(string Role, string Status, bool HasTemporaryPassword)>(
             """
             SELECT u.role, u.status, u.must_change_password
             FROM user_sessions s JOIN users u ON u.id = s.user_id
@@ -38,6 +38,7 @@ public static class SessionValidator
             return;
         }
 
-        context.HttpContext.Items[MustChangePasswordItem] = row.MustChangePassword;
+        context.HttpContext.Items[MustChangePasswordItem] =
+            TemporaryPasswordRule.MustChangeFirst(row.Role, row.HasTemporaryPassword);
     }
 }

@@ -13,7 +13,10 @@ export interface CurrentUser {
   email: string
   role: Role
   status: AccountStatus
+  /** A new admin must pick an own password before anything else. */
   mustChangePassword: boolean
+  /** Still uses the password that an admin gave. */
+  hasTemporaryPassword: boolean
   /** May also create and suspend other admins. */
   isSuperAdmin: boolean
 }

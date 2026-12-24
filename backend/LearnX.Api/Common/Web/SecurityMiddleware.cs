@@ -43,7 +43,7 @@ public static class SecurityMiddleware
         );
 
     /// <summary>
-    /// An account created by an admin has a temporary password. Until it is changed,
+    /// A new admin gets a temporary password (see TemporaryPasswordRule). Until it is changed,
     /// only the endpoints needed to change it (and to sign out) are allowed.
     /// </summary>
     public static IApplicationBuilder UseMustChangePasswordGate(this IApplicationBuilder app) =>
