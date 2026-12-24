@@ -532,7 +532,7 @@ type Flashcard = { id: number; front: string /*≤300*/; back: string /*≤1000*
 | `GET /me/live-classes` | student | – | `LiveClass[]` that I can join, max 5 |
 | `POST /courses/{courseId}/live-classes`, `PUT /live-classes/{id}` | owner | `{ title, startsAt, minutes 15–480, joinLink (https), packageId? }` | `LiveClass`; the month is the month of `startsAt` |
 | `DELETE /live-classes/{id}` | owner | – | `204` |
-| `DELETE /topics/{topicId}` | owner | – | `204`; `409 in_use` if it has materials, questions or flashcards |
+| `DELETE /topics/{topicId}` | owner | – | `204`; `409 in_use` with a list of what is inside (lessons, questions, flashcards, practice). Removed lessons do not count and are deleted with the topic |
 
 ### 7.4 Materials
 

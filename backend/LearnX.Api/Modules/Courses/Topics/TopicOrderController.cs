@@ -1,11 +1,10 @@
 namespace LearnX.Api.Modules.Courses;
 
-/// <summary>Topics of a course: change their order, or delete one that is empty.</summary>
+/// <summary>Topics of a course: change their order.</summary>
 [ApiController]
 [Route("api")]
 [Authorize]
-public sealed class TopicOrderController(CourseAccess access, NpgsqlDataSource db, TopicStore topicStore)
-    : ControllerBase
+public sealed class TopicOrderController(CourseAccess access, NpgsqlDataSource db) : ControllerBase
 {
     /// <summary>Saves the new order of the topics.</summary>
     [HttpPut("courses/{courseId:int}/topics/order")]
@@ -32,25 +31,6 @@ public sealed class TopicOrderController(CourseAccess access, NpgsqlDataSource d
                 tx
             );
         await tx.CommitAsync();
-        return NoContent();
-    }
-
-    /// <summary>Removes a topic that nothing uses.</summary>
-    [HttpDelete("topics/{topicId:int}")]
-    [Authorize(Roles = Roles.Lecturer)]
-    public async Task<IActionResult> DeleteTopic(int topicId)
-    {
-        var courseId = await access.GetCourseIdForTopicAsync(topicId);
-        if (courseId is null || !await access.CanManageCourseAsync(courseId.Value, User.GetUserId(), User.GetRole()))
-            return NotFound();
-        if (await topicStore.TopicInUseAsync(topicId))
-            return this.Error(
-                409,
-                "This topic still has lessons (removed ones count too), questions or flashcards. You can rename it and use it again.",
-                ErrorCodes.InUse
-            );
-        await using var conn = await db.OpenConnectionAsync();
-        await conn.ExecuteAsync("DELETE FROM course_topics WHERE id = @topicId", new { topicId });
         return NoContent();
     }
 }

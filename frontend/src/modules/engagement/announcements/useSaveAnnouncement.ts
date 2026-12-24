@@ -29,7 +29,8 @@ export function useSaveAnnouncement(
       title: v.title,
       content: v.content,
       priority: v.priority,
-      expiresAt: v.expiresAt ? new Date(v.expiresAt).toISOString() : null,
+      // It is still shown on the chosen day, and hidden when that day ends.
+      expiresAt: v.expiresAt ? new Date(`${v.expiresAt}T23:59:59`).toISOString() : null,
       sendEmail: v.sendEmail,
     }
     try {

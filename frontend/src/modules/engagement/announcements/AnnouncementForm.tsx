@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useCurrentUser } from '../../../app/AuthContext'
 import { Button } from '../../../components/Button'
 import { SelectField, TextArea, TextField } from '../../../components/FormFields'
+import { toLocalInput } from '../../../lib/format'
 import { useApi } from '../../../lib/useApi'
 import { coursesApi } from '../../courses/api/coursesApi'
 import type { Announcement } from '../api/announcementsApi'
@@ -17,7 +18,7 @@ export function AnnouncementForm({ initial, onSaved }: { initial?: Announcement;
     title: initial?.title ?? '',
     content: initial?.content ?? '',
     priority: initial?.priority ?? 'NORMAL',
-    expiresAt: initial?.expiresAt ? initial.expiresAt.slice(0, 10) : '',
+    expiresAt: initial?.expiresAt ? toLocalInput(initial.expiresAt).slice(0, 10) : '',
     sendEmail: false,
   }))
   const [busy, setBusy] = useState(false)

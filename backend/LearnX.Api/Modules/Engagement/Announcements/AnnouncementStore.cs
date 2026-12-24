@@ -36,6 +36,12 @@ public sealed class AnnouncementStore(NpgsqlDataSource db)
     public static bool CanEdit(AnnouncementRow a, ClaimsPrincipal user) =>
         user.GetRole() == Roles.Admin || a.AuthorId == user.GetUserId();
 
+    public const string TooEarlyText = "\"Hide after\" must be today or a later day.";
+
+    /// <summary>True when the announcement would be hidden before anybody can see it.</summary>
+    public static bool HidesTooEarly(AnnouncementInput input, DateTime publishedAt) =>
+        input.ExpiresAt?.ToUniversalTime() <= publishedAt.ToUniversalTime();
+
     /// <summary>The version that goes to the browser.</summary>
     public static object ToDto(AnnouncementRow a, ClaimsPrincipal user) =>
         new

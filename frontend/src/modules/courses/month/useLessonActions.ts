@@ -34,7 +34,12 @@ export function useLessonActions(courseId: number, onChange: () => void) {
       )
     },
     removeTopic: (topic: Topic) => {
-      if (!window.confirm(`Delete the topic "${topic.name}"?`)) return
+      if (
+        !window.confirm(
+          `Delete the topic "${topic.name}"? Lessons you removed from it are then gone for good.`,
+        )
+      )
+        return
       void run(() => coursesApi.deleteTopic(topic.id), 'Topic deleted.')
     },
     /** Two topics change places in the order of the whole course. */

@@ -43,23 +43,4 @@ public sealed class TopicStore(NpgsqlDataSource db)
             new { id }
         );
     }
-
-    /// <summary>True if anything still points to the topic (materials, questions, flashcards, practice).</summary>
-    public async Task<bool> TopicInUseAsync(int topicId)
-    {
-        await using var conn = await db.OpenConnectionAsync();
-        var questions = await conn.ExecuteScalarAsync<bool>(
-            """
-            SELECT to_regclass('questions') IS NOT NULL
-            """
-        );
-        var sql = """
-            SELECT EXISTS (SELECT 1 FROM course_materials WHERE topic_id = @topicId)
-                OR EXISTS (SELECT 1 FROM flashcard_sets WHERE topic_id = @topicId)
-                OR EXISTS (SELECT 1 FROM practice_sets WHERE topic_id = @topicId)
-            """;
-        if (questions)
-            sql += " OR EXISTS (SELECT 1 FROM questions WHERE topic_id = @topicId)";
-        return await conn.ExecuteScalarAsync<bool>(sql, new { topicId });
-    }
 }

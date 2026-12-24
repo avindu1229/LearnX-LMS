@@ -184,8 +184,10 @@ Every file in one line. The text comes from the comment at the top of each file.
 
 | File | What it does |
 |---|---|
+| `DeleteTopicController.cs` | Deletes a topic that has nothing inside. |
+| `TopicContent.cs` | What is still inside a topic, and the message for the lecturer. |
 | `TopicModels.cs` | The shape of the data: `TopicDto`, `TopicInput`, `TopicOrderInput`. |
-| `TopicOrderController.cs` | Topics of a course: change their order, or delete one that is empty. |
+| `TopicOrderController.cs` | Topics of a course: change their order. |
 | `TopicStore.cs` | Reads topics from the database. |
 | `TopicsController.cs` | Topics of a course: list, add and change. |
 

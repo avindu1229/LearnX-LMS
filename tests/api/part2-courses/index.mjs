@@ -8,6 +8,7 @@ import { archiveCourse } from './archive-course.mjs'
 import { packages } from './packages.mjs'
 import { monthAccess, wholeCourse } from './month-access.mjs'
 import { activateMonth } from './activate-month.mjs'
+import { deleteTopic } from './delete-topic.mjs'
 import { liveClasses, recordings } from './live-classes.mjs'
 import { classSecurity, lessons, months } from './months.mjs'
 
@@ -24,6 +25,7 @@ export async function part2() {
   await monthAccess()
   await wholeCourse()
   await activateMonth()
+  await deleteTopic()
   await recordings()
   await liveClasses()
   await months()

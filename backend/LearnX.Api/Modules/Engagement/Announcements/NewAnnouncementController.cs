@@ -19,6 +19,8 @@ public sealed class NewAnnouncementController(
     {
         if (await CheckTargetAsync(input) is { } problem)
             return problem;
+        if (AnnouncementStore.HidesTooEarly(input, DateTime.UtcNow))
+            return this.Error(400, AnnouncementStore.TooEarlyText);
         await using var conn = await db.OpenConnectionAsync();
         var id = await conn.ExecuteScalarAsync<int>(
             """

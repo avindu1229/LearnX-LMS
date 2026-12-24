@@ -1,4 +1,5 @@
 import { notifications } from './notifications.mjs'
+import { hideAnnouncement } from './hide-announcement.mjs'
 import { postAnnouncements } from './post-announcements.mjs'
 import { readAnnouncements } from './read-announcements.mjs'
 import { xpAndBadges } from './xp-and-badges.mjs'
@@ -12,6 +13,7 @@ import { paymentHistory } from './payment-history.mjs'
 /** Part 6: notifications, announcements, XP and payments. The steps must run in this order. */
 export async function part6() {
   await notifications()
+  await hideAnnouncement()
   await postAnnouncements()
   await readAnnouncements()
   await xpAndBadges()
