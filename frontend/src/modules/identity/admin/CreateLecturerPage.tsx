@@ -51,7 +51,7 @@ export function CreateLecturerPage() {
     <>
       <PageHeader
         title="Create lecturer account"
-        subtitle="Give the lecturer their email and temporary password. They must change it when they first sign in."
+        subtitle="Give the lecturer this email and password to sign in. They can change the password later."
         actions={
           <Link className="btn btn-secondary" to="/admin/users">
             ← All users

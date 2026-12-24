@@ -13,7 +13,7 @@ public sealed class AdminLecturersController(
 {
     /// <summary>
     /// The admin creates a lecturer account and gives the lecturer the email and temporary password.
-    /// The lecturer must change that password at first sign-in.
+    /// The lecturer can work at once, and sees a reminder to change that password.
     /// </summary>
     [HttpPost("lecturers")]
     public async Task<IActionResult> CreateLecturer(CreateLecturerRequest request)

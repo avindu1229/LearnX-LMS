@@ -15,7 +15,7 @@ export function generatePassword(): string {
   return chars.join('')
 }
 
-/** The first password. The new user must change it. */
+/** The first password, picked by the admin. */
 export function TemporaryPassword({
   temporaryPassword,
   setTemporaryPassword,
