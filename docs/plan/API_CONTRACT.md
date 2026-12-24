@@ -1,5 +1,7 @@
 # LearnX API agreement (contract)
 
+> **Note:** this is the plan from before the code was written, so some file names here are different now. For today's files, see [CODE_MAP.md](../CODE_MAP.md).
+
 **Status:** agreed plan, version 1 (2026-12-09). Owner: team lead.
 
 This file is the promise every module makes to the others. The frontend of one module and the backend of another must be able to work **without talking to each other**, only by reading this file.
@@ -45,7 +47,7 @@ Contents: [1. Conventions](#1-conventions) · [2. Roles and access](#2-roles-and
 - Every endpoint requires a signed-in user unless it has `[AllowAnonymous]` (only M1 auth endpoints and `GET /api/catalog/...` may be anonymous).
 - The account status is checked on **every** request. A suspended user gets `401` at once.
 - CSRF: the backend rejects `POST/PUT/DELETE` that do not come from our own site (Origin / Sec-Fetch-Site check). Always call the API through `frontend/src/lib/api.ts`; never with raw `fetch`.
-- If the user must change a temporary password, every endpoint outside `/api/auth/` returns `403` with `code: "password_change_required"`.
+- If a new admin must change a temporary password (lecturers only see a reminder), every endpoint outside `/api/auth/` returns `403` with `code: "password_change_required"`.
 
 ### 1.4 Paging, sorting, filtering
 
@@ -191,7 +193,7 @@ Only the owner writes to a table. Others **read** it (with SQL joins) or call th
 | Tables | Owner | Others may |
 |---|---|---|
 | `users`, `student_profiles`, `lecturer_profiles`, `user_sessions`, `password_reset_tokens`, `account_activity` | M1 | read names/numbers for display (`users.full_name`, `student_profiles.student_number`) |
-| `subjects`, `courses`, `course_topics`, `enrollments` | M2 | read; **M5 inserts/updates `enrollments`** through `IEnrollmentService` (5.6) |
+| `subjects`, `courses`, `course_packages`, `course_topics`, `enrollments`, `month_access`, `live_classes` | M2 | read; **M5 inserts/updates `enrollments`** through `IEnrollmentService` (5.6), and opens a paid month through `IMonthAccessService` ([course model](M2-course-model.md)) |
 | `course_materials`, `material_sections`, `ai_*`, `practice_*`, `flashcard_*`, `material_progress` | M2 | M4 reads through `ILearningResources` (5.7) and view `v_practice_outcomes` |
 | `questions`, `question_options`, `question_versions`, `exams`, `exam_questions`, `exam_attempts`, `attempt_answers`, `attempt_uploads`, `results`, `attempt_events`, `past_papers` | M3 | M4 and M5 read **only** the views in 4.3; M2 reads PUBLISHED `past_papers` for `ILearningResources` |
 | `analytics_settings`, `topic_performance`, `student_performance`, `topic_performance_history`, `recommendations`, `study_plans`, `study_plan_items`, `exam_readiness` | M4 | – |
@@ -427,7 +429,7 @@ All ✅ routes exist on `dev` (bodies also in `docs/API.md`). Additions are mark
 
 ```ts
 type Role = 'student' | 'lecturer' | 'admin'
-type UserDto = { id: number; fullName: string; email: string; role: Role; status: string; mustChangePassword: boolean }
+type UserDto = { id: number; fullName: string; email: string; role: Role; status: string; mustChangePassword: boolean; hasTemporaryPassword: boolean; isSuperAdmin: boolean }
 type Profile = { id: number; fullName: string; email: string; role: Role; status: 'PENDING' | 'ACTIVE' | 'SUSPENDED' | 'DEACTIVATED'; createdAt: string
   studentNumber?: string; institution?: string; preferredLanguage?: 'EN' | 'SI' | 'BI'                        // student
   lecturerNumber?: string; department?: string; qualification?: string; approvalStatus?: 'PENDING' | 'APPROVED' | 'REJECTED' } // lecturer
@@ -443,24 +445,31 @@ Status changes allowed: `ACTIVE → SUSPENDED | DEACTIVATED`, `SUSPENDED → ACT
 
 ### 7.1 Types
 ```ts
-type Subject = { id: number; name: string; description?: string; courseCount: number }
+// People see a Subject as a "course" (Physics), a Course as "a lecturer in that course", and a Package as a "class". See M2-course-model.md
+type Subject = { id: number; name: string; description?: string; courseCount: number; lecturerCount: number; studentCount: number }
 type PersonRef = { id: number; fullName: string }
 type CourseSummary = {
   id: number; courseCode: string; title: string; subject: { id: number; name: string }
-  lecturer: PersonRef; semester?: string; academicYear?: string; status: 'DRAFT' | 'PUBLISHED' | 'ARCHIVED'
+  lecturer: PersonRef; grade?: number /*1-13*/; semester?: string; academicYear?: string; status: 'DRAFT' | 'PUBLISHED' | 'ARCHIVED'
   topicCount: number; studentCount: number; priceLkr: number }
 type CourseDetail = CourseSummary & {
   description?: string; topics: Topic[]
   isOwner: boolean; enrollmentStatus?: 'PENDING_PAYMENT' | 'ACTIVE' | 'CANCELLED'
   createdAt: string; updatedAt: string }
-type CourseInput = {           // POST/PUT body
-  subjectId: number; courseCode: string /*≤20*/; title: string /*≤150*/; description?: string /*≤4000*/
-  semester?: string /*≤20*/; academicYear?: string /*"2026/2027"*/; priceLkr: number /*≥0*/
-  lecturerId?: number /* admin only */ }
-type Topic = { id: number; courseId: number; name: string; description?: string; orderNo: number; materialCount: number }
+type CourseInput = {           // PUT body, only an admin
+  courseCode: string /*≤20*/; title: string /*≤150*/; description?: string /*≤4000*/
+  grade?: number /*1-13, empty = every grade*/
+  semester?: string /*≤20*/; academicYear?: string /*"2026/2027"*/ }
+type AssignLecturerInput = {   // POST body, only an admin. The server makes the title and the code
+  subjectId: number; lecturerId: number; grade?: number; description?: string; classes: ('MAIN' | 'REVISION' | 'PAPER')[] /*≥1*/ }
+type Topic = { id: number; courseId: number; name: string; description?: string; orderNo: number; materialCount: number
+  packageId?: number; packageName?: string; period?: string /*"2026-12"*/; isOpen: boolean /*for this student*/ }
+type LiveClass = { id: number; courseId: number; courseTitle: string; title: string; startsAt: string; minutes: number
+  packageId?: number; packageName?: string; period?: string; isOpen: boolean; joinLink?: string }
+type CoursePackage = { id: number; courseId: number; kind: 'MAIN' | 'REVISION' | 'PAPER' | 'OTHER'; name: string; topicCount: number }
 type Material = {
   id: number; courseId: number; topicId: number; topicName: string
-  title: string; description?: string; kind: 'FILE' | 'NOTE' | 'LINK'
+  title: string; description?: string; kind: 'FILE' | 'NOTE' | 'LINK' | 'VIDEO'
   language: 'EN' | 'SI' | 'BI'; status: 'DRAFT' | 'PUBLISHED' | 'ARCHIVED'
   textStatus: 'PENDING' | 'INDEXED' | 'NO_TEXT' | 'FAILED'
   fileName?: string; fileSize?: number; contentType?: string; url?: string
@@ -486,14 +495,16 @@ type Flashcard = { id: number; front: string /*≤300*/; back: string /*≤1000*
 | `GET /subjects` | signed in | – | `Subject[]` (by name) |
 | `POST /admin/subjects` | admin | `{ name ≤100, description? ≤500 }` | `201 Subject`; `409 duplicate` |
 | `PUT /admin/subjects/{id}` | admin | same | `Subject` |
-| `DELETE /admin/subjects/{id}` | admin | – | `204`; `409 in_use` if it has courses |
+| `DELETE /admin/subjects/{id}` | admin | – | `204`; `409 in_use` if it has lecturers |
 | `GET /courses/mine` ✅ (extend to `CourseSummary[]`) | student, lecturer | – | student: ACTIVE enrolments; lecturer: own courses (not archived) |
 | `GET /courses/{courseId}` | owner, ACTIVE student, admin | – | `CourseDetail`; students get only PUBLISHED courses |
-| `POST /courses` | lecturer, admin | `CourseInput` | `201 CourseDetail` (status DRAFT); `409 duplicate` code |
-| `PUT /courses/{courseId}` | owner, admin | `CourseInput` | `CourseDetail` |
-| `POST /courses/{courseId}/status` | owner, admin | `{ status: 'DRAFT'\|'PUBLISHED'\|'ARCHIVED' }` | `CourseDetail`; publishing needs ≥1 topic (`409 invalid_state`) |
+| `GET /admin/lecturer-options` | admin | – | `PersonRef[]` (active lecturers) |
+| `POST /admin/courses` | admin | `AssignLecturerInput` | `201 CourseSummary` (status DRAFT); `409 duplicate` when the lecturer already teaches this course and grade |
+| `PUT /admin/courses/{courseId}` | admin | `CourseInput` | `CourseSummary`; `409 duplicate` code |
+| `DELETE /admin/courses/{courseId}` | admin | – | `204`; `409 in_use` if it has topics, students or prices |
+| `POST /courses/{courseId}/status` | owner | `{ status: 'DRAFT'\|'PUBLISHED'\|'ARCHIVED' }` | `CourseDetail`; publishing needs ≥1 topic (`409 invalid_state`) |
 | `GET /admin/courses?search&status&subjectId&lecturerId&page&pageSize` | admin | – | `Paged<CourseSummary>` |
-| `GET /courses/{courseId}/students?search&page` | owner, admin | – | `Paged<{ studentId, fullName, studentNumber, status, source, enrolledAt }>` |
+| `GET /courses/{courseId}/students?search&page` | owner, admin | – | `Paged<{ studentId, fullName, studentNumber, status, source, enrolledAt, fullAccess, monthCount }>` |
 | `POST /admin/enrollments` | admin | `{ studentId, courseId }` | `201` (source ADMIN; for testing and special cases) |
 | `DELETE /admin/enrollments/{studentId}/{courseId}` | admin | – | `204` (sets CANCELLED) |
 
@@ -502,10 +513,26 @@ type Flashcard = { id: number; front: string /*≤300*/; back: string /*≤1000*
 | Method & path | Who | Request | Response |
 |---|---|---|---|
 | `GET /courses/{courseId}/topics` | can view course | – | `Topic[]` by `orderNo` |
-| `POST /courses/{courseId}/topics` | owner | `{ name ≤150, description? ≤500 }` | `201 Topic` (added last) |
-| `PUT /topics/{topicId}` | owner | `{ name, description? }` | `Topic` |
+| `POST /courses/{courseId}/topics` | owner | `{ name ≤150, description? ≤500, packageId?, period? }` (both or none) | `201 Topic` (added last) |
+| `PUT /topics/{topicId}` | owner | `{ name, description?, packageId?, period? }` | `Topic` |
 | `PUT /courses/{courseId}/topics/order` | owner | `{ topicIds: number[] }` (all topics, new order) | `204` |
-| `DELETE /topics/{topicId}` | owner | – | `204`; `409 in_use` if it has materials, questions or flashcards |
+| `GET /courses/{courseId}/packages` | can view course | – | `CoursePackage[]` |
+| `POST /courses/{courseId}/class-requests` | owner | `{ name ≤200 }` | `201`; every admin gets a message |
+| `POST /courses/{courseId}/packages` | admin | `{ kind, name ≤100 }` | `201 CoursePackage`; `409 duplicate` name |
+| `PUT /packages/{id}` | admin | `{ kind, name }` | `CoursePackage` |
+| `DELETE /packages/{id}` | admin | – | `204`; `409 in_use` if it has topics or students |
+| `POST /admin/courses/{courseId}/month-access` | admin | `{ studentId, period }` | `201`; opens the month in every class of the course |
+| `POST /admin/month-access` | admin | `{ studentId, packageId, period }` | `201`; the month never expires |
+| `GET /packages/{id}` | can view course, or a student when it is published | – | `{ class, course, isOwner, months: Month[] }` |
+| `GET /packages/{id}/months/{period}` | the same | – | `{ class, month, course, isOwner, isOpen, topics, lessons: Material[], liveClasses }`; when closed, a lesson has only title, topic, type and date |
+| `GET /courses/{courseId}/open-lessons` | can view course | – | the same shape, for lessons without a month |
+| `POST /packages/{id}/months` | owner | `{ period, title? }` | `Month`; `409` when the class has it already |
+| `PUT /months/{id}`, `DELETE /months/{id}` | owner | `{ title? }` | `Month` / `204`; `409` when topics, live classes or students use it |
+| `GET /courses/{courseId}/live-classes` | can view course | – | `LiveClass[]`, not over yet; `joinLink` is empty when the month is closed |
+| `GET /me/live-classes` | student | – | `LiveClass[]` that I can join, max 5 |
+| `POST /courses/{courseId}/live-classes`, `PUT /live-classes/{id}` | owner | `{ title, startsAt, minutes 15–480, joinLink (https), packageId? }` | `LiveClass`; the month is the month of `startsAt` |
+| `DELETE /live-classes/{id}` | owner | – | `204` |
+| `DELETE /topics/{topicId}` | owner | – | `204`; `409 in_use` with a list of what is inside (lessons, questions, flashcards, practice). Removed lessons do not count and are deleted with the topic |
 
 ### 7.4 Materials
 
@@ -513,8 +540,8 @@ type Flashcard = { id: number; front: string /*≤300*/; back: string /*≤1000*
 |---|---|---|---|
 | `GET /courses/{courseId}/materials?topicId&language&status` | can view course | – | `Material[]`; students see only PUBLISHED |
 | `GET /materials/{id}` | can view course | – | `Material` |
-| `POST /courses/{courseId}/materials` | owner | multipart: `file` **or** `text` (≤50 000 chars, kind NOTE) **or** `url` (kind LINK); `topicId`, `title ≤150`, `description? ≤1000`, `language`, `publish: true\|false` | `201 Material`; text extraction starts in the background |
-| `PUT /materials/{id}` | owner | `{ title, description?, topicId, language, status }` | `Material`; notifies students when it first becomes PUBLISHED |
+| `POST /courses/{courseId}/materials` | owner | multipart: `file` **or** `text` (≤50 000 chars, kind NOTE) **or** `url` (kind LINK, or VIDEO with `isRecording: true`); `isPaper?`, `lessonDate?` (today when empty); `topicId`, `title ≤150`, `description? ≤1000`, `language`, `publish: true\|false` | `201 Material`; text extraction starts in the background |
+| `PUT /materials/{id}` | owner | `{ title, description?, topicId, language, status, lessonDate?, isPaper? }` | `Material`; notifies students when it first becomes PUBLISHED |
 | `POST /materials/{id}/file` | owner | multipart `file` (replace) | `Material` (re-indexed) |
 | `DELETE /materials/{id}` | owner | – | `204` (status ARCHIVED; file kept for history) |
 | `GET /materials/{id}/download` | can view course | – | the file (`inline` for PDF) |
@@ -536,7 +563,7 @@ type Flashcard = { id: number; front: string /*≤300*/; back: string /*≤1000*
 | `GET /admin/ai/status` | admin | – | `{ provider, model, fallbackModel, configured: boolean, callsToday, failuresToday }` |
 
 - `COURSE` mode: check access to the course again on every message, search `material_sections` (PostgreSQL full-text search, `simple` config, top 5 published sections, filtered by `topicId` if given), send them as `ReferenceText`, and return them as `sources`. If nothing matches, answer "I couldn't find this in the course materials" plus a general hint, with `sources: []`.
-- `TUTOR` mode: general explanation, simple words, in the requested language. If `courseId` is set, use course title and topic names only.
+- `TUTOR` mode: general explanation, simple words, in the requested language. A student's question is searched in all their open lessons (or in one course when `courseId` is set). The AI also gets the course titles and topic names. `sources` holds the notes that the answer cites, else it is empty.
 - Only the last 6 messages are sent as history. Records `TUTOR_QUESTION`.
 
 ### 7.6 Summaries, practice, flashcards
@@ -804,7 +831,7 @@ Badges seeded in `530_badges_seed.sql`: `FIRST_STEP` (first activity), `SEVEN_DA
 
 | Method & path | Who | Request | Response |
 |---|---|---|---|
-| `GET /catalog/courses?search&subjectId&page` | anyone (signed-in adds `myStatus`) | – | `Paged<CatalogCourse>` PUBLISHED courses with ≥1 active period |
+| `GET /catalog/courses?search&subjectId&subject&page` | anyone (signed-in adds `myStatus`) | – | `Paged<CatalogCourse>` PUBLISHED courses with ≥1 active period |
 | `GET /catalog/courses/{courseId}` | anyone | – | `CatalogCourse & { topics: { name }[] }` |
 | `GET /courses/{courseId}/pricing` | owner, admin | – | `{ id, period, price, currency, isActive, registrations: number }[]` |
 | `POST /courses/{courseId}/pricing` | owner, admin | `{ period "YYYY-MM", price ≥0, currency: 'LKR' }` | `201`; `409 duplicate` for the same period |
@@ -816,23 +843,28 @@ Badges seeded in `530_badges_seed.sql`: `FIRST_STEP` (first activity), `SEVEN_DA
 | `POST /registrations/checkout` | student | – (uses the cart) | `201 { payment: Payment, bank: { bankName, accountName, accountNumber, branch }, instructions: string }`; creates one PENDING_PAYMENT registration per item and one `AWAITING_SLIP` payment with a unique reference; empties the cart; `409` if the cart is empty or a price changed (`priceChanged`) |
 | `GET /me/registrations?status` | student | – | `Registration[]` |
 | `POST /registrations/{id}/cancel` | owner | – | `Registration`; only PENDING_PAYMENT or REJECTED |
-| `GET /payments/bank-details` | signed in | – | `{ bankName, accountName, accountNumber, branch }` (from `.env`: `PAYMENT_BANK_NAME`, `PAYMENT_ACCOUNT_NAME`, `PAYMENT_ACCOUNT_NUMBER`, `PAYMENT_BRANCH`) |
+| `POST /registrations/enrol` | student | `{ pricingId }` | `201 Payment`; one course and one month without the cart; `409 duplicate` when the month is open or waiting |
+| `GET /catalog/subjects` | anyone | – | `{ name, courses: number }[]`, only subjects with a course on sale |
+| `GET /payments/bank-details` | signed in | – | `{ whatsappNumber?, bankName?, accountName?, accountNumber?, branch? }`; empty until an admin fills it in |
+| `PUT /admin/payment-settings` | admin | the same fields | the saved settings; the WhatsApp number is saved with its country code |
 
 ### 10.6 Payments
 
 | Method & path | Who | Request | Response |
 |---|---|---|---|
 | `POST /payments/{paymentId}/slip` | owner student | multipart `file`, `paymentDate` (not future), `paymentMethod`, `amount` (must equal payment amount), `note? ≤300` | `Payment` (status PENDING; registrations → PAYMENT_SUBMITTED); allowed when AWAITING_SLIP or REJECTED (re-submit); notifies verifiers (`PAYMENT`) |
+| `POST /payments/{id}/slip-on-whatsapp` | owner student | – | `Payment` (PENDING, `slipChannel: "WHATSAPP"`); notifies admins; a second call changes nothing |
+| `POST /payments/{id}/cancel` | owner student | – | `Payment` (CANCELLED); only AWAITING_SLIP or REJECTED |
 | `GET /me/payments?status` | student | – | `Payment[]` (without `student`) |
 | `GET /me/payments/{id}` | owner | – | `Payment` |
 | `GET /payments/{paymentId}/slips/{slipId}/download` | owner student, verifier | – | file |
 | `GET /admin/payments?status&search&page` | admin | – | `{ counts: { pending, approvedToday, rejected, awaitingSlip }, page: Paged<Payment> }` (oldest PENDING first) |
 | `GET /admin/payments/{id}` | admin | – | `Payment & { history: { action, by, at, reason? }[] }` |
-| `POST /admin/payments/{id}/approve` | admin | – | `Payment`; one transaction: payment APPROVED, registrations ACTIVE, `IEnrollmentService.ActivateAsync` per course; notifies student (`PAYMENT`, email) |
+| `POST /admin/payments/{id}/approve` | admin | – | `Payment`; one transaction: payment APPROVED, registrations ACTIVE, `IMonthAccessService.OpenAsync` for the paid month in every class of the course; notifies student (`PAYMENT`, email) |
 | `POST /admin/payments/{id}/reject` | admin | `{ reason 5–500 }` | `Payment`; registrations REJECTED; notifies student |
 | `GET /lecturer/payments?status` · `GET /lecturer/payments/{id}` · `POST …/approve` · `POST …/reject` | lecturer, only if `PAYMENT_LECTURER_VERIFY=true` **and** every registration in the payment is for their own course | same as admin | same |
 
-Only `PENDING` payments can be approved or rejected (`409 invalid_state`). The browser can never set a registration or enrolment to ACTIVE directly. Every approve/reject is written to `IActivityLogger` and to the payment history.
+Only `PENDING` payments can be rejected. `PENDING` and `AWAITING_SLIP` payments can be approved, because the slip can be on WhatsApp (`409 invalid_state`). The browser can never set a registration or enrolment to ACTIVE directly. Every approve/reject is written to `IActivityLogger` and to the payment history.
 
 ---
 
@@ -855,7 +887,7 @@ Only `PENDING` payments can be approved or rejected (`409 invalid_state`). The b
 
 ## 12. Dashboard widget data sources
 
-The dashboards (frame owned by M1) already show these cards with sample data (`components/sampleData.ts`). When the endpoint is ready, the owning module moves the card into its own `modules/<module>/widgets.tsx`, registers it in its own `index.tsx` with the same `id`, swaps the sample for real data and deletes the sample entry.
+All cards now show real data. Shared cards read `GET /api/dashboard/student`, `GET /api/dashboard/lecturer` or `GET /api/dashboard/admin` (one call per role, `Modules/Dashboard/DashboardController.cs`); module cards live in `modules/<module>/widgets.tsx` and call the endpoints below.
 
 | Widget | Role | Endpoint | Owner |
 |---|---|---|---|

@@ -1,0 +1,55 @@
+/* Sign-in pages: the password box, notes and the "or" line. */
+
+.input-wrap {
+  position: relative;
+}
+.input-wrap .field input {
+  padding-right: 2.6rem;
+}
+.peek {
+  position: absolute;
+  right: 0.4rem;
+  bottom: 0.38rem;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  border-radius: 8px;
+}
+.peek:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+.id-note {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+  padding: 0.75rem 0.85rem;
+  border-radius: 12px;
+  background: var(--brand-soft);
+  color: var(--brand-strong);
+  font-size: 0.88rem;
+}
+.id-note svg {
+  flex: none;
+  margin-top: 2px;
+}
+.or {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  margin: 0.4rem 0;
+}
+.or::before,
+.or::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}

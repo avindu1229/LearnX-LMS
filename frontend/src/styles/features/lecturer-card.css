@@ -1,0 +1,48 @@
+/* The admin's page of one course: a card for each lecturer, with the classes as small labels. */
+.lecturer-grid {
+  display: grid;
+  gap: 1.25rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr));
+}
+.lecturer-card {
+  display: grid;
+  gap: 0.9rem;
+  align-content: start;
+}
+.lecturer-card h2 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+.class-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+.class-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.4rem 0.8rem;
+  border-radius: 999px;
+  background: var(--brand-soft);
+  color: var(--brand);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.class-tag button {
+  display: grid;
+  padding: 0.15rem;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  width: fit-content;
+  font-size: 0.9rem;
+}

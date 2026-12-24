@@ -1,16 +1,24 @@
 import type { ComponentType, ReactNode } from 'react'
 import type { LucideIcon } from 'lucide-react'
 
+/** The three kinds of users. */
 export type Role = 'student' | 'lecturer' | 'admin'
+/** The states an account can be in. */
 export type AccountStatus = 'PENDING' | 'ACTIVE' | 'SUSPENDED' | 'DEACTIVATED'
 
+/** The person who is signed in. */
 export interface CurrentUser {
   id: number
   fullName: string
   email: string
   role: Role
   status: AccountStatus
+  /** A new admin must pick an own password before anything else. */
   mustChangePassword: boolean
+  /** Still uses the password that an admin gave. */
+  hasTemporaryPassword: boolean
+  /** May also create and suspend other admins. */
+  isSuperAdmin: boolean
 }
 
 /** A signed-in page. It is shown inside the app layout and only to the listed roles. */
@@ -18,6 +26,8 @@ export interface ModuleRoute {
   path: string
   element: ReactNode
   roles: Role[]
+  /** Only a super admin may open this page. */
+  superAdminOnly?: boolean
 }
 
 /** A sidebar link. `icon` is a lucide-react icon (https://lucide.dev/icons). */
@@ -26,6 +36,8 @@ export interface NavItem {
   to: string
   roles: Role[]
   icon?: LucideIcon
+  /** Only a super admin sees this link. */
+  superAdminOnly?: boolean
   /** Marks an AI feature: the link is shown in violet with an "AI" tag. */
   ai?: boolean
   /** Filled in by the layout with the module's section name. Do not set it yourself. */

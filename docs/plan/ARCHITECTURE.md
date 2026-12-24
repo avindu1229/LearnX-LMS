@@ -1,5 +1,7 @@
 # LearnX architecture
 
+> **Note:** this is the plan from before the code was written, so some file names here are different now. For today's files, see [CODE_MAP.md](../CODE_MAP.md).
+
 How the whole system is built, and how the five modules fit together. Each module file repeats the part that concerns it.
 
 ## 1. Big picture

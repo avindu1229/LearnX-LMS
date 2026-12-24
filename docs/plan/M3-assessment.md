@@ -1,5 +1,7 @@
 # M3: Assessment & examination
 
+> **Note:** this is the plan from before the code was written, so some file names here are different now. For today's files, see [CODE_MAP.md](../CODE_MAP.md).
+
 > **"TEST ME."** Official question bank, AI question drafts (always reviewed by the lecturer), exam builder and scheduling, online exam with a server-side timer and autosave, automatic and manual marking, handwritten uploads, results (DRAFT → VERIFIED → RELEASED) with feedback, exam integrity analytics, past papers.
 
 **Owner:** M3 member · **Backend:** `backend/LearnX.Api/Modules/Assessment/` · **Frontend:** `frontend/src/modules/assessment/` · **Migrations:** `300–399`

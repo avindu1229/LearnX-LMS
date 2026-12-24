@@ -1,0 +1,68 @@
+/* Sign-in pages: the form side. */
+
+.auth-foot {
+  color: rgb(255 255 255 / 0.5);
+  font-size: 0.8rem;
+}
+.auth-main {
+  display: grid;
+  place-items: center;
+  padding: 2rem 1.25rem;
+  position: relative;
+}
+.auth-form {
+  width: 100%;
+  max-width: 420px;
+  display: grid;
+  gap: 0.25rem;
+}
+.auth-form.wide {
+  max-width: 560px;
+}
+.auth-form h1 {
+  font-size: 1.9rem;
+  letter-spacing: -0.03em;
+  font-weight: 800;
+}
+.auth-form .lead {
+  color: var(--text-muted);
+  margin-bottom: 1.4rem;
+}
+.auth-top {
+  position: absolute;
+  top: 1.25rem;
+  right: 1.5rem;
+  left: 1.5rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+.auth-top .brand {
+  color: var(--text);
+  padding: 0;
+  font-size: 1.05rem;
+  visibility: hidden;
+}
+.auth-top .brand .brand-mark {
+  width: 28px;
+  height: 28px;
+}
+.auth-links {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+}
+.auth-card {
+  width: 100%;
+  max-width: 440px;
+  box-shadow: var(--shadow-lg);
+}
+.auth-card .brand {
+  color: var(--text);
+  margin-bottom: 1rem;
+  padding: 0;
+}

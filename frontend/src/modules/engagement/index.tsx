@@ -1,74 +1,42 @@
 import { Award, Bell, CreditCard, Megaphone, Receipt, ShoppingCart, Store, Trophy, Zap } from 'lucide-react'
 import type { AppModule } from '../../app/types'
-import { placeholderWidget } from '../../components/PlaceholderWidget'
-import { ComingSoon } from '../../components/ui'
-import { NotificationsPage, NotificationsWidget } from './NotificationsPage'
-
-const M = 'Module 5'
+import { AchievementsPage } from './achievements/AchievementsPage'
+import { AdminEngagementPage } from './achievements/AdminEngagementPage'
+import { AnnouncementsPage } from './announcements/AnnouncementsPage'
+import { BadgesWidget } from './achievements/BadgesWidget'
+import { LeaderboardPage } from './achievements/LeaderboardPage'
+import { LeaderboardWidget } from './achievements/LeaderboardWidget'
+import { NotificationsPage } from './notifications/NotificationsPage'
+import { NotificationsWidget } from './notifications/NotificationsWidget'
+import { AdminPaymentsPage } from './paymentReview/AdminPaymentsPage'
+import { CartPage } from './cart/CartPage'
+import { MarketplacePage } from './marketplace/MarketplacePage'
+import { PaymentsPage } from './payments/PaymentsPage'
 
 /**
  * Module 5 — Engagement, Communication & Course Registration (owner: M5).
- * Pages come from the Module 5 guide (section 24, Figma design plan). Replace each ComingSoon with the real page.
+ * Notifications, announcements, XP/badges/streaks, leaderboard, course marketplace, cart, bank-slip payments and admin verification.
  */
 export const engagementModule: AppModule = {
   name: 'Engagement',
   number: 5,
   section: { student: 'Enrol & rewards', lecturer: 'Messages', admin: 'Payments & news' },
-  sectionHint: { student: 'Join courses, payments, badges and news', lecturer: 'Announcements and notifications', admin: 'Payments, engagement and announcements' },
+  sectionHint: {
+    student: 'Join courses, payments, badges and news',
+    lecturer: 'Announcements and notifications',
+    admin: 'Payments, engagement and announcements',
+  },
   sidebarOrder: { student: 40, lecturer: 40, admin: 30 },
   routes: [
     { path: '/notifications', element: <NotificationsPage />, roles: ['student', 'lecturer', 'admin'] },
-    {
-      path: '/student/register-courses', roles: ['student'],
-      element: <ComingSoon title="Course marketplace" owner={M} icon={Store} features={[
-        'Search and filter courses', 'Course cards: lecturer, period, monthly price', 'Course details with topic preview', 'Add to cart',
-      ]}>Find and register for courses.</ComingSoon>,
-    },
-    {
-      path: '/student/cart', roles: ['student'],
-      element: <ComingSoon title="Cart & checkout" owner={M} icon={ShoppingCart} features={[
-        'Courses in your cart, remove items, total', 'Registration summary and price breakdown',
-        'Bank transfer instructions with a unique reference', 'Upload payment slip',
-      ]}>Register and pay by bank transfer.</ComingSoon>,
-    },
-    {
-      path: '/student/payments', roles: ['student'],
-      element: <ComingSoon title="My payments" owner={M} icon={Receipt} features={[
-        'Pending, approved and rejected payments', 'Payment details and slip', 'Reason if a payment was rejected',
-      ]}>Track your payment slips.</ComingSoon>,
-    },
-    {
-      path: '/student/achievements', roles: ['student'],
-      element: <ComingSoon title="Achievements" owner={M} icon={Award} features={[
-        'Badges: earned and still to earn', 'XP total and XP history', 'Current and longest study streak',
-      ]}>Badges, XP and streaks.</ComingSoon>,
-    },
-    {
-      path: '/student/leaderboard', roles: ['student'],
-      element: <ComingSoon title="Leaderboard" owner={M} icon={Trophy} features={[
-        'Rank by XP in each course or class', 'Your own position highlighted', 'Weekly and all-time views',
-      ]}>See how you compare with classmates.</ComingSoon>,
-    },
-    {
-      path: '/announcements', roles: ['student', 'lecturer', 'admin'],
-      element: <ComingSoon title="Announcements" owner={M} icon={Megaphone} features={[
-        'Lecturers and admins create, edit and publish announcements', 'Course, title, message and priority',
-        'Students see announcements for their courses', 'Sends a notification (and email if turned on)',
-      ]}>News from lecturers and the LearnX team.</ComingSoon>,
-    },
-    {
-      path: '/admin/payments', roles: ['admin'],
-      element: <ComingSoon title="Payment verification" owner={M} icon={CreditCard} features={[
-        'Pending, approved and rejected counts and list', 'View payment details and slip securely',
-        'Approve: the course registration becomes active', 'Reject with a reason',
-      ]}>Check payment slips and activate registrations.</ComingSoon>,
-    },
-    {
-      path: '/admin/engagement', roles: ['admin'],
-      element: <ComingSoon title="Engagement snapshot" owner={M} icon={Zap} features={[
-        'XP, badge and streak participation', 'Most active courses', 'Notification and email delivery overview',
-      ]}>How engaged students are across the platform.</ComingSoon>,
-    },
+    { path: '/student/register-courses', roles: ['student'], element: <MarketplacePage /> },
+    { path: '/student/cart', roles: ['student'], element: <CartPage /> },
+    { path: '/student/payments', roles: ['student'], element: <PaymentsPage /> },
+    { path: '/student/achievements', roles: ['student'], element: <AchievementsPage /> },
+    { path: '/student/leaderboard', roles: ['student'], element: <LeaderboardPage /> },
+    { path: '/announcements', roles: ['student', 'lecturer', 'admin'], element: <AnnouncementsPage /> },
+    { path: '/admin/payments', roles: ['admin'], element: <AdminPaymentsPage /> },
+    { path: '/admin/engagement', roles: ['admin'], element: <AdminEngagementPage /> },
   ],
   nav: [
     { label: 'Course marketplace', to: '/student/register-courses', roles: ['student'], icon: Store },
@@ -78,12 +46,22 @@ export const engagementModule: AppModule = {
     { label: 'Leaderboard', to: '/student/leaderboard', roles: ['student'], icon: Trophy },
     { label: 'Payment verification', to: '/admin/payments', roles: ['admin'], icon: CreditCard },
     { label: 'Engagement', to: '/admin/engagement', roles: ['admin'], icon: Zap },
-    { label: 'Announcements', to: '/announcements', roles: ['student', 'lecturer', 'admin'], icon: Megaphone },
+    {
+      label: 'Announcements',
+      to: '/announcements',
+      roles: ['student', 'lecturer', 'admin'],
+      icon: Megaphone,
+    },
     { label: 'Notifications', to: '/notifications', roles: ['student', 'lecturer', 'admin'], icon: Bell },
   ],
   widgets: [
-    { id: 'notifications', roles: ['student', 'lecturer', 'admin'], component: NotificationsWidget, order: 30 },
-    { id: 'leaderboard', roles: ['student'], component: placeholderWidget('Leaderboard', M, 'Top students by XP in your courses.', { preview: 'leaderboard', icon: Trophy }), order: 25 },
-    { id: 'badges', roles: ['student'], component: placeholderWidget('My badges', M, 'Badges you earn by learning.', { preview: 'badges', icon: Award }), order: 35 },
+    {
+      id: 'notifications',
+      roles: ['student', 'lecturer', 'admin'],
+      component: NotificationsWidget,
+      order: 30,
+    },
+    { id: 'leaderboard', roles: ['student'], component: LeaderboardWidget, order: 25 },
+    { id: 'badges', roles: ['student'], component: BadgesWidget, order: 35 },
   ],
 }

@@ -1,0 +1,72 @@
+/* Course cards. The cover picture is in course-cover.css. */
+
+.course-grid {
+  display: grid;
+  gap: 1.25rem;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+}
+/* All cards in a row get the same height. */
+.course-grid > * {
+  display: grid;
+}
+.course-card {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  transition:
+    transform 0.25s var(--ease),
+    box-shadow 0.25s;
+  color: inherit;
+  text-decoration: none;
+}
+.course-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-lg);
+  text-decoration: none;
+}
+.course-card-body {
+  display: grid;
+  gap: 0.7rem;
+  align-content: start;
+  padding: 1rem 1.1rem 1.1rem;
+}
+.course-card h3 {
+  margin: 0;
+  font-size: 1.08rem;
+}
+.course-card-go {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: var(--brand);
+}
+.course-card-go svg {
+  transition: transform 0.2s var(--ease);
+}
+.course-card:hover .course-card-go svg {
+  transform: translateX(3px);
+}
+.hidden-reason {
+  margin: 0;
+  padding: 0.5rem 0.7rem;
+  border-radius: var(--radius);
+  background: var(--red-soft);
+  color: var(--red);
+  font-size: 0.82rem;
+}
+.meta {
+  display: flex;
+  gap: 0.35rem 0.9rem;
+  flex-wrap: wrap;
+  color: var(--text-muted);
+  font-size: 0.82rem;
+}
+.meta span {
+  display: inline-flex;
+  gap: 0.3rem;
+  align-items: center;
+}

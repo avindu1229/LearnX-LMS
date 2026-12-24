@@ -1,0 +1,93 @@
+/* The big top of a course page. */
+
+.course-hero {
+  position: relative;
+  overflow: hidden;
+  border-radius: 22px;
+  padding: 1.2rem 1.6rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  color: #fff;
+  background: linear-gradient(115deg, var(--sidebar-bg) 30%, var(--cover) 140%);
+  box-shadow: var(--shadow-lg);
+}
+.course-hero .cover-art {
+  opacity: 0.16;
+}
+.course-hero > :not(.cover-art) {
+  position: relative;
+}
+.course-hero-main {
+  min-width: 0;
+}
+.course-hero-top {
+  gap: 0.5rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  opacity: 0.95;
+}
+.course-hero h1 {
+  margin: 0.3rem 0 0.1rem;
+  font-size: 1.6rem;
+  color: #fff;
+}
+.course-hero p {
+  margin: 0;
+  color: rgb(255 255 255 / 0.8);
+}
+.course-hero-side {
+  flex: none;
+  display: grid;
+  gap: 0.6rem;
+  justify-items: center;
+}
+.course-hero .donut-center strong,
+.course-hero .donut-center small {
+  color: #fff;
+}
+.path-stars,
+.next-finished {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: 600;
+}
+.path-stars svg,
+.next-finished svg {
+  color: var(--accent);
+}
+.course-facts {
+  margin: 0;
+  display: grid;
+  gap: 0.5rem;
+  min-width: 220px;
+  padding: 0.9rem 1.1rem;
+  border-radius: var(--radius-lg);
+  background: rgb(10 20 51 / 0.45);
+}
+.course-facts div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.course-facts dt {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.course-facts dd {
+  margin: 0;
+  font-weight: 700;
+}
+@media (max-width: 760px) {
+  .course-hero {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 1.3rem;
+  }
+  .course-hero .btn {
+    white-space: normal;
+  }
+}

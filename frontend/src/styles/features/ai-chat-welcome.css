@@ -1,0 +1,56 @@
+/* AI chat: the empty chat with ready questions, the AI face and the questions after an answer. */
+
+.chat-face {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--ai);
+  color: #fff;
+}
+.chat-face-big {
+  width: 58px;
+  height: 58px;
+  border-radius: 18px;
+  box-shadow: 0 0 0 10px var(--ai-soft);
+  margin-bottom: 0.6rem;
+}
+.chat-welcome {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  justify-items: center;
+  gap: 0.7rem;
+  padding: 1.5rem 0;
+  text-align: center;
+}
+.chat-welcome h2,
+.chat-welcome p {
+  margin: 0;
+}
+.chat-welcome h2 {
+  font-size: 1.35rem;
+}
+.chat-welcome .choices {
+  justify-content: center;
+}
+.chat-welcome .choices-label {
+  min-width: 0;
+}
+.chat-ideas {
+  width: 100%;
+  max-width: 680px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 0.6rem;
+  margin-top: 0.4rem;
+}
+.follow-ups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  padding-left: 40px;
+}

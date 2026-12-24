@@ -1,0 +1,79 @@
+/* The learning path: the road on the left, the open topic on the right. */
+
+.path-page {
+  display: grid;
+  grid-template-columns: minmax(320px, 460px) minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+.road {
+  position: relative;
+  margin-top: 1rem;
+}
+.road > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.road > svg path {
+  fill: none;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+.road-base {
+  stroke: var(--border);
+  stroke-width: 26px;
+}
+.road-done {
+  stroke: url(#road-colour);
+  stroke-width: 26px;
+}
+.road-line {
+  stroke: #fff;
+  stroke-width: 3px;
+  stroke-dasharray: 2 14;
+}
+.stop-place {
+  position: absolute;
+  width: 0;
+}
+
+/* The open topic stays on the screen while you scroll the road. */
+.stop-panel {
+  position: sticky;
+  top: 5.5rem;
+  display: grid;
+  gap: 0.6rem;
+}
+.stop-panel h2,
+.stop-panel p {
+  margin: 0;
+}
+.stop-panel h2 {
+  font-size: 1.3rem;
+}
+.stop-panel h3 {
+  margin: 0.7rem 0 0;
+  font-size: 0.95rem;
+}
+.stop-panel h3 small {
+  margin-left: 0.4rem;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+@media (max-width: 1080px) {
+  .path-page {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* On a small screen the open topic comes first. */
+  .stop-panel {
+    position: static;
+    order: -1;
+  }
+  .road {
+    max-width: 460px;
+    width: 100%;
+    margin-inline: auto;
+  }
+}

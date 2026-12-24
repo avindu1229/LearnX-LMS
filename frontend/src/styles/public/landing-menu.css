@@ -1,0 +1,48 @@
+/* Landing page: the page itself and the menu at the top. */
+
+/* Landing */
+.lp {
+  min-height: 100%;
+  background: var(--bg);
+  overflow-x: hidden;
+}
+.lp-section {
+  width: min(1160px, 100% - 2.5rem);
+  margin: 0 auto;
+}
+.lp-nav-wrap {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  backdrop-filter: saturate(1.4) blur(12px);
+  -webkit-backdrop-filter: saturate(1.4) blur(12px);
+  background: rgb(246 247 251 / 0.75);
+  border-bottom: 1px solid transparent;
+  transition: border-color 0.3s;
+}
+.lp-nav-wrap.scrolled {
+  border-bottom-color: var(--border);
+}
+.lp-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.9rem 0;
+}
+.lp-nav .brand {
+  color: var(--text);
+}
+.lp-links {
+  display: flex;
+  gap: 1.75rem;
+  font-size: 0.92rem;
+  font-weight: 500;
+}
+.lp-links a {
+  color: var(--text-muted);
+}
+.lp-links a:hover {
+  color: var(--text);
+  text-decoration: none;
+}

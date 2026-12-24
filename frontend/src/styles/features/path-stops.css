@@ -1,0 +1,99 @@
+/* One stop on the road: the circle, the name and the stars. */
+
+.stop {
+  position: relative;
+  width: 172px;
+  margin: -36px 0 0 -86px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  display: grid;
+  justify-items: center;
+  gap: 0.4rem;
+}
+button.stop {
+  cursor: pointer;
+}
+.stop-circle {
+  width: 72px;
+  height: 72px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 5px solid #fff;
+  background: var(--surface-2);
+  color: var(--text-muted);
+  font-size: 1.4rem;
+  font-weight: 700;
+  box-shadow: var(--shadow-lg);
+  transition: transform 0.2s var(--ease);
+}
+button.stop:hover .stop-circle {
+  transform: scale(1.08);
+}
+.stop.done .stop-circle {
+  background: var(--brand-gradient);
+  color: #fff;
+}
+.stop.next .stop-circle {
+  background: var(--accent);
+  color: var(--text);
+  animation: stop-pulse 2s infinite;
+}
+.stop.finish.done .stop-circle {
+  background: var(--accent);
+  color: var(--text);
+}
+@keyframes stop-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgb(245 158 11 / 0.5);
+  }
+  80%,
+  100% {
+    box-shadow: 0 0 0 20px rgb(245 158 11 / 0);
+  }
+}
+.stop-label {
+  display: grid;
+  justify-items: center;
+  gap: 0.15rem;
+  max-width: 172px;
+  padding: 0.35rem 0.75rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  text-align: center;
+  font-size: 0.88rem;
+  line-height: 1.25;
+}
+.stop-label small {
+  color: var(--text-muted);
+}
+.stop.open .stop-label {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px var(--brand-ring);
+}
+.stop-here {
+  position: absolute;
+  top: -20px;
+  padding: 0.1rem 0.6rem;
+  border-radius: 999px;
+  background: var(--text);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+.stop-stars {
+  display: inline-flex;
+  gap: 0.15rem;
+}
+.stop-stars svg {
+  display: block;
+  color: var(--border-strong);
+}
+.stop-stars svg.on {
+  color: var(--accent);
+  fill: var(--accent);
+}

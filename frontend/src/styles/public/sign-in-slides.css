@@ -1,0 +1,61 @@
+/* Sign-in pages: the text slides and labels on the side panel. */
+
+.auth-quote h2 {
+  font-size: 2rem;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  font-weight: 800;
+  color: #fff;
+}
+.auth-quote p {
+  color: rgb(255 255 255 / 0.7);
+  font-size: 1.02rem;
+}
+.auth-slide {
+  min-height: 150px;
+}
+.auth-dots {
+  display: flex;
+  gap: 0.4rem;
+}
+.auth-dots button {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  border: 0;
+  padding: 0;
+  background: rgb(255 255 255 / 0.3);
+  cursor: pointer;
+  transition:
+    width 0.3s var(--ease),
+    background 0.3s;
+}
+.auth-dots button.on {
+  width: 26px;
+  background: var(--accent);
+}
+.auth-cards {
+  position: relative;
+  height: 150px;
+}
+.auth-chip {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  background: rgb(255 255 255 / 0.08);
+  border: 1px solid rgb(255 255 255 / 0.14);
+  backdrop-filter: blur(8px);
+  border-radius: 14px;
+  padding: 0.65rem 0.85rem;
+  font-size: 0.85rem;
+}
+.auth-chip small {
+  display: block;
+  color: rgb(255 255 255 / 0.6);
+  font-size: 0.74rem;
+}
+.auth-chip .float-icon {
+  width: 32px;
+  height: 32px;
+}

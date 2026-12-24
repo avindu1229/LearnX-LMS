@@ -1,0 +1,64 @@
+using LearnX.Api.Modules.Courses;
+
+namespace LearnX.Api.Modules.Assessment;
+
+/// <summary>One exam for lecturers: open it with its questions, or delete a draft.</summary>
+[ApiController]
+[Route("api")]
+[Authorize(Roles = Roles.LecturerOrAdmin)]
+public sealed class ExamsController(
+    AssessmentStore assessmentStore, CourseAccess access, NpgsqlDataSource db, ExamAccess examAccess
+) : ControllerBase
+{
+    /// <summary>One exam with its questions.</summary>
+    [HttpGet("exams/{id:int}")]
+    public async Task<IActionResult> Get(int id)
+    {
+        var exam = await assessmentStore.ExamAsync(id);
+        if (exam is null || !await access.CanManageCourseAsync(exam.CourseId, User.GetUserId(), User.GetRole()))
+            return NotFound();
+        await using var conn = await db.OpenConnectionAsync();
+        var questions = await conn.QueryAsync(
+            """
+            SELECT eq.question_id, eq.order_no, eq.marks, q.question_type, q.difficulty, t.name AS topic_name,
+                q.question_text
+            FROM exam_questions eq JOIN questions q ON q.id = eq.question_id
+            JOIN course_topics t ON t.id = q.topic_id
+            WHERE eq.exam_id = @id ORDER BY eq.order_no
+            """,
+            new { id }
+        );
+        return Ok(
+            new
+            {
+                exam,
+                questions = questions.Select(q => new
+                {
+                    questionId = (int)q.question_id, orderNo = (int)q.order_no,
+                    marks = (decimal)q.marks, type = (string)q.question_type,
+                    difficulty = (string)q.difficulty, topicName = (string)q.topic_name,
+                    text = (string)q.question_text,
+                }),
+            }
+        );
+    }
+
+    /// <summary>Removes a draft exam.</summary>
+    [HttpDelete("exams/{id:int}")]
+    [Authorize(Roles = Roles.Lecturer)]
+    public async Task<IActionResult> Delete(int id)
+    {
+        if (await examAccess.OwnDraftAsync(this, id) is { } problem)
+            return problem;
+        await using var conn = await db.OpenConnectionAsync();
+        if (
+            await conn.ExecuteScalarAsync<bool>(
+                "SELECT EXISTS (SELECT 1 FROM exam_attempts WHERE exam_id = @id)",
+                new { id }
+            )
+        )
+            return this.Error(409, "Students already sat this exam.", ErrorCodes.InUse);
+        await conn.ExecuteAsync("DELETE FROM exams WHERE id = @id", new { id });
+        return NoContent();
+    }
+}

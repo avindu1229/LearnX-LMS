@@ -1,5 +1,7 @@
 # M2: Course & AI learning
 
+> **Note:** this is the plan from before the code was written, so some file names here are different now. For today's files, see [CODE_MAP.md](../CODE_MAP.md).
+
 > **"TEACH ME."** Subjects, courses, topics, learning materials (upload, secure download, text search), AI tutor, **Ask My Course** (answers grounded in the course's own materials, with sources), AI summaries, AI practice questions, AI flashcards with smart revision, and learning in English, Sinhala or both.
 
 **Owner:** team lead (Chithusha) · **Backend:** `backend/LearnX.Api/Modules/Courses/` (AI learning features may go in `Modules/Courses/Learning/`) + shared `Common/Ai`, `Common/Files`, `Common/Events`, `Common/Web` · **Frontend:** `frontend/src/modules/courses/` · **Migrations:** `002`, `200–299` (+ lead files `010–099` and `900–999`)
@@ -11,7 +13,7 @@
 
 | Area | M2 is responsible for |
 |---|---|
-| Academic structure | Subjects (admin), courses (lecturer owns; admin sees all), topics in teaching order. **`course_topics.id` is the topic key the whole system uses** (M3 questions, M4 analytics) |
+| Academic structure | Courses, their lecturers and classes (only the admin), topics in teaching order and in a month (only the lecturer). Names and rules: [M2-course-model.md](M2-course-model.md). **`course_topics.id` is the topic key the whole system uses** (M3 questions, M4 analytics) |
 | Access | Enrolments table and the `CourseAccess` checks every module uses; `IEnrollmentService` that M5 calls after payment |
 | Materials | Upload PDFs, slides, documents, notes and links per topic and language; replace, publish, archive; protected downloads; "continue learning" progress |
 | Retrieval | Extract text, split into sections, full-text search (PostgreSQL), so AI answers come from the lecturer's own content |
@@ -25,7 +27,7 @@
 
 | Direction | What |
 |---|---|
-| M1 → M2 | Signed-in identity and role; only ACTIVE lecturers create courses; `preferred_language` for students |
+| M1 → M2 | Signed-in identity and role; an admin can assign only ACTIVE lecturers to a course; `preferred_language` for students |
 | M2 → M3, M4, M5 | Tables `subjects`, `courses`, `course_topics`, `enrollments`; `CourseAccess` |
 | M5 → M2 | `IEnrollmentService.ActivateAsync(studentId, courseId, "PAYMENT")` after a payment is approved |
 | M2 → M4 | `ILearningResources.ForTopicAsync(topicId, language)` and view `v_practice_outcomes` |
@@ -259,6 +261,9 @@ ALTER TABLE enrollments
 UPDATE enrollments SET source = 'SEED';   -- rows that exist now came from the demo seeder
 ```
 
+**Added on 2026-12-23:** `290_course_grade.sql`, `291_course_packages.sql`, `292_month_access.sql`, `293_recordings.sql` and
+`294_live_classes.sql`, later `295` to `297` (class name, months of a class, lesson type and date) (grade, packages, months, which months a student can open, recordings and live classes). The design, the access rule and the hand-over for Module 5 are in [M2-course-model.md](M2-course-model.md).
+
 ## 6. API (routes owned by M2)
 
 Exact shapes: `API_CONTRACT.md` §7. 🔸 = AI rate limit and daily quota.
@@ -266,8 +271,10 @@ Exact shapes: `API_CONTRACT.md` §7. 🔸 = AI rate limit and daily quota.
 | Area | Routes |
 |---|---|
 | Subjects | `GET /api/subjects` · `POST /api/admin/subjects` · `PUT /api/admin/subjects/{id}` · `DELETE /api/admin/subjects/{id}` |
-| Courses | `GET /api/courses/mine` ✅ · `GET /api/courses/{courseId}` · `POST /api/courses` · `PUT /api/courses/{courseId}` · `POST /api/courses/{courseId}/status` · `GET /api/admin/courses` · `GET /api/courses/{courseId}/students` |
+| Courses | `GET /api/courses/mine` ✅ · `GET /api/courses/{courseId}` · `POST /api/courses` · `PUT /api/courses/{courseId}` · `POST /api/courses/{courseId}/status` · `GET /api/admin/courses` · `POST /api/admin/courses` · `GET /api/admin/lecturer-options` · `GET /api/courses/{courseId}/students` |
 | Enrolment (admin) | `POST /api/admin/enrollments` · `DELETE /api/admin/enrollments/{studentId}/{courseId}` |
+| Packages, months | `GET /api/courses/{courseId}/packages` · `POST /api/courses/{courseId}/packages` · `PUT /api/packages/{id}` · `DELETE /api/packages/{id}` · `POST /api/admin/month-access` |
+| Live classes | `GET /api/courses/{courseId}/live-classes` · `POST /api/courses/{courseId}/live-classes` · `PUT /api/live-classes/{id}` · `DELETE /api/live-classes/{id}` · `GET /api/me/live-classes` |
 | Topics | `GET /api/courses/{courseId}/topics` · `POST /api/courses/{courseId}/topics` · `PUT /api/topics/{topicId}` · `PUT /api/courses/{courseId}/topics/order` · `DELETE /api/topics/{topicId}` |
 | Materials | `GET /api/courses/{courseId}/materials` · `GET /api/materials/{id}` · `POST /api/courses/{courseId}/materials` · `PUT /api/materials/{id}` · `POST /api/materials/{id}/file` · `DELETE /api/materials/{id}` · `GET /api/materials/{id}/download` · `POST /api/materials/{id}/reindex` · `POST /api/materials/{id}/complete` · `GET /api/me/learning/continue` · `GET /api/topics/{topicId}/resources` |
 | AI tutor | `GET /api/ai/conversations` · `POST /api/ai/conversations` · `GET /api/ai/conversations/{id}` · `POST /api/ai/conversations/{id}/messages` 🔸 · `DELETE /api/ai/conversations/{id}` · `GET /api/ai/usage` · `GET /api/admin/ai/status` |
@@ -278,31 +285,33 @@ Exact shapes: `API_CONTRACT.md` §7. 🔸 = AI rate limit and daily quota.
 
 | Route | Role | Content |
 |---|---|---|
-| `/courses` ✅ | student, lecturer | course cards (lecturer: + "New course") |
-| `/courses/:courseId` (new) | all with access | header + tabs: Topics · Materials · Flashcards · (lecturer) Students · Pricing (M5 component) · Settings |
+| `/courses` ✅ | student, lecturer | course cards |
+| `/courses/:courseId` | student, lecturer, admin | one page: the classes, and month cards with the lessons inside (`?class=3&month=2026-12`) |
 | `/ai-tutor` | student, lecturer | chat |
 | `/ask-my-course` | student | grounded Q&A with sources |
 | `/practice` | student | practice generator + history |
 | `/flashcards` | student | sets + study mode |
-| `/lecturer/materials`, `/lecturer/flashcards` | lecturer | all my materials; review and publish shared sets |
-| `/admin/courses` | admin | courses + subjects tab |
+| `/lecturer/materials`, `/lecturer/flashcards` | lecturer | the same as `/courses`; review and publish shared sets |
+| `/admin/courses`, `/admin/courses/:subjectId` | admin | every course; one course with its lecturers and classes |
 
 Dashboard cards M2 makes real: student "Continue learning", "My courses" count in the KPI row; lecturer "Quick create" and course counts; admin AI status in the health panel.
 
 ## 8. Build steps (follow in this order)
 
 ### Phase 1: shared contracts (team lead, first — everyone waits for these)
-- [ ] **P1.1 `Common/Web`:** move `PagedResult<T>` from `IdentityModels.cs` to `Common/Web/PagedResult.cs` (same namespace import for M1); add `this.Error(status, message, code)`; add `PageQuery` (`page ≥ 1`, `pageSize 1–100`).
-- [ ] **P1.2 `CourseAccess`:** add `CanViewCourseAsync(courseId, userId, role)`, `CanManageCourseAsync(courseId, userId, role)`, `IsStudentInLecturerCourseAsync(studentId, lecturerId, courseId)`, `GetCourseIdForTopicAsync(topicId)`.
-- [ ] **P1.3 `Common/Files`:** `010_files.sql`; `IFileStorage` + `LocalFileStorage` (GUID names under `FILE_STORAGE_PATH`; extension + magic bytes + size per category from contract §1.6); `FileRejectedException` → 413/415; download helper (`Content-Disposition`, `X-Content-Type-Options: nosniff`). Add the `storage:/app/storage` volume to `docker-compose.yml` and `FILE_STORAGE_PATH` to `.env.example`.
-- [ ] **P1.4 `Common/Ai`:** `IAiProvider`, `AiRequest`, `AiResult`, `IAiService` (daily quota from `ai_usage`, timeout, fallback model on 429/503, usage log without prompt text), `GeminiProvider`, `MockAiProvider` (valid sample JSON for every `AiFeature`; used automatically when `GEMINI_API_KEY` is empty), `211_ai_usage.sql`, rate-limit policies `ai` (10/min/user) and `upload` (20/min/user) in `Program.cs`, env names in `.env.example`.
-- [ ] **P1.5 `Common/Events`:** `ResultsReleased` + `IResultsReleasedHandler`.
-- [ ] **P1.6 Stubs:** `IEngagementService` (no-op) in `Common/Engagement`; `NotificationRequest` + new `INotificationService` overloads that forward to the existing method (M5 replaces them); `IEnrollmentService`; `ILearningResources` (empty list until step 8).
-- [ ] **P1.7 Dev data and tests:** `Sql/dev/*.sql` run after migrations, in name order, only when `SEED_DEMO_DATA=true`, each once (recorded in `schema_migrations` as `dev/<file>`); add `backend/LearnX.Tests` (xUnit) and a `dotnet test` step to CI.
+> Built on branch `claude/project-thread-0t0ycf` (2026-12-15). The M2 tables from §5 were added at the same time.
+- [x] **P1.1 `Common/Web`:** move `PagedResult<T>` from `IdentityModels.cs` to `Common/Web/PagedResult.cs` (same namespace import for M1); add `this.Error(status, message, code)`; add `PageQuery` (`page ≥ 1`, `pageSize 1–100`).
+- [x] **P1.2 `CourseAccess`:** add `CanViewCourseAsync(courseId, userId, role)`, `CanManageCourseAsync(courseId, userId, role)`, `IsStudentInLecturerCourseAsync(studentId, lecturerId, courseId)`, `GetCourseIdForTopicAsync(topicId)`.
+- [x] **P1.3 `Common/Files`:** `010_files.sql`; `IFileStorage` + `LocalFileStorage` (GUID names under `FILE_STORAGE_PATH`; extension + magic bytes + size per category from contract §1.6); `FileRejectedException` → 413/415; download helper (`Content-Disposition`, `X-Content-Type-Options: nosniff`). Add the `storage:/app/storage` volume to `docker-compose.yml` and `FILE_STORAGE_PATH` to `.env.example`.
+- [x] **P1.4 `Common/Ai`:** `IAiProvider`, `AiRequest`, `AiResult`, `IAiService` (daily quota from `ai_usage`, timeout, fallback model on 429/503, usage log without prompt text), `GeminiProvider`, `MockAiProvider` (valid sample JSON for every `AiFeature`; used automatically when `GEMINI_API_KEY` is empty), `211_ai_usage.sql`, rate-limit policies `ai` (10/min/user) and `upload` (20/min/user) in `Program.cs`, env names in `.env.example`.
+- [x] **P1.5 `Common/Events`:** `ResultsReleased` + `IResultsReleasedHandler`.
+- [x] **P1.6 Stubs:** `IEngagementService` (no-op) in `Common/Engagement`; `NotificationRequest` + new `INotificationService` overloads that forward to the existing method (M5 replaces them); `IEnrollmentService`; `ILearningResources` (empty list until step 8).
+- [x] **P1.7 Dev data and tests:** `Sql/dev/*.sql` run after migrations, in name order, only when `SEED_DEMO_DATA=true`, each once (recorded in `schema_migrations` as `dev/<file>`); add `backend/LearnX.Tests` (xUnit) and a `dotnet test` step to CI.
 - [ ] **P1.8** Tell the team "Phase 1 is in dev — pull it". Point `docs/API.md` to `docs/plan/API_CONTRACT.md`.
 
 
 ### Step 1: Subjects and courses (lecturer + admin)
+> Changed on 2026-12-23: only an admin creates courses, see [M2-course-model.md](M2-course-model.md). The steps below are the first plan.
 - [ ] `SubjectsController`: `GET /subjects`, admin CRUD (`/admin/subjects`).
 - [ ] `CoursesController`: `GET /courses/{id}`, `POST /courses`, `PUT /courses/{id}`, `POST /courses/{id}/status`, extend `/courses/mine` to `CourseSummary`.
 - [ ] `GET /admin/courses` paged with filters.
@@ -328,7 +337,7 @@ Dashboard cards M2 makes real: student "Continue learning", "My courses" count i
 - [ ] `POST /materials/{id}/reindex`; show text status chip to the lecturer ("Searchable", "No text found — scanned PDF?").
 
 ### Step 5: AI tutor
-- [ ] Conversation endpoints (`/ai/conversations…`). `TUTOR` mode: system prompt = friendly tutor for school students, simple words, answer in the requested language (`SI` = Sinhala script; `BI` = Sinhala explanation with English technical terms), refuse non-learning requests politely.
+- [ ] Conversation endpoints (`/ai/conversations…`). `TUTOR` mode: knows the student's open lessons and uses their notes; system prompt = friendly tutor for school students, simple words, answer in the requested language (`SI` = Sinhala script; `BI` = Sinhala explanation with English technical terms), refuse non-learning requests politely.
 - [ ] Frontend `/ai-tutor`: chat layout (conversation list left, chat right), language switch (EN / සිං / Both) that is always visible, course picker (optional), "AI can make mistakes" note, violet AI accent (DESIGN.md), typing indicator, Markdown rendering **without raw HTML**.
 - [ ] Show remaining daily AI calls from `/ai/usage`; friendly message on `429 ai_limit_reached` and `503 ai_unavailable`.
 

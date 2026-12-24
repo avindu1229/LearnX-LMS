@@ -1,0 +1,61 @@
+/* The "Quick create" buttons. */
+
+/* Quick create (lecturer) */
+.qc-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.65rem;
+}
+.qc-tile {
+  display: grid;
+  gap: 0.15rem;
+  padding: 0.85rem;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  color: var(--text);
+  background: var(--surface);
+  transition:
+    transform 0.25s var(--ease),
+    box-shadow 0.25s,
+    border-color 0.25s;
+  --t: var(--brand);
+}
+.qc-tile:hover {
+  text-decoration: none;
+  transform: translateY(-3px);
+  box-shadow: 0 12px 24px -12px var(--t);
+  border-color: color-mix(in srgb, var(--t) 35%, #fff);
+}
+.qc-tile small {
+  color: var(--text-muted);
+  font-size: 0.76rem;
+}
+.qc-tile strong {
+  font-size: 0.9rem;
+}
+.qc-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: var(--t);
+  margin-bottom: 0.4rem;
+  transition: transform 0.35s var(--ease);
+}
+.qc-tile:hover .qc-icon {
+  transform: rotate(-10deg) scale(1.1);
+}
+.qc-blue {
+  --t: #2f54eb;
+}
+.qc-cyan {
+  --t: #0891b2;
+}
+.qc-violet {
+  --t: #7c3aed;
+}
+.qc-amber {
+  --t: #d97706;
+}

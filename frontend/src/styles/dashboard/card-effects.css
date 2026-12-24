@@ -1,0 +1,79 @@
+/* Light that follows the mouse, and the shiny button. */
+
+/* Mouse spotlight on dashboard cards (position set from DashboardPage) */
+.spot .card,
+.spot .stat {
+  --mx: 50%;
+  --my: -200px;
+}
+.spot .card {
+  position: relative;
+  isolation: isolate;
+}
+.spot .card::after,
+.spot .stat::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s;
+  background: radial-gradient(
+    420px circle at var(--mx) var(--my),
+    rgb(47 84 235 / 0.07),
+    transparent 45%
+  );
+  z-index: -1;
+}
+.spot .card:hover::after,
+.spot .stat:hover::after {
+  opacity: 1;
+}
+.spot .card:hover {
+  border-color: #cdd6f5;
+  transform: translateY(-2px);
+}
+.spot .card {
+  transition:
+    box-shadow 0.25s var(--ease),
+    border-color 0.25s,
+    transform 0.3s var(--ease);
+}
+
+/* Shiny button */
+.btn-shine {
+  position: relative;
+  overflow: hidden;
+}
+.btn-shine::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -60%;
+  width: 40%;
+  height: 100%;
+  background: linear-gradient(
+    100deg,
+    transparent,
+    rgb(255 255 255 / 0.45),
+    transparent
+  );
+  transform: skewX(-20deg);
+  animation: shine 3.2s ease-in-out infinite;
+}
+@keyframes shine {
+  0%,
+  60% {
+    left: -60%;
+  }
+  100% {
+    left: 130%;
+  }
+}
+.progress-lg {
+  height: 10px;
+}
+.progress-lg span {
+  background: var(--brand-gradient);
+}

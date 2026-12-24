@@ -2,8 +2,9 @@ import { useEffect, useRef, useState } from 'react'
 import { useCurrentUser } from '../../app/AuthContext'
 import { modules } from '../../app/modules'
 import type { DashboardWidget } from '../../app/types'
-import { Stagger, StaggerItem } from '../../components/motion'
-import { DashboardHero } from './DashboardHero'
+import { Stagger, StaggerItem } from '../../components/motion/Stagger'
+import { TemporaryPasswordReminder } from '../identity/profile/TemporaryPasswordReminder'
+import { DashboardHero } from './hero/DashboardHero'
 
 /** How many card columns fit: 3 on a wide screen, 2 on a laptop/tablet, 1 on a phone. */
 function useColumnCount(ref: React.RefObject<HTMLElement | null>) {
@@ -60,20 +61,31 @@ export function DashboardPage() {
 
   return (
     <>
+      <TemporaryPasswordReminder />
       <DashboardHero />
       <div ref={ref} className="spot" onPointerMove={spotlight}>
         <Stagger className="widgets">
           {runs(widgets).map((run, r) => {
             if ('wide' in run) {
               const Widget = run.wide.component
-              return <StaggerItem key={run.wide.id}><Widget /></StaggerItem>
+              return (
+                <StaggerItem key={run.wide.id}>
+                  <Widget />
+                </StaggerItem>
+              )
             }
-            const columns = Array.from({ length: Math.min(cols, run.cards.length) }, (_, c) => run.cards.filter((_, i) => i % cols === c))
+            const columns = Array.from({ length: Math.min(cols, run.cards.length) }, (_, c) =>
+              run.cards.filter((_, i) => i % cols === c),
+            )
             return (
               <div key={r} className="widget-cols" style={{ '--cols': cols } as React.CSSProperties}>
                 {columns.map((col, c) => (
                   <div key={c} className="widget-col">
-                    {col.map(({ id, component: Widget }) => <StaggerItem key={id}><Widget /></StaggerItem>)}
+                    {col.map(({ id, component: Widget }) => (
+                      <StaggerItem key={id}>
+                        <Widget />
+                      </StaggerItem>
+                    ))}
                   </div>
                 ))}
               </div>

@@ -1,0 +1,72 @@
+/* The bar on the lecturer's course page that says if students can buy it, and the same news on the course card. */
+
+.sale-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem 1.4rem;
+  margin-top: 1rem;
+  padding: 0.9rem 1.2rem;
+  border-radius: var(--radius-lg);
+  background: var(--amber-soft);
+}
+.sale-bar.on {
+  background: var(--green-soft);
+}
+.sale-bar p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+}
+.sale-bar.on svg {
+  color: var(--green);
+}
+.sale-bar ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sale-bar li {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-weight: 600;
+}
+.sale-bar .done {
+  color: var(--green);
+}
+.archive-course {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 1.6rem;
+}
+.archived-courses {
+  margin-top: 2rem;
+}
+.archived-courses h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+.sale-status {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+  color: var(--amber);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+.sale-status.on {
+  color: var(--green);
+}
+.sale-status svg {
+  flex: none;
+}

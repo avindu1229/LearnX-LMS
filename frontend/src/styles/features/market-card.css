@@ -1,0 +1,72 @@
+/* The course cards of the marketplace. The card itself is in course-cards.css, the cover in course-cover.css. */
+
+.market-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+}
+/* Few courses must not stretch over the whole screen. */
+.market-card {
+  width: 100%;
+  max-width: 460px;
+}
+.market-card .cover {
+  height: 136px;
+}
+.market-card .course-card-body {
+  grid-template-rows: auto auto auto auto auto auto 1fr;
+  gap: 0.8rem;
+}
+.market-card .class-tag {
+  padding: 0.2rem 0.65rem;
+  font-size: 0.78rem;
+}
+.market-lecturer {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.market-lecturer .avatar-sm {
+  flex: none;
+  width: 36px;
+  height: 36px;
+}
+.market-lecturer > :last-child {
+  display: grid;
+  line-height: 1.3;
+}
+/* A long description stops after two lines. */
+.market-about,
+.market-topics {
+  margin: 0;
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: 0.9rem;
+}
+.market-about {
+  color: var(--text-muted);
+}
+.market-buy {
+  align-self: end;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.7rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--border);
+}
+.market-price {
+  display: grid;
+  line-height: 1.25;
+}
+.market-price small {
+  color: var(--text-muted);
+}
+.market-price strong {
+  font-size: 1.2rem;
+}
+.market-buttons {
+  display: flex;
+  gap: 0.45rem;
+}

@@ -1,0 +1,11 @@
+/* Small pop-up messages in the corner. */
+
+/* Public pages (landing, sign-in, sign-up) are styled in public.css */
+
+/* Toasts (sonner) */
+[data-sonner-toaster] {
+  --normal-bg: var(--surface);
+  --normal-border: var(--border);
+  --normal-text: var(--text);
+  font-family: var(--font);
+}
