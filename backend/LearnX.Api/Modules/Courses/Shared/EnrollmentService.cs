@@ -27,12 +27,12 @@ public sealed class EnrollmentService(NpgsqlDataSource db) : IEnrollmentService
     /// <summary>The ways a student can get into a course.</summary>
     public static readonly string[] Sources = ["ADMIN", "PAYMENT", "SEED"];
 
-    /// <summary>Adds the student, or switches an old enrolment on again.</summary>
+    /// <summary>Adds the student to the WHOLE course, or switches an old enrolment on again. For one month: MonthAccessService.</summary>
     private const string ActivateSql = """
         INSERT INTO enrollments (student_id, course_id, status, source)
         VALUES (@studentId, @courseId, 'ACTIVE', @source)
         ON CONFLICT (student_id, course_id) DO UPDATE
-            SET status = 'ACTIVE', source = EXCLUDED.source,
+            SET status = 'ACTIVE', full_access = true, source = EXCLUDED.source,
                 enrolled_at = CASE WHEN enrollments.status = 'ACTIVE' THEN enrollments.enrolled_at ELSE now() END
         """;
 

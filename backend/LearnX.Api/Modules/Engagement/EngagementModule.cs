@@ -21,7 +21,9 @@ public static class EngagementModule
         services.AddScoped<CartReader>();
 
         // Payments
-        services.AddScoped<BankDetails>();
+        services.AddScoped<PaymentSettingsStore>();
+        services.AddScoped<SlipSteps>();
+        services.AddScoped<PaidMonths>();
         services.AddScoped<PaymentReader>();
 
         // Background job: reminds students 24 hours before an exam (every hour)

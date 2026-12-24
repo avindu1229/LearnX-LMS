@@ -8,6 +8,8 @@ export interface Source {
   sectionId: number
   pageNumber?: number | null
   snippet: string
+  /** Empty in old chats. */
+  courseId?: number | null
 }
 
 /** One chat with the AI tutor. */

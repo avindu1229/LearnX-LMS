@@ -1,4 +1,9 @@
-import type { InputHTMLAttributes, SelectHTMLAttributes, TextareaHTMLAttributes } from 'react'
+import {
+  type InputHTMLAttributes,
+  type SelectHTMLAttributes,
+  type TextareaHTMLAttributes,
+  useId,
+} from 'react'
 
 /** What every form field can have. */
 interface FieldProps {
@@ -6,6 +11,8 @@ interface FieldProps {
   hint?: string
   error?: string
 }
+
+/* Every field makes its own id with useId. So a click on a label always goes to the right box. */
 
 /** A label with a one-line text box. */
 export function TextField({
@@ -15,7 +22,8 @@ export function TextField({
   id,
   ...props
 }: FieldProps & InputHTMLAttributes<HTMLInputElement>) {
-  const fieldId = id ?? props.name
+  const ownId = useId()
+  const fieldId = id ?? ownId
   return (
     <div className="field">
       <label htmlFor={fieldId}>
@@ -40,7 +48,8 @@ export function TextArea({
   id,
   ...props
 }: FieldProps & TextareaHTMLAttributes<HTMLTextAreaElement>) {
-  const fieldId = id ?? props.name
+  const ownId = useId()
+  const fieldId = id ?? ownId
   return (
     <div className="field">
       <label htmlFor={fieldId}>
@@ -66,7 +75,8 @@ export function SelectField({
   children,
   ...props
 }: FieldProps & SelectHTMLAttributes<HTMLSelectElement>) {
-  const fieldId = id ?? props.name
+  const ownId = useId()
+  const fieldId = id ?? ownId
   return (
     <div className="field">
       <label htmlFor={fieldId}>

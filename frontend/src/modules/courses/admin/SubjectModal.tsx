@@ -1,54 +1,40 @@
-import { type Dispatch, type FormEvent, type SetStateAction, useState } from 'react'
+import { type FormEvent, useState } from 'react'
 import { Button } from '../../../components/Button'
 import { TextField } from '../../../components/FormFields'
 import { Alert } from '../../../components/Messages'
 import { Modal } from '../../../components/Modal'
-import { type ApiState, errorMessage } from '../../../lib/useApi'
+import { errorMessage } from '../../../lib/useApi'
 import { coursesApi, type Subject } from '../api/coursesApi'
 
-/** If the subject window is open. With a subject it edits, without one it adds. */
-export type SubjectFormState = { open: boolean; subject?: Subject }
+/** What SubjectModal needs. With a subject it changes that one, without one it adds a new one. */
+type SubjectModalProps = {
+  open: boolean
+  subject?: Subject
+  onClose: () => void
+  onSaved: (subject: Subject) => void
+}
 
-/** The window to add or change a subject. */
-export function SubjectModal({
-  subjectForm,
-  setSubjectForm,
-  subjects,
-}: {
-  subjectForm: SubjectFormState
-  setSubjectForm: Dispatch<SetStateAction<SubjectFormState>>
-  subjects: ApiState<Subject[]>
-}) {
+/** The window to add or rename a course, for example Physics. */
+export function SubjectModal({ open, subject, onClose, onSaved }: SubjectModalProps) {
   return (
-    <Modal
-      open={subjectForm.open}
-      title={subjectForm.subject ? 'Edit subject' : 'New subject'}
-      onClose={() => setSubjectForm({ open: false })}
-    >
-      {subjectForm.open ? (
-        <SubjectForm
-          subject={subjectForm.subject}
-          onSaved={() => {
-            setSubjectForm({ open: false })
-            subjects.reload()
-          }}
-        />
-      ) : null}
+    <Modal open={open} title={subject ? 'Edit course' : 'New course'} onClose={onClose}>
+      {open ? <SubjectForm subject={subject} onSaved={onSaved} /> : null}
     </Modal>
   )
 }
 
-/** The name and description of a subject. */
-function SubjectForm({ subject, onSaved }: { subject?: Subject; onSaved: () => void }) {
+/** The name and the description of the course. */
+function SubjectForm({ subject, onSaved }: Pick<SubjectModalProps, 'subject' | 'onSaved'>) {
   const [name, setName] = useState(subject?.name ?? '')
   const [description, setDescription] = useState(subject?.description ?? '')
   const [error, setError] = useState<string | null>(null)
   const submit = async (e: FormEvent) => {
     e.preventDefault()
+    const input = { name, description }
     try {
-      if (subject) await coursesApi.updateSubject(subject.id, { name, description })
-      else await coursesApi.createSubject({ name, description })
-      onSaved()
+      onSaved(
+        subject ? await coursesApi.updateSubject(subject.id, input) : await coursesApi.createSubject(input),
+      )
     } catch (err) {
       setError(errorMessage(err))
     }
@@ -57,11 +43,12 @@ function SubjectForm({ subject, onSaved }: { subject?: Subject; onSaved: () => v
     <form className="form" onSubmit={submit}>
       {error ? <Alert>{error}</Alert> : null}
       <TextField
-        label="Name"
+        label="Course name"
         name="name"
         required
         minLength={2}
         maxLength={100}
+        placeholder="Physics"
         value={name}
         onChange={(e) => setName(e.target.value)}
       />
@@ -73,7 +60,7 @@ function SubjectForm({ subject, onSaved }: { subject?: Subject; onSaved: () => v
         onChange={(e) => setDescription(e.target.value)}
       />
       <div className="form-actions">
-        <Button type="submit">Save subject</Button>
+        <Button type="submit">{subject ? 'Save course' : 'Create course'}</Button>
       </div>
     </form>
   )

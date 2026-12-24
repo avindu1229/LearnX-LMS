@@ -1,81 +1,58 @@
-import type { Dispatch, SetStateAction } from 'react'
-import { Badge } from '../../../components/Badge'
-import { Button } from '../../../components/Button'
+import { History } from 'lucide-react'
 import { Card } from '../../../components/Card'
 import { Loader } from '../../../components/Loader'
-import { formatDateTime } from '../../../lib/format'
-import type { ApiState } from '../../../lib/useApi'
+import { formatDate } from '../../../lib/format'
+import { notify } from '../../../lib/notify'
+import { type ApiState, errorMessage } from '../../../lib/useApi'
+import { percent } from '../api/learningPathApi'
 import { practiceApi, type PracticeSet } from '../api/practiceApi'
 import type { Paged } from '../api/sharedTypes'
-import { TYPES } from './practiceOptions'
+import { starScore, typeChoices } from './practiceOptions'
 
-/** My earlier practice sets. */
+/** My earlier practices in this course. Click one to see the answers, or to finish it. */
 export function HistoryCard({
   history,
-  setSet,
+  onOpen,
 }: {
   history: ApiState<Paged<PracticeSet>>
-  setSet: Dispatch<SetStateAction<PracticeSet | null>>
+  onOpen: (set: PracticeSet) => void
 }) {
+  const open = async (id: number) => {
+    try {
+      onOpen(await practiceApi.practice(id))
+    } catch (e) {
+      notify.error(errorMessage(e))
+    }
+  }
   return (
-    <Card title="Your practice history">
+    <Card title="My practices" icon={History}>
       <Loader state={history}>
-        {(p) =>
-          p.items.length === 0 ? (
-            <p className="muted">No practice sets yet.</p>
-          ) : (
-            <div className="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Topic</th>
-                    <th>Type</th>
-                    <th>Difficulty</th>
-                    <th>Score</th>
-                    <th>Date</th>
-                    <th />
-                  </tr>
-                </thead>
-                <tbody>
-                  {p.items.map((s) => (
-                    <HistoryRow key={s.id} set={s} setSet={setSet} />
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )
-        }
+        {({ items }) => (
+          <div className="stack-sm">
+            {items.length === 0 ? <p className="muted">Your scores will be here.</p> : null}
+            {items.map((set) => (
+              <button key={set.id} className="task" onClick={() => open(set.id)}>
+                <ScoreBubble set={set} />
+                <span className="task-text">
+                  <strong>{set.topicName}</strong>
+                  <small>
+                    {typeChoices.find((t) => t.value === set.questionType)?.label} ·{' '}
+                    {formatDate(set.createdAt)}
+                  </small>
+                </span>
+              </button>
+            ))}
+          </div>
+        )}
       </Loader>
     </Card>
   )
 }
 
-/** One earlier set. Open it again to see the answers. */
-function HistoryRow({
-  set,
-  setSet,
-}: {
-  set: PracticeSet
-  setSet: Dispatch<SetStateAction<PracticeSet | null>>
-}) {
-  return (
-    <tr>
-      <td>{set.topicName}</td>
-      <td>{TYPES.find((t) => t.v === set.questionType)?.l}</td>
-      <td>
-        <Badge value={set.difficulty} />
-      </td>
-      <td>{set.checked ? `${set.score} / ${set.total}` : 'Not checked'}</td>
-      <td>{formatDateTime(set.createdAt)}</td>
-      <td>
-        <Button
-          className="btn-sm"
-          variant="secondary"
-          onClick={async () => setSet(await practiceApi.practice(set.id))}
-        >
-          Open
-        </Button>
-      </td>
-    </tr>
-  )
+/** The score in a small box. Gold means 80% or more. */
+function ScoreBubble({ set }: { set: PracticeSet }) {
+  if (!set.checked) return <span className="score-bubble">Finish</span>
+  if (set.questionType === 'SHORT_ANSWER') return <span className="score-bubble">Done</span>
+  const score = percent(set.score ?? 0, set.total)
+  return <span className={`score-bubble ${score >= starScore ? 'gold' : ''}`}>{score}%</span>
 }

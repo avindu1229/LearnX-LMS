@@ -46,5 +46,9 @@ export async function useMaterials() {
   r = await admin.get(`/admin/courses?search=PHY-${run}`)
   check('admin finds the course in all courses', r.status === 200 && r.data.total === 1)
   r = await lecturer.del(`/topics/${ctx.topic1}`)
-  check('a topic with materials cannot be deleted (409)', r.status === 409)
+  check(
+    'a topic with materials cannot be deleted, and the message says why (409)',
+    r.status === 409 && /\d+ lessons? in this month/.test(r.data.message ?? JSON.stringify(r.data)),
+    JSON.stringify(r.data),
+  )
 }

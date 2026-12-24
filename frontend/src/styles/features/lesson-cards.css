@@ -1,0 +1,99 @@
+/* The lessons of a month as a list. Each type has its own colour: --tone and --tone-soft. */
+
+.tone-live {
+  --tone: var(--red);
+  --tone-soft: var(--red-soft);
+}
+.tone-recording {
+  --tone: var(--blue);
+  --tone-soft: var(--blue-soft);
+}
+.tone-tute {
+  --tone: var(--green);
+  --tone-soft: var(--green-soft);
+}
+.tone-paper {
+  --tone: var(--amber);
+  --tone-soft: var(--amber-soft);
+}
+/* One line for each lesson: date, name, and the button at the end. */
+.lesson-list {
+  border-top: 1px solid var(--border);
+}
+.lesson-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.8rem 0.3rem;
+  border-bottom: 1px solid var(--border);
+}
+/* The date of the lesson, like a leaf of a calendar. */
+.date-block {
+  width: 62px;
+  display: grid;
+  justify-items: center;
+  padding: 0.45rem 0;
+  border-radius: 12px;
+  background: var(--tone-soft);
+  color: var(--tone);
+  line-height: 1.2;
+}
+.date-block strong {
+  font-size: 1.5rem;
+}
+.date-block small {
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.lesson-main {
+  min-width: 0;
+}
+.lesson-main h3 {
+  margin: 0.25rem 0 0.15rem;
+  font-size: 1.05rem;
+  overflow-wrap: anywhere;
+}
+.lesson-type {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--tone);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+.lesson-type em {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  color: var(--green);
+  font-style: normal;
+}
+.lesson-foot {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.lesson-locked {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--text-muted);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+.lesson-card.locked .date-block,
+.lesson-card.over .date-block {
+  background: var(--surface-2);
+  color: var(--text-muted);
+}
+@media (max-width: 760px) {
+  .lesson-card {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .lesson-foot {
+    grid-column: 2;
+    flex-wrap: wrap;
+  }
+}

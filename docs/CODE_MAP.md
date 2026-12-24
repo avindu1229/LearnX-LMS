@@ -17,6 +17,7 @@ frontend/src/
   lib/              calls to the backend, dates and pop-up messages
   modules/          one folder per module, and inside it one folder per feature
   styles/           colours and looks
+tools/              remove-demo-data.sql: deletes the demo people and courses, keeps the real ones
 tests/api/          a test that uses the whole system like real people do
 ```
 
@@ -31,9 +32,13 @@ Backend paths start at `backend/LearnX.Api/Modules/`, frontend paths at `fronten
 | My profile and devices | `Identity/Profile` | `identity/profile` |
 | Users and lecturer approval (admin) | `Identity/Admin` | `identity/admin` |
 | **Courses** | `Courses/Courses` | `courses/courses`, `courses/coursePage` |
-| **Subjects** | `Courses/Subjects` | `courses/admin` |
-| **Topics** | `Courses/Topics` | `courses/coursePage` |
-| **Materials: files, notes, links** | `Courses/Materials` | `courses/coursePage`, `courses/materials` |
+| **Learning path (student course page)** | `Courses/LearningPath` | `courses/learningPath` |
+| **Courses and their lecturers (admin)** | `Courses/Subjects`, `Courses/Courses` | `courses/admin` |
+| **Classes (theory, revision, paper)** | `Courses/Packages`, `Courses/Shared/TopicAccess.cs` | `courses/admin`, `courses/classes` |
+| **Months and the lessons inside** | `Courses/Months` | `courses/classes`, `courses/month` |
+| **Live classes** | `Courses/LiveClasses` | `courses/liveClasses` |
+| **Topics** | `Courses/Topics` | `courses/month` |
+| **Tutes, papers, recordings** | `Courses/Materials` | `courses/month`, `courses/materials` |
 | **AI tutor, Ask My Course** | `Courses/AiTutor`, `Courses/Search` | `courses/aiTutor` |
 | **AI summaries** | `Courses/Summaries` | `courses/materials` |
 | **AI practice questions** | `Courses/Practice` | `courses/practice` |

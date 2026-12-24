@@ -20,9 +20,16 @@ public static class AiPrompts
             _ => "Answer in clear, simple English.",
         };
 
+    /// <summary>How the tutor uses the lessons of the student.</summary>
+    private const string LessonRules =
+        "Reference sections, if there are any, come from the student's own lessons. If they fit the question, use them first "
+        + "and cite them like [1]. If they do not fit, explain from general knowledge and do not cite. "
+        + "If the question belongs to a lesson of a month the student does not have, give a short general explanation "
+        + "and say that the full lesson is in that month.";
+
     /// <summary>Rules for the free chat with the tutor.</summary>
     public static string Tutor(string lang) =>
-        $"{Base}\nExplain step by step with a small example. Use Markdown bullet points where helpful. Keep answers under 250 words.\n{Language(lang)}";
+        $"{Base}\nExplain step by step with a small example. Use Markdown bullet points where helpful. Keep answers under 250 words. {LessonRules}\n{Language(lang)}";
 
     /// <summary>Rules for answers that may only use the course materials.</summary>
     public static string AskCourse(string lang) =>

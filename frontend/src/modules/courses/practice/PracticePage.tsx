@@ -1,79 +1,73 @@
-import { ListChecks } from 'lucide-react'
 import { useState } from 'react'
-import { useSearchParams } from 'react-router'
-import { Card } from '../../../components/Card'
-import { EmptyState } from '../../../components/Messages'
-import { PageHeader } from '../../../components/PageHeader'
-import { notify } from '../../../lib/notify'
-import { errorMessage, useApi } from '../../../lib/useApi'
-import { coursesApi } from '../api/coursesApi'
+import { Link, useSearchParams } from 'react-router'
+import { Loader } from '../../../components/Loader'
+import { useApi } from '../../../lib/useApi'
+import { type CourseSummary, coursesApi } from '../api/coursesApi'
 import { practiceApi, type PracticeSet } from '../api/practiceApi'
-import type { Difficulty, Lang } from '../api/sharedTypes'
-import { SummaryBox } from '../materials/SummaryBox'
+import { CourseChoices } from '../shared/CourseChoices'
+import { JoinCourseFirst } from '../shared/JoinCourseFirst'
+import { StudyBanner } from '../shared/StudyBanner'
 import { HistoryCard } from './HistoryCard'
-import { NewPracticeCard } from './NewPracticeCard'
-import type { PracticeOptions } from './practiceOptions'
 import { PracticeRunner } from './PracticeRunner'
+import { PracticeSetup } from './PracticeSetup'
 
-/** AI practice questions and topic summaries. The server keeps the answers and marks them. */
+/** AI practice: choose a topic, answer the questions one by one, then see your score. */
 export function PracticePage() {
-  const [params] = useSearchParams()
   const courses = useApi(coursesApi.mine, [])
-  const [courseId, setCourseId] = useState(Number(params.get('course')) || 0)
-  const cid = courseId || courses.data?.[0]?.id || 0
-  const topics = useApi(() => (cid ? coursesApi.topics(cid) : Promise.resolve([])), [cid])
-  const [topicId, setTopicId] = useState(Number(params.get('topic')) || 0)
-  const tid = topicId || topics.data?.[0]?.id || 0
-  const [opts, setOpts] = useState<PracticeOptions>({
-    questionType: 'MCQ',
-    difficulty: 'EASY' as Difficulty,
-    count: 5,
-    language: 'EN' as Lang,
-  })
-  const [set, setSet] = useState<PracticeSet | null>(null)
-  const [busy, setBusy] = useState(false)
-  const history = useApi(() => practiceApi.practiceList(), [set?.id])
+  return (
+    <div className="stack">
+      <Loader state={courses}>
+        {(list) => (list.length === 0 ? <JoinCourseFirst /> : <Practice courses={list} />)}
+      </Loader>
+    </div>
+  )
+}
 
-  const generate = async () => {
-    setBusy(true)
-    try {
-      setSet(await practiceApi.createPractice({ courseId: cid, topicId: tid, ...opts }))
-    } catch (e) {
-      notify.error(errorMessage(e))
-    } finally {
-      setBusy(false)
-    }
+/** Shows the open practice, or the page to start a new one. */
+function Practice({ courses }: { courses: CourseSummary[] }) {
+  const [params] = useSearchParams()
+  const [courseId, setCourseId] = useState(Number(params.get('course')) || courses[0].id)
+  const [topicId, setTopicId] = useState(Number(params.get('topic')) || 0)
+  const [set, setSet] = useState<PracticeSet | null>(null)
+  const history = useApi(() => practiceApi.practiceList(courseId), [courseId, set?.id ?? 0])
+
+  /** Another course has other topics, so the topic is empty again. */
+  const changeCourse = (id: number) => {
+    setCourseId(id)
+    setTopicId(0)
   }
 
+  /** Back to the first page, with the same topic still chosen. */
+  const close = (practice: PracticeSet) => {
+    setTopicId(practice.topicId)
+    setSet(null)
+  }
+
+  if (set) return <PracticeRunner key={set.id} set={set} onClose={() => close(set)} />
   return (
     <>
-      <PageHeader
+      <StudyBanner
+        ai
+        art="target"
         title="Practice"
-        subtitle="AI writes practice questions from your course materials. Answer them and get instant feedback."
+        subtitle="AI writes questions from your course materials. Score 80% or more to win the third star."
+        actions={
+          <Link className="btn btn-secondary" to={`/courses/${courseId}`}>
+            Back to my learning path
+          </Link>
+        }
       />
-      {courses.data && courses.data.length === 0 ? (
-        <Card>
-          <EmptyState title="Join a course first" icon={ListChecks} />
-        </Card>
-      ) : (
-        <div className="stack">
-          <NewPracticeCard
-            courseId={cid}
-            setCourseId={setCourseId}
-            setTopicId={setTopicId}
-            courses={courses}
-            topicId={tid}
-            topics={topics}
-            options={opts}
-            setOptions={setOpts}
-            busy={busy}
-            generate={generate}
-          />
-          {set ? <PracticeRunner key={set.id} set={set} onDone={() => history.reload()} /> : null}
-          {cid && tid ? <SummaryBox courseId={cid} topicId={tid} defaultLang={opts.language} /> : null}
-          <HistoryCard history={history} setSet={setSet} />
-        </div>
-      )}
+      <CourseChoices courses={courses} value={courseId} onChange={changeCourse} />
+      <div className="practice-page">
+        <PracticeSetup
+          key={courseId}
+          courseId={courseId}
+          topicId={topicId}
+          onTopic={setTopicId}
+          onStart={setSet}
+        />
+        <HistoryCard history={history} onOpen={setSet} />
+      </div>
     </>
   )
 }

@@ -14,7 +14,7 @@ public sealed class MaterialFileController(
 {
     /// <summary>Replace the file of a FILE material. The old file stays on disk for history.</summary>
     [HttpPost("materials/{id:int}/file")]
-    [Authorize(Roles = Roles.LecturerOrAdmin)]
+    [Authorize(Roles = Roles.Lecturer)]
     [EnableRateLimiting("upload")]
     [RequestSizeLimit(30_000_000)]
     public async Task<IActionResult> ReplaceFile(int id, IFormFile file)
@@ -39,7 +39,7 @@ public sealed class MaterialFileController(
 
     /// <summary>Reads the text of the file again.</summary>
     [HttpPost("materials/{id:int}/reindex")]
-    [Authorize(Roles = Roles.LecturerOrAdmin)]
+    [Authorize(Roles = Roles.Lecturer)]
     public async Task<IActionResult> Reindex(int id)
     {
         var row = await materialStore.LoadAsync(id, null);

@@ -17,7 +17,7 @@ export function useReviewPayment(
       else await paymentsApi.reject(id, reason.trim())
       notify.success(
         kind === 'approve'
-          ? 'Approved. The student can open the course now.'
+          ? 'Activated. The student can open the paid month now.'
           : 'Rejected. The student was told why.',
       )
       onDone()

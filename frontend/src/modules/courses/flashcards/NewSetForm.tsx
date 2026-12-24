@@ -9,17 +9,20 @@ import { flashcardsApi, type FlashcardSet } from '../api/flashcardsApi'
 import type { Lang } from '../api/sharedTypes'
 import { NewSetOptions } from './NewSetOptions'
 
+/** What NewSetForm needs. */
+type NewSetFormProps = { courseId: number; onCreated: (s: FlashcardSet) => void }
+
 /** Let the AI write a set, or start an empty one. */
-export function NewSetForm({
-  courseId,
-  onCreated,
-}: {
-  courseId: number
-  onCreated: (s: FlashcardSet) => void
-}) {
-  const topics = useApi(() => coursesApi.topics(courseId), [courseId])
+export function NewSetForm({ courseId, onCreated }: NewSetFormProps) {
+  const topics = useApi(
+    async () => (await coursesApi.topics(courseId)).filter((topic) => topic.isOpen),
+    [courseId],
+  )
   const [topicId, setTopicId] = useState(0)
-  const tid = topicId || topics.data?.[0]?.id || 0
+  // The AI writes cards from the notes and files, so an empty topic is only for own cards.
+  const withNotes = topics.data?.filter((topic) => topic.materialCount > 0) ?? []
+  const tid = topicId || (withNotes[0] ?? topics.data?.[0])?.id || 0
+  const canUseAi = withNotes.some((topic) => topic.id === tid)
   const [language, setLanguage] = useState<Lang>('EN')
   const [count, setCount] = useState(8)
   const [title, setTitle] = useState('')
@@ -79,11 +82,14 @@ export function NewSetForm({
         value={title}
         onChange={(e) => setTitle(e.target.value)}
       />
+      {tid && !canUseAi ? (
+        <p className="muted small">This topic has no materials yet, so the AI has nothing to read.</p>
+      ) : null}
       <div className="form-actions">
         <Button variant="secondary" disabled={!tid} loading={busy} onClick={manual}>
           Write my own
         </Button>
-        <Button variant="ai" disabled={!tid} loading={busy} onClick={generate}>
+        <Button variant="ai" disabled={!canUseAi} loading={busy} onClick={generate}>
           <Sparkles size={16} /> Generate with AI
         </Button>
       </div>

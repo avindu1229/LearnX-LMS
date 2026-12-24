@@ -1,7 +1,6 @@
 import {
   BookOpen,
   BrainCircuit,
-  FileText,
   Layers,
   Library,
   ListChecks,
@@ -12,9 +11,9 @@ import type { AppModule } from '../../app/types'
 import { AiTutorWidget } from './aiTutor/AiTutorWidget'
 import { MyCoursesPage } from './courses/MyCoursesPage'
 import { MyCoursesWidget } from './courses/MyCoursesWidget'
+import { AdminCoursePage } from './admin/AdminCoursePage'
 import { AdminCoursesPage } from './admin/AdminCoursesPage'
 import { CourseDetailPage } from './coursePage/CourseDetailPage'
-import { LecturerMaterialsPage } from './materials/LecturerMaterialsPage'
 import { AiChatPage } from './aiTutor/AiChatPage'
 import { FlashcardsPage } from './flashcards/FlashcardsPage'
 import { PracticePage } from './practice/PracticePage'
@@ -40,9 +39,11 @@ export const coursesModule: AppModule = {
     { path: '/ask-my-course', roles: ['student'], element: <AiChatPage mode="COURSE" /> },
     { path: '/practice', roles: ['student'], element: <PracticePage /> },
     { path: '/flashcards', roles: ['student'], element: <FlashcardsPage /> },
-    { path: '/lecturer/materials', roles: ['lecturer'], element: <LecturerMaterialsPage /> },
+    // "Upload material" on the dashboard uses this address. The lecturer first chooses a course.
+    { path: '/lecturer/materials', roles: ['lecturer'], element: <MyCoursesPage /> },
     { path: '/lecturer/flashcards', roles: ['lecturer'], element: <FlashcardsPage /> },
     { path: '/admin/courses', roles: ['admin'], element: <AdminCoursesPage /> },
+    { path: '/admin/courses/:subjectId', roles: ['admin'], element: <AdminCoursePage /> },
   ],
   nav: [
     { label: 'My courses', to: '/courses', roles: ['student', 'lecturer'], icon: BookOpen },
@@ -56,9 +57,8 @@ export const coursesModule: AppModule = {
     },
     { label: 'Practice', to: '/practice', roles: ['student'], icon: ListChecks, ai: true },
     { label: 'Flashcards', to: '/flashcards', roles: ['student'], icon: Layers },
-    { label: 'Topics & materials', to: '/lecturer/materials', roles: ['lecturer'], icon: FileText },
     { label: 'AI flashcards', to: '/lecturer/flashcards', roles: ['lecturer'], icon: BrainCircuit, ai: true },
-    { label: 'Subjects & courses', to: '/admin/courses', roles: ['admin'], icon: Library },
+    { label: 'Courses', to: '/admin/courses', roles: ['admin'], icon: Library },
   ],
   widgets: [
     { id: 'my-courses', roles: ['student', 'lecturer'], component: MyCoursesWidget, order: 10 },

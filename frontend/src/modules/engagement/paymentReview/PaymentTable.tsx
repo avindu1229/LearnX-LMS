@@ -1,7 +1,7 @@
 import type { Dispatch, SetStateAction } from 'react'
 import { Badge } from '../../../components/Badge'
 import { Button } from '../../../components/Button'
-import { formatDateTime, formatLkr } from '../../../lib/format'
+import { formatDateTime, formatLkr, formatMonth } from '../../../lib/format'
 import type { Paged } from '../../courses/api/sharedTypes'
 import type { Payment } from '../api/paymentsApi'
 
@@ -20,6 +20,7 @@ export function PaymentTable({
           <tr>
             <th>Reference</th>
             <th>Student</th>
+            <th>Course and month</th>
             <th>Amount</th>
             <th>Submitted</th>
             <th>Status</th>
@@ -52,10 +53,20 @@ function PaymentRow({
         <br />
         <small className="muted">{payment.student?.studentNumber}</small>
       </td>
+      <td>
+        {payment.registrations.map((r) => (
+          <div key={r.id}>
+            {r.courseTitle}, {formatMonth(r.period)}
+          </div>
+        ))}
+      </td>
       <td>{formatLkr(payment.amount)}</td>
       <td>{payment.submittedAt ? formatDateTime(payment.submittedAt) : '-'}</td>
       <td>
         <Badge value={payment.status} />
+        {payment.slipChannel === 'WHATSAPP' && payment.status === 'PENDING' ? (
+          <small className="muted"> WhatsApp</small>
+        ) : null}
       </td>
       <td>
         <Button variant="secondary" className="btn-sm" onClick={() => setOpenId(payment.id)}>

@@ -1,26 +1,16 @@
-import { Landmark, Upload } from 'lucide-react'
-import { Link } from 'react-router'
+import { Landmark } from 'lucide-react'
 import { Card } from '../../../components/Card'
 import { PageHeader } from '../../../components/PageHeader'
 import type { Bank, Payment } from '../api/paymentsApi'
-import { BankBox } from '../payments/BankBox'
+import { HowToPay } from '../payments/HowToPay'
 
 /** The order is made: this is how to pay. */
 export function CheckoutDone({ done }: { done: { payment: Payment; bank: Bank } }) {
   return (
     <>
-      <PageHeader
-        title="Almost done"
-        subtitle="Your registration is saved. Pay by bank transfer to finish."
-      />
-      <Card title="Bank transfer details" icon={Landmark}>
-        <BankBox bank={done.bank} reference={done.payment.reference} amount={done.payment.amount} />
-        <div className="row" style={{ marginTop: '1rem' }}>
-          <Link className="btn btn-primary" to="/student/payments">
-            <Upload size={16} />
-            Upload payment slip
-          </Link>
-        </div>
+      <PageHeader title="Almost done" subtitle="Your order is saved. Pay and send the slip to finish." />
+      <Card title="How to pay" icon={Landmark}>
+        <HowToPay payment={done.payment} bank={done.bank} />
       </Card>
     </>
   )

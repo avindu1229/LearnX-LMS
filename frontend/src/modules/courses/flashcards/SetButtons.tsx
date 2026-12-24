@@ -1,59 +1,53 @@
-import { Trash2 } from 'lucide-react'
-import type { Dispatch, SetStateAction } from 'react'
+import { Pencil, Send, Trash2 } from 'lucide-react'
 import { Button } from '../../../components/Button'
 import { notify } from '../../../lib/notify'
-import { type ApiState, errorMessage } from '../../../lib/useApi'
+import { errorMessage } from '../../../lib/useApi'
 import { flashcardsApi, type FlashcardSetDetail } from '../api/flashcardsApi'
 
 /** What SetButtons needs. */
 type SetButtonsProps = {
   set: FlashcardSetDetail
-  setEditing: Dispatch<SetStateAction<boolean>>
   lecturer: boolean
-  state: ApiState<FlashcardSetDetail>
-  onChanged: () => void
+  onEdit: () => void
+  onPublished: () => void
+  onDeleted: () => void
 }
 
-/** Edit, publish or delete a set. */
-export function SetButtons({ set, setEditing, lecturer, state, onChanged }: SetButtonsProps) {
+/** Edit, publish or delete a set. Only the owner of the set sees these buttons. */
+export function SetButtons({ set, lecturer, onEdit, onPublished, onDeleted }: SetButtonsProps) {
+  if (!set.isMine) return null
+
+  const publish = async () => {
+    try {
+      await flashcardsApi.publishFlashcards(set.id)
+      notify.success('Published. Students were notified.')
+      onPublished()
+    } catch (e) {
+      notify.error(errorMessage(e))
+    }
+  }
+  const remove = async () => {
+    if (!window.confirm('Delete this set?')) return
+    try {
+      await flashcardsApi.deleteFlashcards(set.id)
+      onDeleted()
+    } catch (e) {
+      notify.error(errorMessage(e))
+    }
+  }
   return (
-    <span className="row">
-      {set.isMine ? (
-        <Button variant="secondary" className="btn-sm" onClick={() => setEditing(true)}>
-          Edit cards
+    <>
+      <Button variant="secondary" onClick={onEdit}>
+        <Pencil size={15} /> Edit cards
+      </Button>
+      {lecturer && set.status !== 'PUBLISHED' ? (
+        <Button onClick={publish}>
+          <Send size={15} /> Approve and publish
         </Button>
       ) : null}
-      {lecturer && set.isMine && set.status !== 'PUBLISHED' ? (
-        <Button
-          className="btn-sm"
-          onClick={async () => {
-            try {
-              await flashcardsApi.publishFlashcards(set.id)
-              notify.success('Published. Students were notified.')
-              state.reload()
-              onChanged()
-            } catch (e) {
-              notify.error(errorMessage(e))
-            }
-          }}
-        >
-          Approve & publish
-        </Button>
-      ) : null}
-      {set.isMine ? (
-        <button
-          className="icon-btn"
-          aria-label="Delete set"
-          onClick={async () => {
-            if (!window.confirm('Delete this set?')) return
-            await flashcardsApi.deleteFlashcards(set.id)
-            onChanged()
-            window.history.back()
-          }}
-        >
-          <Trash2 size={15} />
-        </button>
-      ) : null}
-    </span>
+      <button className="icon-btn" aria-label="Delete set" onClick={remove}>
+        <Trash2 size={16} />
+      </button>
+    </>
   )
 }

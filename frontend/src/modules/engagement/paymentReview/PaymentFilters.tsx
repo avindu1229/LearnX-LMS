@@ -42,9 +42,10 @@ export function PaymentFilters({
       >
         <option value="">All</option>
         <option value="PENDING">Waiting for review</option>
-        <option value="AWAITING_SLIP">Waiting for slip</option>
+        <option value="AWAITING_SLIP">Enrolled, no slip yet</option>
         <option value="APPROVED">Approved</option>
         <option value="REJECTED">Rejected</option>
+        <option value="CANCELLED">Cancelled</option>
       </SelectField>
       <TextField
         label="Search"

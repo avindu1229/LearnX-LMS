@@ -2,49 +2,39 @@ import { Plus, UserPlus } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { Button } from '../../../components/Button'
+import { Loader } from '../../../components/Loader'
 import { Modal } from '../../../components/Modal'
+import { Stagger, StaggerItem } from '../../../components/motion/Stagger'
 import { PageHeader } from '../../../components/PageHeader'
-import { notify } from '../../../lib/notify'
-import { errorMessage, useApi } from '../../../lib/useApi'
+import { useApi } from '../../../lib/useApi'
 import { courseAdminApi } from '../api/courseAdminApi'
-import { coursesApi, type Subject } from '../api/coursesApi'
-import { CourseForm } from '../courses/CourseForm'
-import { CoursesCard } from './CoursesCard'
+import { coursesApi } from '../api/coursesApi'
+import { AddCourseCard } from './AddCourseCard'
+import { CourseTotals } from './CourseTotals'
 import { EnrollForm } from './EnrollForm'
-import { type SubjectFormState, SubjectModal } from './SubjectModal'
-import { SubjectsCard } from './SubjectsCard'
+import { NeedsLookCard } from './NeedsLookCard'
+import { SubjectCard } from './SubjectCard'
+import { SubjectModal } from './SubjectModal'
 
-/** Module 2 (admin): subjects, every course, assigning lecturers and enrolling a student by hand. */
+/**
+ * Module 2 (admin): every course, for example Physics. In the code a course is called a subject.
+ * An admin creates courses and opens one to choose its lecturers. The lecturers manage the content.
+ */
 export function AdminCoursesPage() {
   const navigate = useNavigate()
-  const [page, setPage] = useState(1)
-  const [search, setSearch] = useState('')
-  const [status, setStatus] = useState('')
-  const courses = useApi(() => courseAdminApi.adminCourses({ search, status, page }), [search, status, page])
   const subjects = useApi(coursesApi.subjects, [])
-  const [creating, setCreating] = useState(false)
-  const [subjectForm, setSubjectForm] = useState<SubjectFormState>({ open: false })
+  const overview = useApi(courseAdminApi.overview, [])
   const [enrolling, setEnrolling] = useState(false)
-
-  const deleteSubject = async (s: Subject) => {
-    if (!window.confirm(`Delete subject "${s.name}"?`)) return
-    try {
-      await coursesApi.deleteSubject(s.id)
-      subjects.reload()
-    } catch (e) {
-      notify.error(errorMessage(e))
-    }
-  }
-
+  const [creating, setCreating] = useState(false)
   return (
     <>
       <PageHeader
-        title="Subjects & courses"
-        subtitle="The academic structure: Subject → Course → Topic → Material."
+        title="Courses"
+        subtitle="Create a course, then open it to choose its lecturers and their classes."
         actions={
           <>
             <Button variant="secondary" onClick={() => setEnrolling(true)}>
-              <UserPlus size={16} /> Enrol a student
+              <UserPlus size={16} /> Activate a student
             </Button>
             <Button onClick={() => setCreating(true)}>
               <Plus size={16} /> New course
@@ -52,30 +42,36 @@ export function AdminCoursesPage() {
           </>
         }
       />
-      <div className="grid-2" style={{ gridTemplateColumns: 'minmax(260px, 1fr) 3fr' }}>
-        <SubjectsCard setSubjectForm={setSubjectForm} subjects={subjects} deleteSubject={deleteSubject} />
-        <CoursesCard
-          search={search}
-          setSearch={setSearch}
-          setPage={setPage}
-          status={status}
-          setStatus={setStatus}
-          courses={courses}
+      <CourseTotals overview={overview} />
+      <Loader state={subjects}>
+        {(list) => (
+          <Stagger className="course-grid">
+            {list.map((subject) => (
+              <StaggerItem key={subject.id}>
+                <SubjectCard subject={subject} />
+              </StaggerItem>
+            ))}
+            <StaggerItem>
+              <AddCourseCard text="For example Physics or Chemistry" onClick={() => setCreating(true)} />
+            </StaggerItem>
+          </Stagger>
+        )}
+      </Loader>
+      <NeedsLookCard overview={overview} />
+      <SubjectModal
+        open={creating}
+        onClose={() => setCreating(false)}
+        // The next step is to choose a lecturer, so the new course opens at once.
+        onSaved={(subject) => navigate(`/admin/courses/${subject.id}`)}
+      />
+      <Modal open={enrolling} title="Activate a course for a student" onClose={() => setEnrolling(false)}>
+        <EnrollForm
+          onDone={() => {
+            setEnrolling(false)
+            subjects.reload()
+            overview.reload()
+          }}
         />
-      </div>
-      <Modal open={creating} title="New course" onClose={() => setCreating(false)} wide>
-        <CourseForm admin onSaved={(c) => navigate(`/courses/${c.id}`)} />
-      </Modal>
-      <SubjectModal subjectForm={subjectForm} setSubjectForm={setSubjectForm} subjects={subjects} />
-      <Modal open={enrolling} title="Enrol a student" onClose={() => setEnrolling(false)}>
-        {enrolling ? (
-          <EnrollForm
-            onDone={() => {
-              setEnrolling(false)
-              courses.reload()
-            }}
-          />
-        ) : null}
       </Modal>
     </>
   )

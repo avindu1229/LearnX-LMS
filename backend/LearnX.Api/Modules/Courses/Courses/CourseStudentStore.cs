@@ -23,7 +23,9 @@ public sealed class CourseStudentStore(NpgsqlDataSource db)
         await using var conn = await db.OpenConnectionAsync();
         var total = await conn.ExecuteScalarAsync<int>("SELECT count(*)::int" + from + where, p);
         var rows = await conn.QueryAsync<CourseStudentDto>(
-            "SELECT e.student_id, u.full_name, sp.student_number, e.status, e.source, e.enrolled_at"
+            "SELECT e.student_id, u.full_name, sp.student_number, e.status, e.source, e.enrolled_at, e.full_access,"
+                + " (SELECT count(*)::int FROM month_access a JOIN course_packages cp ON cp.id = a.package_id"
+                + " WHERE a.student_id = e.student_id AND cp.course_id = e.course_id) AS month_count"
                 + from
                 + where
                 + " ORDER BY u.full_name LIMIT @Limit OFFSET @Offset",

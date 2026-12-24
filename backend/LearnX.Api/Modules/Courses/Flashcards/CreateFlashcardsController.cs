@@ -8,7 +8,7 @@ namespace LearnX.Api.Modules.Courses;
 [Authorize(Roles = Roles.StudentOrLecturer)]
 public sealed class CreateFlashcardsController(
     FlashcardGenerator flashcardGenerator, NpgsqlDataSource db, FlashcardSaver flashcardSaver,
-    FlashcardStore flashcardStore, CourseAccess access
+    FlashcardStore flashcardStore, CourseAccess access, TopicAccess topicAccess
 ) : ControllerBase
 {
     /// <summary>Asks the AI to write the cards.</summary>
@@ -71,7 +71,7 @@ public sealed class CreateFlashcardsController(
     private async Task<(bool, IActionResult?)> CanCreateAsync(int courseId, int topicId, int me)
     {
         var allowed = User.IsInRole(Roles.Student)
-            ? await access.IsEnrolledAsync(courseId, me)
+            ? await topicAccess.CanOpenAsync(topicId, me, Roles.Student)
             : await access.IsCourseLecturerAsync(courseId, me);
         if (!allowed)
             return (false, NotFound());

@@ -9,7 +9,7 @@ namespace LearnX.Api.Modules.Courses;
 [Route("api")]
 [Authorize]
 public sealed class SummaryController(
-    CourseAccess access, SummaryStore summaryStore, MaterialTextReader materialTextReader, IAiService ai
+    TopicAccess topicAccess, SummaryStore summaryStore, MaterialTextReader materialTextReader, IAiService ai
 ) : ControllerBase
 {
     /// <summary>AI summary of one material or a whole topic. Cached per material/topic + length + language.</summary>
@@ -20,9 +20,10 @@ public sealed class SummaryController(
         var me = User.GetUserId();
         if ((input.MaterialId is null) == (input.TopicId is null))
             return this.Error(400, "Choose a material or a topic.");
-        if (!await access.CanViewCourseAsync(input.CourseId, me, User.GetRole()))
-            return NotFound();
-        if (!await summaryStore.BelongsToCourseAsync(input))
+        if (
+            await summaryStore.TopicInCourseAsync(input) is not int topicId
+            || !await topicAccess.CanOpenAsync(topicId, me, User.GetRole())
+        )
             return NotFound();
 
         if (await summaryStore.FindSavedAsync(input) is { } saved)

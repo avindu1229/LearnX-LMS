@@ -73,6 +73,13 @@
   --chart-4: #db2777;
   --chart-5: #4d7c0f;
 
+  /* Course covers: bright colours that look good next to the dark blue. No violet (that is AI). */
+  --cover-1: #0284c7;
+  --cover-2: #0d9488;
+  --cover-3: #2f54eb;
+  --cover-4: #db2777;
+  --cover-5: #65a30d;
+
   /* Shape & depth */
   --radius: 10px;
   --radius-lg: 16px;

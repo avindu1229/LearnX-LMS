@@ -12,7 +12,13 @@ public sealed class MockAiProvider : IAiProvider
 
     /// <summary>Returns a ready sample answer after a short wait. No internet is needed.</summary>
     public Task<AiResult> GenerateAsync(AiRequest request, CancellationToken ct = default) =>
-        Task.FromResult(new AiResult(SampleFor(request.Feature, request.JsonOutput), ModelName, false, 0, 0));
+        Task.FromResult(new AiResult(Answer(request), ModelName, false, 0, 0));
+
+    /// <summary>The tutor names note [1] when it got notes to read, like the real AI does.</summary>
+    private static string Answer(AiRequest request) =>
+        request.Feature == AiFeature.Tutor && request.UserPrompt.Contains("<reference>")
+            ? "Your notes explain this [1].\n\n" + SampleFor(request.Feature, false)
+            : SampleFor(request.Feature, request.JsonOutput);
 
     /// <summary>The sample answer for each feature.</summary>
     public static string SampleFor(AiFeature feature, bool json) =>

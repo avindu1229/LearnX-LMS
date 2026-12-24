@@ -10,7 +10,7 @@ namespace LearnX.Api.Modules.Courses;
 [Route("api/ai/practice")]
 [Authorize(Roles = Roles.Student)]
 public sealed class PracticeController(
-    CourseAccess access, PracticeGenerator practiceGenerator, PracticeSaver practiceSaver,
+    CourseAccess access, TopicAccess topicAccess, PracticeGenerator practiceGenerator, PracticeSaver practiceSaver,
     PracticeStore practiceStore, NpgsqlDataSource db
 ) : ControllerBase
 {
@@ -24,6 +24,8 @@ public sealed class PracticeController(
             return NotFound();
         if (await access.GetCourseIdForTopicAsync(input.TopicId) != input.CourseId)
             return this.Error(400, "Choose a topic of this course.");
+        if (!await topicAccess.CanOpenAsync(input.TopicId, me, Roles.Student))
+            return NotFound();
 
         var questions = await practiceGenerator.AskAiForQuestionsAsync(input, me, User.GetRole());
         var setId = await practiceSaver.SaveSetAsync(input, questions, me);

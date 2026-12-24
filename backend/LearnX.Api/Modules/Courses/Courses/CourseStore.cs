@@ -6,7 +6,8 @@ public sealed class CourseStore(NpgsqlDataSource db)
     /// <summary>The first part of every course query, so all of them read the same columns.</summary>
     public const string CourseSelect = """
         SELECT c.id, c.course_code, c.title, c.description, c.subject_id, s.name AS subject_name,
-               c.lecturer_id, u.full_name AS lecturer_name, c.semester, c.academic_year, c.status, c.price_lkr,
+               c.lecturer_id, u.full_name AS lecturer_name, c.grade, c.semester, c.academic_year, c.status,
+               c.price_lkr, c.hidden_reason,
                c.created_at, c.updated_at,
                (SELECT count(*)::int FROM course_topics t WHERE t.course_id = c.id) AS topic_count,
                (SELECT count(*)::int FROM enrollments e WHERE e.course_id = c.id
@@ -27,12 +28,20 @@ public sealed class CourseStore(NpgsqlDataSource db)
     public async Task<IReadOnlyList<CourseRow>> MineAsync(int userId, bool lecturer)
     {
         var filter = lecturer
-            ? "c.lecturer_id = @userId AND c.status <> 'ARCHIVED'"
+            ? "c.lecturer_id = @userId AND (c.status <> 'ARCHIVED' OR c.hidden_reason IS NOT NULL)"
             : "c.status = 'PUBLISHED' AND EXISTS (SELECT 1 FROM enrollments e WHERE e.course_id = c.id AND e.student_id = @userId AND e.status = 'ACTIVE')";
         await using var conn = await db.OpenConnectionAsync();
         return (
             await conn.QueryAsync<CourseRow>(CourseSelect + $" WHERE {filter} ORDER BY c.title", new { userId })
         ).AsList();
+    }
+
+    /// <summary>The courses that a lecturer archived. A course hidden by an admin is not one of them.</summary>
+    public async Task<IEnumerable<CourseRow>> ArchivedAsync(int lecturerId)
+    {
+        const string where = "WHERE c.lecturer_id = @lecturerId AND c.status = 'ARCHIVED' AND c.hidden_reason IS NULL";
+        await using var conn = await db.OpenConnectionAsync();
+        return await conn.QueryAsync<CourseRow>($"{CourseSelect} {where} ORDER BY c.title", new { lecturerId });
     }
 
     /// <summary>One page of courses that match the admin's search.</summary>

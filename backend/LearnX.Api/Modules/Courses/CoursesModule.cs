@@ -8,8 +8,14 @@ public static class CoursesModule
     {
         // Courses
         services.AddScoped<CourseStore>();
+        services.AddScoped<CourseCreator>();
+        services.AddScoped<LecturerOptionsStore>();
         services.AddScoped<CourseStudentStore>();
         services.AddScoped<CourseDetailBuilder>();
+        services.AddScoped<CourseOverviewStore>();
+
+        // LearningPath
+        services.AddScoped<LearningPathStore>();
 
         // Subjects
         services.AddScoped<SubjectStore>();
@@ -17,15 +23,28 @@ public static class CoursesModule
         // Topics
         services.AddScoped<TopicStore>();
 
+        // Packages
+        services.AddScoped<PackageStore>();
+
+        // Months
+        services.AddScoped<ClassAccess>();
+        services.AddScoped<MonthStore>();
+        services.AddScoped<LessonsReader>();
+
+        // LiveClasses
+        services.AddScoped<LiveClassStore>();
+        services.AddScoped<LiveClassSaver>();
+
         // Materials
         services.AddScoped<MaterialAccess>();
         services.AddScoped<MaterialStore>();
-        services.AddScoped<MaterialNotifier>();
+        services.AddScoped<MaterialSaver>();
         services.AddScoped<MaterialIndexer>();
 
         // AiTutor
         services.AddScoped<ConversationStore>();
         services.AddScoped<CourseAnswerService>();
+        services.AddScoped<StudentLessons>();
         services.AddScoped<TutorAnswerService>();
 
         // Summaries
@@ -49,6 +68,9 @@ public static class CoursesModule
 
         // Shared with other modules
         services.AddScoped<CourseAccess>();
+        services.AddScoped<TopicAccess>();
+        services.AddScoped<MonthNotifier>();
+        services.AddScoped<IMonthAccessService, MonthAccessService>();
         services.AddScoped<IEnrollmentService, EnrollmentService>();
         services.AddScoped<ILearningResources, LearningResources>();
     }

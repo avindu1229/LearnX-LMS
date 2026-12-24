@@ -1,56 +1,48 @@
-import { Layers } from 'lucide-react'
-import type { SetURLSearchParams } from 'react-router'
 import { Badge } from '../../../components/Badge'
 import { StaggerItem } from '../../../components/motion/Stagger'
+import { plural } from '../../../lib/format'
 import type { FlashcardSet } from '../api/flashcardsApi'
 import { langLabel } from '../materials/materialLook'
+import { courseColors } from '../shared/courseLook'
 
-/** One set of flashcards. Click it to open it. */
+/** One set. It looks like a small pile of cards. Every topic has its own colour. */
 export function SetCard({
   set,
-  setParams,
   lecturer,
+  onOpen,
 }: {
   set: FlashcardSet
-  setParams: SetURLSearchParams
   lecturer: boolean
+  onOpen: () => void
 }) {
+  const color = courseColors[set.topicId % courseColors.length]
   return (
     <StaggerItem>
-      <button
-        className="course-card link-btn"
-        style={{ width: '100%' }}
-        onClick={() => setParams({ set: String(set.id) })}
-      >
-        <div
-          className="course-banner"
-          style={{
-            background: set.source === 'AI' ? 'linear-gradient(135deg,#7c3aed,#2f54eb)' : undefined,
-          }}
-        />
-        <div className="row-between">
-          <span className="badge badge-blue">{set.topicName}</span>
-          {set.status !== 'PUBLISHED' ? (
-            <Badge value={set.status} />
-          ) : set.source === 'AI' ? (
-            <span className="badge badge-violet">AI</span>
-          ) : null}
-        </div>
-        <h3>{set.title}</h3>
-        <div className="meta">
+      <button className="deck" style={{ '--cover': color } as React.CSSProperties} onClick={onOpen}>
+        <span className="deck-top">
+          <small>{set.topicName}</small>
+          <strong>{set.title}</strong>
+        </span>
+        <span className="deck-info">
           <span>
-            <Layers size={14} />
-            {set.cardCount} cards
+            {plural(set.cardCount, 'card')} · {langLabel(set.language)}
           </span>
-          <span>{langLabel(set.language)}</span>
-          <span>{set.isMine ? 'Mine' : `By ${set.owner.fullName}`}</span>
-        </div>
-        {!lecturer ? (
-          <span className={`badge ${set.dueCount > 0 ? 'badge-amber' : 'badge-green'}`}>
-            {set.dueCount > 0 ? `${set.dueCount} to review` : 'All reviewed'}
-          </span>
-        ) : null}
+          <span className="muted small">{set.isMine ? 'Made by me' : `By ${set.owner.fullName}`}</span>
+        </span>
+        <span className="deck-badges">
+          {set.source === 'AI' ? <span className="badge badge-violet">AI</span> : null}
+          {lecturer ? <Badge value={set.status} /> : <DueBadge count={set.dueCount} />}
+        </span>
       </button>
     </StaggerItem>
+  )
+}
+
+/** How many cards of this set are for today. */
+function DueBadge({ count }: { count: number }) {
+  return count > 0 ? (
+    <span className="badge badge-amber">{count} for today</span>
+  ) : (
+    <span className="badge badge-green">Done for today</span>
   )
 }

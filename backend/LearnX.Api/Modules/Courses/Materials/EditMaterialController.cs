@@ -6,12 +6,12 @@ namespace LearnX.Api.Modules.Courses;
 [Authorize]
 public sealed class EditMaterialController(
     MaterialStore materialStore, CourseAccess access, NpgsqlDataSource db,
-    MaterialNotifier materialNotifier
+    MonthNotifier monthNotifier
 ) : ControllerBase
 {
     /// <summary>Saves changes to a material.</summary>
     [HttpPut("materials/{id:int}")]
-    [Authorize(Roles = Roles.LecturerOrAdmin)]
+    [Authorize(Roles = Roles.Lecturer)]
     public async Task<IActionResult> Update(int id, MaterialUpdateInput input)
     {
         var row = await materialStore.LoadAsync(id, null);
@@ -24,7 +24,9 @@ public sealed class EditMaterialController(
         await conn.ExecuteAsync(
             """
             UPDATE course_materials SET title = @Title, description = @Description, topic_id = @TopicId,
-                language = @Language, status = @Status, published_at = CASE WHEN @Status = 'PUBLISHED'
+                language = @Language, status = @Status,
+                lesson_date = COALESCE(@LessonDate, lesson_date),
+                is_paper = kind <> 'VIDEO' AND COALESCE(@IsPaper, is_paper), published_at = CASE WHEN @Status = 'PUBLISHED'
               AND published_at IS NULL THEN now() ELSE published_at END, updated_at = now()
             WHERE id = @id
             """,
@@ -36,6 +38,8 @@ public sealed class EditMaterialController(
                 input.TopicId,
                 input.Language,
                 input.Status,
+                input.LessonDate,
+                input.IsPaper,
             },
             tx
         );
@@ -46,13 +50,13 @@ public sealed class EditMaterialController(
         );
         await tx.CommitAsync();
         if (input.Status == "PUBLISHED" && row.PublishedAt is null)
-            await materialNotifier.NotifyPublishedAsync(row.CourseId, id, input.Title.Trim());
+            await monthNotifier.MaterialAsync(row.CourseId, id, input.Title.Trim());
         return Ok((await materialStore.LoadAsync(id, null))!.ToDto(true));
     }
 
     /// <summary>"Delete" = archive: students stop seeing it, history (and the file) stays.</summary>
     [HttpDelete("materials/{id:int}")]
-    [Authorize(Roles = Roles.LecturerOrAdmin)]
+    [Authorize(Roles = Roles.Lecturer)]
     public async Task<IActionResult> Archive(int id)
     {
         var row = await materialStore.LoadAsync(id, null);

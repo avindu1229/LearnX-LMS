@@ -48,13 +48,14 @@ public sealed class LearningProgressController(
                 0))::int
                       FROM course_materials m2
                       LEFT JOIN material_progress p2 ON p2.material_id = m2.id AND p2.student_id = @me
-                      WHERE m2.course_id = c.id AND m2.status = 'PUBLISHED') AS progress
+                      WHERE m2.course_id = c.id AND m2.status = 'PUBLISHED'
+                        AND can_open_topic(@me, m2.topic_id)) AS progress
             FROM material_progress p
             JOIN course_materials m ON m.id = p.material_id AND m.status = 'PUBLISHED'
             JOIN courses c ON c.id = m.course_id
             JOIN course_topics t ON t.id = m.topic_id
             JOIN enrollments e ON e.course_id = c.id AND e.student_id = @me AND e.status = 'ACTIVE'
-            WHERE p.student_id = @me
+            WHERE p.student_id = @me AND can_open_topic(@me, m.topic_id)
             ORDER BY p.last_opened_at DESC LIMIT 5
             """,
             new { me }

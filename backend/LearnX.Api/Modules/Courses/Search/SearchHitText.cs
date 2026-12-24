@@ -20,6 +20,7 @@ public static class SearchHitText
             h.MaterialTitle,
             h.SectionId,
             h.PageNumber,
-            h.SectionText.Length > 300 ? h.SectionText[..297] + "..." : h.SectionText
+            h.SectionText.Length > 300 ? h.SectionText[..297] + "..." : h.SectionText,
+            h.CourseId
         );
 }

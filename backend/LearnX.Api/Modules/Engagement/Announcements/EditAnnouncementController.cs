@@ -17,6 +17,8 @@ public sealed class EditAnnouncementController(AnnouncementStore announcementSto
             return NotFound();
         if (input.CourseId != row.CourseId)
             return this.Error(400, "The course of an announcement cannot change. Post a new one instead.");
+        if (AnnouncementStore.HidesTooEarly(input, row.PublishedAt))
+            return this.Error(400, AnnouncementStore.TooEarlyText);
         await using var conn = await db.OpenConnectionAsync();
         await conn.ExecuteAsync(
             """

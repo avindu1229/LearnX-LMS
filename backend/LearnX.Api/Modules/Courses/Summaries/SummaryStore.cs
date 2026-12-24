@@ -5,17 +5,17 @@ namespace LearnX.Api.Modules.Courses;
 /// <summary>Reads and saves AI summaries, so the same text is not sent to the AI twice.</summary>
 public sealed class SummaryStore(NpgsqlDataSource db)
 {
-    /// <summary>True when the material (published) or the topic is really part of this course.</summary>
-    public async Task<bool> BelongsToCourseAsync(SummaryInput input)
+    /// <summary>The topic of the material (published), or the topic itself. Null when it is not part of this course.</summary>
+    public async Task<int?> TopicInCourseAsync(SummaryInput input)
     {
         await using var conn = await db.OpenConnectionAsync();
         var sql = input.MaterialId is not null
             ? """
-                SELECT EXISTS (SELECT 1 FROM course_materials
-                               WHERE id = @MaterialId AND course_id = @CourseId AND status = 'PUBLISHED')
+                SELECT topic_id FROM course_materials
+                WHERE id = @MaterialId AND course_id = @CourseId AND status = 'PUBLISHED'
                 """
-            : "SELECT EXISTS (SELECT 1 FROM course_topics WHERE id = @TopicId AND course_id = @CourseId)";
-        return await conn.ExecuteScalarAsync<bool>(
+            : "SELECT id FROM course_topics WHERE id = @TopicId AND course_id = @CourseId";
+        return await conn.ExecuteScalarAsync<int?>(
             sql,
             new { input.MaterialId, input.TopicId, input.CourseId }
         );

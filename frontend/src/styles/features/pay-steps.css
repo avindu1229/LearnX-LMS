@@ -1,0 +1,81 @@
+/* How to pay in three steps, the bank account, and the WhatsApp button. */
+
+.pay-steps {
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 1.3rem;
+  list-style: none;
+  counter-reset: step;
+}
+.pay-steps > li {
+  position: relative;
+  display: grid;
+  gap: 0.7rem;
+  padding-left: 2.9rem;
+  counter-increment: step;
+}
+.pay-steps > li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  width: 2rem;
+  height: 2rem;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--brand);
+  color: #fff;
+  font-weight: 700;
+}
+.pay-steps h3,
+.pay-steps p {
+  margin: 0;
+}
+.pay-steps h3 {
+  font-size: 1.05rem;
+  line-height: 2rem;
+}
+.bank-box {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0.9rem 1.2rem;
+  padding: 1rem 1.1rem;
+  border-radius: var(--radius-lg);
+  background: var(--surface-2);
+}
+.bank-box dt,
+.pay-settings small {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+.bank-box dd {
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.bank-main dd {
+  color: var(--brand);
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+.btn-whatsapp {
+  background: var(--green);
+  color: #fff;
+}
+.btn-whatsapp:hover {
+  filter: brightness(1.1);
+  text-decoration: none;
+}
+.pay-settings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem 2.5rem;
+}
+.pay-settings > span {
+  display: grid;
+}
+.pay-settings .missing strong {
+  color: var(--amber);
+}

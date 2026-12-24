@@ -9,6 +9,7 @@ Every file in one line. The text comes from the comment at the top of each file.
 | File | What it does |
 |---|---|
 | `AuthContext.tsx` | What every page can ask about the signed-in user. */ interface AuthState { /** undefined = still checking, null = signed out */ user: CurrentUser \| null \| undefined signIn: (email: string, password: string) => Promise<CurrentUser> signOut: () => Promise<void> refresh: () => Promise<void> sessionEnded: boolean } |
+| `useAccountWatch.ts` | Notices when another account signs in from another tab of the same browser. |
 | `guards.tsx` | Hides a page from people who are signed out or have the wrong role. This is for user experience only: the BACKEND must still check every request. |
 | `modules.ts` | Every module of the app. Sidebar links appear in this order. You should not need to edit this file: change your own module's index.tsx instead. |
 | `publicRoutes.tsx` | The pages that open without signing in: landing, sign-in, sign-up and forgotten password. |
@@ -138,16 +139,29 @@ Every file in one line. The text comes from the comment at the top of each file.
 | `achievements.css` | Leaderboard points, badges and the streak squares. |
 | `ai-chat-input.css` | AI chat: the sources, the text box and the typing dots. |
 | `ai-chat.css` | AI chat: the chat list and the messages. |
+| `ai-chat-welcome.css` | AI chat: the empty chat with ready questions. |
 | `answers.css` | Text boxes for answers, exam cards and the score ring. |
 | `course-cards.css` | Course cards. |
+| `add-course-card.css` | The empty card that opens the form for a new course. |
 | `exam-taking.css` | Taking an exam: the timer and the question buttons. |
-| `flashcards.css` | Flashcards that turn around. |
+| `flashcards.css` | The big flashcard that turns around. |
+| `flashcard-sets.css` | The sets of flashcards as small piles of cards. |
+| `flashcard-study.css` | Studying: the progress bar, the four answers and the end. |
 | `helpers.css` | Small helper classes: rows, columns and small text. |
+| `market-card.css` | The course cards of the marketplace. |
+| `market-parts.css` | The marketplace: the search box in the banner, and the month buttons on a card. |
+| `pay-steps.css` | How to pay in three steps, the bank account, and the WhatsApp button. |
 | `payment-reference.css` | The payment reference, big numbers and link buttons. |
 | `questions.css` | AI text, and questions with their answer options. |
+| `practice-setup.css` | The page to start a practice. |
+| `practice-quiz.css` | One question at a time, and the result. |
+| `choices.css` | Choices as buttons, and the banner of the study pages. |
 | `tabs.css` | Tabs. |
 | `topic-table.css` | The class topic table and simple bars. |
-| `topics.css` | Topics that open and close, with their materials. |
+| `pick-cards.css` | The cards to choose a class and a month, and the box with the lessons. |
+| `ready-steps.css` | The steps before students can buy a course, on the lecturer's course page. |
+| `lesson-cards.css` | Tutes, papers, recordings and live classes as a list with dates. |
+| `lesson-tools.css` | The "Add" buttons, the filter and the small buttons on a month page. |
 
 ### layout
 

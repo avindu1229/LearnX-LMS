@@ -3,8 +3,9 @@ namespace LearnX.Api.Modules.Engagement;
 /// <summary>Turns the cart into one payment with a reference number.</summary>
 [ApiController]
 [Route("api")]
-public sealed class CheckoutController(NpgsqlDataSource db, PaymentReader paymentReader, BankDetails bankDetails)
-    : ControllerBase
+public sealed class CheckoutController(
+    NpgsqlDataSource db, PaymentReader paymentReader, PaymentSettingsStore settings
+) : ControllerBase
 {
     /// <summary>One payment (unique reference) + one PENDING_PAYMENT registration per cart item, in one transaction. The cart is emptied.</summary>
     [HttpPost("registrations/checkout")]
@@ -43,8 +44,8 @@ public sealed class CheckoutController(NpgsqlDataSource db, PaymentReader paymen
             new
             {
                 payment = await paymentReader.PaymentAsync(payment.Id, includeStudent: false),
-                bank = bankDetails.Bank(),
-                instructions = $"Pay the total to the account below and write the reference {payment.Reference} on the slip. Then upload a photo or PDF of the slip.",
+                bank = await settings.ReadAsync(),
+                instructions = $"Pay the total to the account below and write the reference {payment.Reference} on the slip. Then send the slip on WhatsApp or upload it.",
             }
         );
     }

@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { api, PASSWORD_CHANGE_REQUIRED_EVENT, SESSION_ENDED_EVENT } from '../lib/api'
 import type { CurrentUser, Role } from './types'
+import { useAccountWatch } from './useAccountWatch'
 
 /** What every page can ask about the signed-in user. */
 interface AuthState {
@@ -44,6 +45,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       window.removeEventListener(PASSWORD_CHANGE_REQUIRED_EVENT, onMustChange)
     }
   }, [refresh])
+
+  // Notices when another account signs in from another tab of this browser.
+  useAccountWatch(user, setUser)
 
   const value = useMemo<AuthState>(
     () => ({

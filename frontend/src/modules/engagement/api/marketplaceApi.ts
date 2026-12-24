@@ -10,9 +10,24 @@ export interface CatalogCourse {
   description?: string | null
   subject?: { id: number; name: string } | null
   lecturer: PersonRef
+  grade?: number | null
   topicCount: number
-  periods: { pricingId: number; period: string; label: string; price: number; currency: 'LKR' }[]
+  lessonCount: number
+  /** The names of the classes: Theory, Revision, Paper. */
+  classes: string[]
+  periods: MonthOnSale[]
   myStatus: 'NONE' | 'IN_CART' | 'PENDING' | 'ACTIVE'
+}
+
+/** One month of a course that a student can buy. `state` says if this student has it already. */
+export interface MonthOnSale {
+  pricingId: number
+  period: string
+  label: string
+  price: number
+  currency: 'LKR'
+  topics: string[]
+  state: 'NONE' | 'IN_CART' | 'PENDING' | 'OPEN'
 }
 
 /** One course in the cart. */
@@ -60,8 +75,10 @@ export interface PricingRow {
 
 /** Calls for the marketplace, the cart and course prices. */
 export const marketplaceApi = {
-  catalog: (f: { search?: string; page?: number } = {}) =>
+  catalog: (f: { search?: string; subject?: string; page?: number } = {}) =>
     api.get<Paged<CatalogCourse>>(`/catalog/courses${query(f)}`),
+  subjects: () => api.get<{ name: string; courses: number }[]>('/catalog/subjects'),
+  enrolNow: (pricingId: number) => api.post<Payment>('/registrations/enrol', { pricingId }),
   catalogCourse: (id: number) =>
     api.get<{ course: CatalogCourse; topics: { name: string }[] }>(`/catalog/courses/${id}`),
   pricing: (courseId: number) => api.get<PricingRow[]>(`/courses/${courseId}/pricing`),

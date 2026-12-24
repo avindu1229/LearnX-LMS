@@ -14,6 +14,7 @@ const badgeTone: Record<string, string> = {
   LOGIN_BLOCKED: 'red',
   DEACTIVATED: 'gray',
   ARCHIVED: 'gray',
+  HIDDEN: 'red',
   CANCELLED: 'gray',
   SCHEDULED: 'blue',
   UPCOMING: 'blue',

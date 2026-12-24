@@ -12,8 +12,9 @@
   gap: 1rem;
   padding: 0.7rem 2rem;
   background: rgb(246 247 251 / 0.8);
-  backdrop-filter: saturate(1.4) blur(12px);
   -webkit-backdrop-filter: saturate(1.4) blur(12px);
+  /* This line must be the last one. In the other order the build throws it away. */
+  backdrop-filter: saturate(1.4) blur(12px);
   border-bottom: 1px solid var(--border);
   position: sticky;
   top: 0;

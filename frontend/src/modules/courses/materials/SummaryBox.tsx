@@ -1,14 +1,23 @@
 import { Sparkles } from 'lucide-react'
-import { type Dispatch, type SetStateAction, useState } from 'react'
+import { useState } from 'react'
 import { AiText } from '../../../components/AiText'
 import { Button } from '../../../components/Button'
-import { SelectField } from '../../../components/FormFields'
 import { notify } from '../../../lib/notify'
 import { errorMessage } from '../../../lib/useApi'
-import { type Lang, LANGS } from '../api/sharedTypes'
+import type { Lang } from '../api/sharedTypes'
 import { tutorApi } from '../api/tutorApi'
+import { type Choice, Choices } from '../shared/Choices'
+import { LanguageChoices } from '../shared/LanguageChoices'
 
-/** "Summarise with AI" (violet = AI). Cached on the server per material, length and language. */
+/** How long the summary can be. */
+type Length = 'SHORT' | 'MEDIUM' | 'DETAILED'
+const lengths: Choice<Length>[] = [
+  { value: 'SHORT', label: 'Short' },
+  { value: 'MEDIUM', label: 'Medium' },
+  { value: 'DETAILED', label: 'Detailed' },
+]
+
+/** "Summarise with AI" for one topic or one material. The server keeps each summary, so it is fast next time. */
 export function SummaryBox({
   courseId,
   materialId,
@@ -20,7 +29,7 @@ export function SummaryBox({
   topicId?: number
   defaultLang: Lang
 }) {
-  const [length, setLength] = useState<'SHORT' | 'MEDIUM' | 'DETAILED'>('SHORT')
+  const [length, setLength] = useState<Length>('SHORT')
   const [language, setLanguage] = useState<Lang>(defaultLang)
   const [busy, setBusy] = useState(false)
   const [summary, setSummary] = useState<string | null>(null)
@@ -35,58 +44,21 @@ export function SummaryBox({
     }
   }
   return (
-    <section className="card card-ai" style={{ boxShadow: 'none' }}>
+    <section className="card card-ai stack">
       <div className="row-between">
-        <strong className="row" style={{ gap: '0.4rem' }}>
-          <Sparkles size={16} color="var(--ai)" /> AI summary
+        <strong className="row">
+          <Sparkles size={16} color="var(--ai)" />
+          {topicId ? 'Need a quick reminder first?' : 'AI summary'}
         </strong>
-        <SummaryOptions
-          length={length}
-          setLength={setLength}
-          language={language}
-          setLanguage={setLanguage}
-          busy={busy}
-          run={run}
-        />
+        <Button variant="ai" loading={busy} onClick={run}>
+          Summarise {topicId ? 'this topic' : 'it for me'}
+        </Button>
       </div>
-      {summary ? (
-        <div className="mt">
-          <AiText text={summary} />
-        </div>
-      ) : null}
+      <div className="study-options">
+        <Choices label="Length" value={length} options={lengths} onChange={setLength} />
+        <LanguageChoices value={language} onChange={setLanguage} />
+      </div>
+      {summary ? <AiText text={summary} /> : null}
     </section>
-  )
-}
-
-/** What SummaryOptions needs. */
-type SummaryOptionsProps = {
-  length: 'SHORT' | 'MEDIUM' | 'DETAILED'
-  setLength: Dispatch<SetStateAction<'SHORT' | 'MEDIUM' | 'DETAILED'>>
-  language: Lang
-  setLanguage: Dispatch<SetStateAction<Lang>>
-  busy: boolean
-  run: () => Promise<void>
-}
-
-/** Choose how long the summary is, and the language. */
-function SummaryOptions({ length, setLength, language, setLanguage, busy, run }: SummaryOptionsProps) {
-  return (
-    <div className="row">
-      <SelectField label="Length" value={length} onChange={(e) => setLength(e.target.value as typeof length)}>
-        <option value="SHORT">Short</option>
-        <option value="MEDIUM">Medium</option>
-        <option value="DETAILED">Detailed</option>
-      </SelectField>
-      <SelectField label="Language" value={language} onChange={(e) => setLanguage(e.target.value as Lang)}>
-        {LANGS.map((l) => (
-          <option key={l.value} value={l.value}>
-            {l.label}
-          </option>
-        ))}
-      </SelectField>
-      <Button variant="ai" loading={busy} onClick={run}>
-        Summarise
-      </Button>
-    </div>
   )
 }

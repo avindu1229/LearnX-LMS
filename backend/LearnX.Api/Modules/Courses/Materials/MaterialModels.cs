@@ -11,6 +11,8 @@ public sealed class MaterialRow
     public string Title { get; init; } = "";
     public string? Description { get; init; }
     public string Kind { get; init; } = "";
+    public string LessonType { get; init; } = ""; // TUTE, PAPER or RECORDING
+    public DateOnly LessonDate { get; init; }
     public string Language { get; init; } = "";
     public string Status { get; init; } = "";
     public string TextStatus { get; init; } = "";
@@ -37,6 +39,8 @@ public sealed class MaterialRow
             Title,
             Description,
             Kind,
+            LessonType,
+            LessonDate,
             Language,
             Status,
             TextStatus,
@@ -50,12 +54,16 @@ public sealed class MaterialRow
             UpdatedAt,
             IsCompleted
         );
+
+    /// <summary>The version for a student without the month: only what it is, its topic and its date.</summary>
+    public MaterialDto ToClosedDto() =>
+        ToDto(false) with { Description = null, FileName = null, FileSize = null, ContentType = null, Url = null };
 }
 
 /// <summary>One material, as the browser sees it.</summary>
 public sealed record MaterialDto(
     int Id, int CourseId, int TopicId, string TopicName, string Title, string? Description, string Kind,
-    string Language, string Status, string TextStatus, string? FileName, long? FileSize,
+    string LessonType, DateOnly LessonDate, string Language, string Status, string TextStatus, string? FileName, long? FileSize,
     string? ContentType, string? Url, string? NoteText, PersonRef UploadedBy, DateTime UploadedAt,
     DateTime UpdatedAt, bool? IsCompleted
 );

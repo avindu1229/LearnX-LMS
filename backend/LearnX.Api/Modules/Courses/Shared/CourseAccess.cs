@@ -15,10 +15,8 @@ public sealed class CourseAccess(NpgsqlDataSource db)
     public async Task<bool> IsCourseLecturerAsync(int courseId, int lecturerId)
     {
         await using var conn = await db.OpenConnectionAsync();
-        return await conn.ExecuteScalarAsync<bool>(
-            "SELECT EXISTS (SELECT 1 FROM courses WHERE id = @courseId AND lecturer_id = @lecturerId)",
-            new { courseId, lecturerId }
-        );
+        const string sql = "SELECT EXISTS (SELECT 1 FROM courses WHERE id = @courseId AND lecturer_id = @lecturerId)";
+        return await conn.ExecuteScalarAsync<bool>(sql, new { courseId, lecturerId });
     }
 
     /// <summary>True if the student has an ACTIVE enrolment (paid or added by admin). PENDING/CANCELLED do not count.</summary>
@@ -35,19 +33,21 @@ public sealed class CourseAccess(NpgsqlDataSource db)
     }
 
     /// <summary>
-    /// Who may OPEN a course: the lecturer who owns it, a student with an ACTIVE enrolment, or any admin
-    /// (admins may only see a course that exists).
+    /// Who may OPEN a course: the lecturer who owns it, any admin, or a student with an ACTIVE enrolment
+    /// (but not while an admin hides the course).
     /// </summary>
     public async Task<bool> CanViewCourseAsync(int courseId, int userId, string role) =>
         role switch
         {
             Roles.Admin => await CourseExistsAsync(courseId),
             Roles.Lecturer => await IsCourseLecturerAsync(courseId, userId),
-            Roles.Student => await IsEnrolledAsync(courseId, userId),
+            Roles.Student => await IsEnrolledAsync(courseId, userId) && !await IsHiddenAsync(courseId),
             _ => false,
         };
 
-    /// <summary>Who may CHANGE a course (topics, materials, settings): the owner lecturer or an admin.</summary>
+    /// <summary>
+    /// Who may see the private side of a course. Endpoints that CHANGE it also need Roles.Lecturer, so an admin only looks.
+    /// </summary>
     public async Task<bool> CanManageCourseAsync(int courseId, int userId, string role) =>
         role switch
         {
@@ -79,19 +79,22 @@ public sealed class CourseAccess(NpgsqlDataSource db)
     public async Task<int?> GetCourseIdForTopicAsync(int topicId)
     {
         await using var conn = await db.OpenConnectionAsync();
-        return await conn.ExecuteScalarAsync<int?>(
-            "SELECT course_id FROM course_topics WHERE id = @topicId",
-            new { topicId }
-        );
+        const string sql = "SELECT course_id FROM course_topics WHERE id = @topicId";
+        return await conn.ExecuteScalarAsync<int?>(sql, new { topicId });
     }
 
+    /// <summary>True while an admin hides the course from students.</summary>
+    private Task<bool> IsHiddenAsync(int courseId) =>
+        CheckAsync("SELECT EXISTS (SELECT 1 FROM courses WHERE id = @courseId AND hidden_reason IS NOT NULL)", courseId);
+
     /// <summary>True when the course is in the database.</summary>
-    private async Task<bool> CourseExistsAsync(int courseId)
+    private Task<bool> CourseExistsAsync(int courseId) =>
+        CheckAsync("SELECT EXISTS (SELECT 1 FROM courses WHERE id = @courseId)", courseId);
+
+    /// <summary>Runs one yes-or-no question about a course.</summary>
+    private async Task<bool> CheckAsync(string sql, int courseId)
     {
         await using var conn = await db.OpenConnectionAsync();
-        return await conn.ExecuteScalarAsync<bool>(
-            "SELECT EXISTS (SELECT 1 FROM courses WHERE id = @courseId)",
-            new { courseId }
-        );
+        return await conn.ExecuteScalarAsync<bool>(sql, new { courseId });
     }
 }

@@ -4,13 +4,13 @@ namespace LearnX.Api.Modules.Courses;
 
 /// <summary>
 /// Open learning materials: list, view and download.
-/// Students only see PUBLISHED materials of courses they are enrolled in.
+/// Students only see PUBLISHED materials of the months that are open for them.
 /// </summary>
 [ApiController]
 [Route("api")]
 [Authorize]
 public sealed class MaterialsController(
-    CourseAccess access, NpgsqlDataSource db, MaterialAccess materialAccess,
+    CourseAccess access, TopicAccess topicAccess, NpgsqlDataSource db, MaterialAccess materialAccess,
     MaterialStore materialStore, IFileStorage files, ILearningResources resources
 ) : ControllerBase
 {
@@ -37,6 +37,7 @@ public sealed class MaterialsController(
                    AND (@language::text IS NULL OR m.language = @language)
                    AND (CASE WHEN @student THEN m.status = 'PUBLISHED'
                              WHEN @status::text IS NULL THEN m.status <> 'ARCHIVED' ELSE m.status = @status END)
+                   AND (NOT @student OR can_open_topic(@studentId, m.topic_id))
                  ORDER BY t.order_no, m.uploaded_at
                 """,
             new
@@ -85,8 +86,7 @@ public sealed class MaterialsController(
     [HttpGet("topics/{topicId:int}/resources")]
     public async Task<IActionResult> TopicResources(int topicId, [FromQuery] string? language)
     {
-        var courseId = await access.GetCourseIdForTopicAsync(topicId);
-        if (courseId is null || !await access.CanViewCourseAsync(courseId.Value, User.GetUserId(), User.GetRole()))
+        if (!await topicAccess.CanOpenAsync(topicId, User.GetUserId(), User.GetRole()))
             return NotFound();
         return Ok(await resources.ForTopicAsync(topicId, language is "SI" or "BI" ? language : "EN"));
     }

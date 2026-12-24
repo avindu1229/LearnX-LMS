@@ -2,14 +2,16 @@ using System.ComponentModel.DataAnnotations;
 
 namespace LearnX.Api.Modules.Courses;
 
-// Subject data (for example "Science").
+// Subject data. People see it as a course, for example "Physics".
 
 public sealed class SubjectDto
 {
     public int Id { get; init; }
     public string Name { get; init; } = "";
     public string? Description { get; init; }
-    public int CourseCount { get; init; }
+    public int CourseCount { get; init; } // how many lecturers and grades it has
+    public int LecturerCount { get; init; }
+    public int StudentCount { get; init; }
 }
 
 /// <summary>The name and description of a subject.</summary>

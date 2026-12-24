@@ -21,21 +21,29 @@ Every file in one line. The text comes from the comment at the top of each file.
 | `ConversationStore.cs` | Reads and saves AI chats in the database. |
 | `ConversationsController.cs` | The user's AI chats: list and start. A chat belongs to one user. Nobody else can read it, not even an admin. |
 | `CourseAnswerService.cs` | "Ask My Course": the AI answers only from the course materials and shows where the answer came from. |
-| `TutorAnswerService.cs` | "AI Tutor": the AI answers like a friendly teacher, without reading the materials. |
+| `StudentLessons.cs` | Tells the AI tutor which lessons the student has. |
+| `TutorAnswerService.cs` | "AI tutor": a friendly teacher that knows the student's lessons and uses their notes. |
 
 ### Courses
 
 | File | What it does |
 |---|---|
-| `AdminCoursesController.cs` | Course list for admins, and the lecturers they can choose for a course. |
+| `AdminCoursesController.cs` | Admins see every course, the numbers and the courses that need a look. |
+| `AssignLecturerController.cs` | An admin puts a lecturer into a course, with the classes the lecturer needs. |
+| `CourseCreator.cs` | Saves a lecturer's place in a course. Makes the title and the code. |
 | `CourseDetailBuilder.cs` | Builds the full course answer (course + topics + my enrolment), used after every course action. |
-| `CourseInputs.cs` | The shape of the data: `CourseInput`, `CourseStatusInput`, `EnrollInput`. |
+| `CourseInputs.cs` | The shape of the data: `CourseInput`, `AssignLecturerInput`, `CourseStatusInput`, `HideCourseInput`, `EnrollInput`. |
 | `CourseModels.cs` | The shape of the data: `CourseRow`, `CourseSummary`, `CourseDetail`, `CourseStudentDto`. |
-| `CourseSettingsController.cs` | Change a course: edit its details, or publish and archive it. |
+| `CourseOverviewModels.cs` | The numbers at the top of the admin page. |
+| `CourseOverviewStore.cs` | Reads these numbers from the database. |
+| `CourseStatusController.cs` | The lecturer publishes their own course, or archives it. |
 | `CourseStore.cs` | Reads courses from the database. Controllers check who may see them before calling this. |
 | `CourseStudentStore.cs` | Reads the list of students in a course. |
 | `CourseStudentsController.cs` | Students in a course: list them, and an admin can add or remove one. |
-| `CoursesController.cs` | Courses: my courses, open one course, create a course. A course that is not yours answers 404, so nobody can guess ids. |
+| `CoursesController.cs` | Courses: my courses, and open one course. A course that is not yours answers 404, so nobody can guess ids. |
+| `EditCourseController.cs` | An admin changes the details of a lecturer's course, or removes a lecturer who has not started. |
+| `LecturerOptionsStore.cs` | The lecturers that an admin can choose for a course. |
+| `HideCourseController.cs` | An admin hides a course that has a problem, or shows it again. |
 
 ### Flashcards
 
@@ -55,11 +63,20 @@ Every file in one line. The text comes from the comment at the top of each file.
 | `ReviewController.cs` | Learn with flashcards: which cards are due, and how well the student knew a card. |
 | `ReviewStore.cs` | Saves reviews and gives XP for 10 cards in one day. |
 
+### LearningPath
+
+| File | What it does |
+|---|---|
+| `LearningPathController.cs` | The learning path of a student: the stops of one course, and the progress in all courses. |
+| `LearningPathModels.cs` | The shape of the data: `PathStopRow`, `StopStars`, `PathStop`, `CourseProgress`. |
+| `LearningPathRules.cs` | When does a student get a star? Change the 80% here. |
+| `LearningPathStore.cs` | Reads how far a student is. |
+
 ### Materials
 
 | File | What it does |
 |---|---|
-| `AddMaterialController.cs` | Add a new material: a file, a note or a link. |
+| `AddMaterialController.cs` | Add a new material: a file, a note, a link or a recording. |
 | `EditMaterialController.cs` | Edit a material or archive it. |
 | `LearningProgressController.cs` | Student progress: mark a material as finished, and "continue learning". |
 | `MaterialAccess.cs` | Finds a material only if this user may see it. |
@@ -67,13 +84,47 @@ Every file in one line. The text comes from the comment at the top of each file.
 | `MaterialIndexer.cs` | Saves the text sections of a material in the database, so it can be searched. |
 | `MaterialInputs.cs` | The shape of the data: `MaterialUpdateInput`, `MaterialForm`. |
 | `MaterialModels.cs` | The shape of the data: `MaterialRow`, `MaterialDto`. |
-| `MaterialNotifier.cs` | Tells the students of a course that there is a new material. |
+| `MaterialSaver.cs` | Saves a new material in the database. |
 | `MaterialStore.cs` | Reads one material from the database, and remembers when a student opened it. |
 | `MaterialsController.cs` | Open learning materials: list, view and download. Students only see PUBLISHED materials of courses they are enrolled in. |
 | `OfficeTextReader.cs` | Reads Word and PowerPoint files. They are zip files with XML inside. |
 | `TextExtractor.cs` | Takes the text out of notes, PDF, Word, PowerPoint and text files, so search and the AI can use it. |
 | `TextSection.cs` | One searchable piece of a material (about one page or ~1 500 characters). |
 | `TextSplitter.cs` | Cuts long text into small sections. Small sections make search and AI answers more exact. |
+
+### LiveClasses
+
+| File | What it does |
+|---|---|
+| `EditLiveClassController.cs` | The lecturer adds, changes and deletes live classes. |
+| `LiveClassModels.cs` | The shape of the data: `LiveClassDto`, `LiveClassInput`. |
+| `LiveClassSaver.cs` | Saves and deletes live classes. |
+| `LiveClassStore.cs` | Reads the next live classes. |
+| `LiveClassesController.cs` | The lists of live classes, for a course and for me. |
+
+### Months
+
+| File | What it does |
+|---|---|
+| `ClassAccess.cs` | Who may look at the months of a class. Looking is not opening: the lessons of a closed month stay closed. |
+| `ClassPagesController.cs` | The pages of a class: its months, and the lessons of one month. |
+| `LessonCounts.cs` | The SQL that says what a material is, and that counts tutes, papers and recordings. Used by classes and months. |
+| `LessonsReader.cs` | Puts the page of one month together: topics, tutes, papers, recordings and live classes. |
+| `MonthModels.cs` | The shape of the data: `MonthDto`, `ClassWithCourse`, `ClassPage`, `LessonsPage`, `MonthInput`, `MonthTitleInput`. |
+| `MonthStore.cs` | Reads the months of a class from the database. |
+| `MonthsController.cs` | The lecturer adds a month to a class, gives it a title, or deletes an empty one. |
+
+### Packages
+
+| File | What it does |
+|---|---|
+| `ActivateMonthController.cs` | An admin activates one month in every class of a course, for example after a receipt on WhatsApp. |
+| `OpenMonthController.cs` | An admin opens one month of a course for a student by hand. |
+| `PackageModels.cs` | The shape of the data: `PackageDto`, `PackageInput`, `ClassRequestInput`, `OpenMonthInput`, `ActivateMonthInput`. |
+| `PackageStore.cs` | Reads packages from the database. |
+| `PackagesController.cs` | The classes of a lecturer: list them. Only an admin adds, changes and deletes them. |
+| `ClassNames.cs` | The usual classes: theory, revision, paper. |
+| `ClassRequestController.cs` | A lecturer asks for one more class. The admins get a message. |
 
 ### Practice
 
@@ -106,6 +157,9 @@ Every file in one line. The text comes from the comment at the top of each file.
 | `AiJson.cs` | Reads JSON that the AI wrote. We never trust it: missing or wrong parts become null. |
 | `AiPrompts.cs` | The instructions we send to the AI. Change the words here to change how the AI answers. |
 | `CourseAccess.cs` | Ownership checks shared by every module (owner: M2). |
+| `MonthAccessService.cs` | Opens one month of a package for a student. M5 can call it after a payment. |
+| `MonthNotifier.cs` | Sends news only to students who can open the month. |
+| `TopicAccess.cs` | Who may open the lessons of one topic. |
 | `EnrollmentService.cs` | Puts students into courses (owner: M2). M5 calls ActivateAsync(studentId, courseId, "PAYMENT") after a payment is approved; the admin screen uses source "ADMIN". |
 | `LearningResources.cs` | One thing a student can study for a topic. Kind: MATERIAL, FLASHCARD_SET, PRACTICE, AI_TUTOR, PAST_PAPER. |
 | `SharedTypes.cs` | The shape of the data: `PersonRef`, `SubjectRef`, `Lang`. |
@@ -116,7 +170,7 @@ Every file in one line. The text comes from the comment at the top of each file.
 |---|---|
 | `SubjectModels.cs` | The shape of the data: `SubjectDto`, `SubjectInput`. |
 | `SubjectStore.cs` | Reads subjects from the database. |
-| `SubjectsController.cs` | Subjects: everyone signed in can read them, only an admin can change them. |
+| `SubjectsController.cs` | The courses, for example Physics (a subject in the code). Everyone can read them, only an admin can change them. |
 
 ### Summaries
 
@@ -130,10 +184,12 @@ Every file in one line. The text comes from the comment at the top of each file.
 
 | File | What it does |
 |---|---|
+| `DeleteTopicController.cs` | Deletes a topic that has nothing inside. |
+| `TopicContent.cs` | What is still inside a topic, and the message for the lecturer. |
 | `TopicModels.cs` | The shape of the data: `TopicDto`, `TopicInput`, `TopicOrderInput`. |
-| `TopicOrderController.cs` | Topics of a course: change their order, or delete one that is empty. |
+| `TopicOrderController.cs` | Topics of a course: change their order. |
 | `TopicStore.cs` | Reads topics from the database. |
-| `TopicsController.cs` | Topics of a course: list, add and rename. |
+| `TopicsController.cs` | Topics of a course: list, add and change. |
 
 ## Frontend: `frontend/src/modules/courses/`
 
@@ -147,26 +203,41 @@ Every file in one line. The text comes from the comment at the top of each file.
 
 | File | What it does |
 |---|---|
-| `AdminCoursesPage.tsx` | Module 2 (admin): subjects, every course, assigning lecturers and enrolling a student by hand. |
-| `CourseTable.tsx` | One page of courses. |
-| `CoursesCard.tsx` | All courses, with search. |
-| `EnrollForm.tsx` | Put a student into a course by hand. |
-| `SubjectModal.tsx` | The window to add or change a subject. |
-| `SubjectsCard.tsx` | All subjects. |
+| `AdminCoursesPage.tsx` | The admin's page with every course, for example Physics. |
+| `SubjectCard.tsx` | One course on the admin's page. |
+| `AddCourseCard.tsx` | The empty card that opens the form for a new course. |
+| `AdminCoursePage.tsx` | One course with its lecturers and their classes. |
+| `SubjectHeader.tsx` | The top of one course: name, edit, delete, assign. |
+| `AssignLecturerModal.tsx` | The window to put a lecturer into a course. |
+| `ClassCheckboxes.tsx` | Choose one or more classes. |
+| `LecturerCard.tsx` | One lecturer in a course, with the buttons of the admin. |
+| `LecturerClasses.tsx` | The classes of one lecturer as small labels. |
+| `AddClassForm.tsx` | The admin adds a class, for example a paper class. |
+| `CourseDetailsForm.tsx` | The form in that window. |
+| `EditCourseModal.tsx` | The window where an admin changes the title, grade and other details. |
+| `CourseTotals.tsx` | Four numbers about all courses. |
+| `HideCourseModal.tsx` | Asks the admin why the course must be hidden. |
+| `NeedsLookCard.tsx` | Published courses with empty topics or no students. |
+| `EnrollForm.tsx` | Activate a course for a student by hand: one month or the whole course. |
+| `OpenWhat.tsx` | The choice between the whole course and one month. |
+| `SubjectModal.tsx` | The window to add or rename a course. |
 
 ### aiTutor
 
 | File | What it does |
 |---|---|
-| `AiChatPage.tsx` | AI tutor (mode TUTOR) and Ask My Course (mode COURSE) share this page. COURSE answers come only from the course's published materials and show their sources. |
+| `AiChatPage.tsx` | AI tutor (mode TUTOR) and Ask my course (mode COURSE) share this page. |
 | `AiTutorWidget.tsx` | Student dashboard teaser for the AI tutor (violet = AI). |
 | `ChatList.tsx` | My chats, newest first. |
-| `ChatOptions.tsx` | Choose the course and the answer language. |
 | `ChatWindow.tsx` | The open chat: the messages and the box to type in. |
+| `ChatWelcome.tsx` | An empty chat: choose a topic, then click a ready question. |
+| `chatIdeas.ts` | The ready questions, and the short questions after an answer. Change the words here. |
 | `MessageList.tsx` | All messages of this chat. |
+| `MessageBubble.tsx` | One message, and the moving dots while the AI writes. |
+| `SourceList.tsx` | The notes that the AI used for its answer. |
 | `QuestionBox.tsx` | Type a question. Enter sends it, Shift+Enter makes a new line. |
 | `useChat.ts` | Loads the messages of a chat, and sends new questions to the AI. |
-| `useChatActions.ts` | Starts a new chat, or deletes one. |
+| `useChats.ts` | My saved chats: open, start and delete one. |
 
 ### api
 
@@ -175,35 +246,49 @@ Every file in one line. The text comes from the comment at the top of each file.
 | `courseAdminApi.ts` | Calls for all courses and the students in them (admin). |
 | `coursesApi.ts` | Calls for subjects, courses and topics. |
 | `flashcardsApi.ts` | Calls for flashcards. |
+| `learningPathApi.ts` | Calls for the learning path. |
+| `liveClassesApi.ts` | Calls for live classes. |
+| `monthsApi.ts` | Calls for the class cards, the months and the lessons of a month. |
+| `packagesApi.ts` | Calls for packages, and for opening a month. |
 | `materialsApi.ts` | Calls for learning materials. |
 | `practiceApi.ts` | Calls for AI practice questions. |
 | `sharedTypes.ts` | The shape of the data: `Lang`, `Difficulty`, `Paged`, `PersonRef`, `LearningResource`. |
 | `tutorApi.ts` | Calls for the AI tutor and AI summaries. |
 
+### classes
+
+| File | What it does |
+|---|---|
+| `CourseLessons.tsx` | The lessons of a course on one page: choose a class, then open a month card. |
+| `ClassCards.tsx` | The classes of a course as a row of buttons: theory, revision, paper. |
+| `ClassMonths.tsx` | The months of the chosen class, and the button to add a month. |
+| `MonthList.tsx` | The month cards. One card is open at a time. |
+| `MonthCard.tsx` | One month as a card. A click opens it. |
+| `YearChoice.tsx` | Buttons to choose a year, for a class with many months. |
+| `PricedMonths.tsx` | Months that have a price, but no lessons in this class yet. |
+| `PriceTag.tsx` | The price of a month as a small label. |
+| `MonthPriceFields.tsx` | The month and its price, next to each other in the form. |
+| `PriceModal.tsx` | The window to change the price of a month, or to stop selling it. |
+| `monthPrices.ts` | Finds and saves the price of a month. |
+| `MonthModal.tsx` | The window to add a month: the month, its price and its first topic, all together. |
+| `AskForClassModal.tsx` | Only an admin adds classes. Here the lecturer asks for one. |
+| `usePlace.ts` | Remembers the chosen class, month and open lesson in the address. |
+| `classLook.ts` | The colour and icon of each type of class, and which month a page starts with. |
+
 ### coursePage
 
 | File | What it does |
 |---|---|
-| `AddMaterialForm.tsx` | Add a file, a note or a link to a topic. |
-| `AddMaterialModal.tsx` | The window to add a material. |
-| `ContentTab.tsx` | All topics of the course with their materials. |
-| `CourseDetailPage.tsx` | Module 2: one course. Students study it; the owner lecturer (or an admin) manages topics, materials and students. |
-| `CourseHeader.tsx` | The course title, the lecturer and the buttons. |
-| `CourseStats.tsx` | How many topics and students, and the price. |
-| `EditCourseModal.tsx` | The window to change the course. |
-| `EditMaterialForm.tsx` | Change the title, topic, language or status of a material. |
-| `EditMaterialModal.tsx` | The window to change a material. |
-| `MaterialButtons.tsx` | The lecturer's buttons for one material. |
-| `MaterialContentFields.tsx` | A file, a note or a link: the form shows only the one you chose. |
-| `MaterialRow.tsx` | One material in a topic. |
-| `ProgressCard.tsx` | How many materials the student has finished. |
-| `StudentsTab.tsx` | The students in this course. |
-| `TopicButtons.tsx` | Move, rename or delete a topic, or add a material to it. |
-| `TopicMaterials.tsx` | The materials inside one topic. |
-| `TopicModal.tsx` | The window to add or rename a topic. |
-| `TopicSection.tsx` | One topic. Click it to open or close it. |
-| `useAddMaterial.ts` | Keeps what the person types, and sends the new material to the server. |
-| `useContentActions.ts` | Move and delete topics, and publish or archive materials. |
+| `CourseDetailPage.tsx` | One course. Students, and the lecturer or an admin, each get their own page. |
+| `CourseFacts.tsx` | The number of topics and students, on the right side of the banner. |
+| `SaleSteps.tsx` | For the lecturer: one bar that says if students can buy this course, and what to do next. |
+| `saleRules.ts` | The three things a course needs before it shows in the Course marketplace. |
+| `ArchiveCourse.tsx` | A small button to take a course away from students. It always asks first. |
+| `CourseHeader.tsx` | The top of the course page for a lecturer or an admin. |
+| `NoTopics.tsx` | Shown to a student while the course has no topics yet. |
+| `SaleStatus.tsx` | One line on the lecturer's course card: can students buy this course, and if not, what is missing? |
+| `StaffCourse.tsx` | The course page for its lecturer, who manages the content, and for an admin, who can only look. |
+| `StudentsTab.tsx` | The students in this course. Only the lecturer gets the link to a student's insight page. |
 | `useCourseStatus.ts` | Publishes or archives the course. |
 
 ### courses
@@ -211,52 +296,130 @@ Every file in one line. The text comes from the comment at the top of each file.
 | File | What it does |
 |---|---|
 | `CourseCard.tsx` | One course in the course list. |
-| `CourseForm.tsx` | The form for a new course, or to change one. Admins can also choose the lecturer. |
-| `CourseFormFields.tsx` | Everything the person can type in the course form. |
 | `MyCoursesPage.tsx` | Module 2: "My courses" for students (enrolled) and lecturers (teaching). |
+| `ArchivedCourses.tsx` | The lecturer's archived courses. Open one to put it back. |
 | `MyCoursesWidget.tsx` | Dashboard card: my first five courses. |
 
 ### flashcards
 
 | File | What it does |
 |---|---|
-| `EditCards.tsx` | Change, add or remove cards. |
-| `FlashcardsPage.tsx` | Students: their own flashcards plus the sets lecturers shared, with spaced review. Lecturers: AI drafts they review, edit and publish to the class. |
-| `NewSetForm.tsx` | Let the AI write a set, or start an empty one. |
-| `NewSetModal.tsx` | The window for a new set. |
-| `NewSetOptions.tsx` | Topic, language and number of cards. |
-| `OpenSetModal.tsx` | The window that shows one set. |
+| `FlashcardsPage.tsx` | Shows all sets, one open set, or the cards for today. |
+| `FlashcardsHome.tsx` | The banner with the cards for today, and all sets of one course. |
+| `SetCard.tsx` | One set. It looks like a small pile of cards. |
+| `OpenSet.tsx` | One open set: students study it, lecturers check it. |
+| `TodayReview.tsx` | All cards that are for today, from every set of the course. |
+| `StudyMode.tsx` | Shows one card at a time. |
+| `useStudy.ts` | Keeps the pile of cards and saves how well you knew each one. |
+| `FlipCard.tsx` | The big card that turns around. |
+| `RatingButtons.tsx` | How well did you know it? Four buttons from red to green. |
+| `StudyDone.tsx` | The end of a study round. |
+| `CardPairs.tsx` | All cards with front and back side by side, for the lecturer. |
 | `SetButtons.tsx` | Edit, publish or delete a set. |
-| `SetCard.tsx` | One set of flashcards. Click it to open it. |
-| `SetView.tsx` | One set: students study it, lecturers check it. |
-| `StudyButtons.tsx` | How well did you know it? Easy cards come back later. |
-| `StudyMode.tsx` | Shows one card at a time. Click to see the answer, then rate it. |
+| `EditCards.tsx` | Change, add or remove cards. |
+| `NewSetForm.tsx` | Let the AI write a set, or start an empty one. |
+| `NewSetOptions.tsx` | Topic, language and number of cards. |
+
+### learningPath
+
+| File | What it does |
+|---|---|
+| `StudentCourse.tsx` | The course page of a student: the banner, the lessons and the learning path. |
+| `PathTab.tsx` | The learning path: the road of topics, and the open topic next to it. |
+| `useLearningPath.ts` | Loads my progress and the materials, one stop for each topic. |
+| `nextStep.ts` | Decides what the student should do now. |
+| `NextStepButton.tsx` | The one big button that shows the next step. |
+| `PathProgress.tsx` | The ring and the stars in the banner. |
+| `PathRoad.tsx` | The road with one stop for each topic, and a trophy at the end. |
+| `roadShape.ts` | Where the stops are, and how the road turns. |
+| `PathStop.tsx` | One circle on the road with the topic name. |
+| `StopStars.tsx` | The three stars of a topic. |
+| `LockedStop.tsx` | Shown in a topic when its month is not open for the student. |
+| `StopPanel.tsx` | Everything inside the open topic: read, practise and ask. |
+| `StopTask.tsx` | One thing to do in a topic. |
+
+### liveClasses
+
+| File | What it does |
+|---|---|
+| `LiveClassForm.tsx` | Add or change a live class: title, time, Zoom link, who can join. |
+| `LiveTimeField.tsx` | When a live class starts: only the time, or the date and the time. |
+| `WhoCanJoin.tsx` | Choose the class of a live class, or every student. |
+| `monthLimits.ts` | The first and the last minute of a month, for the date field. |
+| `LiveClassRow.tsx` | One live class with its join button, or a lock. |
+| `LiveClassesCard.tsx` | The next live classes of a student. |
 
 ### materials
 
 | File | What it does |
 |---|---|
-| `LecturerMaterialsPage.tsx` | Lecturer shortcut: pick a course to manage its topics and materials. |
-| `MaterialViewer.tsx` | A note's text, or a link/file to open. Students can mark it done and ask the AI for a summary. |
-| `SummaryBox.tsx` | "Summarise with AI" (violet = AI). Cached on the server per material, length and language. |
+| `OpenMaterialButton.tsx` | The button that opens a file, a link or a recording. |
+| `MaterialViewer.tsx` | A note's text, or a file, link or recording to open. Students can mark it done and ask the AI for a summary. |
+| `SummaryBox.tsx` | "Summarise with AI" for one topic or one material. |
 | `materialLook.ts` | The icon for each kind of material. |
+
+### month
+
+| File | What it does |
+|---|---|
+| `AddLessonForm.tsx` | Add a tute, a paper or a recording to this month. |
+| `AddLessonSteps.tsx` | Add a lesson in three steps: the date, the type, the details. |
+| `DayPicker.tsx` | A small calendar of one month to choose the day of the lesson. |
+| `LessonTypes.tsx` | Four big buttons: live class, recording, tute or paper. |
+| `MonthTools.tsx` | For the lecturer: change the price of the month, or delete an empty month. |
+| `DateBlock.tsx` | The date of a lesson as a small calendar leaf: weekday, day and month. |
+| `EditLessonForm.tsx` | Change the title, date, type, topic, language or status of a lesson. |
+| `LessonButtons.tsx` | The lecturer's buttons on one lesson card. |
+| `LessonCard.tsx` | One tute, paper or recording, with its date. |
+| `LessonFilter.tsx` | Buttons to see only live classes, recordings, tutes or papers. The number says how many there are. |
+| `LessonList.tsx` | The lessons as a list, in the order of their dates. |
+| `LessonPlaceFields.tsx` | The topic, the language, and if students can see the lesson. |
+| `LessonWindow.tsx` | The one window of a month. It shows the form that the lecturer asked for. |
+| `LessonsView.tsx` | The lessons of one month, in the order of their dates. The lecturer adds and changes them, a student opens them. |
+| `LiveCard.tsx` | One live class: when it starts, and the button to join it with Zoom. |
+| `MaterialContentFields.tsx` | The file, note or link: the form shows only the one you chose. |
+| `LockedMonth.tsx` | Shown on a month that the student does not have, with a link to the Course marketplace. |
+| `MonthLessons.tsx` | Everything inside an open month card: the topics and the lessons. |
+| `OpenLessons.tsx` | The lessons without a month. Every student of the course can open them. |
+| `TopicField.tsx` | Choose the topic of a lesson, or type the name of a new topic. |
+| `TopicForm.tsx` | Add a topic, or change its name and its month. |
+| `TopicList.tsx` | The topics of these lessons. Exams, practice and the AI use the same topics. |
+| `TopicMonthFields.tsx` | Choose the class and the month of a topic. |
+| `lessonLook.ts` | The name, icon and colour of each type. The colour is a class in lesson-cards.css. |
+| `useAddLesson.ts` | Keeps what the lecturer types, and sends the new tute, paper or recording to the server. |
+| `useLessonActions.ts` | What the lecturer can do with one click: publish, remove, and move or delete a topic. |
 
 ### practice
 
 | File | What it does |
 |---|---|
-| `AnswerFeedback.tsx` | Right or wrong, the correct answer and why. |
-| `HistoryCard.tsx` | My earlier practice sets. |
-| `NewPracticeCard.tsx` | Ask the AI for new practice questions. |
-| `PracticeOptionsRow.tsx` | Course, topic, type, level, number and language. |
-| `PracticePage.tsx` | AI practice questions and topic summaries. The server keeps the answers and marks them. |
-| `PracticeQuestionCard.tsx` | One question with its answer options. |
-| `PracticeRunner.tsx` | One practice set: answer the questions, then check them. |
-| `practiceOptions.ts` | What kind of questions the student wants. |
+| `PracticePage.tsx` | Shows the page to start a practice, or the open practice. |
+| `PracticeSetup.tsx` | Start a practice: choose the topic, then the questions. |
+| `TopicPicker.tsx` | The topics as cards, with my stars and best score. |
+| `PracticeOptionsRow.tsx` | Type, level, number and language of the questions. |
+| `practiceOptions.ts` | The choices for a practice, and the score for the third star. |
+| `PracticeRunner.tsx` | One question on the screen at a time. |
+| `QuestionSteps.tsx` | One small bar for each question. |
+| `AnswerInput.tsx` | Where the student answers: big buttons or a text box. |
 | `usePracticeAnswers.ts` | Keeps my answers, and lets the server check them. |
+| `PracticeResultView.tsx` | The score, what to do next, and all answers. |
+| `AnswerReview.tsx` | One question after the check: my answer, the correct answer and why. |
+| `HistoryCard.tsx` | My earlier practices in this course. |
 
 ### shared
 
 | File | What it does |
 |---|---|
-| `courseLook.ts` | The colours of the course cards. |
+| `courseLook.ts` | The colour, icon and drawing of each course. Add a new subject here. |
+| `coverArt.tsx` | The line drawings on the course covers. |
+| `CourseCover.tsx` | The cover picture on a course card. |
+| `CourseBanner.tsx` | The big top of a course page. |
+| `StudyBanner.tsx` | The big top of the AI tutor, Practice and Flashcards pages. |
+| `studyArt.tsx` | The line drawings for these banners. |
+| `ClassPicker.tsx` | Buttons to look into one class: theory, revision or paper. |
+| `GradeField.tsx` | Choose the school grade. |
+| `Choices.tsx` | A question with a few answers as buttons. |
+| `CourseChoices.tsx` | All my courses as buttons. |
+| `LanguageChoices.tsx` | English, Sinhala or Singlish as buttons. |
+| `TopicMonth.tsx` | The month and package of a topic, as small text. |
+| `JoinCourseFirst.tsx` | Shown to a student who has no course yet. |

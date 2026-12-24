@@ -11,9 +11,9 @@ public sealed class PaymentReader(NpgsqlDataSource db)
         await using var conn = await db.OpenConnectionAsync();
         var p = await conn.QuerySingleOrDefaultAsync(
             """
-            SELECT p.id, p.reference, p.amount, p.status, p.payment_method, p.payment_date, p.submitted_at,
+            SELECT p.id, p.reference, p.amount, p.status, p.payment_method, p.payment_date, p.submitted_at, p.slip_channel,
                 p.verified_at, p.rejection_reason, p.created_at, v.id AS verifier_id,
-                v.full_name AS verifier_name, u.id AS student_id, u.full_name AS student_name, sp.student_number
+                v.full_name AS verifier_name, u.id AS student_id, u.full_name AS student_name, sp.student_number, u.phone
             FROM payments p JOIN users u ON u.id = p.student_id
             LEFT JOIN student_profiles sp ON sp.user_id = u.id LEFT JOIN users v ON v.id = p.verified_by
             WHERE p.id = @id
@@ -38,6 +38,7 @@ public sealed class PaymentReader(NpgsqlDataSource db)
             status = (string)p.status,
             paymentMethod = (string?)p.payment_method,
             paymentDate = (DateOnly?)p.payment_date,
+            slipChannel = (string?)p.slip_channel,
             submittedAt = (DateTime?)p.submitted_at,
             verifiedAt = (DateTime?)p.verified_at,
             verifiedBy = p.verifier_id is null ? null : new PersonRef((int)p.verifier_id, (string)p.verifier_name),
@@ -50,6 +51,7 @@ public sealed class PaymentReader(NpgsqlDataSource db)
                 {
                     id = (int)p.student_id, fullName = (string)p.student_name,
                     studentNumber = (string?)p.student_number,
+                    whatsapp = WhatsAppNumber.Clean((string?)p.phone),
                 }
                 : null,
         };
