@@ -57,6 +57,8 @@ export const usersApi = {
     qualification: string
     temporaryPassword: string
   }) => api.post<Profile>('/admin/lecturers', body),
+  setTemporaryPassword: (id: number, temporaryPassword: string) =>
+    api.post<void>(`/admin/lecturers/${id}/temporary-password`, { temporaryPassword }),
   createAdmin: (body: { fullName: string; email: string; temporaryPassword: string }) =>
     api.post<Profile>('/admin/admins', body),
   pendingLecturers: () => api.get<Profile[]>('/admin/lecturers/pending'),
