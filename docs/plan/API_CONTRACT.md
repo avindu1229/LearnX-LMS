@@ -47,7 +47,7 @@ Contents: [1. Conventions](#1-conventions) · [2. Roles and access](#2-roles-and
 - Every endpoint requires a signed-in user unless it has `[AllowAnonymous]` (only M1 auth endpoints and `GET /api/catalog/...` may be anonymous).
 - The account status is checked on **every** request. A suspended user gets `401` at once.
 - CSRF: the backend rejects `POST/PUT/DELETE` that do not come from our own site (Origin / Sec-Fetch-Site check). Always call the API through `frontend/src/lib/api.ts`; never with raw `fetch`.
-- If the user must change a temporary password, every endpoint outside `/api/auth/` returns `403` with `code: "password_change_required"`.
+- If a new admin must change a temporary password (lecturers only see a reminder), every endpoint outside `/api/auth/` returns `403` with `code: "password_change_required"`.
 
 ### 1.4 Paging, sorting, filtering
 
@@ -429,7 +429,7 @@ All ✅ routes exist on `dev` (bodies also in `docs/API.md`). Additions are mark
 
 ```ts
 type Role = 'student' | 'lecturer' | 'admin'
-type UserDto = { id: number; fullName: string; email: string; role: Role; status: string; mustChangePassword: boolean }
+type UserDto = { id: number; fullName: string; email: string; role: Role; status: string; mustChangePassword: boolean; hasTemporaryPassword: boolean; isSuperAdmin: boolean }
 type Profile = { id: number; fullName: string; email: string; role: Role; status: 'PENDING' | 'ACTIVE' | 'SUSPENDED' | 'DEACTIVATED'; createdAt: string
   studentNumber?: string; institution?: string; preferredLanguage?: 'EN' | 'SI' | 'BI'                        // student
   lecturerNumber?: string; department?: string; qualification?: string; approvalStatus?: 'PENDING' | 'APPROVED' | 'REJECTED' } // lecturer

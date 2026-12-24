@@ -90,6 +90,7 @@ Every file in one line. The text comes from the comment at the top of each file.
 | `PasswordPolicy.cs` | 8–72 characters (bcrypt ignores anything past 72 bytes), with at least one letter and one digit. Put [StrongPassword] on any request property that sets a new password. |
 | `Roles.cs` | Role names. Use them in [Authorize(Roles = Roles.Lecturer)]. |
 | `SessionValidator.cs` | Runs on EVERY authenticated request. |
+| `TemporaryPasswordRule.cs` | Who must replace the password that an admin gave them before they can work. |
 
 ### Web
 
