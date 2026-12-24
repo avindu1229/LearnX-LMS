@@ -4,7 +4,7 @@ namespace LearnX.Api.Modules.Identity;
 
 public sealed record UserDto(
     int Id, string FullName, string Email, string Role, string Status, bool MustChangePassword,
-    bool IsSuperAdmin
+    bool HasTemporaryPassword, bool IsSuperAdmin
 );
 
 /// <summary>The numbers on the admin's user page.</summary>

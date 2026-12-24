@@ -25,6 +25,13 @@ public class AccountRulesTests
         Assert.Equal(allowed, problem is null);
     }
 
+    [Theory]
+    [InlineData(Roles.Lecturer, true, false)] // a lecturer goes straight to the dashboard
+    [InlineData(Roles.Admin, true, true)]
+    [InlineData(Roles.Admin, false, false)]
+    public void Only_a_new_admin_must_change_the_password_first(string role, bool temporary, bool expected) =>
+        Assert.Equal(expected, TemporaryPasswordRule.MustChangeFirst(role, temporary));
+
     [Fact]
     public void A_pending_account_cannot_be_suspended() =>
         Assert.NotNull(AccountStatusRules.FindProblem(AccountStatus.Pending, AccountStatus.Suspended, null));

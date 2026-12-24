@@ -6,6 +6,7 @@ import { useApi } from '../../../lib/useApi'
 import { usersApi } from '../api/usersApi'
 import { ActivityTable } from '../shared/ActivityTable'
 import { LecturerDetailsCard } from './LecturerDetailsCard'
+import { LecturerPasswordCard } from './LecturerPasswordCard'
 import { ActionsCard } from './UserActionsCard'
 import { ProfileCard } from './UserProfileCard'
 
@@ -31,6 +32,9 @@ export function UserDetailsPage() {
               <ActionsCard profile={data.profile} onChanged={state.reload} />
             </div>
             {data.profile.role === 'lecturer' ? <LecturerDetailsCard profile={data.profile} /> : null}
+            {data.profile.role === 'lecturer' && data.profile.status === 'ACTIVE' ? (
+              <LecturerPasswordCard key={id} lecturer={data.profile} onChanged={state.reload} />
+            ) : null}
             <Card title="Recent activity" actions={<Link to={`/admin/activity?userId=${id}`}>See all</Link>}>
               <ActivityTable items={data.recentActivity} />
             </Card>

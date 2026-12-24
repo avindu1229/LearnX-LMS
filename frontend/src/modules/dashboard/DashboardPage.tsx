@@ -3,6 +3,7 @@ import { useCurrentUser } from '../../app/AuthContext'
 import { modules } from '../../app/modules'
 import type { DashboardWidget } from '../../app/types'
 import { Stagger, StaggerItem } from '../../components/motion/Stagger'
+import { TemporaryPasswordReminder } from '../identity/profile/TemporaryPasswordReminder'
 import { DashboardHero } from './hero/DashboardHero'
 
 /** How many card columns fit: 3 on a wide screen, 2 on a laptop/tablet, 1 on a phone. */
@@ -60,6 +61,7 @@ export function DashboardPage() {
 
   return (
     <>
+      <TemporaryPasswordReminder />
       <DashboardHero />
       <div ref={ref} className="spot" onPointerMove={spotlight}>
         <Stagger className="widgets">

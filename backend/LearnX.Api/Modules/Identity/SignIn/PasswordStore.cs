@@ -9,17 +9,23 @@ public sealed class PasswordStore(NpgsqlDataSource db)
     /// <summary>How long a reset link works.</summary>
     public static readonly TimeSpan ResetTokenLifetime = TimeSpan.FromMinutes(30);
 
-    /// <summary>Saves the hash of a new password.</summary>
-    public async Task SetPasswordAsync(int userId, string newPassword)
+    /// <summary>Saves a password that the user picked.</summary>
+    public Task SetPasswordAsync(int userId, string newPassword) => SaveHashAsync(userId, newPassword, false);
+
+    /// <summary>Saves a password that an admin picked. The user is asked to change it.</summary>
+    public Task SetTemporaryPasswordAsync(int userId, string password) => SaveHashAsync(userId, password, true);
+
+    /// <summary>Saves the hash of a new password, and removes the lock after wrong passwords.</summary>
+    private async Task SaveHashAsync(int userId, string password, bool mustChange)
     {
         await using var conn = await db.OpenConnectionAsync();
         await conn.ExecuteAsync(
             """
-            UPDATE users SET password_hash = @hash, must_change_password = false,
+            UPDATE users SET password_hash = @hash, must_change_password = @mustChange,
                 failed_login_count = 0, locked_until = NULL, updated_at = now()
             WHERE id = @userId
             """,
-            new { userId, hash = PasswordHasher.Hash(newPassword) }
+            new { userId, mustChange, hash = PasswordHasher.Hash(password) }
         );
     }
 

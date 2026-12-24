@@ -45,7 +45,7 @@
 ## Demo script (spec section 16)
 
 1. Register a student and sign in.
-2. As admin, create a lecturer. Sign in as the lecturer; they are forced to change the temporary password.
+2. As admin, create a lecturer. Sign in as the lecturer; the lecturer dashboard opens, with a reminder to change the temporary password.
 3. As the student, try `GET /api/admin/users`; it returns 403.
 4. As admin, suspend the student. The student's open session stops working immediately.
 5. Change a password, then show the event in Account Activity.
