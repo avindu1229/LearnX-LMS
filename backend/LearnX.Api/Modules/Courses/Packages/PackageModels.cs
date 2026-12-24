@@ -36,3 +36,9 @@ public sealed record OpenMonthInput(
     [Range(1, int.MaxValue, ErrorMessage = "Choose a class.")] int PackageId,
     [Required, RegularExpression("^[0-9]{4}-(0[1-9]|1[0-2])$", ErrorMessage = "Choose a month.")] string Period
 );
+
+/// <summary>The month that an admin activates in every class of a course.</summary>
+public sealed record ActivateMonthInput(
+    [Range(1, int.MaxValue, ErrorMessage = "Choose a student.")] int StudentId,
+    [Required, RegularExpression("^[0-9]{4}-(0[1-9]|1[0-2])$", ErrorMessage = "Choose a month.")] string Period
+);

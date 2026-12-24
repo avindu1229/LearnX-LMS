@@ -521,6 +521,7 @@ type Flashcard = { id: number; front: string /*≤300*/; back: string /*≤1000*
 | `POST /courses/{courseId}/packages` | admin | `{ kind, name ≤100 }` | `201 CoursePackage`; `409 duplicate` name |
 | `PUT /packages/{id}` | admin | `{ kind, name }` | `CoursePackage` |
 | `DELETE /packages/{id}` | admin | – | `204`; `409 in_use` if it has topics or students |
+| `POST /admin/courses/{courseId}/month-access` | admin | `{ studentId, period }` | `201`; opens the month in every class of the course |
 | `POST /admin/month-access` | admin | `{ studentId, packageId, period }` | `201`; the month never expires |
 | `GET /packages/{id}` | can view course, or a student when it is published | – | `{ class, course, isOwner, months: Month[] }` |
 | `GET /packages/{id}/months/{period}` | the same | – | `{ class, month, course, isOwner, isOpen, topics, lessons: Material[], liveClasses }`; when closed, a lesson has only title, topic, type and date |

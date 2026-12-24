@@ -36,6 +36,10 @@ export const packagesApi = {
     api.post<CoursePackage>(`/courses/${courseId}/packages`, { kind, name }),
   ask: (courseId: number, name: string) => api.post(`/courses/${courseId}/class-requests`, { name }),
   remove: (id: number) => api.delete(`/packages/${id}`),
+  /** One month in every class of the course. */
+  activateMonth: (studentId: number, courseId: number, period: string) =>
+    api.post(`/admin/courses/${courseId}/month-access`, { studentId, period }),
+  /** One month in one class. */
   openMonth: (studentId: number, packageId: number, period: string) =>
     api.post('/admin/month-access', { studentId, packageId, period }),
 }

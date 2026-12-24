@@ -34,7 +34,7 @@ export function AdminCoursesPage() {
         actions={
           <>
             <Button variant="secondary" onClick={() => setEnrolling(true)}>
-              <UserPlus size={16} /> Enrol a student
+              <UserPlus size={16} /> Activate a student
             </Button>
             <Button onClick={() => setCreating(true)}>
               <Plus size={16} /> New course
@@ -64,7 +64,7 @@ export function AdminCoursesPage() {
         // The next step is to choose a lecturer, so the new course opens at once.
         onSaved={(subject) => navigate(`/admin/courses/${subject.id}`)}
       />
-      <Modal open={enrolling} title="Enrol a student" onClose={() => setEnrolling(false)}>
+      <Modal open={enrolling} title="Activate a course for a student" onClose={() => setEnrolling(false)}>
         <EnrollForm
           onDone={() => {
             setEnrolling(false)

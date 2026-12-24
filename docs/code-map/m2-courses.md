@@ -118,8 +118,9 @@ Every file in one line. The text comes from the comment at the top of each file.
 
 | File | What it does |
 |---|---|
+| `ActivateMonthController.cs` | An admin activates one month in every class of a course, for example after a receipt on WhatsApp. |
 | `OpenMonthController.cs` | An admin opens one month of a course for a student by hand. |
-| `PackageModels.cs` | The shape of the data: `PackageDto`, `PackageInput`, `ClassRequestInput`, `OpenMonthInput`. |
+| `PackageModels.cs` | The shape of the data: `PackageDto`, `PackageInput`, `ClassRequestInput`, `OpenMonthInput`, `ActivateMonthInput`. |
 | `PackageStore.cs` | Reads packages from the database. |
 | `PackagesController.cs` | The classes of a lecturer: list them. Only an admin adds, changes and deletes them. |
 | `ClassNames.cs` | The usual classes: theory, revision, paper. |
@@ -215,7 +216,7 @@ Every file in one line. The text comes from the comment at the top of each file.
 | `CourseTotals.tsx` | Four numbers about all courses. |
 | `HideCourseModal.tsx` | Asks the admin why the course must be hidden. |
 | `NeedsLookCard.tsx` | Published courses with empty topics or no students. |
-| `EnrollForm.tsx` | Put a student into a course by hand: the whole course or one month. |
+| `EnrollForm.tsx` | Activate a course for a student by hand: one month or the whole course. |
 | `OpenWhat.tsx` | The choice between the whole course and one month. |
 | `SubjectModal.tsx` | The window to add or rename a course. |
 

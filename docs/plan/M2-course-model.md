@@ -81,7 +81,7 @@ flashcards, live classes, Ask my course and the AI tutor all use this rule. Exam
   **Ask for a class** sends every admin a message.
 - A student sees the titles and dates of a closed month, with a lock and a link to the **Course marketplace**.
 - Module 2 sells nothing. Prices, the cart and payments are only in Module 5 (`/student/register-courses`).
-- An admin opens the whole course or one month for a student by hand (**Courses → Enrol a student**).
+- An admin opens the whole course or one month for a student by hand (**Courses → Activate a student**).
 - The student sees closed topics with a lock. The AI does not read closed months.
 - A student gets the Zoom link and the recordings only for opened months. The next live classes are also on **My courses**.
 - The AI tutor knows which lessons the student has. It uses the lecturer's notes when they fit the question and shows them,
