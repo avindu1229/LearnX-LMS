@@ -6,7 +6,8 @@ namespace LearnX.Api.Modules.Analytics;
 [ApiController]
 [Route("api/me/topics/{topicId:int}/questions")]
 [Authorize(Roles = Roles.Student)]
-public sealed class QuestionBankController(QuestionBankReader bank, TopicAccess access) : ControllerBase
+public sealed class QuestionBankController(QuestionBankReader bank, TopicAccess access, StudentMarks marks)
+    : ControllerBase
 {
     /// <summary>The questions, without the right answers.</summary>
     [HttpGet]
@@ -19,7 +20,7 @@ public sealed class QuestionBankController(QuestionBankReader bank, TopicAccess 
         return Ok(new { topicId, topicName, courseTitle, questions });
     }
 
-    /// <summary>Marks the answers. Every question needs an answer.</summary>
+    /// <summary>Marks the answers and saves the score. Every question needs an answer.</summary>
     [HttpPost("check")]
     public async Task<IActionResult> Check(int topicId, PaperAnswersInput input)
     {
@@ -28,6 +29,8 @@ public sealed class QuestionBankController(QuestionBankReader bank, TopicAccess 
         var questions = await bank.OfTopicAsync(topicId);
         if (questions.Count == 0 || !TopicPaperRules.AllAnswered(questions, input.Answers))
             return this.Error(400, "Answer every question first.");
-        return Ok(TopicPaperRules.Mark(questions, input.Answers));
+        var result = TopicPaperRules.Mark(questions, input.Answers);
+        await marks.SaveBankResultAsync(User.GetUserId(), topicId, result);
+        return Ok(result);
     }
 }

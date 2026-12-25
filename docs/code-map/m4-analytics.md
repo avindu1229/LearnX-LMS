@@ -87,9 +87,12 @@ Every file in one line. The text comes from the comment at the top of each file.
 | File | What it does |
 |---|---|
 | `AnalyticsNote.cs` | The small note under the topic scores. |
+| `MarksController.cs` | The student's own marks of every kind, for the charts of "My performance". |
 | `PerformanceController.cs` | The student's own progress: overall average and all topics. |
 | `StudentAnalyticsInputs.cs` | The shape of the data: `RecStatusInput`, `StudyPlanInput`, `PlanItemInput`, `AssistantInput`. |
+| `StudentMarks.cs` | All marks of a student in one list: quizzes, papers, practice, question bank and challenges. |
 | `TopicDetailController.cs` | Everything about one topic of the student: score, mistakes and materials. |
+| `WaitingExams.cs` | Exams that the student finished, but the lecturer has not released the marks yet. |
 
 ### StudyPlan
 
@@ -118,6 +121,7 @@ Every file in one line. The text comes from the comment at the top of each file.
 | File | What it does |
 |---|---|
 | `classApi.ts` | Calls for the lecturer's class analytics. |
+| `marksApi.ts` | Call for the marks of the student. |
 | `progressApi.ts` | Calls for the student's marks, topics and recommendations. |
 | `questionBankApi.ts` | Calls for the question bank of a topic and the challenges between students. |
 | `studyPlanApi.ts` | Calls for the study plan, exam readiness and the study assistant. |
@@ -185,14 +189,20 @@ Every file in one line. The text comes from the comment at the top of each file.
 
 | File | What it does |
 |---|---|
-| `PerformanceCharts.tsx` | My marks over time. With two or more courses it also compares the courses. |
+| `ExamMarksCard.tsx` | The marks of "My exams": quizzes and papers. |
+| `MarkNumbers.tsx` | Three small numbers above a chart: the average, the best and the newest mark. |
+| `MarksChart.tsx` | One bar for each mark. The colour shows the kind of mark. |
+| `MyMarksCards.tsx` | My marks, one card for each kind: exams, practice, question bank and challenges. |
 | `PerformanceHero.tsx` | The banner of My performance: the average, the trend and the best and weakest topic. |
-| `StudentProgressPage.tsx` | Student: my average, my results over time, my topics and what to do next. |
+| `PracticeMarksCard.tsx` | One small card for one kind of self-study. |
+| `StudentProgressPage.tsx` | Student: my average, my marks of each kind, my topics and what to do next. |
 | `StudyNowWidget.tsx` | Student dashboard card: the single most useful next step. |
 | `TopicCards.tsx` | All my topics as cards, the weakest first. |
 | `TopicDetailView.tsx` | One topic: my score, my trend, my mistakes and what to study. |
 | `TopicHelp.tsx` | My last mistakes, and the materials that help. |
+| `WaitingExamList.tsx` | Exams I finished that have no mark yet. |
 | `WhatToStudyCard.tsx` | Suggestions for what to study next. Each one can be done or hidden. |
+| `markKinds.ts` | The name and the colour of each kind of mark. |
 
 ### studyPlan
 
@@ -224,6 +234,7 @@ Every file in one line. The text comes from the comment at the top of each file.
 | `heatmap.css` | Module 4: the topic heatmap. Names stay on the left when the table scrolls. |
 | `hero.css` | Module 4: the dark banner on top of every analytics page. The box itself is .hero-banner of the dashboard. |
 | `layout.css` | Module 4: the columns of the pages and the next step card. |
+| `marks.css` | Module 4: the cards with my marks. |
 | `paper.css` | Module 4: the question bank, the recordings and the paper of a challenge. |
 | `people.css` | Module 4: lists of students with their picture, their average and their weak topics. |
 | `plan.css` | Module 4: the study plan. The day buttons, the task list and the new plan form. |

@@ -29,6 +29,21 @@ export async function challenges() {
     'the question bank marks the answers',
     r.status === 200 && r.data.total === ids.length && r.data.results.find((x) => x.questionId === made.id).isCorrect,
   )
+  r = await student2.get('/me/marks')
+  const mine = r.data.marks
+  check(
+    'all marks: quizzes or papers, and the new question bank score, the oldest first',
+    r.status === 200 && mine.some((m) => m.kind === 'QUIZ' || m.kind === 'PAPER') &&
+      mine.at(-1).kind === 'QUESTION_BANK',
+    JSON.stringify(mine),
+  )
+  r = await student.get('/me/marks')
+  check(
+    'SECURITY: marks of another student are not shown',
+    r.status === 200 && !r.data.marks.some((m) => m.courseId === ctx.courseId),
+  )
+  r = await lecturer.get('/me/marks')
+  check('SECURITY: only students have this list (403)', r.status === 403)
   r = await student.get(path)
   check('SECURITY: no question bank outside your courses (404)', r.status === 404)
 

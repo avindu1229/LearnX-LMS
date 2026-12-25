@@ -9,15 +9,14 @@ import { PageHeader } from '../../../components/PageHeader'
 import { notify } from '../../../lib/notify'
 import { errorMessage, useApi } from '../../../lib/useApi'
 import { type Performance, progressApi, type TopicPerformance } from '../api/progressApi'
-import { NextStepCard } from '../shared/NextStepCard'
 import { SmallNote } from '../shared/SmallNote'
-import { PerformanceCharts } from './PerformanceCharts'
+import { MyMarksCards } from './MyMarksCards'
 import { PerformanceHero } from './PerformanceHero'
 import { TopicCards } from './TopicCards'
 import { TopicDetailView } from './TopicDetailView'
 import { WhatToStudyCard } from './WhatToStudyCard'
 
-/** Student: my average, my results over time, my topics and what to do next. */
+/** Student: my average, my marks of each kind, my topics and what to do next. */
 export function StudentProgressPage() {
   const performance = useApi(() => progressApi.performance(), [])
   return (
@@ -27,17 +26,18 @@ export function StudentProgressPage() {
   )
 }
 
-/** The page before the first result. */
+/** The page before the first exam result. Practice and challenge marks are already shown. */
 function NoResults() {
   return (
     <>
       <PageHeader title="My performance" />
       <Card>
-        <EmptyState title="No results yet" icon={TrendingUp}>
+        <EmptyState title="No exam results yet" icon={TrendingUp}>
           Your performance appears after your first exam result is released. Meanwhile, try{' '}
           <Link to="/practice">practice questions</Link>.
         </EmptyState>
       </Card>
+      <MyMarksCards courses={[]} />
     </>
   )
 }
@@ -62,10 +62,7 @@ function Results({ performance }: { performance: Performance }) {
   return (
     <>
       <PerformanceHero performance={performance} topics={topics.data ?? []} />
-      <div className="m4-split">
-        <PerformanceCharts performance={performance} />
-        <NextStepCard />
-      </div>
+      <MyMarksCards courses={performance.courses} />
       <Loader state={topics}>{(list) => <TopicCards topics={list} onOpen={setOpen} />}</Loader>
       <WhatToStudyCard recommendations={recs} close={close} />
       <SmallNote>{performance.note}</SmallNote>

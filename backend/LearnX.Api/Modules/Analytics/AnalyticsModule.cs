@@ -12,6 +12,10 @@ public static class AnalyticsModule
         services.AddScoped<AnalyticsService>();
         services.AddScoped<StudentContext>();
 
+        // Student
+        services.AddScoped<StudentMarks>();
+        services.AddScoped<WaitingExams>();
+
         // Recommendations
         services.AddScoped<RecommendationSync>();
         services.AddScoped<RecommendationReader>();

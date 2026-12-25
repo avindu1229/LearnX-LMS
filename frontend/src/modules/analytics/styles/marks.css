@@ -1,0 +1,54 @@
+/* Module 4: the cards with my marks. One card for each kind: exams, practice, question bank, challenges. */
+
+.mark-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+  gap: 1.25rem;
+}
+.mark-numbers {
+  display: flex;
+  gap: 1.75rem;
+  margin-bottom: 0.8rem;
+}
+.mark-numbers small {
+  display: block;
+  color: var(--text-muted);
+}
+.mark-numbers strong {
+  font-size: 1.25rem;
+}
+.mark-colors {
+  display: flex;
+  gap: 1rem;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+.mark-colors i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+.waiting-exams {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+}
+.waiting-exams li {
+  display: flex;
+  gap: 0.7rem;
+  padding: 0.7rem 0.85rem;
+  border-radius: var(--radius);
+  background: var(--surface-2);
+}
+.waiting-exams svg {
+  flex: none;
+  margin-top: 0.2rem;
+  color: var(--text-muted);
+}
+.waiting-exams small {
+  display: block;
+  color: var(--text-muted);
+}

@@ -30,7 +30,7 @@ export function PerformanceHero({
       page="My performance"
       title={message[performance.trend]}
       subtitle={weakest ? `The topic that needs you most is ${weakest.topicName}.` : undefined}
-      side={<ScoreRing value={Number(performance.overallPercentage)} label="average" size={148} />}
+      side={<ScoreRing value={Number(performance.overallPercentage)} label="exam average" size={148} />}
     >
       <HeroChips>
         <HeroChip icon={ClipboardCheck}>{plural(performance.assessmentCount, 'exam result')}</HeroChip>
