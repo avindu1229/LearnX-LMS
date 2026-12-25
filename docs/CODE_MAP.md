@@ -39,7 +39,7 @@ Backend paths start at `backend/LearnX.Api/Modules/`, frontend paths at `fronten
 | **Live classes** | `Courses/LiveClasses` | `courses/liveClasses` |
 | **Topics** | `Courses/Topics` | `courses/month` |
 | **Tutes, papers, recordings** | `Courses/Materials` | `courses/month`, `courses/materials` |
-| **AI tutor, Ask My Course** | `Courses/AiTutor`, `Courses/Search` | `courses/aiTutor` |
+| **AI tutor** | `Courses/AiTutor`, `Courses/Search` | `courses/aiTutor` |
 | **AI summaries** | `Courses/Summaries` | `courses/materials` |
 | **AI practice questions** | `Courses/Practice` | `courses/practice` |
 | **Flashcards** | `Courses/Flashcards` | `courses/flashcards` |
@@ -66,13 +66,13 @@ Backend paths start at `backend/LearnX.Api/Modules/`, frontend paths at `fronten
 
 ## Follow one click through the code
 
-A student asks a question in **Ask My Course**:
+A student asks a question in the **AI tutor**:
 
 1. `courses/aiTutor/QuestionBox.tsx`: the student types and presses Enter.
 2. `courses/aiTutor/useChat.ts`: shows the question on the screen and sends it.
 3. `courses/api/tutorApi.ts`: knows the address of the backend.
 4. `Courses/AiTutor/ChatController.cs`: checks that the chat belongs to this student.
-5. `Courses/AiTutor/CourseAnswerService.cs`: looks for the answer in the course materials, with `Courses/Search/CourseSearch.cs`.
+5. `Courses/AiTutor/TutorAnswerService.cs`: knows the student's lessons and looks in the lecturer's notes, with `Courses/Search/CourseSearch.cs`.
 6. `Common/Ai/AiService.cs`: checks the daily limit, asks the AI and logs the use.
 7. `Courses/AiTutor/ConversationStore.cs`: saves the question and the answer.
 8. `courses/aiTutor/MessageList.tsx`: shows the answer with its sources.

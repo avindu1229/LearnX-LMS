@@ -1,4 +1,4 @@
-import { BookOpenText, Calendar, Key, Lightbulb, ListChecks, type LucideIcon, Puzzle } from 'lucide-react'
+import { BookOpenText, Key, Lightbulb, ListChecks, type LucideIcon, Puzzle } from 'lucide-react'
 
 /** The two chat pages: AI tutor (TUTOR) and Ask my course (COURSE). */
 export type ChatMode = 'TUTOR' | 'COURSE'
@@ -53,31 +53,13 @@ export function topicIdeas(mode: ChatMode, topic: string): ChatIdea[] {
   return [...both, ...(mode === 'TUTOR' ? tutorOnly : courseOnly)]
 }
 
-/** Ready questions when no course is chosen. */
+/** When no course is chosen: one example, so the student sees what kind of question to ask. */
 export const generalIdeas: ChatIdea[] = [
   {
     icon: Lightbulb,
-    title: 'Explain photosynthesis simply',
-    detail: 'Science',
-    question: 'Explain photosynthesis simply.',
-  },
-  {
-    icon: Puzzle,
-    title: 'Tips to remember formulas',
-    detail: 'Mathematics and Science',
-    question: 'Give me 3 tips to remember formulas.',
-  },
-  {
-    icon: BookOpenText,
-    title: 'ඕම් නියමය සරලව පැහැදිලි කරන්න',
-    detail: 'සිංහලෙන් අහන්න',
-    question: 'ඕම් නියමය සරලව පැහැදිලි කරන්න.',
-  },
-  {
-    icon: Calendar,
-    title: 'Plan my study time',
-    detail: 'One hour each evening',
-    question: 'I can study for one hour each evening. Help me plan my week.',
+    title: 'Example: Explain Ohm’s law simply',
+    detail: 'Choose a course above to get questions about your own topics',
+    question: 'Explain Ohm’s law in simple words, with one example.',
   },
 ]
 

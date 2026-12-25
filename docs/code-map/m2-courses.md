@@ -231,6 +231,7 @@ Every file in one line. The text comes from the comment at the top of each file.
 | File | What it does |
 |---|---|
 | `AiChatPage.tsx` | AI tutor (mode TUTOR) and Ask my course (mode COURSE) share this page. |
+| `AskMyCourseRedirect.tsx` | "Ask my course" is now part of the AI tutor: old links to /ask-my-course go to /ai-tutor. |
 | `AiTutorWidget.tsx` | Student dashboard teaser for the AI tutor (violet = AI). |
 | `ChatList.tsx` | My chats, newest first. |
 | `ChatWindow.tsx` | The open chat: the messages and the box to type in. |
@@ -363,6 +364,7 @@ Every file in one line. The text comes from the comment at the top of each file.
 | `OpenMaterialButton.tsx` | The button that opens a file, a link or a recording. |
 | `MaterialViewer.tsx` | A note's text, or a file, link or recording to open. Students can mark it done and ask the AI for a summary. |
 | `SummaryBox.tsx` | "Summarise with AI" for one topic or one material. |
+| `LessonFlashcardsBox.tsx` | "Flashcards from this lesson": the AI writes cards from one tute or paper only. |
 | `materialLook.ts` | The icon for each kind of material. |
 
 ### month

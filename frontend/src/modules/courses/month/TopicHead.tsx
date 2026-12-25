@@ -35,7 +35,7 @@ function StudyLinks({ topic }: { topic: Topic }) {
       <Link className="chip chip-ai" to={`/practice${search}`}>
         <ListChecks size={14} /> Practise this topic
       </Link>
-      <Link className="chip chip-ai" to={`/ask-my-course${search}`}>
+      <Link className="chip chip-ai" to={`/ai-tutor${search}`}>
         <Sparkles size={14} /> Ask about it
       </Link>
     </span>

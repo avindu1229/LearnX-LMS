@@ -8,10 +8,10 @@ namespace LearnX.Api.Common.Ai;
 public sealed class AiOptions
 {
     /// <summary>Used when GEMINI_MODEL is empty. Model names change often: check ai.google.dev/gemini-api/docs/rate-limits.</summary>
-    public const string DefaultModel = "gemini-2.5-flash-lite";
+    public const string DefaultModel = "gemini-3.5-flash-lite";
 
     /// <summary>Used when .env does not name a second model.</summary>
-    public const string DefaultFallbackModel = "gemini-2.5-flash";
+    public const string DefaultFallbackModel = "gemini-3.1-flash-lite";
 
     /// <summary>The day for the daily limit starts at midnight Sri Lanka time.</summary>
     public const string TimeZone = "Asia/Colombo";

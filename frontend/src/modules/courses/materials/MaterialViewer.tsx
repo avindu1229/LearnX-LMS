@@ -8,6 +8,7 @@ import { notify } from '../../../lib/notify'
 import { errorMessage, useApi } from '../../../lib/useApi'
 import { type Material, materialsApi } from '../api/materialsApi'
 import { fileSize } from '../shared/courseLook'
+import { LessonFlashcardsBox } from './LessonFlashcardsBox'
 import { langLabel } from './materialLook'
 import { OpenMaterialButton } from './OpenMaterialButton'
 import { SummaryBox } from './SummaryBox'
@@ -87,6 +88,7 @@ function MaterialBody({
       {m.textStatus === 'INDEXED' ? (
         <SummaryBox courseId={m.courseId} materialId={m.id} defaultLang={m.language} />
       ) : null}
+      {m.textStatus === 'INDEXED' && m.status === 'PUBLISHED' ? <LessonFlashcardsBox m={m} /> : null}
     </div>
   )
 }

@@ -91,9 +91,9 @@ function PractiseTasks({ stop }: { stop: Stop }) {
       <StopTask
         ai
         icon={Sparkles}
-        title="Ask my course"
-        detail="The AI answers from your course materials"
-        to={`/ask-my-course?course=${topic.courseId}&topic=${topic.id}`}
+        title="Ask the AI tutor"
+        detail="It knows your lessons and uses your lecturer’s notes"
+        to={`/ai-tutor?course=${topic.courseId}&topic=${topic.id}`}
       />
     </>
   )
