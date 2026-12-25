@@ -76,7 +76,7 @@ flashcards, live classes, Ask my course and the AI tutor all use this rule. Exam
 ## 4. What works now in Module 2
 
 - An admin creates a course, assigns lecturers with a grade and classes, edits the details, and adds or removes classes (**Courses**).
-- One course page, the same for the lecturer and the student: choose a class, then click a month box. Each month has its own page with its lessons and topics.
+- One course page, the same for the lecturer and the student: choose a class, then click a month box. Each month has its own page with its lessons and topics. A click on a topic shows only its content, in groups: recordings, tutes, papers.
 - The lecturer adds months, and adds tutes, papers, recordings and live classes (Zoom) to a month. Every lesson shows its date.
   **Ask for a class** sends every admin a message.
 - A student sees the titles and dates of a closed month, with a lock and a link to the **Course marketplace**.

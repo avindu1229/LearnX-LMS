@@ -15,6 +15,8 @@ type AddLessonFormProps = {
   type: LessonType
   date: string
   title?: string
+  /** The topic that is chosen first. */
+  topicId?: number
   onSaved: () => void
 }
 
@@ -26,8 +28,15 @@ const ways: { value: MaterialKind; label: string }[] = [
 ]
 
 /** Add a tute, a paper or a recording to this month. */
-export function AddLessonForm({ data, type, date, title, onSaved }: AddLessonFormProps) {
-  const { form, change, setFile, busy, error, submit } = useAddLesson(data, type, date, title, onSaved)
+export function AddLessonForm({ data, type, date, title, topicId, onSaved }: AddLessonFormProps) {
+  const { form, change, setFile, busy, error, submit } = useAddLesson({
+    data,
+    type,
+    date,
+    title,
+    topicId,
+    onSaved,
+  })
   const name = lessonLook[type].name.toLowerCase()
   return (
     <form className="form" onSubmit={submit}>

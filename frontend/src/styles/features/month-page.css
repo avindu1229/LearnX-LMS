@@ -1,4 +1,4 @@
-/* The page of one month: the lessons on the left, the topics on the right. The foot of a month box is here too. */
+/* The page of one month. The foot of a month box is here too. The topics are in topic-nav.css. */
 
 .month-box-foot {
   display: flex;
@@ -17,37 +17,26 @@
   color: var(--brand);
   font-weight: 600;
 }
+/* The topics on the left, the content on the right. */
 .month-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 340px;
+  grid-template-columns: 300px minmax(0, 1fr);
   align-items: start;
   gap: 1.1rem;
 }
-.month-lessons,
-.month-topics {
+.month-lessons {
   display: grid;
-  gap: 0.9rem;
+  gap: 1.1rem;
   min-width: 0;
 }
 .month-lessons h2,
-.month-topics h2 {
+.topic-nav h2 {
   margin: 0;
   font-size: 1.15rem;
 }
 .month-lessons .lesson-card:last-child {
   border-bottom: 0;
   padding-bottom: 0;
-}
-.month-topics .list li {
-  flex-wrap: wrap;
-  gap: 0.6rem 0.8rem;
-}
-/* Practise and Ask stand under the name of the topic. */
-.study-links {
-  display: flex;
-  flex-basis: 100%;
-  flex-wrap: wrap;
-  gap: 0.4rem;
 }
 /* The button with three dots, and its menu. */
 .more-menu {

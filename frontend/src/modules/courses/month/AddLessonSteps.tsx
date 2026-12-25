@@ -10,7 +10,7 @@ import { LessonTypes } from './LessonTypes'
 /** What AddLessonSteps needs. `first` fills in what is known, for example after a live class. */
 type AddLessonStepsProps = {
   data: LessonsData
-  first: { type?: ItemType; title?: string; date?: string }
+  first: { type?: ItemType; title?: string; date?: string; topicId?: number }
   onSaved: () => void
 }
 
@@ -53,6 +53,7 @@ export function AddLessonSteps({ data, first, onSaved }: AddLessonStepsProps) {
               type={chosen}
               date={day}
               title={first.title}
+              topicId={first.topicId}
               onSaved={onSaved}
             />
           )}

@@ -9,12 +9,14 @@ type LessonListProps = {
   /** The month is not open for this student. */
   locked: boolean
   onOpen: (materialId: number) => void
+  /** The list shows one type of one topic. */
+  inTopic?: boolean
   /** The buttons of the lecturer for one lesson. */
   buttons?: (item: LessonItem) => ReactNode
 }
 
 /** The lessons as a list, in the order of their dates. */
-export function LessonList({ items, locked, onOpen, buttons }: LessonListProps) {
+export function LessonList({ items, locked, onOpen, inTopic, buttons }: LessonListProps) {
   if (items.length === 0)
     return (
       <p className="month-empty">
@@ -39,6 +41,7 @@ export function LessonList({ items, locked, onOpen, buttons }: LessonListProps) 
             material={item.material}
             date={item.date}
             locked={locked}
+            inTopic={inTopic}
             onOpen={() => onOpen(item.material.id)}
             buttons={buttons?.(item)}
           />

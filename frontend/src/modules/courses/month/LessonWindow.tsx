@@ -11,7 +11,7 @@ import { TopicForm } from './TopicForm'
 
 /** Which form is open on the month page. */
 export type OpenForm =
-  | { show: 'add'; type?: ItemType; title?: string; date?: string }
+  | { show: 'add'; type?: ItemType; title?: string; date?: string; topicId?: number }
   | { show: 'edit'; material: Material }
   | { show: 'live'; live: LiveClass }
   | { show: 'topic'; topic?: Topic }

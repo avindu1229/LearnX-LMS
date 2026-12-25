@@ -7,18 +7,22 @@ import type { LessonsData } from '../api/monthsApi'
 import type { Lang } from '../api/sharedTypes'
 import type { MaterialKind } from './MaterialContentFields'
 
+/** What is known before the lecturer starts to type. */
+type NewLesson = {
+  data: LessonsData
+  type: LessonType
+  date: string
+  title?: string
+  topicId?: number
+  onSaved: () => void
+}
+
 /** Keeps what the lecturer types, and sends the new tute, paper or recording to the server. */
-export function useAddLesson(
-  data: LessonsData,
-  type: LessonType,
-  date: string,
-  title: string | undefined,
-  onSaved: () => void,
-) {
+export function useAddLesson({ data, type, date, title, topicId, onSaved }: NewLesson) {
   const [form, setForm] = useState({
     kind: (type === 'RECORDING' ? 'VIDEO' : 'FILE') as MaterialKind,
     title: title ?? '',
-    topicId: data.topics[0]?.id ?? 0,
+    topicId: topicId ?? data.topics[0]?.id ?? 0,
     newTopic: '',
     text: '',
     url: '',

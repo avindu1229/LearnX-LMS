@@ -392,7 +392,10 @@ Every file in one line. The text comes from the comment at the top of each file.
 | `OpenLessons.tsx` | The lessons without a month. Every student of the course can open them. |
 | `TopicField.tsx` | Choose the topic of a lesson, or type the name of a new topic. |
 | `TopicForm.tsx` | Add a topic, or change its name and its month. |
-| `TopicList.tsx` | The topics of these lessons. Exams, practice and the AI use the same topics. |
+| `lessonForms.ts` | Which form opens to change a lesson, or to add a recording. |
+| `TopicNav.tsx` | The topics of a month as a list. A click shows the content of the topic. |
+| `TopicHead.tsx` | The top of the chosen topic: name, practise, ask, and the lecturer's menu. |
+| `TopicLessons.tsx` | Everything in one topic, in groups: videos, tutes, papers. |
 | `TopicMonthFields.tsx` | Choose the class and the month of a topic. |
 | `lessonLook.ts` | The name, icon and colour of each type. The colour is a class in lesson-cards.css. |
 | `useAddLesson.ts` | Keeps what the lecturer types, and sends the new tute, paper or recording to the server. |

@@ -29,10 +29,18 @@ export function lessonItems(data: LessonsData): LessonItem[] {
     }),
   )
   const live = data.liveClasses.map(
-    (item): LessonItem => ({ type: 'LIVE', date: new Date(item.startsAt), live: item }),
+    (item): LessonItem => ({
+      type: 'LIVE',
+      date: new Date(item.startsAt),
+      live: item,
+    }),
   )
   return [...materials, ...live].sort((a, b) => a.date.getTime() - b.date.getTime())
 }
+
+/** True for a lesson of this topic. A live class belongs to the month, not to one topic. */
+export const inTopic = (item: LessonItem, topicId: number) =>
+  item.type !== 'LIVE' && item.material.topicId === topicId
 
 /** A date for a date field, like 2026-12-24. */
 export const toDateInput = (date: Date) =>

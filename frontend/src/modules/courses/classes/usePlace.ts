@@ -8,7 +8,7 @@ export const monthLink = (courseId: number, classId: number, period: string) =>
   `/courses/${courseId}/classes/${classId}/months/${period}`
 
 /**
- * Remembers the chosen class and the open lesson in the address, like ?class=3&material=8.
+ * Remembers the chosen class, the chosen topic and the open lesson in the address, like ?topic=3&material=8.
  * So the back button works, and a page can be shared as a link.
  */
 export function usePlace() {
@@ -27,7 +27,10 @@ export function usePlace() {
   return {
     classId: inAddress === 'open' ? ('open' as const) : Number(inAddress) || null,
     materialId: Number(params.get('material')) || null,
-    chooseClass: (id: ClassId) => change({ class: String(id) }),
+    topicId: Number(params.get('topic')) || null,
+    chooseClass: (id: ClassId) => change({ class: String(id), topic: null }),
+    /** null shows the lessons of every topic. */
+    chooseTopic: (id: number | null) => change({ topic: id === null ? null : String(id) }),
     openMaterial: (id: number | null) => change({ material: id === null ? null : String(id) }),
   }
 }

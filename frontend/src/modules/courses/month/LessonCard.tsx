@@ -2,7 +2,7 @@ import { CheckCircle2, Lock } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Badge } from '../../../components/Badge'
 import type { Material } from '../api/materialsApi'
-import { langLabel } from '../materials/materialLook'
+import { fileKind, langLabel } from '../materials/materialLook'
 import { DateBlock } from './DateBlock'
 import { lessonLook } from './lessonLook'
 
@@ -12,12 +12,14 @@ type LessonCardProps = {
   date: Date
   locked: boolean
   onOpen: () => void
+  /** Inside a topic: the type and the topic stand above the list, so the card does not say them again. */
+  inTopic?: boolean
   /** The buttons of the lecturer. */
   buttons?: ReactNode
 }
 
 /** One tute, paper or recording, with its date. */
-export function LessonCard({ material, date, locked, onOpen, buttons }: LessonCardProps) {
+export function LessonCard({ material, date, locked, onOpen, inTopic, buttons }: LessonCardProps) {
   const { name, icon: Icon, tone } = lessonLook[material.lessonType]
   const open = { TUTE: 'Read', PAPER: 'Open paper', RECORDING: 'Watch' }[material.lessonType]
   return (
@@ -25,7 +27,11 @@ export function LessonCard({ material, date, locked, onOpen, buttons }: LessonCa
       <DateBlock date={date} />
       <div className="lesson-main">
         <span className="lesson-type">
-          <Icon size={14} /> {name}
+          {inTopic ? null : (
+            <>
+              <Icon size={14} /> {name}
+            </>
+          )}
           {material.status === 'DRAFT' ? <Badge value="DRAFT" /> : null}
           {material.isCompleted ? (
             <em>
@@ -35,7 +41,8 @@ export function LessonCard({ material, date, locked, onOpen, buttons }: LessonCa
         </span>
         <h3>{material.title}</h3>
         <small className="muted">
-          {material.topicName} · {langLabel(material.language)}
+          {inTopic ? '' : `${material.topicName} · `}
+          {fileKind(material)} · {langLabel(material.language)}
         </small>
       </div>
       <div className="lesson-foot">
