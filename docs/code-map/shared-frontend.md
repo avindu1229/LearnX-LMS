@@ -148,6 +148,9 @@ Every file in one line. The text comes from the comment at the top of each file.
 | `flashcard-sets.css` | The sets of flashcards as small piles of cards. |
 | `flashcard-study.css` | Studying: the progress bar, the four answers and the end. |
 | `helpers.css` | Small helper classes: rows, columns and small text. |
+| `class-tiles.css` | The classes of a lecturer on the admin's page. |
+| `lecturer-numbers.css` | The numbers and buttons of a lecturer card. |
+| `subject-banner.css` | The big top of the admin's page of one course. |
 | `market-card.css` | The course cards of the marketplace. |
 | `market-parts.css` | The marketplace: the search box in the banner, and the month buttons on a card. |
 | `pay-steps.css` | How to pay in three steps, the bank account, and the WhatsApp button. |

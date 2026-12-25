@@ -1,15 +1,7 @@
 import { BookOpen, FileText } from 'lucide-react'
 import { plural } from '../../../lib/format'
+import { initials } from '../../courses/shared/initials'
 import type { CatalogCourse } from '../api/marketplaceApi'
-
-/** The first letters of a name: "Nimal Perera" gives "NP". */
-const initials = (name: string) =>
-  name
-    .split(' ')
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((word) => word[0].toUpperCase())
-    .join('')
 
 /** The title, the lecturer, the classes and how much is inside. */
 export function CardFacts({ course }: { course: CatalogCourse }) {

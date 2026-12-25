@@ -1,12 +1,13 @@
-import { Plus, X } from 'lucide-react'
+import { Plus } from 'lucide-react'
 import { useState } from 'react'
 import { Modal } from '../../../components/Modal'
 import { notify } from '../../../lib/notify'
 import { errorMessage, useApi } from '../../../lib/useApi'
 import { type CoursePackage, packagesApi } from '../api/packagesApi'
 import { AddClassForm } from './AddClassForm'
+import { ClassTile } from './ClassTile'
 
-/** The classes of one lecturer as small labels. The admin adds a class, or removes an empty one. */
+/** The classes of one lecturer as small tiles. The admin adds a class, or removes an empty one. */
 export function LecturerClasses({ courseId }: { courseId: number }) {
   const classes = useApi(() => packagesApi.packages(courseId), [courseId])
   const [adding, setAdding] = useState(false)
@@ -20,19 +21,12 @@ export function LecturerClasses({ courseId }: { courseId: number }) {
     }
   }
   return (
-    <div className="class-tags">
+    <div className="class-tiles">
       {(classes.data ?? []).map((item) => (
-        <span key={item.id} className="class-tag">
-          {item.name}
-          {item.topicCount === 0 ? (
-            <button aria-label={`Remove ${item.name}`} onClick={() => remove(item)}>
-              <X size={13} />
-            </button>
-          ) : null}
-        </span>
+        <ClassTile key={item.id} item={item} onRemove={() => remove(item)} />
       ))}
-      <button className="chip chip-add" onClick={() => setAdding(true)}>
-        <Plus size={14} /> Add class
+      <button className="class-tile class-tile-add" onClick={() => setAdding(true)}>
+        <Plus size={16} /> Add class
       </button>
       <Modal open={adding} title="Add a class" onClose={() => setAdding(false)}>
         <AddClassForm

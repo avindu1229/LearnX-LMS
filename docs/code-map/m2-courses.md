@@ -203,23 +203,27 @@ Every file in one line. The text comes from the comment at the top of each file.
 
 | File | What it does |
 |---|---|
-| `AdminCoursesPage.tsx` | The admin's page with every course, for example Physics. |
-| `SubjectCard.tsx` | One course on the admin's page. |
+| `AddClassForm.tsx` | The admin adds a class, for example a paper class. |
 | `AddCourseCard.tsx` | The empty card that opens the form for a new course. |
 | `AdminCoursePage.tsx` | One course with its lecturers and their classes. |
-| `SubjectHeader.tsx` | The top of one course: name, edit, delete, assign. |
+| `AdminCoursesPage.tsx` | The admin's page with every course, for example Physics. |
+| `AssignCard.tsx` | The empty card after the lecturers, to assign one more. |
 | `AssignLecturerModal.tsx` | The window to put a lecturer into a course. |
 | `ClassCheckboxes.tsx` | Choose one or more classes. |
-| `LecturerCard.tsx` | One lecturer in a course, with the buttons of the admin. |
-| `LecturerClasses.tsx` | The classes of one lecturer as small labels. |
-| `AddClassForm.tsx` | The admin adds a class, for example a paper class. |
+| `ClassTile.tsx` | One class of a lecturer, with its colour and what is inside. |
 | `CourseDetailsForm.tsx` | The form in that window. |
-| `EditCourseModal.tsx` | The window where an admin changes the title, grade and other details. |
 | `CourseTotals.tsx` | Four numbers about all courses. |
-| `HideCourseModal.tsx` | Asks the admin why the course must be hidden. |
-| `NeedsLookCard.tsx` | Published courses with empty topics or no students. |
+| `EditCourseModal.tsx` | The window where an admin changes the title, grade and other details. |
 | `EnrollForm.tsx` | Activate a course for a student by hand: one month or the whole course. |
+| `HideCourseModal.tsx` | Asks the admin why the course must be hidden. |
+| `LecturerButtons.tsx` | What the admin can do with one lecturer. |
+| `LecturerCard.tsx` | One lecturer in a course: grade, students, classes and buttons. |
+| `LecturerClasses.tsx` | The classes of one lecturer as small tiles. |
+| `NeedsLookCard.tsx` | Published courses with empty topics or no students. |
 | `OpenWhat.tsx` | The choice between the whole course and one month. |
+| `SubjectBanner.tsx` | The big top of one course: drawing, name, buttons and three numbers. |
+| `SubjectCard.tsx` | One course on the admin's page. |
+| `SubjectHeader.tsx` | The top of one course: name, edit, delete, assign. |
 | `SubjectModal.tsx` | The window to add or rename a course. |
 
 ### aiTutor
@@ -410,16 +414,17 @@ Every file in one line. The text comes from the comment at the top of each file.
 
 | File | What it does |
 |---|---|
+| `Choices.tsx` | A question with a few answers as buttons. |
+| `ClassPicker.tsx` | Buttons to look into one class: theory, revision or paper. |
+| `CourseBanner.tsx` | The big top of a course page. |
+| `CourseChoices.tsx` | All my courses as buttons. |
+| `CourseCover.tsx` | The cover picture on a course card. |
 | `courseLook.ts` | The colour, icon and drawing of each course. Add a new subject here. |
 | `coverArt.tsx` | The line drawings on the course covers. |
-| `CourseCover.tsx` | The cover picture on a course card. |
-| `CourseBanner.tsx` | The big top of a course page. |
-| `StudyBanner.tsx` | The big top of the AI tutor, Practice and Flashcards pages. |
-| `studyArt.tsx` | The line drawings for these banners. |
-| `ClassPicker.tsx` | Buttons to look into one class: theory, revision or paper. |
 | `GradeField.tsx` | Choose the school grade. |
-| `Choices.tsx` | A question with a few answers as buttons. |
-| `CourseChoices.tsx` | All my courses as buttons. |
-| `LanguageChoices.tsx` | English, Sinhala or Singlish as buttons. |
-| `TopicMonth.tsx` | The month and package of a topic, as small text. |
+| `initials.ts` | The first letters of a name, for the round picture. |
 | `JoinCourseFirst.tsx` | Shown to a student who has no course yet. |
+| `LanguageChoices.tsx` | English, Sinhala or Singlish as buttons. |
+| `studyArt.tsx` | The line drawings for these banners. |
+| `StudyBanner.tsx` | The big top of the AI tutor, Practice and Flashcards pages. |
+| `TopicMonth.tsx` | The month and package of a topic, as small text. |

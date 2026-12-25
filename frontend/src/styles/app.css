@@ -79,7 +79,10 @@
 @import './features/path-stops.css';
 @import './features/path-tasks.css';
 @import './features/chip.css';
+@import './features/subject-banner.css';
 @import './features/lecturer-card.css';
+@import './features/lecturer-numbers.css';
+@import './features/class-tiles.css';
 @import './features/choices.css';
 @import './features/class-row.css';
 @import './features/month-cards.css';

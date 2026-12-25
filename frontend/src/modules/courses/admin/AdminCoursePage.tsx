@@ -2,9 +2,11 @@ import { useState } from 'react'
 import { useParams } from 'react-router'
 import { Loader } from '../../../components/Loader'
 import { EmptyState } from '../../../components/Messages'
+import { Stagger, StaggerItem } from '../../../components/motion/Stagger'
 import { useApi } from '../../../lib/useApi'
 import { courseAdminApi } from '../api/courseAdminApi'
 import { type CourseSummary, coursesApi } from '../api/coursesApi'
+import { AssignCard } from './AssignCard'
 import { AssignLecturerModal } from './AssignLecturerModal'
 import { EditCourseModal } from './EditCourseModal'
 import { HideCourseModal } from './HideCourseModal'
@@ -33,28 +35,34 @@ export function AdminCoursePage() {
         const subject = list.find((s) => s.id === subjectId)
         if (!subject) return <EmptyState title="This course does not exist" />
         return (
-          <>
-            <SubjectHeader subject={subject} onChanged={reload} onAssign={() => setAssigning(true)} />
+          <div className="stack admin-course">
+            <SubjectHeader
+              subject={subject}
+              topicCount={courses.data?.items.reduce((sum, c) => sum + c.topicCount, 0) ?? 0}
+              onChanged={reload}
+              onAssign={() => setAssigning(true)}
+            />
             <Loader state={courses}>
-              {(page) =>
-                page.items.length === 0 ? (
-                  <EmptyState title="No lecturers yet">
-                    Assign a lecturer. Then the lecturer can add topics and materials.
-                  </EmptyState>
-                ) : (
-                  <div className="lecturer-grid">
+              {(page) => (
+                <section className="stack">
+                  <h2 className="section-title">Lecturers and their classes</h2>
+                  <Stagger className="lecturer-grid">
                     {page.items.map((course) => (
-                      <LecturerCard
-                        key={course.id}
-                        course={course}
-                        onEdit={() => setEditing(course)}
-                        onHide={() => setHiding(course)}
-                        onChanged={reload}
-                      />
+                      <StaggerItem key={course.id}>
+                        <LecturerCard
+                          course={course}
+                          onEdit={() => setEditing(course)}
+                          onHide={() => setHiding(course)}
+                          onChanged={reload}
+                        />
+                      </StaggerItem>
                     ))}
-                  </div>
-                )
-              }
+                    <StaggerItem>
+                      <AssignCard first={page.items.length === 0} onClick={() => setAssigning(true)} />
+                    </StaggerItem>
+                  </Stagger>
+                </section>
+              )}
             </Loader>
             <AssignLecturerModal
               open={assigning}
@@ -64,7 +72,7 @@ export function AdminCoursePage() {
             />
             <EditCourseModal course={editing} onClose={() => setEditing(null)} onSaved={reload} />
             <HideCourseModal course={hiding} onClose={() => setHiding(null)} onHidden={reload} />
-          </>
+          </div>
         )
       }}
     </Loader>

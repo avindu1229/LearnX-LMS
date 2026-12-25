@@ -1,17 +1,65 @@
-/* The admin's page of one course: a card for each lecturer, with the classes as small labels. */
+/* The admin's page of one course: a card for each lecturer. The classes inside are in class-tiles.css. */
+
+.section-title {
+  margin: 0.4rem 0 0;
+  font-size: 1.15rem;
+}
 .lecturer-grid {
   display: grid;
   gap: 1.25rem;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr));
+}
+/* All cards in a row get the same height. */
+.lecturer-grid > * {
+  display: grid;
 }
 .lecturer-card {
   display: grid;
-  gap: 0.9rem;
+  gap: 1.1rem;
+  grid-template-rows: auto;
   align-content: start;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  transition: box-shadow 0.25s;
 }
-.lecturer-card h2 {
-  margin: 0;
+.lecturer-card:hover {
+  box-shadow: var(--shadow-lg);
+}
+.lecturer-top {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 1.1rem 1.3rem;
+  background: color-mix(in srgb, var(--cover) 9%, var(--surface));
+}
+.lecturer-photo {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--sidebar-bg), var(--cover) 120%);
+  color: #fff;
   font-size: 1.1rem;
+  font-weight: 700;
+}
+.lecturer-name {
+  flex: 1;
+  min-width: 0;
+}
+.lecturer-name h3 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+.lecturer-name small {
+  color: var(--text-muted);
+}
+.lecturer-card .hidden-reason {
+  margin: 0 1.3rem;
 }
 .class-tags {
   display: flex;
