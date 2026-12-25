@@ -1,0 +1,75 @@
+/* The sidebar box and the logo. */
+
+/* ---------- App layout (sidebar + top bar) ---------- */
+.app {
+  display: grid;
+  grid-template-columns: var(--sidebar-width) 1fr;
+  min-height: 100%;
+  transition: grid-template-columns 0.3s var(--ease);
+}
+.app.collapsed {
+  grid-template-columns: var(--sidebar-collapsed) 1fr;
+}
+.sidebar {
+  background: var(--sidebar-bg);
+  background-image:
+    radial-gradient(
+      600px 300px at -10% -10%,
+      rgb(47 84 235 / 0.35),
+      transparent 60%
+    ),
+    radial-gradient(
+      400px 260px at 120% 110%,
+      rgb(245 158 11 / 0.12),
+      transparent 60%
+    );
+  color: var(--sidebar-text);
+  padding: 1.1rem 0.8rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+  overflow-x: hidden;
+  z-index: 20;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  color: #fff;
+  font-weight: 750;
+  font-size: 1.2rem;
+  padding: 0 0.45rem;
+  letter-spacing: -0.02em;
+}
+.brand:hover {
+  text-decoration: none;
+}
+.brand-mark {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: linear-gradient(
+    135deg,
+    #5b7cff 0%,
+    var(--brand) 55%,
+    #1c36a6 100%
+  );
+  display: grid;
+  place-items: center;
+  color: #fff;
+  flex: none;
+  box-shadow:
+    0 6px 14px -4px rgb(91 124 255 / 0.55),
+    inset 0 1px 0 rgb(255 255 255 / 0.25);
+}
+.brand-mark svg {
+  width: 20px;
+  height: 20px;
+}
+.brand-x {
+  color: var(--accent);
+}

@@ -1,0 +1,83 @@
+/* The admin's page of one course: the big top with the name, the buttons and three numbers. */
+
+.subject-banner {
+  padding: 1.7rem 1.9rem;
+}
+.subject-banner .cover-art {
+  opacity: 0.3;
+  /* The drawing stands left of the numbers, so both can be seen. */
+  width: calc(100% - 370px);
+}
+.subject-banner:hover .cover-art {
+  transform: scale(1.03);
+}
+.subject-name {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.subject-name .cover-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+}
+.subject-name h1 {
+  margin: 0;
+  font-size: 1.9rem;
+  line-height: 1.2;
+}
+.subject-banner .btn-ghost {
+  color: #fff;
+}
+.subject-banner .btn-ghost:hover {
+  background: rgb(255 255 255 / 0.14);
+}
+.subject-facts {
+  flex: none;
+  display: flex;
+  margin: 0;
+  border-radius: var(--radius-lg);
+  background: rgb(10 20 51 / 0.55);
+}
+.subject-facts div {
+  display: grid;
+  justify-items: center;
+  gap: 0.15rem;
+  padding: 0.9rem 1.3rem;
+}
+.subject-facts div + div {
+  border-left: 1px solid rgb(255 255 255 / 0.14);
+}
+.subject-facts dd {
+  margin: 0;
+  font-size: 1.7rem;
+  font-weight: 750;
+  line-height: 1.1;
+}
+.subject-facts dt {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: rgb(255 255 255 / 0.8);
+  font-size: 0.82rem;
+}
+/* The lecturer's course page: the drawing stands left of the two numbers there too. */
+.course-hero:has(.course-hero-side .subject-facts) .cover-art {
+  width: calc(100% - 270px);
+}
+@media (max-width: 760px) {
+  .course-hero:has(.course-hero-side .subject-facts) .cover-art {
+    width: 100%;
+  }
+  .course-hero-side .subject-facts {
+    width: 100%;
+  }
+  .subject-banner .cover-art {
+    width: 100%;
+    opacity: 0.1;
+  }
+  .subject-facts div {
+    flex: 1;
+    padding: 0.8rem 0.4rem;
+  }
+}

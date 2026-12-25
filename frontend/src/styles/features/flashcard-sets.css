@@ -1,0 +1,88 @@
+/* The sets of flashcards. Each one looks like a small pile of cards. --cover is the colour of the topic. */
+
+.deck-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 2rem 1.6rem;
+  padding: 0.6rem 0.6rem 0 0;
+}
+.deck-grid > * {
+  display: grid;
+}
+.deck {
+  position: relative;
+  display: grid;
+  grid-template-rows: 1fr auto auto;
+  gap: 0.6rem;
+  padding: 0 0 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  /* Two cards behind the first one. */
+  box-shadow:
+    5px -5px 0 -1px var(--surface),
+    5px -5px 0 0 var(--border-strong),
+    10px -10px 0 -1px var(--surface),
+    10px -10px 0 0 var(--border);
+  transition: transform 0.25s var(--ease);
+}
+.deck:hover {
+  transform: translate(-3px, 3px);
+}
+.deck-top {
+  display: grid;
+  align-content: space-between;
+  gap: 0.8rem;
+  min-height: 112px;
+  padding: 0.9rem 1rem;
+  border-radius: 17px 17px 0 0;
+  background: linear-gradient(120deg, var(--sidebar-bg) 0%, var(--cover) 135%);
+  color: #fff;
+}
+.deck-top strong {
+  font-size: 1.08rem;
+}
+.deck-info,
+.deck-badges {
+  padding-inline: 1rem;
+}
+.deck-info {
+  display: grid;
+}
+.deck-badges {
+  display: flex;
+  gap: 0.4rem;
+}
+.set-title {
+  margin: 0;
+  font-size: 1.5rem;
+}
+.card-pairs {
+  display: grid;
+  gap: 0.6rem;
+}
+.card-pair {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) minmax(0, 1.4fr);
+  gap: 1rem;
+  align-items: center;
+  padding: 0.8rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+}
+.card-pair p {
+  margin: 0;
+}
+@media (max-width: 640px) {
+  .card-pair {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .card-pair p {
+    grid-column: 2;
+  }
+}

@@ -1,0 +1,45 @@
+/* Small coloured labels. */
+
+/* ---------- Badges ---------- */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.badge-green {
+  background: var(--green-soft);
+  color: var(--green);
+}
+.badge-amber {
+  background: var(--amber-soft);
+  color: var(--amber);
+}
+.badge-red {
+  background: var(--red-soft);
+  color: var(--red);
+}
+.badge-blue {
+  background: var(--blue-soft);
+  color: var(--blue);
+}
+.badge-violet {
+  background: var(--violet-soft);
+  color: var(--violet);
+}
+.badge-slate {
+  background: var(--slate-soft);
+  color: var(--slate);
+}
+.badge-gray {
+  background: var(--gray-soft);
+  color: var(--gray);
+}
+.badge-teal {
+  background: var(--brand-soft);
+  color: var(--brand);
+}

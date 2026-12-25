@@ -1,0 +1,96 @@
+/* Landing page: the steps, the languages, the last call to action and the footer. */
+
+/* Steps */
+.lp-steps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.25rem;
+  counter-reset: step;
+}
+.lp-step {
+  position: relative;
+  padding: 1.5rem;
+  border-radius: 18px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+.lp-step-num {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  color: #fff;
+  background: var(--brand-gradient);
+  margin-bottom: 0.9rem;
+  box-shadow: 0 8px 18px -8px rgb(47 84 235 / 0.7);
+}
+.lp-step p {
+  color: var(--text-muted);
+}
+
+/* Languages */
+.lp-lang {
+  display: flex;
+  justify-content: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+.lp-lang span {
+  padding: 0.65rem 1.1rem;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  font-weight: 600;
+  box-shadow: var(--shadow);
+}
+
+/* Final call to action */
+.lp-final {
+  position: relative;
+  overflow: hidden;
+  border-radius: 28px;
+  padding: 3.5rem 2rem;
+  text-align: center;
+  color: #fff;
+  background: linear-gradient(120deg, #0a1433 0%, #1c2f8a 50%, #2f54eb 100%);
+  display: grid;
+  gap: 1rem;
+  justify-items: center;
+}
+.lp-final h2 {
+  font-size: clamp(1.8rem, 3.4vw, 2.6rem);
+  letter-spacing: -0.03em;
+  font-weight: 800;
+  color: #fff;
+}
+.lp-final p {
+  color: rgb(255 255 255 / 0.75);
+  max-width: 520px;
+}
+.lp-final .btn-primary {
+  background: #fff;
+  color: var(--brand-strong);
+}
+.lp-final .btn-primary:hover:not(:disabled) {
+  background: #eef2ff;
+}
+.lp-final .btn-secondary {
+  background: rgb(255 255 255 / 0.1);
+  color: #fff;
+  border-color: rgb(255 255 255 / 0.25);
+}
+.lp-footer {
+  padding: 2rem 0 2.5rem;
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  color: var(--text-muted);
+  font-size: 0.88rem;
+}
+.lp-footer .brand {
+  color: var(--text);
+  font-size: 1rem;
+}

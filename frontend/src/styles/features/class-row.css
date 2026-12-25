@@ -1,0 +1,38 @@
+/* The row of buttons to choose a class: theory, revision, paper. */
+
+.class-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+.class-button {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.6rem 1.1rem 0.6rem 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  color: var(--text-muted);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.class-button:hover {
+  border-color: var(--border-strong);
+}
+.class-button span {
+  display: grid;
+}
+.class-button strong {
+  color: var(--text);
+}
+.class-button.chosen {
+  border-color: var(--brand);
+  background: var(--brand-soft);
+  color: var(--brand);
+}
+.class-button.chosen strong {
+  color: var(--brand);
+}

@@ -1,0 +1,48 @@
+/* Coloured text and small labels on the public pages. */
+
+.public {
+  min-height: 100%;
+  display: grid;
+  place-items: center;
+  padding: 2rem 1rem;
+  background:
+    radial-gradient(
+      900px 500px at 10% -10%,
+      rgb(91 124 255 / 0.16),
+      transparent 60%
+    ),
+    radial-gradient(
+      700px 400px at 110% 110%,
+      rgb(245 158 11 / 0.12),
+      transparent 60%
+    ),
+    var(--bg);
+}
+.gradient-text {
+  background: var(--brand-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.3rem 0.8rem 0.3rem 0.35rem;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text);
+  box-shadow: var(--shadow);
+}
+.eyebrow-dot {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background: var(--ai-soft);
+  color: var(--ai);
+}

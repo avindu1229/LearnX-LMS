@@ -1,0 +1,57 @@
+/* The page of one month. The foot of a month box is here too. The topics are in topic-nav.css. */
+
+.month-box-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.8rem 1.2rem;
+  border-top: 1px solid var(--border);
+}
+.month-box-foot > span:last-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-left: auto;
+  color: var(--brand);
+  font-weight: 600;
+}
+/* The topics on the left, the content on the right. */
+.month-layout {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);
+  align-items: start;
+  gap: 1.1rem;
+}
+.month-lessons {
+  display: grid;
+  gap: 1.1rem;
+  min-width: 0;
+}
+.month-lessons h2,
+.topic-nav h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+.month-lessons .lesson-card:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+/* The button with three dots, and its menu. */
+.more-menu {
+  position: relative;
+  display: inline-flex;
+}
+.more-menu .dropdown {
+  min-width: 170px;
+}
+.more-menu .dropdown button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+@media (max-width: 1100px) {
+  .month-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

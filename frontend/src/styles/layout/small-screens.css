@@ -1,0 +1,56 @@
+/* The layout on tablets and phones. */
+
+@media (max-width: 960px) {
+  .app,
+  .app.collapsed {
+    grid-template-columns: 1fr;
+  }
+  .sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: var(--sidebar-width);
+    transform: translateX(-100%);
+    transition: transform 0.3s var(--ease);
+    box-shadow: var(--shadow-lg);
+  }
+  .app.mobile-open .sidebar {
+    transform: none;
+  }
+  .app.collapsed .nav-label,
+  .app.collapsed .nav-group-label,
+  .app.collapsed .role-pill,
+  .app.collapsed .brand-name,
+  .app.collapsed .sidebar-card {
+    display: revert;
+  }
+  .collapse-btn {
+    display: none;
+  }
+  .menu-btn {
+    display: grid;
+  }
+  .search-btn {
+    min-width: 0;
+  }
+  .search-btn .search-text,
+  .search-btn kbd,
+  .crumb,
+  .user-chip .user-meta {
+    display: none;
+  }
+  .content,
+  .topbar {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+  .hero-banner {
+    grid-template-columns: 1fr;
+  }
+  .hero-panel {
+    width: 100%;
+  }
+  .donut-wrap {
+    grid-template-columns: 1fr;
+    justify-items: center;
+  }
+}

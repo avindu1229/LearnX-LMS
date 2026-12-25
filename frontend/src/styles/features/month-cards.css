@@ -1,0 +1,90 @@
+/* The months of a class as boxes. The whole box is a link. --cover is the colour of the course. */
+
+.section-hint {
+  margin: 0.15rem 0 0;
+}
+.month-grid {
+  display: grid;
+  gap: 1.1rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr));
+}
+/* All boxes in a row get the same height. */
+.month-grid > * {
+  display: grid;
+}
+.month-box {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow);
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s;
+}
+.month-box:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-lg);
+  text-decoration: none;
+}
+.month-box.now {
+  border-color: var(--cover);
+}
+.month-box-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 1.1rem 1.2rem;
+  background: linear-gradient(120deg, var(--sidebar-bg) 10%, var(--cover) 130%);
+  color: #fff;
+}
+.month-box-top > span {
+  display: grid;
+  line-height: 1.25;
+}
+.month-box-top strong {
+  font-size: 1.45rem;
+}
+.month-box-top em {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.2);
+  font-size: 0.78rem;
+  font-style: normal;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.month-box.locked .month-box-top {
+  background: var(--gray);
+}
+.month-box-body {
+  display: grid;
+  align-content: start;
+  gap: 0.55rem;
+  min-height: 92px;
+  padding: 1rem 1.2rem;
+  overflow-wrap: anywhere;
+}
+.month-box-body small {
+  color: var(--text-muted);
+}
+.month-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.9rem;
+}
+.month-counts span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: var(--tone);
+  font-size: 0.85rem;
+  font-weight: 600;
+}

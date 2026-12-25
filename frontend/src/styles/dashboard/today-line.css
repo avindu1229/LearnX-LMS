@@ -1,0 +1,88 @@
+/* The "Today" list: the line and the items. */
+
+/* Timeline (Today) */
+.timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.15rem;
+  position: relative;
+}
+.timeline::before {
+  content: '';
+  position: absolute;
+  left: 64px;
+  top: 14px;
+  bottom: 14px;
+  width: 2px;
+  background: linear-gradient(
+    var(--border),
+    var(--border-strong),
+    var(--border)
+  );
+}
+.tl-item {
+  display: grid;
+  grid-template-columns: 46px 28px 1fr auto;
+  gap: 0.65rem;
+  align-items: center;
+  padding: 0.5rem 0.4rem;
+  border-radius: 12px;
+  transition: background 0.2s;
+}
+.tl-item:hover {
+  background: var(--surface-2);
+}
+.tl-time {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.tl-dot {
+  position: relative;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--surface);
+  border: 2px solid var(--border-strong);
+  color: var(--text-muted);
+  z-index: 1;
+}
+.tl-class .tl-dot {
+  color: var(--brand);
+  border-color: #c7d2fe;
+}
+.tl-exam .tl-dot {
+  color: #d97706;
+  border-color: #fde68a;
+}
+.tl-ai .tl-dot {
+  color: var(--ai);
+  border-color: #ddd6fe;
+}
+.tl-task .tl-dot {
+  color: #0891b2;
+  border-color: #a5f3fc;
+}
+.tl-now .tl-dot,
+.tl-item.tl-now .tl-dot {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: #fff;
+  box-shadow: 0 0 0 5px rgb(47 84 235 / 0.15);
+}
+.tl-item.tl-now {
+  background: var(--brand-soft);
+}
+.tl-item.tl-done {
+  opacity: 0.6;
+}
+.tl-item.tl-done strong {
+  text-decoration: line-through;
+  text-decoration-color: var(--text-muted);
+}

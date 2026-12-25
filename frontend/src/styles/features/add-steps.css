@@ -1,0 +1,89 @@
+/* The window to add a lesson: 1 the date, 2 the type, 3 the details. */
+
+.add-steps {
+  display: grid;
+  gap: 1.4rem;
+}
+.add-steps h3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0 0 0.8rem;
+  font-size: 1.05rem;
+}
+.add-steps h3 em {
+  color: var(--brand);
+  font-style: normal;
+}
+.day-picker {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.3rem;
+  max-width: 430px;
+}
+.day-picker small {
+  color: var(--text-muted);
+  text-align: center;
+}
+.day-picker button {
+  position: relative;
+  height: 42px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+.day-picker button:hover {
+  border-color: var(--brand);
+}
+.day-picker .today {
+  border-color: var(--brand);
+  color: var(--brand);
+  font-weight: 700;
+}
+/* A small dot: this day has a lesson already. */
+.day-picker .used::after {
+  content: '';
+  position: absolute;
+  bottom: 4px;
+  left: calc(50% - 3px);
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.day-picker .on {
+  border-color: var(--brand);
+  background: var(--brand);
+  color: #fff;
+}
+.lesson-types {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 0.6rem;
+}
+.lesson-type-button {
+  display: grid;
+  justify-items: center;
+  gap: 0.35rem;
+  padding: 0.9rem;
+  border: 2px solid transparent;
+  border-radius: var(--radius-lg);
+  background: var(--tone-soft);
+  color: var(--tone);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.lesson-type-button:hover,
+.lesson-type-button.on {
+  border-color: var(--tone);
+}
+.lesson-type-button:disabled {
+  opacity: 0.4;
+  border-color: transparent;
+  cursor: not-allowed;
+}

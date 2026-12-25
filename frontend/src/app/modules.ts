@@ -11,10 +11,10 @@ import type { AppModule } from './types'
  * You should not need to edit this file: change your own module's index.tsx instead.
  */
 export const modules: AppModule[] = [
-  dashboardModule,   // system-level
-  coursesModule,     // M2
-  assessmentModule,  // M3
-  analyticsModule,   // M4
-  engagementModule,  // M5
-  identityModule,    // M1
+  dashboardModule, // system-level
+  coursesModule, // M2
+  assessmentModule, // M3
+  analyticsModule, // M4
+  engagementModule, // M5
+  identityModule, // M1
 ]

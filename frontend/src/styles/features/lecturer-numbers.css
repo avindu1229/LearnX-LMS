@@ -1,0 +1,37 @@
+/* The bottom half of a lecturer card: three numbers, and the buttons. */
+
+.lecturer-numbers {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 0;
+  padding: 0 1.3rem;
+}
+.lecturer-numbers div {
+  display: grid;
+  justify-items: center;
+}
+.lecturer-numbers div + div {
+  border-left: 1px solid var(--border);
+}
+.lecturer-numbers dd {
+  margin: 0;
+  font-size: 1.45rem;
+  font-weight: 750;
+  line-height: 1.2;
+}
+.lecturer-numbers dt {
+  color: var(--text-muted);
+  font-size: 0.82rem;
+}
+.lecturer-buttons {
+  align-self: end;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.8rem 1.3rem;
+  border-top: 1px solid var(--border);
+}
+.lecturer-buttons a {
+  margin-left: auto;
+}
