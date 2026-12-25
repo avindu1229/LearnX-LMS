@@ -1,0 +1,70 @@
+/* Module 4: exam readiness. The scale with three levels and the to-do list. */
+
+.ready-scale {
+  position: relative;
+  display: grid;
+  grid-template-columns: 50fr 25fr 25fr;
+  gap: 2px;
+  padding-top: 2.1rem;
+}
+.ready-scale span {
+  padding-top: 0.5rem;
+  border-top: 10px solid var(--gray-soft);
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+.ready-scale .level-NOT_READY {
+  border-color: var(--red-soft);
+  border-radius: 6px 0 0 6px;
+}
+.ready-scale .level-ALMOST_READY {
+  border-color: var(--amber-soft);
+}
+.ready-scale .level-READY {
+  border-color: var(--green-soft);
+  border-radius: 0 6px 6px 0;
+}
+.ready-scale span.on {
+  color: var(--text);
+  font-weight: 700;
+}
+.ready-scale .level-NOT_READY.on {
+  border-color: var(--red);
+}
+.ready-scale .level-ALMOST_READY.on {
+  border-color: var(--accent);
+}
+.ready-scale .level-READY.on {
+  border-color: var(--green);
+}
+.ready-marker {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  padding: 0.1rem 0.5rem;
+  border-radius: 6px;
+  background: var(--text);
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.todo-list {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+}
+.todo-list li {
+  display: flex;
+  gap: 0.65rem;
+  padding: 0.7rem 0.85rem;
+  border-radius: var(--radius);
+  background: var(--surface-2);
+}
+.todo-list svg {
+  flex: none;
+  margin-top: 0.15rem;
+  color: var(--brand);
+}

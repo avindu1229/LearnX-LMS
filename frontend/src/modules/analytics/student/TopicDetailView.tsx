@@ -1,92 +1,71 @@
-import { BookOpen } from 'lucide-react'
-import { Link } from 'react-router'
-import { AreaTrend } from '../../../components/charts/AreaTrend'
-import { BarCompare } from '../../../components/charts/BarCompare'
 import { Loader } from '../../../components/Loader'
-import { Alert } from '../../../components/Messages'
-import { formatDate } from '../../../lib/format'
+import { humanize } from '../../../lib/format'
 import { useApi } from '../../../lib/useApi'
-import { progressApi } from '../api/progressApi'
+import { progressApi, type TopicDetail } from '../api/progressApi'
+import { RateBar } from '../shared/RateBar'
+import { ScoreRing } from '../shared/ScoreRing'
+import { ScoreTrend } from '../shared/ScoreTrend'
+import { SmallNote } from '../shared/SmallNote'
 import { Change, StatusBadge } from '../shared/TopicBadges'
+import { TopicHelp } from './TopicHelp'
 
-/** One topic: my trend and what to study. */
+/** Sorts the levels: easy, medium, hard. */
+const levels = ['EASY', 'MEDIUM', 'HARD']
+const easyFirst = (a: { difficulty: string }, b: { difficulty: string }) =>
+  levels.indexOf(a.difficulty) - levels.indexOf(b.difficulty)
+
+/** One topic: my score, my trend, my mistakes and what to study. */
 export function TopicDetailView({ topicId }: { topicId: number }) {
   const state = useApi(() => progressApi.topic(topicId), [topicId])
   return (
     <Loader state={state}>
-      {(t) => (
+      {(topic) => (
         <div className="stack">
-          {t.performance ? (
-            <div className="row">
-              <span className="big-number">{t.performance.percentage}%</span>
-              <StatusBadge status={t.performance.status} />
-              <Change value={t.performance.change} />
-              <span className="small muted">
-                {t.performance.questionsCorrect} of {t.performance.questionsAttempted} questions correct
-              </span>
-            </div>
-          ) : null}
-          <div className="grid-2">
-            <div>
-              <strong className="small">By difficulty</strong>
-              <BarCompare
-                height={160}
-                data={t.byDifficulty.map((d) => ({
-                  level: d.difficulty.toLowerCase(),
-                  correct: d.correct,
-                  wrong: d.attempted - d.correct,
-                }))}
-                xKey="level"
-                series={[
-                  { key: 'correct', label: 'Correct' },
-                  { key: 'wrong', label: 'Wrong' },
-                ]}
+          <TopicScore topic={topic} />
+          <div className="m4-split even">
+            <div className="stack-sm">
+              <h3>Score after each exam</h3>
+              <ScoreTrend
+                height={180}
+                points={topic.history.map((h) => ({ title: topic.topicName, date: h.date, score: h.percentage }))}
               />
             </div>
-            <div>
-              <strong className="small">Topic score after each exam</strong>
-              <AreaTrend
-                height={160}
-                data={t.history.map((h) => ({ date: formatDate(h.date), pct: Number(h.percentage) }))}
-                xKey="date"
-                series={[{ key: 'pct', label: 'Score' }]}
-                unit="%"
-              />
+            <div className="stack-sm">
+              <h3>By difficulty</h3>
+              {[...topic.byDifficulty].sort(easyFirst).map((d) => (
+                <RateBar
+                  key={d.difficulty}
+                  label={humanize(d.difficulty)}
+                  percent={(100 * d.correct) / Math.max(1, d.attempted)}
+                  text={`${d.correct} of ${d.attempted} correct`}
+                />
+              ))}
             </div>
           </div>
-          <div className="small muted">
-            Practice on this topic: {t.practice.correct} of {t.practice.attempted} correct.
-          </div>
-          {t.recentMistakes.length ? (
-            <div>
-              <strong className="small">Recent mistakes</strong>
-              <ul className="small">
-                {t.recentMistakes.map((m) => (
-                  <li key={`${m.questionId}${m.date}`}>
-                    {m.text} <span className="muted">({m.examTitle})</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ) : null}
-          {t.resources.length ? (
-            <div>
-              <strong className="small">Study this next</strong>
-              <div className="stack-sm">
-                {t.resources.map((r) => (
-                  <Link key={`${r.kind}${r.id}`} to={r.link} className="material">
-                    <span className="row">
-                      <BookOpen size={15} /> {r.title}
-                    </span>
-                    <span className="small muted">{r.kind.replace('_', ' ').toLowerCase()}</span>
-                  </Link>
-                ))}
-              </div>
-            </div>
-          ) : null}
-          <Alert kind="info">{t.note}</Alert>
+          <TopicHelp topic={topic} />
+          <SmallNote>{topic.note}</SmallNote>
         </div>
       )}
     </Loader>
+  )
+}
+
+/** The score of the topic and how much was practised. */
+function TopicScore({ topic }: { topic: TopicDetail }) {
+  if (!topic.performance) return null
+  const { percentage, status, change, questionsCorrect, questionsAttempted } = topic.performance
+  return (
+    <div className="row">
+      <ScoreRing value={percentage} label="score" size={96} />
+      <div className="stack-sm">
+        <div className="row">
+          <StatusBadge status={status} /> <Change value={change} />
+        </div>
+        <span className="muted">
+          Exams: {questionsCorrect} of {questionsAttempted} correct. Practice: {topic.practice.correct} of{' '}
+          {topic.practice.attempted} correct.
+        </span>
+      </div>
+    </div>
   )
 }

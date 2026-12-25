@@ -17,6 +17,23 @@ Every file in one line. The text comes from the comment at the top of each file.
 | `AssistantController.cs` | The AI study coach. It only gets numbers, topic names and dates, never a name or an id. |
 | `StudentFacts.cs` | Writes the student's numbers as short sentences for the AI. |
 
+### Challenges
+
+| File | What it does |
+|---|---|
+| `ChallengeModels.cs` | The shape of the data: `ChallengeDto`, `ChallengeRow`. |
+| `ChallengeStore.cs` | Reads and saves the challenges that students send to their class. |
+| `ChallengesController.cs` | Challenges between students of one class: see them, answer one, and send one. |
+
+### QuestionBank
+
+| File | What it does |
+|---|---|
+| `QuestionBankController.cs` | A student answers the question bank of one topic. |
+| `QuestionBankModels.cs` | The shape of the data: `BankQuestion`, `PaperQuestion`, `PaperMark`, `PaperResult`, `PaperAnswersInput`. |
+| `QuestionBankReader.cs` | Reads the questions that a student may practise. Questions of coming exams are never shown. |
+| `TopicPaperRules.cs` | Shows and marks a topic paper. No question can be skipped. |
+
 ### Lecturer
 
 | File | What it does |
@@ -92,7 +109,7 @@ Every file in one line. The text comes from the comment at the top of each file.
 
 | File | What it does |
 |---|---|
-| `analytics-cards.css` | Module 4: study now, recommendations, readiness and charts. |
+| `analytics-cards.css` | Module 4: study now, recommendations and charts. |
 | `analytics-topics.css` | Module 4: the topic rows and their bars. |
 | `index.tsx` | The pages, sidebar links and dashboard cards of this module. |
 
@@ -102,50 +119,117 @@ Every file in one line. The text comes from the comment at the top of each file.
 |---|---|
 | `classApi.ts` | Calls for the lecturer's class analytics. |
 | `progressApi.ts` | Calls for the student's marks, topics and recommendations. |
+| `questionBankApi.ts` | Calls for the question bank of a topic and the challenges between students. |
 | `studyPlanApi.ts` | Calls for the study plan, exam readiness and the study assistant. |
+
+### challenges
+
+| File | What it does |
+|---|---|
+| `ChallengeList.tsx` | The challenges that classmates sent. |
+| `ChallengePage.tsx` | Student: the paper of one challenge. Answer it here, or download it. |
+| `DownloadPaper.tsx` | Opens the print window with only the paper in it, to save it as a PDF. |
+| `PaperSheet.tsx` | The whole paper on one page. |
+| `SendChallengeButton.tsx` | Sends a short paper about this topic to the class. |
+
+### questionBank
+
+| File | What it does |
+|---|---|
+| `PaperResult.tsx` | After the check: the score and every question with its right answer. |
+| `QuestionBankPage.tsx` | Student: the question bank of one topic. |
+| `QuestionRunner.tsx` | One question at a time. No question can be skipped. |
+| `RecordingsPage.tsx` | Student: the recordings of one topic, then on to the questions. |
+| `usePaperAnswers.ts` | Keeps the answers of a paper and lets the server mark them. |
+| `useTopicPage.ts` | Reads the topic, the course and the plan task from the address. |
 
 ### lecturer
 
 | File | What it does |
 |---|---|
+| `AttentionCard.tsx` | The students who need help first: they have a weak topic. The server sends the weakest first. |
+| `ClassHero.tsx` | The banner of Class analytics: the class average and the topic to teach again. |
 | `ClassInsightsWidget.tsx` | Lecturer dashboard card: each course's class average and its weakest topic. |
-| `ClassNumbers.tsx` | The main numbers of the class, with charts. |
-| `ClassTopicsCard.tsx` | How well the class knows each topic. |
+| `ClassNumbers.tsx` | The main numbers of the class as tiles, and the two charts. |
+| `ClassTopicsCard.tsx` | How well the class knows each topic, the weakest first. |
+| `HeatTable.tsx` | Students in rows and topics in columns. The first row is the whole class. |
+| `HeatTools.tsx` | What the colours mean, and the buttons to sort the students. |
 | `HeatmapPage.tsx` | Lecturer: student × topic grid. Red cells show where to re-teach. |
-| `InsightCard.tsx` | Everything about one student. |
+| `InsightCard.tsx` | Everything about one student: average, results, topics and suggestions. |
 | `LecturerInsightsPage.tsx` | For the lecturer: how the class is doing. |
-| `QuestionQualityCard.tsx` | Questions that are too easy or too hard. |
-| `StudentButton.tsx` | One student in the list. Click to see more. |
+| `NoClasses.tsx` | Shown to a lecturer who has no course yet. |
+| `QuestionQualityCard.tsx` | How many students got each question right, the hardest first. |
+| `StudentButton.tsx` | One student in a list: picture, name, average and weak topics. Click to see more. |
 | `StudentInsightsPage.tsx` | Lecturer: students of a course (weakest first) and one student's learning profile. |
-| `StudentListCard.tsx` | The students of the class, with search. |
+| `StudentListCard.tsx` | The students of the class with search, the weakest first. |
+| `heatNumbers.ts` | Averages and sorting for the heatmap. |
+| `useClassPick.tsx` | The class of a lecturer page. It is kept in the address (?course=1), so a link opens the right class. Without it, the first class that has results is shown. |
 
 ### shared
 
 | File | What it does |
 |---|---|
-| `ReadinessRing.tsx` | A ring that shows how ready the student is. |
+| `NextStepCard.tsx` | The one topic to study now: the steps to do, and the challenges from classmates. |
+| `PageHero.tsx` | The banner of an analytics page: the page name, the main message and one big number. |
+| `RateBar.tsx` | A name, a number and a thin bar. |
 | `RecommendationItem.tsx` | One recommendation with links to study material. |
-| `TopicBadges.tsx` | The colour of each topic status. */ const statusTone: Record<TopicStatus, string> = { WEAK: 'red', NEEDS_IMPROVEMENT: 'amber', GOOD: 'blue', STRONG: 'green', } |
-| `TopicList.tsx` | A list of topics. |
+| `ScoreRing.tsx` | A ring that fills up to the score. It is white on a dark banner and blue on a card. |
+| `ScoreTrend.tsx` | Scores over time, always from 0 to 100. The newest score is written on the line. |
+| `SmallNote.tsx` | A quiet line that explains what the numbers mean. |
+| `TopicBadges.tsx` | The labels for a topic: level, priority and change. |
+| `TopicList.tsx` | A list of topics. The course is only named when there is more than one. |
+| `dates.ts` | Dates in short words: "22 Dec", "Mon", "in 6 days". |
 | `progressLabels.ts` | The topic statuses in words. |
 
 ### student
 
 | File | What it does |
 |---|---|
-| `PerformanceCharts.tsx` | My average, my trend and my marks per exam. |
-| `StudentProgressPage.tsx` | Student: results over time, topic strengths (weakest first) and what to do next. |
+| `PerformanceCharts.tsx` | My marks over time. With two or more courses it also compares the courses. |
+| `PerformanceHero.tsx` | The banner of My performance: the average, the trend and the best and weakest topic. |
+| `StudentProgressPage.tsx` | Student: my average, my results over time, my topics and what to do next. |
 | `StudyNowWidget.tsx` | Student dashboard card: the single most useful next step. |
-| `TopicDetailView.tsx` | One topic: my trend and what to study. |
-| `WhatToStudyCard.tsx` | Topics that I should study next. |
+| `TopicCards.tsx` | All my topics as cards, the weakest first. |
+| `TopicDetailView.tsx` | One topic: my score, my trend, my mistakes and what to study. |
+| `TopicHelp.tsx` | My last mistakes, and the materials that help. |
+| `WhatToStudyCard.tsx` | Suggestions for what to study next. Each one can be done or hidden. |
 
 ### studyPlan
 
 | File | What it does |
 |---|---|
+| `AssistantFacts.tsx` | What the AI knows about me: only numbers, topic names and exam dates. |
+| `AssistantMessages.tsx` | The messages of the AI chat, and the ready questions of an empty chat. |
 | `AssistantPage.tsx` | Student: ask the AI about your own progress. The AI only gets numbers, topic names and dates. |
-| `NewPlan.tsx` | Choose a course, the number of days and the minutes for each day. |
+| `NewPlan.tsx` | Choose an exam or a course, the number of days and the minutes for each day. |
+| `PlanChoice.tsx` | A question with a few numbers to choose from. |
 | `PlanDay.tsx` | All tasks of one day. |
-| `PlanView.tsx` | My study plan, day by day. |
+| `PlanDays.tsx` | One button for each day of the plan. Green is done, red is not done, purple is still to come. |
+| `PlanHero.tsx` | The banner of the study plan: which day it is and how much is done. |
+| `PlanView.tsx` | My study plan: choose a day and tick its tasks. It opens on today. |
+| `ReadinessHero.tsx` | The banner of exam readiness: the score, the exam and the days that are left. |
 | `ReadinessPage.tsx` | Student: how prepared they are for an upcoming exam (transparent formula, not a grade). |
-| `StudyPlanPage.tsx` | Student: the next action and a day-by-day study plan built from weak topics and the next exam. |
+| `ReadinessScoreCard.tsx` | Where the score is on the scale, and which numbers make the score. |
+| `ReadinessTodoCard.tsx` | What to do before the exam. |
+| `StartTaskModal.tsx` | Asks how to start a task: the recording first, or straight to the questions. |
+| `StudyPlanPage.tsx` | Student: a day-by-day study plan built from weak topics and the next exam. |
+| `dayState.ts` | The colour of a day or a task: green done, red not done, purple still to come. |
+
+### styles
+
+| File | What it does |
+|---|---|
+| `assistant.css` | Module 4: the AI assistant page. The chat itself uses the chat styles of the app. |
+| `challenges.css` | Module 4: the challenges from classmates in the "Study this now" card. |
+| `heatmap.css` | Module 4: the topic heatmap. Names stay on the left when the table scrolls. |
+| `hero.css` | Module 4: the dark banner on top of every analytics page. The box itself is .hero-banner of the dashboard. |
+| `layout.css` | Module 4: the columns of the pages and the next step card. |
+| `paper.css` | Module 4: the question bank, the recordings and the paper of a challenge. |
+| `people.css` | Module 4: lists of students with their picture, their average and their weak topics. |
+| `plan.css` | Module 4: the study plan. The day buttons, the task list and the new plan form. |
+| `print-paper.css` | Module 4: the paper for the printer or the PDF. |
+| `questions.css` | Module 4: the question quality table. |
+| `readiness.css` | Module 4: exam readiness. The scale with three levels and the to-do list. |
+| `ring.css` | Module 4: the score ring and the thin bars with a number. |
+| `start-task.css` | Module 4: the window that asks how to start a task. |
+| `topics.css` | Module 4: the topic cards and the study suggestions of the student. |

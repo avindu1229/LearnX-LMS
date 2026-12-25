@@ -1,27 +1,34 @@
-import { CalendarCheck } from 'lucide-react'
-import { Button } from '../../../components/Button'
+import { ListChecks } from 'lucide-react'
+import { useState } from 'react'
 import { Card } from '../../../components/Card'
+import { formatDate } from '../../../lib/format'
 import { celebrate, notify } from '../../../lib/notify'
 import { errorMessage } from '../../../lib/useApi'
 import { type StudyPlan, studyPlanApi } from '../api/studyPlanApi'
+import { todayText } from '../shared/dates'
+import { NextStepCard } from '../shared/NextStepCard'
 import { PlanDay } from './PlanDay'
+import { PlanDays } from './PlanDays'
+import { PlanHero } from './PlanHero'
 
-/** My study plan, day by day. */
-export function PlanView({
-  plan,
-  onChange,
-  onNew,
-}: {
-  plan: StudyPlan
-  onChange: (p: StudyPlan) => void
-  onNew: () => void
-}) {
-  const done = plan.items.filter((i) => i.status === 'DONE').length
+/** What PlanView needs. */
+type PlanViewProps = { plan: StudyPlan; onChange: (plan: StudyPlan) => void; onNew: () => void }
+
+/** My study plan: choose a day and tick its tasks. It opens on today. */
+export function PlanView({ plan, onChange, onNew }: PlanViewProps) {
+  const today = todayText()
+  const days = [...new Set(plan.items.map((task) => task.date))]
+  const [picked, setPicked] = useState('')
+  const day = [picked, today].find((d) => days.includes(d)) ?? days[0]
+  const tasks = plan.items.filter((task) => task.date === day)
+  const minutes = tasks.reduce((sum, task) => sum + task.durationMinutes, 0)
+
+  /** Saves the tick. The last tick of the plan gets a small party. */
   const toggle = async (id: number, status: 'TODO' | 'DONE') => {
     try {
-      const p = await studyPlanApi.setPlanItem(id, status)
-      onChange(p)
-      if (p.status === 'COMPLETED') {
+      const saved = await studyPlanApi.setPlanItem(id, status)
+      onChange(saved)
+      if (saved.status === 'COMPLETED') {
         celebrate()
         notify.success('Plan completed!')
       }
@@ -29,35 +36,21 @@ export function PlanView({
       notify.error(errorMessage(e))
     }
   }
-  const days = [...new Set(plan.items.map((i) => i.date))]
-  const today = new Date().toISOString().slice(0, 10)
+
   return (
-    <Card
-      title={plan.courseTitle ? `Your plan · ${plan.courseTitle}` : 'Your plan'}
-      icon={CalendarCheck}
-      actions={
-        <Button className="btn-sm" variant="secondary" onClick={onNew}>
-          New plan
-        </Button>
-      }
-    >
-      <p>{plan.summary}</p>
-      <div className="bar-row">
-        <span className="small">
-          {done} of {plan.items.length} done
-        </span>
-        <div className="bar">
-          <span
-            style={{ width: `${(100 * done) / Math.max(1, plan.items.length)}%`, background: 'var(--green)' }}
-          />
-        </div>
-        <span className="small">{Math.round((100 * done) / Math.max(1, plan.items.length))}%</span>
+    <>
+      <PlanHero plan={plan} days={days} onNew={onNew} />
+      <PlanDays days={days} tasks={plan.items} chosen={day} choose={setPicked} />
+      <div className="m4-split">
+        <Card
+          title={day === today ? "Today's tasks" : `Tasks for ${formatDate(day)}`}
+          icon={ListChecks}
+          actions={<span className="small muted">{minutes} min</span>}
+        >
+          <PlanDay tasks={tasks} courseId={plan.courseId ?? 0} toggle={toggle} />
+        </Card>
+        <NextStepCard />
       </div>
-      <div className="stack mt">
-        {days.map((d) => (
-          <PlanDay key={d} day={d} today={today} plan={plan} toggle={toggle} />
-        ))}
-      </div>
-    </Card>
+    </>
   )
 }

@@ -1,8 +1,11 @@
 import { CalendarCheck, ChartColumn, Gauge, Grid3x3, Sparkles, TrendingUp, UserSearch } from 'lucide-react'
 import type { AppModule } from '../../app/types'
+import { ChallengePage } from './challenges/ChallengePage'
 import { HeatmapPage } from './lecturer/HeatmapPage'
 import { LecturerInsightsPage } from './lecturer/LecturerInsightsPage'
 import { StudentInsightsPage } from './lecturer/StudentInsightsPage'
+import { QuestionBankPage } from './questionBank/QuestionBankPage'
+import { RecordingsPage } from './questionBank/RecordingsPage'
 import { StudentProgressPage } from './student/StudentProgressPage'
 import { AssistantPage } from './studyPlan/AssistantPage'
 import { ReadinessPage } from './studyPlan/ReadinessPage'
@@ -24,6 +27,9 @@ export const analyticsModule: AppModule = {
   routes: [
     { path: '/student/progress', roles: ['student'], element: <StudentProgressPage /> },
     { path: '/student/study-plan', roles: ['student'], element: <StudyPlanPage /> },
+    { path: '/student/recordings/:topicId', roles: ['student'], element: <RecordingsPage /> },
+    { path: '/student/question-bank/:topicId', roles: ['student'], element: <QuestionBankPage /> },
+    { path: '/student/challenges/:id', roles: ['student'], element: <ChallengePage /> },
     { path: '/student/readiness', roles: ['student'], element: <ReadinessPage /> },
     { path: '/student/assistant', roles: ['student'], element: <AssistantPage /> },
     { path: '/lecturer/insights', roles: ['lecturer'], element: <LecturerInsightsPage /> },

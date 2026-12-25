@@ -14,11 +14,15 @@ public sealed class MockAiProvider : IAiProvider
     public Task<AiResult> GenerateAsync(AiRequest request, CancellationToken ct = default) =>
         Task.FromResult(new AiResult(Answer(request), ModelName, false, 0, 0));
 
-    /// <summary>The tutor names note [1] when it got notes to read, like the real AI does.</summary>
-    private static string Answer(AiRequest request) =>
-        request.Feature == AiFeature.Tutor && request.UserPrompt.Contains("<reference>")
-            ? "Your notes explain this [1].\n\n" + SampleFor(request.Feature, false)
-            : SampleFor(request.Feature, request.JsonOutput);
+    /// <summary>The tutor names note [1] when it got notes to read, like the real AI does. The study coach uses the facts.</summary>
+    private static string Answer(AiRequest request)
+    {
+        if (request.Feature == AiFeature.Assistant)
+            return MockCoachAnswer.From(request.UserPrompt);
+        var sample = SampleFor(request.Feature, request.JsonOutput);
+        var hasNotes = request.Feature == AiFeature.Tutor && request.UserPrompt.Contains("<reference>");
+        return hasNotes ? "Your notes explain this [1].\n\n" + sample : sample;
+    }
 
     /// <summary>The sample answer for each feature.</summary>
     public static string SampleFor(AiFeature feature, bool json) =>

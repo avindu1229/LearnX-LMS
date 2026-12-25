@@ -1,77 +1,69 @@
 import { Grid3x3 } from 'lucide-react'
-import { Link } from 'react-router'
+import { useState } from 'react'
 import { Card } from '../../../components/Card'
 import { Loader } from '../../../components/Loader'
 import { EmptyState } from '../../../components/Messages'
-import { PageHeader } from '../../../components/PageHeader'
+import { plural } from '../../../lib/format'
 import { useApi } from '../../../lib/useApi'
-import { useCoursePick } from '../../assessment/shared/useCoursePick'
 import { classApi } from '../api/classApi'
-import { statusLabel } from '../shared/progressLabels'
-import { toneOf } from '../shared/TopicBadges'
+import { HeroChip, HeroChips, PageHero } from '../shared/PageHero'
+import { SmallNote } from '../shared/SmallNote'
+import { type HeatOrder, sortRows, topicNumbers } from './heatNumbers'
+import { HeatTable } from './HeatTable'
+import { HeatTools } from './HeatTools'
+import { NoClasses } from './NoClasses'
+import { type ClassPick, useClassPick } from './useClassPick'
 
 /** Lecturer: student × topic grid. Red cells show where to re-teach. */
 export function HeatmapPage() {
-  const { cid, picker } = useCoursePick()
-  const state = useApi(() => (cid ? classApi.heatmap(cid) : Promise.resolve(null)), [cid])
+  const pick = useClassPick()
   return (
-    <>
-      <PageHeader
-        title="Topic heatmap"
-        subtitle="Each cell is a student's score on a topic in released exams. Click a name for that student's profile."
-      />
-      <div className="stack">
-        <Card>{picker}</Card>
-        <Loader state={state}>
-          {(h) =>
-            !h ? null : h.students.length === 0 ? (
-              <Card>
+    <Loader state={pick.courses}>
+      {() => (pick.cid ? <ClassHeatmap key={pick.cid} pick={pick} /> : <NoClasses />)}
+    </Loader>
+  )
+}
+
+/** The heatmap of one class. */
+function ClassHeatmap({ pick }: { pick: ClassPick }) {
+  const state = useApi(() => classApi.heatmap(pick.cid), [pick.cid])
+  const [order, setOrder] = useState<HeatOrder>('weakest')
+  return (
+    <Loader state={state}>
+      {(heatmap) => {
+        const topics = topicNumbers(heatmap).filter((t) => t.average != null)
+        return (
+          <>
+            <PageHero
+              look="lecturer"
+              icon={Grid3x3}
+              page="Topic heatmap"
+              title={topics[0] ? `Teach ${topics[0].name} again first` : 'No topic results yet'}
+              subtitle="Each cell is the score of one student in one topic. Click a name to see that student."
+            >
+              <HeroChips>
+                {topics.slice(0, 3).map((t) => (
+                  <HeroChip key={t.id} icon={Grid3x3}>
+                    {t.name}: {plural(t.weak, 'weak student')}
+                  </HeroChip>
+                ))}
+              </HeroChips>
+              {pick.picker}
+            </PageHero>
+            <Card>
+              {heatmap.students.length === 0 ? (
                 <EmptyState title="No students yet" icon={Grid3x3} />
-              </Card>
-            ) : (
-              <Card>
-                <div className="row small" style={{ marginBottom: '0.75rem' }}>
-                  {(['WEAK', 'NEEDS_IMPROVEMENT', 'GOOD', 'STRONG'] as const).map((s) => (
-                    <span key={s} className={`badge ${toneOf(s)}`}>
-                      {statusLabel[s]}
-                    </span>
-                  ))}
-                  <span className="badge tone-none">No result</span>
-                </div>
-                <div className="table-wrap">
-                  <table className="heat-table">
-                    <thead>
-                      <tr>
-                        <th>Student</th>
-                        {h.topics.map((t) => (
-                          <th key={t.id}>{t.name}</th>
-                        ))}
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {h.students.map((s) => (
-                        <tr key={s.studentId}>
-                          <td>
-                            <Link to={`/lecturer/student-insights?course=${cid}&student=${s.studentId}`}>
-                              {s.fullName}
-                            </Link>
-                            <div className="small muted">{s.studentNumber}</div>
-                          </td>
-                          {s.cells.map((c) => (
-                            <td key={c.topicId} className={`cell ${toneOf(c.status)}`}>
-                              {c.percentage == null ? '—' : `${Math.round(Number(c.percentage))}%`}
-                            </td>
-                          ))}
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </Card>
-            )
-          }
-        </Loader>
-      </div>
-    </>
+              ) : (
+                <>
+                  <HeatTools order={order} setOrder={setOrder} />
+                  <HeatTable heatmap={heatmap} rows={sortRows(heatmap.students, order)} cid={pick.cid} />
+                </>
+              )}
+            </Card>
+            <SmallNote>Scores come from released exams. They are learning indicators, not official marks.</SmallNote>
+          </>
+        )
+      }}
+    </Loader>
   )
 }

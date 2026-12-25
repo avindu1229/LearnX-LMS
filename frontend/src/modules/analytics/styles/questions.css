@@ -1,0 +1,17 @@
+/* Module 4: the question quality table. */
+
+.question-table td:first-child {
+  min-width: 260px;
+}
+.question-table td {
+  vertical-align: middle;
+}
+.question-rate {
+  display: grid;
+  grid-template-columns: 110px auto;
+  align-items: center;
+  gap: 0.6rem;
+}
+.question-rate .bar {
+  height: 8px;
+}

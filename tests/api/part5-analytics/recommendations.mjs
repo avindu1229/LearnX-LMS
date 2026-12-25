@@ -21,4 +21,21 @@ export async function recommendations() {
   check('student marks a recommendation as done', r.status === 200 && r.data.status === 'DONE')
   r = await student2.post(`/me/recommendations/${revise.id}/status`, { status: 'DONE' })
   check('a closed recommendation cannot change again (409)', r.status === 409)
+
+  // The topic is still WEAK, but there is no new result yet: the same advice must not come back (+5 XP each time).
+  r = await student2.get('/me/recommendations')
+  check(
+    'a done recommendation does not come back before a new result',
+    r.status === 200 && !r.data.some((x) => x.topicId === ctx.topic2 && x.type === 'REVISE'),
+    JSON.stringify(r.data),
+  )
+  const easy = r.data?.find((x) => x.topicId === ctx.topic2 && x.type === 'PRACTICE_EASY')
+  check('the other advice for the weak topic is still there', !!easy)
+  await student2.post(`/me/recommendations/${easy.id}/status`, { status: 'DISMISSED' })
+  r = await student2.get('/me/recommendations')
+  check(
+    'a hidden recommendation ("Not now") does not come back either',
+    r.status === 200 && !r.data.some((x) => x.topicId === ctx.topic2),
+    JSON.stringify(r.data),
+  )
 }

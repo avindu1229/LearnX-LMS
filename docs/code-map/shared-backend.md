@@ -26,6 +26,7 @@ Every file in one line. The text comes from the comment at the top of each file.
 | `GeminiProvider.cs` | Sends requests to Google Gemini. When the first model is busy, it tries the second one. |
 | `IAiService.cs` | The one AI connection (Gemini or the mock). Modules do NOT use this directly: use IAiService. |
 | `MockAiProvider.cs` | A pretend AI with fixed answers: used when GEMINI_API_KEY is empty or AI_PROVIDER=mock. |
+| `MockCoachAnswer.cs` | The study coach answer of the pretend AI, made from the student's real numbers. |
 
 ### Config
 
@@ -122,6 +123,7 @@ Every file in one line. The text comes from the comment at the top of each file.
 | File | What it does |
 |---|---|
 | `AiTests.cs` | Checks the AI rules without calling the real AI. |
+| `MockCoachAnswerTests.cs` | Checks that the pretend study coach uses the student's own numbers. |
 | `FileRulesTests.cs` | Upload rules: the real first bytes of a file must match its extension (API_CONTRACT.md §1.6). |
 | `GeminiFormatTests.cs` | Checks how requests are written for Gemini and how its answers are read. The real AI is not called. |
 | `PageQueryTests.cs` | Checks how lists are cut into pages. |
@@ -136,3 +138,4 @@ Every file in one line. The text comes from the comment at the top of each file.
 | `AssessmentRulesTests.cs` | Module 3 rules: question checks, automatic marking, exam phase, integrity and shuffling. |
 | `EngagementRulesTests.cs` | Module 5 rules: XP per activity, levels, streaks and privacy-safe leaderboard names. |
 | `LearningRulesTests.cs` | Module 2 rules: AI practice checking, flashcard spacing, material text splitting and search words. |
+| `TopicPaperRulesTests.cs` | Checks how a topic paper is shown and marked. |

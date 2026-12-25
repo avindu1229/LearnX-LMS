@@ -1,0 +1,45 @@
+/* Module 4: the AI assistant page. The chat itself uses the chat styles of the app. */
+
+.coach-ideas {
+  width: 100%;
+  max-width: 640px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 0.6rem;
+  margin-top: 0.6rem;
+}
+.coach-idea {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.8rem 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.coach-idea:hover {
+  border-color: var(--ai);
+  background: var(--ai-soft);
+}
+.coach-idea svg {
+  flex: none;
+  color: var(--ai);
+}
+.coach-facts {
+  display: grid;
+  gap: 0.9rem;
+  margin: 0 0 1rem;
+}
+.coach-facts dt {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+.coach-facts dd {
+  margin: 0;
+  font-weight: 700;
+}

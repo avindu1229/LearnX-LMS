@@ -46,7 +46,7 @@ export function TopicRow({
   )
 }
 
-/** A list of topics. */
+/** A list of topics. The course is only named when there is more than one. */
 export function TopicList({
   topics,
   onOpen,
@@ -54,13 +54,14 @@ export function TopicList({
   topics: TopicPerformance[]
   onOpen?: (t: TopicPerformance) => void
 }) {
+  const manyCourses = new Set(topics.map((t) => t.courseId)).size > 1
   return (
     <>
       {topics.map((t) => (
         <TopicRow
           key={t.topicId}
           name={t.topicName}
-          sub={`${t.courseTitle} · ${t.questionsCorrect}/${t.questionsAttempted} correct`}
+          sub={`${manyCourses ? `${t.courseTitle}, ` : ''}${t.questionsCorrect} of ${t.questionsAttempted} correct`}
           percent={t.percentage}
           status={t.status}
           extra={<Change value={t.change} />}

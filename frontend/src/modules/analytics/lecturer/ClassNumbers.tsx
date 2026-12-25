@@ -1,52 +1,49 @@
-import { Users } from 'lucide-react'
+import { BadgeCheck, ChartLine, ClipboardCheck, TriangleAlert, Users } from 'lucide-react'
 import { Card } from '../../../components/Card'
-import { AreaTrend } from '../../../components/charts/AreaTrend'
-import { BarCompare } from '../../../components/charts/BarCompare'
-import { Alert } from '../../../components/Messages'
 import { StatCard } from '../../../components/StatCard'
 import type { ClassOverview } from '../api/classApi'
+import { RateBar } from '../shared/RateBar'
+import { ScoreTrend } from '../shared/ScoreTrend'
 
-/** The main numbers of the class, with charts. */
-export function ClassNumbers({ overview }: { overview: ClassOverview }) {
+/** The main numbers of the class as tiles. */
+export function ClassNumbers({ overview, struggling }: { overview: ClassOverview; struggling: number }) {
+  const passRate = overview.passRate
   return (
-    <>
-      <div className="grid-3" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))' }}>
-        <StatCard label="Students" value={overview.studentCount} icon={Users} />
-        <StatCard label="With results" value={overview.assessedCount} tone="sky" />
-        <StatCard
-          label="Class average"
-          value={overview.classAverage == null ? '—' : Number(overview.classAverage)}
-          suffix={overview.classAverage == null ? '' : '%'}
-          tone="amber"
-        />
-        <StatCard
-          label="Pass rate"
-          value={overview.passRate == null ? '—' : Number(overview.passRate)}
-          suffix={overview.passRate == null ? '' : '%'}
-          tone="green"
-        />
-      </div>
-      {overview.assessedCount === 0 ? (
-        <Alert kind="info">No released results yet. Analytics fill in after you release an exam.</Alert>
-      ) : (
-        <div className="grid-2">
-          <Card title="Class average per exam">
-            <AreaTrend
-              data={overview.trend.map((t) => ({ exam: t.title, avg: Number(t.average) }))}
-              xKey="exam"
-              series={[{ key: 'avg', label: 'Average' }]}
-              unit="%"
+    <div className="m4-kpis">
+      <StatCard label="Students" value={overview.studentCount} icon={Users} />
+      <StatCard label="Students with results" value={overview.assessedCount} icon={ClipboardCheck} tone="sky" />
+      <StatCard
+        label="Pass rate"
+        value={passRate == null ? 'None yet' : Number(passRate)}
+        suffix="%"
+        icon={BadgeCheck}
+        tone="green"
+      />
+      <StatCard label="Students with a weak topic" value={struggling} icon={TriangleAlert} tone="red" />
+    </div>
+  )
+}
+
+/** The class average after each exam, and how many students are in each score band. */
+export function ClassCharts({ overview }: { overview: ClassOverview }) {
+  const points = overview.trend.map((t) => ({ title: t.title, date: t.date, score: Number(t.average) }))
+  return (
+    <div className="m4-split">
+      <Card title="Class average after each exam" icon={ChartLine}>
+        <ScoreTrend points={points} height={260} />
+      </Card>
+      <Card title="Students by average score" icon={Users}>
+        <div className="stack">
+          {overview.distribution.map((band) => (
+            <RateBar
+              key={band.band}
+              label={`${band.band.replace('-', ' to ')}%`}
+              percent={(100 * band.count) / Math.max(1, overview.assessedCount)}
+              text={`${band.count} of ${overview.assessedCount} students`}
             />
-          </Card>
-          <Card title="Students by score band">
-            <BarCompare
-              data={overview.distribution.map((d) => ({ band: d.band, students: d.count }))}
-              xKey="band"
-              series={[{ key: 'students', label: 'Students' }]}
-            />
-          </Card>
+          ))}
         </div>
-      )}
-    </>
+      </Card>
+    </div>
   )
 }

@@ -1,94 +1,76 @@
 import { Send, Sparkles } from 'lucide-react'
-import { useState } from 'react'
-import { AiText } from '../../../components/AiText'
+import { type FormEvent, useState } from 'react'
 import { Button } from '../../../components/Button'
 import { Card } from '../../../components/Card'
-import { PageHeader } from '../../../components/PageHeader'
 import { notify } from '../../../lib/notify'
 import { errorMessage } from '../../../lib/useApi'
 import { studyPlanApi } from '../api/studyPlanApi'
+import { PageHero } from '../shared/PageHero'
+import { AssistantFacts } from './AssistantFacts'
+import { AssistantMessages, AssistantWelcome, type CoachMessage } from './AssistantMessages'
 
 /** Student: ask the AI about your own progress. The AI only gets numbers, topic names and dates. */
 export function AssistantPage() {
-  const [q, setQ] = useState('')
-  const [chat, setChat] = useState<{ q: string; a: string; basedOn: string[] }[]>([])
+  const [text, setText] = useState('')
+  const [messages, setMessages] = useState<CoachMessage[]>([])
   const [busy, setBusy] = useState(false)
-  const ask = async (question: string) => {
-    if (question.trim().length < 3) return
+
+  /** Sends one question. If it fails, the question goes back into the text box. */
+  const ask = async (typed: string) => {
+    const question = typed.trim()
+    if (question.length < 3 || busy) return
     setBusy(true)
+    setText('')
+    setMessages([...messages, { question, basedOn: [] }])
     try {
-      const r = await studyPlanApi.assistant(question.trim())
-      setChat([...chat, { q: question.trim(), a: r.answer, basedOn: r.basedOn }])
-      setQ('')
+      const reply = await studyPlanApi.assistant(question)
+      setMessages([...messages, { question, ...reply }])
     } catch (e) {
+      setMessages(messages)
+      setText(question)
       notify.error(errorMessage(e))
     } finally {
       setBusy(false)
     }
   }
-  const starters = [
-    'How am I doing overall?',
-    'Which topic should I focus on this week?',
-    'Am I ready for my next exam?',
-  ]
+  const send = (e: FormEvent) => {
+    e.preventDefault()
+    void ask(text)
+  }
+
   return (
     <>
-      <PageHeader
-        title="AI academic assistant"
-        subtitle="Ask about your own results. The AI sees only your scores, topic names and exam dates, never your name."
+      <PageHero
+        look="ai"
+        icon={Sparkles}
+        page="AI assistant"
+        title="Ask about your own progress"
+        subtitle="Short answers and next steps, made from your real results."
       />
-      <Card ai title="Ask about your progress" icon={Sparkles}>
-        <div className="stack">
-          {chat.length === 0 ? (
-            <div className="row">
-              {starters.map((s) => (
-                <Button key={s} className="btn-sm" variant="secondary" onClick={() => ask(s)}>
-                  {s}
-                </Button>
-              ))}
-            </div>
-          ) : null}
-          {chat.map((c, i) => (
-            <div key={i} className="stack-sm">
-              <div className="msg msg-user">{c.q}</div>
-              <div className="msg msg-ai">
-                <AiText text={c.a} />
-                {c.basedOn.length ? (
-                  <div className="small muted mt">Based on: {c.basedOn.join(', ')}</div>
-                ) : null}
-              </div>
-            </div>
-          ))}
-          {busy ? (
-            <div className="msg msg-ai">
-              <span className="typing">
-                <i />
-                <i />
-                <i />
-              </span>
-            </div>
-          ) : null}
-          <form
-            className="chat-input"
-            onSubmit={(e) => {
-              e.preventDefault()
-              void ask(q)
-            }}
-          >
-            <input
-              className="input"
-              style={{ flex: 1 }}
-              placeholder="e.g. Why did my score drop?"
-              maxLength={500}
-              value={q}
-              onChange={(e) => setQ(e.target.value)}
-            />
-            <Button variant="ai" loading={busy}>
-              <Send size={16} /> Ask
-            </Button>
-          </form>
-        </div>
-      </Card>
+      <div className="m4-split">
+        <Card ai>
+          <div className="chat-window">
+            {messages.length ? <AssistantMessages messages={messages} /> : <AssistantWelcome ask={ask} />}
+            <form className="chat-input" onSubmit={send}>
+              <textarea
+                rows={1}
+                aria-label="Your question"
+                placeholder="Why did my score drop?"
+                maxLength={500}
+                value={text}
+                onChange={(e) => setText(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) send(e)
+                }}
+              />
+              <Button variant="ai" loading={busy} disabled={text.trim().length < 3}>
+                <Send size={16} /> Ask
+              </Button>
+            </form>
+          </div>
+        </Card>
+        <AssistantFacts />
+      </div>
     </>
   )
 }

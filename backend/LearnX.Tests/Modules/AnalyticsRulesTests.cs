@@ -66,6 +66,15 @@ public class AnalyticsRulesTests
     }
 
     [Fact]
+    public void Closed_advice_comes_back_only_after_a_newer_result()
+    {
+        var result = new DateTime(2026, 12, 10, 0, 0, 0, DateTimeKind.Utc);
+        Assert.True(RecommendationRules.ShouldSuggest(null, result)); // never closed
+        Assert.False(RecommendationRules.ShouldSuggest(result.AddDays(1), result)); // closed after the last result
+        Assert.True(RecommendationRules.ShouldSuggest(result.AddDays(1), result.AddDays(7))); // a new result came
+    }
+
+    [Fact]
     public void Study_plan_puts_weak_topics_first_and_a_mock_exam_before_the_exam()
     {
         var start = new DateOnly(2026, 12, 17);

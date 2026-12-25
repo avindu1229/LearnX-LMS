@@ -2,33 +2,41 @@ import { CalendarCheck } from 'lucide-react'
 import { useState } from 'react'
 import { Button } from '../../../components/Button'
 import { Card } from '../../../components/Card'
-import { SelectField, TextField } from '../../../components/FormFields'
-import { formatDate } from '../../../lib/format'
+import { SelectField } from '../../../components/FormFields'
 import { notify } from '../../../lib/notify'
 import { errorMessage, useApi } from '../../../lib/useApi'
 import { coursesApi } from '../../courses/api/coursesApi'
 import { type StudyPlan, studyPlanApi } from '../api/studyPlanApi'
+import { shortDate } from '../shared/dates'
+import { PlanChoice } from './PlanChoice'
 
-/** Choose a course, the number of days and the minutes for each day. */
-export function NewPlan({ onCreated }: { onCreated: (p: StudyPlan) => void }) {
+/** What NewPlan needs. `onCancel` is only there when an old plan exists. */
+type NewPlanProps = { onCreated: (plan: StudyPlan) => void; onCancel?: () => void }
+
+/** Choose an exam or a course, the number of days and the minutes for each day. */
+export function NewPlan({ onCreated, onCancel }: NewPlanProps) {
   const courses = useApi(coursesApi.mine, [])
   const exams = useApi(studyPlanApi.upcomingExams, [])
-  const [v, setV] = useState({ target: '', days: 7, minutesPerDay: 60 })
+  const [picked, setPicked] = useState('')
+  const [days, setDays] = useState(7)
+  const [minutesPerDay, setMinutes] = useState(60)
   const [busy, setBusy] = useState(false)
-  const target =
-    v.target ||
-    (exams.data?.[0] ? `exam:${exams.data[0].id}` : courses.data?.[0] ? `course:${courses.data[0].id}` : '')
+  const options = [
+    ...(exams.data ?? []).map((e) => ({
+      value: `exam:${e.id}`,
+      label: `Exam: ${e.title}${e.startsAt ? ` (${shortDate(e.startsAt)})` : ''}`,
+    })),
+    ...(courses.data ?? []).map((c) => ({ value: `course:${c.id}`, label: `Course: ${c.title}` })),
+  ]
+  const target = picked || options[0]?.value || ''
+
+  /** Asks the server to build the plan. */
   const create = async () => {
     const [kind, id] = target.split(':')
+    const goal = kind === 'exam' ? { examId: Number(id) } : { courseId: Number(id) }
     setBusy(true)
     try {
-      onCreated(
-        await studyPlanApi.createStudyPlan({
-          [kind === 'exam' ? 'examId' : 'courseId']: Number(id),
-          days: v.days,
-          minutesPerDay: v.minutesPerDay,
-        }),
-      )
+      onCreated(await studyPlanApi.createStudyPlan({ ...goal, days, minutesPerDay }))
       notify.success('Your plan is ready')
     } catch (e) {
       notify.error(errorMessage(e))
@@ -36,47 +44,40 @@ export function NewPlan({ onCreated }: { onCreated: (p: StudyPlan) => void }) {
       setBusy(false)
     }
   }
+
   return (
     <Card title="Build a study plan" icon={CalendarCheck}>
-      <div className="form-row">
+      <div className="stack">
         <SelectField
           label="Prepare for"
+          hint="A plan for an exam ends before the exam day, so it can be shorter."
           value={target}
-          onChange={(e) => setV({ ...v, target: e.target.value })}
+          onChange={(e) => setPicked(e.target.value)}
         >
-          {(exams.data ?? []).map((e) => (
-            <option key={`e${e.id}`} value={`exam:${e.id}`}>
-              Exam: {e.title} ({e.startsAt ? formatDate(e.startsAt) : ''})
-            </option>
-          ))}
-          {(courses.data ?? []).map((c) => (
-            <option key={`c${c.id}`} value={`course:${c.id}`}>
-              Course: {c.title}
+          {options.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
             </option>
           ))}
         </SelectField>
-        <TextField
-          label="Days (3-14)"
-          type="number"
-          min={3}
-          max={14}
-          value={v.days}
-          onChange={(e) => setV({ ...v, days: Number(e.target.value) })}
+        <PlanChoice label="How many days?" unit="days" options={[3, 5, 7, 10, 14]} value={days} onChange={setDays} />
+        <PlanChoice
+          label="How long each day?"
+          unit="min"
+          options={[15, 30, 45, 60, 90, 120]}
+          value={minutesPerDay}
+          onChange={setMinutes}
         />
-        <TextField
-          label="Minutes a day"
-          type="number"
-          min={15}
-          max={240}
-          step={5}
-          value={v.minutesPerDay}
-          onChange={(e) => setV({ ...v, minutesPerDay: Number(e.target.value) })}
-        />
-      </div>
-      <div className="form-actions">
-        <Button loading={busy} disabled={!target} onClick={create}>
-          <CalendarCheck size={16} /> Build my plan
-        </Button>
+        <div className="row">
+          <Button loading={busy} disabled={!target} onClick={create}>
+            Build my plan
+          </Button>
+          {onCancel ? (
+            <Button variant="ghost" onClick={onCancel}>
+              Keep my old plan
+            </Button>
+          ) : null}
+        </div>
       </div>
     </Card>
   )

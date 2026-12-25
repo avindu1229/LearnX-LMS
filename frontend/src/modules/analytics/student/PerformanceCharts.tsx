@@ -1,67 +1,26 @@
-import { Target } from 'lucide-react'
+import { ChartLine } from 'lucide-react'
 import { Card } from '../../../components/Card'
-import { AreaTrend } from '../../../components/charts/AreaTrend'
-import { BarCompare } from '../../../components/charts/BarCompare'
-import { Loader } from '../../../components/Loader'
-import { StatCard } from '../../../components/StatCard'
-import type { ApiState } from '../../../lib/useApi'
-import { type Performance, type TopicPerformance } from '../api/progressApi'
-import { trendLabel } from '../shared/progressLabels'
+import type { Performance } from '../api/progressApi'
+import { RateBar } from '../shared/RateBar'
+import { ScoreTrend } from '../shared/ScoreTrend'
 
-/** My average, my trend and my marks per exam. */
-export function PerformanceCharts({
-  performance,
-  topics,
-}: {
-  performance: Performance
-  topics: ApiState<TopicPerformance[]>
-}) {
+/** My marks over time. With two or more courses it also compares the courses. */
+export function PerformanceCharts({ performance }: { performance: Performance }) {
+  const points = performance.history.map((h) => ({
+    title: h.title,
+    date: h.releasedAt,
+    score: Number(h.percentage),
+  }))
   return (
-    <div className="stack">
-      <div className="grid-3" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))' }}>
-        <StatCard
-          label="Average result"
-          value={Number(performance.overallPercentage)}
-          suffix="%"
-          icon={Target}
-        />
-        <StatCard label="Exams with results" value={performance.assessmentCount} tone="sky" />
-        <StatCard
-          label="Trend"
-          value={trendLabel[performance.trend]}
-          tone={
-            performance.trend === 'DECLINING' ? 'red' : performance.trend === 'IMPROVING' ? 'green' : 'amber'
-          }
-          hint={
-            performance.change != null
-              ? `${performance.change > 0 ? '+' : ''}${performance.change} points`
-              : undefined
-          }
-        />
-        <Loader state={topics}>
-          {(t) => (
-            <StatCard label="Weak topics" value={t.filter((x) => x.status === 'WEAK').length} tone="red" />
-          )}
-        </Loader>
-      </div>
-      <div className="grid-2">
-        <Card title="Results over time">
-          <AreaTrend
-            data={performance.history.map((h) => ({ exam: h.title, score: Number(h.percentage) }))}
-            xKey="exam"
-            series={[{ key: 'score', label: 'Score' }]}
-            unit="%"
-          />
-        </Card>
-        <Card title="By course">
-          <BarCompare
-            data={performance.courses.map((c) => ({ course: c.title, avg: Number(c.percentage) }))}
-            xKey="course"
-            series={[{ key: 'avg', label: 'Average' }]}
-            unit="%"
-          />
-        </Card>
-      </div>
-    </div>
+    <Card title="My results over time" icon={ChartLine}>
+      <ScoreTrend points={points} height={290} />
+      {performance.courses.length > 1 ? (
+        <div className="stack mt">
+          {performance.courses.map((c) => (
+            <RateBar key={c.courseId} label={c.title} percent={Number(c.percentage)} />
+          ))}
+        </div>
+      ) : null}
+    </Card>
   )
 }

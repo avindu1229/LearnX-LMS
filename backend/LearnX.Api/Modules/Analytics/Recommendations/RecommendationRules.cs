@@ -9,6 +9,10 @@ public static class RecommendationRules
         : status is "WEAK" or "NEEDS_IMPROVEMENT" ? "MEDIUM"
         : "LOW";
 
+    /// <summary>Advice the student closed (done or "not now") comes back only after a newer result on that topic.</summary>
+    public static bool ShouldSuggest(DateTime? closedAt, DateTime? lastAssessedAt) =>
+        closedAt is null || lastAssessedAt > closedAt;
+
     /// <summary>What to recommend for a topic status (type, reason).</summary>
     public static List<(string Type, string Reason)> RecommendationsFor(TopicPerformance t) =>
         t.Status switch

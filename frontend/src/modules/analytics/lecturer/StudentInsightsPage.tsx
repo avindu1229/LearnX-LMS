@@ -4,54 +4,65 @@ import { useSearchParams } from 'react-router'
 import { Card } from '../../../components/Card'
 import { Loader } from '../../../components/Loader'
 import { EmptyState } from '../../../components/Messages'
-import { PageHeader } from '../../../components/PageHeader'
 import { useApi } from '../../../lib/useApi'
-import { useCoursePick } from '../../assessment/shared/useCoursePick'
 import { classApi } from '../api/classApi'
+import { PageHero } from '../shared/PageHero'
 import { InsightCard } from './InsightCard'
+import { NoClasses } from './NoClasses'
 import { StudentListCard } from './StudentListCard'
+import { type ClassPick, useClassPick } from './useClassPick'
 
 /** Lecturer: students of a course (weakest first) and one student's learning profile. */
 export function StudentInsightsPage() {
-  const [params, setParams] = useSearchParams()
-  const { cid, picker } = useCoursePick(Number(params.get('course')) || 0)
-  const [search, setSearch] = useState('')
-  const list = useApi(() => (cid ? classApi.classStudents(cid, search) : Promise.resolve([])), [cid, search])
-  const studentId = Number(params.get('student')) || 0
-  const insight = useApi(
-    () => (cid && studentId ? classApi.insight(studentId, cid) : Promise.resolve(null)),
-    [cid, studentId],
+  const pick = useClassPick()
+  return (
+    <Loader state={pick.courses}>
+      {() => (pick.cid ? <ClassStudents key={pick.cid} pick={pick} /> : <NoClasses />)}
+    </Loader>
   )
+}
+
+/** The students of one class. The weakest student is open first. */
+function ClassStudents({ pick }: { pick: ClassPick }) {
+  const { cid, course, picker } = pick
+  const [params, setParams] = useSearchParams()
+  const [search, setSearch] = useState('')
+  const list = useApi(() => classApi.classStudents(cid, search), [cid, search])
+  const chosen = Number(params.get('student')) || list.data?.[0]?.studentId || 0
+  const weak = course?.strugglingStudents ?? 0
   return (
     <>
-      <PageHeader
-        title="Student insights"
-        subtitle="Only students active in your course. Use it to help someone who is falling behind."
-      />
-      <div className="grid-2">
+      <PageHero
+        look="lecturer"
+        icon={UserSearch}
+        page="Student insights"
+        title={weak ? `${weak} of ${course?.students} students have a weak topic` : 'No student has a weak topic'}
+        subtitle="Open a student to see where they need help."
+      >
+        {picker}
+      </PageHero>
+      <div className="insight-split">
         <StudentListCard
-          picker={picker}
+          list={list}
           search={search}
           setSearch={setSearch}
-          list={list}
-          studentId={studentId}
-          setParams={setParams}
-          cid={cid}
+          chosen={chosen}
+          choose={(id) => setParams({ course: String(cid), student: String(id) })}
         />
-        <Loader state={insight}>
-          {(i) =>
-            !i ? (
-              <Card>
-                <EmptyState title="Choose a student" icon={UserSearch}>
-                  Pick a student to see their topics, results and what the system recommends.
-                </EmptyState>
-              </Card>
-            ) : (
-              <InsightCard insight={i} cid={cid} />
-            )
-          }
-        </Loader>
+        {chosen ? (
+          <StudentProfile key={chosen} studentId={chosen} cid={cid} />
+        ) : (
+          <Card>
+            <EmptyState title="No student to show" icon={UserSearch} />
+          </Card>
+        )}
       </div>
     </>
   )
+}
+
+/** Loads one student and shows the profile. */
+function StudentProfile({ studentId, cid }: { studentId: number; cid: number }) {
+  const insight = useApi(() => classApi.insight(studentId, cid), [studentId, cid])
+  return <Loader state={insight}>{(data) => <InsightCard insight={data} />}</Loader>
 }

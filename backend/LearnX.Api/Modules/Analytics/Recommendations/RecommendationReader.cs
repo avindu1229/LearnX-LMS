@@ -47,6 +47,21 @@ public sealed class RecommendationReader(NpgsqlDataSource db, StudentContext stu
             );
         return list;
     }
+
+    /// <summary>When the student last closed each kind of advice (done or "not now"), per topic.</summary>
+    public async Task<Dictionary<(int TopicId, string Type), DateTime>> ClosedAtAsync(int studentId)
+    {
+        await using var conn = await db.OpenConnectionAsync();
+        var rows = await conn.QueryAsync<(int TopicId, string Type, DateTime ClosedAt)>(
+            """
+            SELECT topic_id, rec_type, max(done_at) FROM recommendations
+            WHERE student_id = @studentId AND status <> 'NEW' AND done_at IS NOT NULL
+            GROUP BY topic_id, rec_type
+            """,
+            new { studentId }
+        );
+        return rows.ToDictionary(r => (r.TopicId, r.Type), r => r.ClosedAt);
+    }
 }
 
 /// <summary>One recommendation, as the browser sees it.</summary>

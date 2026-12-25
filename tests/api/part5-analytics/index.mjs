@@ -3,6 +3,7 @@ import { takeSecondExam } from './take-second-exam.mjs'
 import { studentProgress } from './student-progress.mjs'
 import { recommendations } from './recommendations.mjs'
 import { studyPlan } from './study-plan.mjs'
+import { challenges } from './challenges.mjs'
 import { classReports } from './class-reports.mjs'
 import { analyticsSettings } from './analytics-settings.mjs'
 
@@ -13,6 +14,7 @@ export async function part5() {
   await studentProgress()
   await recommendations()
   await studyPlan()
+  await challenges()
   await classReports()
   await analyticsSettings()
 }

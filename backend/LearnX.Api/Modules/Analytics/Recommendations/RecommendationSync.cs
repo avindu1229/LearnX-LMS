@@ -2,12 +2,14 @@ namespace LearnX.Api.Modules.Analytics;
 
 /// <summary>Keeps the student's recommendations up to date with their newest results.</summary>
 public sealed class RecommendationSync(
-    AnalyticsService analyticsService, StudentContext studentContext, NpgsqlDataSource db
+    AnalyticsService analyticsService, StudentContext studentContext, NpgsqlDataSource db,
+    RecommendationReader recommendationReader
 )
 {
     /// <summary>
     /// Brings the student's NEW recommendations in line with their current topic status: adds missing ones, updates priority/reason,
-    /// and removes NEW ones for topics that no longer need them. DONE/DISMISSED history is kept.
+    /// and removes NEW ones for topics that no longer need them. DONE/DISMISSED history is kept, and that advice
+    /// is not given again until the topic has a newer result.
     /// </summary>
     public async Task SyncRecommendationsAsync(int studentId)
     {
@@ -26,10 +28,17 @@ public sealed class RecommendationSync(
             .Select(o => o.TopicId)
             .ToHashSet();
 
+        var closed = await recommendationReader.ClosedAtAsync(studentId);
         var wanted = topics
             .SelectMany(t =>
                 RecommendationRules
                     .RecommendationsFor(t)
+                    .Where(r =>
+                        RecommendationRules.ShouldSuggest(
+                            closed.TryGetValue((t.TopicId, r.Type), out var at) ? at : null,
+                            t.LastAssessedAt
+                        )
+                    )
                     .Select(r =>
                         (
                             t.TopicId,

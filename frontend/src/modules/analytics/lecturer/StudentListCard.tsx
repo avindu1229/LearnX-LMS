@@ -1,6 +1,4 @@
 import { Users } from 'lucide-react'
-import type { Dispatch, SetStateAction } from 'react'
-import type { SetURLSearchParams } from 'react-router'
 import { Card } from '../../../components/Card'
 import { TextField } from '../../../components/FormFields'
 import { Loader } from '../../../components/Loader'
@@ -10,49 +8,36 @@ import { StudentButton } from './StudentButton'
 
 /** What StudentListCard needs. */
 type StudentListCardProps = {
-  picker: React.ReactNode
-  search: string
-  setSearch: Dispatch<SetStateAction<string>>
   list: ApiState<ClassStudent[]>
-  studentId: number
-  setParams: SetURLSearchParams
-  cid: number
+  search: string
+  setSearch: (text: string) => void
+  chosen: number
+  choose: (studentId: number) => void
 }
 
-/** The students of the class, with search. */
-export function StudentListCard({
-  picker,
-  search,
-  setSearch,
-  list,
-  studentId,
-  setParams,
-  cid,
-}: StudentListCardProps) {
+/** The students of the class with search, the weakest first. */
+export function StudentListCard({ list, search, setSearch, chosen, choose }: StudentListCardProps) {
   return (
-    <Card title="Students" icon={Users}>
-      <div className="form-row">
-        {picker}
-        <TextField
-          label="Search"
-          placeholder="Name or student number"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-        />
-      </div>
+    <Card title="Students, weakest first" icon={Users}>
+      <TextField
+        label="Search"
+        type="search"
+        placeholder="Name or student number"
+        value={search}
+        onChange={(e) => setSearch(e.target.value)}
+      />
       <Loader state={list}>
         {(rows) =>
           rows.length === 0 ? (
-            <p className="muted">No students.</p>
+            <p className="muted">{search ? 'No student has this name or number.' : 'No students yet.'}</p>
           ) : (
-            <div className="stack-sm mt">
+            <div className="people long">
               {rows.map((s) => (
                 <StudentButton
                   key={s.studentId}
                   student={s}
-                  studentId={studentId}
-                  setParams={setParams}
-                  cid={cid}
+                  chosen={s.studentId === chosen}
+                  onClick={() => choose(s.studentId)}
                 />
               ))}
             </div>

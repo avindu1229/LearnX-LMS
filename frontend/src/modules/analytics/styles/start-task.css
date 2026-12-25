@@ -1,0 +1,33 @@
+/* Module 4: the window that asks how to start a task. */
+
+.start-task-name {
+  margin: 0;
+}
+.start-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 0.8rem;
+}
+.start-options a {
+  display: grid;
+  gap: 0.35rem;
+  padding: 1.2rem;
+  border: 2px solid var(--border);
+  border-radius: var(--radius-lg);
+  color: var(--text);
+  text-decoration: none;
+}
+.start-options a:hover {
+  border-color: var(--brand);
+  background: var(--brand-soft);
+}
+.start-options svg {
+  color: var(--brand);
+}
+.start-options small {
+  color: var(--text-muted);
+}
+/* On a coloured task the priority label is white, so it can be read. */
+.plan-task .badge {
+  background: var(--surface);
+}

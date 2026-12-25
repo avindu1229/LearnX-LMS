@@ -24,7 +24,7 @@ export function StudyNowWidget() {
         {({ action }) =>
           action === null ? (
             <EmptyState title="You are on track">
-              No weak topics right now. Try a practice set to stay sharp.
+              Nothing new to study right now. Try a practice set to stay sharp.
             </EmptyState>
           ) : (
             <div className="study-now">

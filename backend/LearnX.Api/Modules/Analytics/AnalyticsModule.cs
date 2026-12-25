@@ -20,6 +20,10 @@ public static class AnalyticsModule
         // StudyPlan
         services.AddScoped<StudyPlanTopics>();
 
+        // Question bank and challenges
+        services.AddScoped<QuestionBankReader>();
+        services.AddScoped<ChallengeStore>();
+
         // Assistant
         services.AddScoped<StudentFacts>();
 

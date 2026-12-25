@@ -1,4 +1,4 @@
-/* Module 4: study now, recommendations, readiness and charts. */
+/* Module 4: study now, recommendations and charts. */
 
 .study-now {
   display: grid;
@@ -32,36 +32,6 @@
   margin: 0;
   color: var(--text-muted);
   font-size: 0.9rem;
-}
-
-.ready {
-  display: flex;
-  gap: 1.25rem;
-  align-items: center;
-  flex-wrap: wrap;
-}
-.ring {
-  --p: 0;
-  width: 96px;
-  height: 96px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  flex: none;
-  background: conic-gradient(
-    var(--brand) calc(var(--p) * 1%),
-    var(--gray-soft) 0
-  );
-}
-.ring span {
-  width: 74px;
-  height: 74px;
-  border-radius: 50%;
-  background: var(--surface);
-  display: grid;
-  place-items: center;
-  font-weight: 700;
-  font-size: 1.4rem;
 }
 
 .chart {

@@ -1,0 +1,79 @@
+/* Module 4: lists of students with their picture, their average and their weak topics. */
+
+.people {
+  display: grid;
+  gap: 0.35rem;
+}
+.people.long {
+  max-height: 640px;
+  overflow-y: auto;
+  margin-top: 0.9rem;
+  padding: 2px;
+}
+.person {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.6rem 0.7rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.person:hover {
+  background: var(--surface-hover);
+  border-color: var(--border);
+  text-decoration: none;
+}
+.person.on {
+  background: var(--brand-soft);
+  border-color: var(--brand);
+}
+.person-name {
+  display: grid;
+}
+.person-name small,
+.person-score small {
+  color: var(--text-muted);
+}
+.person-score {
+  display: grid;
+  justify-items: end;
+}
+
+.profile-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.2rem;
+}
+.profile-top h2 {
+  margin: 0;
+  font-size: 1.35rem;
+}
+.profile-text {
+  flex: 1;
+  min-width: 200px;
+  display: grid;
+  gap: 0.5rem;
+}
+.insight-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+@media (max-width: 960px) {
+  .insight-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .people.long {
+    max-height: 300px;
+  }
+}
