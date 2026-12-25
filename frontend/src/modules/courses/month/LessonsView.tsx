@@ -12,7 +12,7 @@ import { LessonWindow, type OpenForm } from './LessonWindow'
 import { TopicList } from './TopicList'
 import { useLessonActions } from './useLessonActions'
 
-/** The lessons of one month, in the order of their dates. The lecturer adds and changes them, a student opens them. */
+/** The lessons of one month in the order of their dates, and the topics next to them. The lecturer can change them. */
 export function LessonsView({ data, onChange }: { data: LessonsData; onChange: () => void }) {
   const student = useCurrentUser().role === 'student'
   const { openMaterial } = usePlace()
@@ -57,15 +57,13 @@ export function LessonsView({ data, onChange }: { data: LessonsData; onChange: (
     />
   )
   return (
-    <>
-      {/* The lecturer starts with the topics. A student wants the lessons first. */}
-      {student ? null : topics}
-      <section className="month-part">
+    <div className="month-layout">
+      <section className="card month-lessons">
         <div className="row-between">
-          <h3>Lessons</h3>
+          <h2>Lessons</h2>
           {data.isOwner ? (
-            <Button className="btn-sm" onClick={() => setForm({ show: 'add' })}>
-              <Plus size={14} /> Add lesson
+            <Button onClick={() => setForm({ show: 'add' })}>
+              <Plus size={16} /> Add lesson
             </Button>
           ) : null}
         </div>
@@ -77,7 +75,7 @@ export function LessonsView({ data, onChange }: { data: LessonsData; onChange: (
           buttons={data.isOwner ? buttons : undefined}
         />
       </section>
-      {student ? topics : null}
+      {topics}
       {form ? (
         <LessonWindow
           data={data}
@@ -89,6 +87,6 @@ export function LessonsView({ data, onChange }: { data: LessonsData; onChange: (
           }}
         />
       ) : null}
-    </>
+    </div>
   )
 }

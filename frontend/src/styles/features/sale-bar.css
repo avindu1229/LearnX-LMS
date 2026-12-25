@@ -24,29 +24,50 @@
 .sale-bar.on svg {
   color: var(--green);
 }
-.sale-bar ol {
+/* The steps in a row. The next step is the clear one. */
+.next-steps {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.6rem 1.6rem;
+  gap: 0.8rem 2rem;
   margin: 0;
   padding: 0;
   list-style: none;
 }
-.sale-bar li {
+.next-steps li {
   display: flex;
   align-items: center;
-  gap: 0.55rem;
-  font-weight: 600;
+  gap: 0.6rem;
+  color: var(--text-muted);
 }
-.sale-bar .done {
+.next-steps li > span:last-child {
+  display: grid;
+  line-height: 1.35;
+}
+.next-steps .topic-number {
+  background: var(--surface);
+  color: inherit;
+}
+.next-steps .next {
+  color: var(--text);
+}
+.next-steps .next .topic-number {
+  background: var(--brand);
+  color: #fff;
+}
+.next-steps .done {
   color: var(--green);
 }
-.archive-course {
+/* One line in the settings: what it does, and its button. */
+.setting-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem;
-  margin-top: 1.6rem;
+  justify-content: space-between;
+  gap: 0.8rem 1.4rem;
+}
+.setting-row h3,
+.setting-row p {
+  margin: 0;
 }
 .archived-courses {
   margin-top: 2rem;

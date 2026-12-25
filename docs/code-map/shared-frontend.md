@@ -48,6 +48,7 @@ Every file in one line. The text comes from the comment at the top of each file.
 | `Messages.tsx` | A coloured message box: error, success, info or warning. |
 | `Modal.tsx` | A centred dialog. Closes on Escape or a click outside. |
 | `PageHeader.tsx` | The title at the top of a page, with buttons on the right. |
+| `MoreMenu.tsx` | One button with three dots that opens a small menu. |
 | `Pagination.tsx` | "Previous" and "Next" buttons under a long list. |
 | `StatCard.tsx` | A number tile for dashboards. |
 | `Tabs.tsx` | Simple tab bar. |
@@ -150,6 +151,8 @@ Every file in one line. The text comes from the comment at the top of each file.
 | `helpers.css` | Small helper classes: rows, columns and small text. |
 | `class-tiles.css` | The classes of a lecturer on the admin's page. |
 | `lecturer-numbers.css` | The numbers and buttons of a lecturer card. |
+| `month-cards.css` | The months of a class as boxes. |
+| `month-page.css` | The page of one month: lessons left, topics right. |
 | `subject-banner.css` | The big top of the admin's page of one course. |
 | `market-card.css` | The course cards of the marketplace. |
 | `market-parts.css` | The marketplace: the search box in the banner, and the month buttons on a card. |

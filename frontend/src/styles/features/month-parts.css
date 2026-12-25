@@ -1,4 +1,4 @@
-/* The parts inside a month card: the price, the topics, the lessons, and the message for a locked month. */
+/* Small parts of a month: the price label, an empty message, and the message for a locked month. */
 
 .price-tag {
   flex: none;
@@ -17,19 +17,14 @@
   color: var(--amber);
   font-weight: 600;
 }
+/* In the banner of a month the price stands next to its button. */
 .month-tools {
+  align-items: center;
+}
+.month-finished {
   display: flex;
-  flex-wrap: wrap;
+  align-items: center;
   gap: 0.4rem;
-}
-.month-part h3 {
-  margin: 0;
-  font-size: 1rem;
-}
-.month-part .list,
-.month-part .lesson-list,
-.month-part .lesson-filter {
-  margin-top: 0.6rem;
 }
 .month-empty {
   margin: 0.6rem 0 0;
@@ -38,18 +33,6 @@
   border-radius: var(--radius);
   color: var(--text-muted);
   text-align: center;
-}
-.month-priced {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.6rem 1rem;
-  padding: 0.8rem 1.1rem;
-  border: 1px dashed var(--border-strong);
-  border-radius: var(--radius-lg);
-}
-.month-priced > span:first-child {
-  flex: 1 1 240px;
 }
 .locked-month {
   display: flex;
@@ -68,13 +51,4 @@
 }
 .locked-month p {
   margin: 0;
-}
-
-@media (max-width: 760px) {
-  .month-part .list li {
-    flex-wrap: wrap;
-  }
-  .month-part .list .lesson-tools {
-    flex-basis: 100%;
-  }
 }

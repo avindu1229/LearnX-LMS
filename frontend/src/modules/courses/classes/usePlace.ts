@@ -3,8 +3,12 @@ import { useSearchParams } from 'react-router'
 /** The class in the address: its number, or 'open' for the lessons that every student can open. */
 export type ClassId = number | 'open'
 
+/** The address of the page of one month. */
+export const monthLink = (courseId: number, classId: number, period: string) =>
+  `/courses/${courseId}/classes/${classId}/months/${period}`
+
 /**
- * Remembers the chosen class, month and open lesson in the address, like ?class=3&month=2026-12.
+ * Remembers the chosen class and the open lesson in the address, like ?class=3&material=8.
  * So the back button works, and a page can be shared as a link.
  */
 export function usePlace() {
@@ -22,11 +26,8 @@ export function usePlace() {
   }
   return {
     classId: inAddress === 'open' ? ('open' as const) : Number(inAddress) || null,
-    month: params.get('month'),
     materialId: Number(params.get('material')) || null,
-    chooseClass: (id: ClassId) => change({ class: String(id), month: null }),
-    /** The month 'none' means: every month card is closed. */
-    chooseMonth: (classId: number, period: string) => change({ class: String(classId), month: period }),
+    chooseClass: (id: ClassId) => change({ class: String(id) }),
     openMaterial: (id: number | null) => change({ material: id === null ? null : String(id) }),
   }
 }

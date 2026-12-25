@@ -1,0 +1,68 @@
+/* The page of one month: the lessons on the left, the topics on the right. The foot of a month box is here too. */
+
+.month-box-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.8rem 1.2rem;
+  border-top: 1px solid var(--border);
+}
+.month-box-foot > span:last-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-left: auto;
+  color: var(--brand);
+  font-weight: 600;
+}
+.month-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  align-items: start;
+  gap: 1.1rem;
+}
+.month-lessons,
+.month-topics {
+  display: grid;
+  gap: 0.9rem;
+  min-width: 0;
+}
+.month-lessons h2,
+.month-topics h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+.month-lessons .lesson-card:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+.month-topics .list li {
+  flex-wrap: wrap;
+  gap: 0.6rem 0.8rem;
+}
+/* Practise and Ask stand under the name of the topic. */
+.study-links {
+  display: flex;
+  flex-basis: 100%;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+/* The button with three dots, and its menu. */
+.more-menu {
+  position: relative;
+  display: inline-flex;
+}
+.more-menu .dropdown {
+  min-width: 170px;
+}
+.more-menu .dropdown button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+@media (max-width: 1100px) {
+  .month-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

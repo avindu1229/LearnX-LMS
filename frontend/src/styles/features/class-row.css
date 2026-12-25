@@ -36,18 +36,3 @@
 .class-button.chosen strong {
   color: var(--brand);
 }
-.class-ask {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  padding: 0.6rem;
-  border: 0;
-  background: none;
-  color: var(--brand);
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-}
-.class-ask:hover {
-  text-decoration: underline;
-}

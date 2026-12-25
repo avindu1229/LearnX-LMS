@@ -1,6 +1,6 @@
 import { ArrowDown, ArrowUp, ListChecks, Pencil, Plus, Sparkles, Trash2 } from 'lucide-react'
-import type { ReactNode } from 'react'
 import { Link } from 'react-router'
+import { MoreMenu } from '../../../components/MoreMenu'
 import { plural } from '../../../lib/format'
 import type { Topic } from '../api/coursesApi'
 
@@ -24,9 +24,9 @@ export function TopicList({ topics, tools, study }: TopicListProps) {
   ) : null
   if (topics.length === 0 && !tools) return null
   return (
-    <section className="month-part">
+    <section className="card month-topics">
       <div className="row-between">
-        <h3>Topics</h3>
+        <h2>Topics</h2>
         {add}
       </div>
       {topics.length === 0 ? (
@@ -42,7 +42,7 @@ export function TopicList({ topics, tools, study }: TopicListProps) {
             </div>
             {study ? <StudyLinks topic={topic} /> : null}
             {tools ? (
-              <Tools topic={topic} before={topics[i - 1]} after={topics[i + 1]} tools={tools} />
+              <TopicMenu topic={topic} before={topics[i - 1]} after={topics[i + 1]} tools={tools} />
             ) : null}
           </li>
         ))}
@@ -55,7 +55,7 @@ export function TopicList({ topics, tools, study }: TopicListProps) {
 function StudyLinks({ topic }: { topic: Topic }) {
   const search = `?course=${topic.courseId}&topic=${topic.id}`
   return (
-    <span className="lesson-tools">
+    <span className="study-links">
       <Link className="chip chip-ai" to={`/practice${search}`}>
         <ListChecks size={14} /> Practise
       </Link>
@@ -66,26 +66,28 @@ function StudyLinks({ topic }: { topic: Topic }) {
   )
 }
 
-/** For the lecturer: move, change or delete a topic. */
-function Tools(props: { topic: Topic; before?: Topic; after?: Topic; tools: TopicTools }) {
+/** For the lecturer: a small menu to move, change or delete a topic. */
+function TopicMenu(props: { topic: Topic; before?: Topic; after?: Topic; tools: TopicTools }) {
   const { topic, before, after, tools } = props
-  const button = (label: string, icon: ReactNode, onClick: () => void, off = false) => (
-    <button
-      className="icon-btn"
-      title={label}
-      aria-label={`${label}: ${topic.name}`}
-      disabled={off}
-      onClick={onClick}
-    >
-      {icon}
-    </button>
-  )
   return (
-    <span className="lesson-tools">
-      {button('Move up', <ArrowUp size={15} />, () => before && tools.onSwap(topic, before), !before)}
-      {button('Move down', <ArrowDown size={15} />, () => after && tools.onSwap(topic, after), !after)}
-      {button('Change topic', <Pencil size={15} />, () => tools.onEdit(topic))}
-      {button('Delete topic', <Trash2 size={15} />, () => tools.onRemove(topic))}
-    </span>
+    <MoreMenu
+      name={topic.name}
+      actions={[
+        { label: 'Change', icon: Pencil, onClick: () => tools.onEdit(topic) },
+        {
+          label: 'Move up',
+          icon: ArrowUp,
+          disabled: !before,
+          onClick: () => before && tools.onSwap(topic, before),
+        },
+        {
+          label: 'Move down',
+          icon: ArrowDown,
+          disabled: !after,
+          onClick: () => after && tools.onSwap(topic, after),
+        },
+        { label: 'Delete', icon: Trash2, onClick: () => tools.onRemove(topic) },
+      ]}
+    />
   )
 }

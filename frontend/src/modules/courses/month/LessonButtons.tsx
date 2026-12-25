@@ -1,5 +1,6 @@
 import { Pencil, Trash2, Video } from 'lucide-react'
 import { Button } from '../../../components/Button'
+import { MoreMenu } from '../../../components/MoreMenu'
 import type { LessonItem } from './lessonLook'
 
 /** What LessonButtons needs. */
@@ -12,7 +13,7 @@ type LessonButtonsProps = {
   onAddRecording: () => void
 }
 
-/** The lecturer's buttons on one lesson card. */
+/** The lecturer's buttons on one lesson: the next thing to do, and a small menu for the rest. */
 export function LessonButtons({ item, onPublish, onEdit, onRemove, onAddRecording }: LessonButtonsProps) {
   const title = item.type === 'LIVE' ? item.live.title : item.material.title
   return (
@@ -27,12 +28,13 @@ export function LessonButtons({ item, onPublish, onEdit, onRemove, onAddRecordin
           <Video size={14} /> Add recording
         </Button>
       ) : null}
-      <button className="icon-btn" aria-label={`Change ${title}`} title="Change" onClick={onEdit}>
-        <Pencil size={15} />
-      </button>
-      <button className="icon-btn" aria-label={`Remove ${title}`} title="Remove" onClick={onRemove}>
-        <Trash2 size={15} />
-      </button>
+      <MoreMenu
+        name={title}
+        actions={[
+          { label: 'Change', icon: Pencil, onClick: onEdit },
+          { label: 'Remove', icon: Trash2, onClick: onRemove },
+        ]}
+      />
     </span>
   )
 }

@@ -61,7 +61,17 @@
   color: rgb(255 255 255 / 0.8);
   font-size: 0.82rem;
 }
+/* The lecturer's course page: the drawing stands left of the two numbers there too. */
+.course-hero:has(.course-hero-side .subject-facts) .cover-art {
+  width: calc(100% - 270px);
+}
 @media (max-width: 760px) {
+  .course-hero:has(.course-hero-side .subject-facts) .cover-art {
+    width: 100%;
+  }
+  .course-hero-side .subject-facts {
+    width: 100%;
+  }
   .subject-banner .cover-art {
     width: 100%;
     opacity: 0.1;

@@ -8,20 +8,22 @@ const question =
   'Archive this course? It leaves the Course marketplace and your students cannot open it. ' +
   'Nothing is deleted. You can put it back from My courses.'
 
-/** A small button at the end of the page to take a course away from students. It always asks first. */
+/** A button in the settings to take a course away from students. It always asks first. */
 export function ArchiveCourse({ course, onChange }: { course: CourseDetail; onChange: () => void }) {
   const { busy, setStatus } = useCourseStatus(course, onChange)
   return (
-    <p className="archive-course">
-      <span className="muted">You do not teach this course any more?</span>
+    <section className="card setting-row">
+      <div>
+        <h3>Archive this course</h3>
+        <p className="muted">Use this when you do not teach it any more. Nothing is deleted.</p>
+      </div>
       <Button
-        variant="ghost"
-        className="btn-sm"
+        variant="secondary"
         loading={busy}
         onClick={() => window.confirm(question) && void setStatus('ARCHIVED')}
       >
-        <Archive size={14} /> Archive course
+        <Archive size={16} /> Archive course
       </Button>
-    </p>
+    </section>
   )
 }

@@ -1,6 +1,7 @@
 import { GraduationCap, Layers, Users } from 'lucide-react'
 import type { ReactNode } from 'react'
 import type { Subject } from '../api/coursesApi'
+import { BannerFacts } from '../shared/BannerFacts'
 import { courseColor, subjectLook } from '../shared/courseLook'
 import { coverArt } from '../shared/coverArt'
 
@@ -35,16 +36,7 @@ export function SubjectBanner({ subject, topicCount, actions }: SubjectBannerPro
         </div>
         <div className="hero-actions">{actions}</div>
       </div>
-      <dl className="subject-facts">
-        {facts.map(({ icon: FactIcon, name, value }) => (
-          <div key={name}>
-            <dd>{value}</dd>
-            <dt>
-              <FactIcon size={14} /> {value === 1 ? name : `${name}s`}
-            </dt>
-          </div>
-        ))}
-      </dl>
+      <BannerFacts facts={facts} />
     </header>
   )
 }

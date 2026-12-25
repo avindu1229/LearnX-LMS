@@ -20,7 +20,7 @@ type CourseLessonsProps = {
   onChange?: () => void
 }
 
-/** Module 2: the lessons of a course on one page. Choose a class, then open a month card. */
+/** Module 2: the lessons of a course on one page. Choose a class, then click a month. */
 export function CourseLessons({ course, version, prices, onChange }: CourseLessonsProps) {
   const student = useCurrentUser().role === 'student'
   const place = usePlace()
@@ -29,12 +29,16 @@ export function CourseLessons({ course, version, prices, onChange }: CourseLesso
     classes.reload()
     onChange?.()
   }
-  // A student sees "For every student" only when there is something in it.
-  const showOpen = !student || course.topics.some((topic) => !topic.packageId)
+  // "For every student" shows only when there is something in it.
+  const hasOpen = course.topics.some((topic) => !topic.packageId)
   return (
     <Loader state={classes}>
       {(list) => {
-        const open = place.classId === 'open' || (!place.classId && student && showOpen && !hasMonths(list))
+        // A lecturer without a class can still add lessons for every student.
+        const showOpen = hasOpen || (!student && list.length === 0)
+        const open =
+          (place.classId === 'open' && showOpen) ||
+          (!place.classId && student && showOpen && !hasMonths(list))
         // The class in the address, or the first class with an open month, or the first class.
         const item = open
           ? undefined
@@ -43,23 +47,14 @@ export function CourseLessons({ course, version, prices, onChange }: CourseLesso
         return (
           <div className="stack">
             <ClassCards
-              courseId={course.id}
               classes={list}
               chosen={item?.id ?? 'open'}
               showOpen={showOpen}
               student={student}
-              canAsk={course.isOwner}
               onChoose={place.chooseClass}
             />
             {item ? (
-              <ClassMonths
-                key={item.id}
-                courseId={course.id}
-                classId={item.id}
-                version={version}
-                prices={prices}
-                onChange={changed}
-              />
+              <ClassMonths key={item.id} courseId={course.id} classId={item.id} prices={prices} />
             ) : (
               <OpenLessons courseId={course.id} version={version} onChange={changed} />
             )}

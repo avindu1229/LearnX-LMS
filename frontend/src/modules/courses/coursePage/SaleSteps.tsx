@@ -1,7 +1,8 @@
-import { CheckCircle2, Store } from 'lucide-react'
+import { Store } from 'lucide-react'
 import { Button } from '../../../components/Button'
 import type { PricingRow } from '../../engagement/api/marketplaceApi'
 import type { CourseDetail } from '../api/coursesApi'
+import { NextSteps } from './NextSteps'
 import { saleSteps } from './saleRules'
 import { useCourseStatus } from './useCourseStatus'
 
@@ -34,33 +35,19 @@ export function SaleSteps({ course, prices, onChange }: SaleStepsProps) {
       </section>
     )
   const hasLessons = course.topics.some((topic) => topic.materialCount > 0)
+  const steps = [
+    { done: ready, name: 'Add a month', help: 'Choose the month, its price and the first topic below.' },
+    { done: hasLessons, name: 'Add lessons', help: 'Click a month below, then "Add lesson".' },
+    { done: published, name: 'Publish', help: 'Then students can buy this course.' },
+  ]
   return (
     <section className="sale-bar">
-      <ol>
-        <Step number={1} done={ready} text="Add a month with its price" />
-        <Step number={2} done={hasLessons} text="Add lessons in the month" />
-        <Step number={3} done={published} text="Publish, so students can buy" />
-      </ol>
-      {published ? null : (
-        <Button
-          loading={busy}
-          disabled={!ready}
-          title={ready ? undefined : 'First add a month with its price'}
-          onClick={() => setStatus('PUBLISHED')}
-        >
+      <NextSteps steps={steps} />
+      {ready && !published ? (
+        <Button loading={busy} onClick={() => setStatus('PUBLISHED')}>
           Publish course
         </Button>
-      )}
+      ) : null}
     </section>
-  )
-}
-
-/** One step: its number, or a green tick when it is done. */
-function Step({ number, done, text }: { number: number; done: boolean; text: string }) {
-  return (
-    <li className={done ? 'done' : ''}>
-      {done ? <CheckCircle2 size={24} aria-label="Done" /> : <span className="topic-number">{number}</span>}
-      {text}
-    </li>
   )
 }

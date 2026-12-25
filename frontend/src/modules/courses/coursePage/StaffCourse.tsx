@@ -1,26 +1,22 @@
 import { useState } from 'react'
 import { Alert } from '../../../components/Messages'
 import { Tabs } from '../../../components/Tabs'
-import { useApi } from '../../../lib/useApi'
-import { marketplaceApi } from '../../engagement/api/marketplaceApi'
 import type { CourseDetail } from '../api/coursesApi'
 import { CourseLessons } from '../classes/CourseLessons'
 import { usePlace } from '../classes/usePlace'
+import { usePrices } from '../classes/usePrices'
 import { MaterialViewer } from '../materials/MaterialViewer'
-import { ArchiveCourse } from './ArchiveCourse'
 import { CourseHeader } from './CourseHeader'
+import { CourseSettings } from './CourseSettings'
 import { SaleSteps } from './SaleSteps'
 import { StudentsTab } from './StudentsTab'
 
 /** The course page for its lecturer, who manages the content, and for an admin, who can only look. */
 export function StaffCourse({ course, onChange }: { course: CourseDetail; onChange: () => void }) {
   const manage = course.isOwner
-  const [tab, setTab] = useState<'lessons' | 'students'>('lessons')
+  const [tab, setTab] = useState<'lessons' | 'students' | 'settings'>('lessons')
   const { materialId, openMaterial } = usePlace()
-  const prices = useApi(
-    () => (manage ? marketplaceApi.pricing(course.id) : Promise.resolve([])),
-    [course.id, manage],
-  )
+  const prices = usePrices(course, manage)
   const canSell = manage && !course.hiddenReason
   return (
     <>
@@ -33,32 +29,23 @@ export function StaffCourse({ course, onChange }: { course: CourseDetail; onChan
           You can look at this course. Only {course.lecturer.fullName} can change its content.
         </Alert>
       )}
-      {canSell && prices.data ? <SaleSteps course={course} prices={prices.data} onChange={onChange} /> : null}
+      {canSell && prices ? <SaleSteps course={course} prices={prices.rows} onChange={onChange} /> : null}
       <Tabs
         value={tab}
         onChange={setTab}
         tabs={[
           { value: 'lessons', label: 'Months and lessons' },
           { value: 'students', label: `Students (${course.studentCount})` },
+          ...(manage ? [{ value: 'settings' as const, label: 'Settings' }] : []),
         ]}
       />
       {tab === 'lessons' ? (
-        <CourseLessons
-          course={course}
-          version={0}
-          prices={
-            manage
-              ? { rows: prices.data ?? [], published: course.status === 'PUBLISHED', reload: prices.reload }
-              : undefined
-          }
-          onChange={onChange}
-        />
-      ) : (
+        <CourseLessons course={course} version={0} prices={prices} onChange={onChange} />
+      ) : tab === 'students' ? (
         <StudentsTab courseId={course.id} showInsight={manage} />
+      ) : (
+        <CourseSettings course={course} onChange={onChange} />
       )}
-      {canSell && course.status === 'PUBLISHED' ? (
-        <ArchiveCourse course={course} onChange={onChange} />
-      ) : null}
       <MaterialViewer id={materialId} student={false} onClose={() => openMaterial(null)} />
     </>
   )

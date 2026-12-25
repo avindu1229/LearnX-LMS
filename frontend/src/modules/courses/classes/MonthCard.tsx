@@ -1,45 +1,50 @@
-import { ChevronDown, Lock } from 'lucide-react'
+import { ArrowRight, Lock } from 'lucide-react'
 import type { ReactNode } from 'react'
-import { formatMonth, plural } from '../../../lib/format'
+import { Link } from 'react-router'
+import { formatDateTime, plural } from '../../../lib/format'
 import type { Month } from '../api/monthsApi'
-import { thisMonth } from './classLook'
+import { courseColor } from '../shared/courseLook'
+import { monthName, thisMonth } from './classLook'
+import { MonthCounts } from './MonthCounts'
+import { monthLink } from './usePlace'
 
-/** What MonthCard needs. `tag` is the price label of the lecturer. */
-type MonthCardProps = {
-  month: Month
-  open: boolean
-  tag?: ReactNode
-  onToggle: () => void
-  children: ReactNode
-}
+/** What MonthCard needs. `price` is the price label of the lecturer. */
+type MonthCardProps = { courseId: number; month: Month; price?: ReactNode }
 
-/** One month as a card. A click opens it, and its lessons show inside the card. */
-export function MonthCard({ month, open, tag, onToggle, children }: MonthCardProps) {
-  const [year, number] = month.period.split('-')
-  const short = new Date(Number(year), Number(number) - 1).toLocaleDateString('en-GB', { month: 'short' })
-  const lessons = month.tutes + month.papers + month.recordings + month.liveClasses
+/** One month as a box. The whole box is a link to the page with the lessons of this month. */
+export function MonthCard({ courseId, month, price }: MonthCardProps) {
+  const now = month.period === thisMonth()
+  const { nextLiveAt } = month
   return (
-    <article className={`month-card ${open ? 'open' : ''}`}>
-      <button type="button" className="month-card-top" aria-expanded={open} onClick={onToggle}>
-        <span className="month-leaf">
-          <strong>{short}</strong>
-          <small>{year}</small>
+    <Link
+      className={`month-box ${month.isOpen ? '' : 'locked'} ${now ? 'now' : ''}`}
+      style={{ '--cover': courseColor(courseId) } as React.CSSProperties}
+      to={monthLink(courseId, month.packageId, month.period)}
+    >
+      <span className="month-box-top">
+        <span>
+          <strong>{monthName(month.period)}</strong>
+          <small>{month.period.slice(0, 4)}</small>
         </span>
-        <span className="month-card-text">
-          <strong>
-            {formatMonth(month.period)}
-            {month.period === thisMonth() ? <em>This month</em> : null}
-          </strong>
-          <small>
-            {month.topicNames.join(', ') || month.title || 'No topics yet'} · {plural(lessons, 'lesson')}
-            {month.drafts ? ` · ${plural(month.drafts, 'draft')}` : ''}
-          </small>
+        {now ? <em>This month</em> : null}
+        {month.isOpen ? null : (
+          <em>
+            <Lock size={13} /> Locked
+          </em>
+        )}
+      </span>
+      <span className="month-box-body">
+        <strong>{month.topicNames.join(', ') || month.title || 'No topics yet'}</strong>
+        <MonthCounts month={month} />
+        {nextLiveAt ? <small>Next live class: {formatDateTime(nextLiveAt)}</small> : null}
+        {month.drafts ? <small>{plural(month.drafts, 'draft')}, not published yet</small> : null}
+      </span>
+      <span className="month-box-foot">
+        {price}
+        <span>
+          {month.isOpen ? 'Open' : 'Look inside'} <ArrowRight size={16} />
         </span>
-        {tag}
-        {month.isOpen ? null : <Lock size={18} aria-label="Locked" />}
-        <ChevronDown size={20} className="month-arrow" />
-      </button>
-      {open ? <div className="month-card-body">{children}</div> : null}
-    </article>
+      </span>
+    </Link>
   )
 }

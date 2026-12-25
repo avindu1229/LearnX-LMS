@@ -263,20 +263,22 @@ Every file in one line. The text comes from the comment at the top of each file.
 
 | File | What it does |
 |---|---|
-| `CourseLessons.tsx` | The lessons of a course on one page: choose a class, then open a month card. |
+| `CourseLessons.tsx` | The lessons of a course: choose a class, then click a month. |
 | `ClassCards.tsx` | The classes of a course as a row of buttons: theory, revision, paper. |
-| `ClassMonths.tsx` | The months of the chosen class, and the button to add a month. |
-| `MonthList.tsx` | The month cards. One card is open at a time. |
-| `MonthCard.tsx` | One month as a card. A click opens it. |
+| `ClassMonths.tsx` | The months of the chosen class. |
+| `MonthGrid.tsx` | The months as boxes, and the box to add a month. |
+| `MonthCounts.tsx` | How many live classes, recordings, tutes and papers a month has. |
+| `AddMonthCard.tsx` | The box with a dashed line to add a month. |
+| `usePrices.ts` | Loads the price of each month for the lecturer. |
+| `MonthCard.tsx` | One month as a box. A click opens its own page. |
 | `YearChoice.tsx` | Buttons to choose a year, for a class with many months. |
-| `PricedMonths.tsx` | Months that have a price, but no lessons in this class yet. |
 | `PriceTag.tsx` | The price of a month as a small label. |
 | `MonthPriceFields.tsx` | The month and its price, next to each other in the form. |
 | `PriceModal.tsx` | The window to change the price of a month, or to stop selling it. |
 | `monthPrices.ts` | Finds and saves the price of a month. |
 | `MonthModal.tsx` | The window to add a month: the month, its price and its first topic, all together. |
 | `AskForClassModal.tsx` | Only an admin adds classes. Here the lecturer asks for one. |
-| `usePlace.ts` | Remembers the chosen class, month and open lesson in the address. |
+| `usePlace.ts` | Remembers the chosen class and open lesson in the address, and makes the address of a month. |
 | `classLook.ts` | The colour and icon of each type of class, and which month a page starts with. |
 
 ### coursePage
@@ -284,10 +286,11 @@ Every file in one line. The text comes from the comment at the top of each file.
 | File | What it does |
 |---|---|
 | `CourseDetailPage.tsx` | One course. Students, and the lecturer or an admin, each get their own page. |
-| `CourseFacts.tsx` | The number of topics and students, on the right side of the banner. |
-| `SaleSteps.tsx` | For the lecturer: one bar that says if students can buy this course, and what to do next. |
+| `SaleSteps.tsx` | For the lecturer: can students buy this course, and what to do next. |
+| `NextSteps.tsx` | Steps in a row. Only the next one shows how to do it. |
 | `saleRules.ts` | The three things a course needs before it shows in the Course marketplace. |
-| `ArchiveCourse.tsx` | A small button to take a course away from students. It always asks first. |
+| `CourseSettings.tsx` | The Settings tab: ask for a class, archive the course. |
+| `ArchiveCourse.tsx` | Takes a course away from students. It always asks first. |
 | `CourseHeader.tsx` | The top of the course page for a lecturer or an admin. |
 | `NoTopics.tsx` | Shown to a student while the course has no topics yet. |
 | `SaleStatus.tsx` | One line on the lecturer's course card: can students buy this course, and if not, what is missing? |
@@ -370,7 +373,10 @@ Every file in one line. The text comes from the comment at the top of each file.
 | `AddLessonSteps.tsx` | Add a lesson in three steps: the date, the type, the details. |
 | `DayPicker.tsx` | A small calendar of one month to choose the day of the lesson. |
 | `LessonTypes.tsx` | Four big buttons: live class, recording, tute or paper. |
-| `MonthTools.tsx` | For the lecturer: change the price of the month, or delete an empty month. |
+| `MonthPage.tsx` | The page of one month. |
+| `MonthContent.tsx` | Everything on that page: banner, lessons and topics. |
+| `MonthBanner.tsx` | The big top of a month page. |
+| `MonthTools.tsx` | For the lecturer, in the banner: the price, and delete an empty month. |
 | `DateBlock.tsx` | The date of a lesson as a small calendar leaf: weekday, day and month. |
 | `EditLessonForm.tsx` | Change the title, date, type, topic, language or status of a lesson. |
 | `LessonButtons.tsx` | The lecturer's buttons on one lesson card. |
@@ -383,7 +389,6 @@ Every file in one line. The text comes from the comment at the top of each file.
 | `LiveCard.tsx` | One live class: when it starts, and the button to join it with Zoom. |
 | `MaterialContentFields.tsx` | The file, note or link: the form shows only the one you chose. |
 | `LockedMonth.tsx` | Shown on a month that the student does not have, with a link to the Course marketplace. |
-| `MonthLessons.tsx` | Everything inside an open month card: the topics and the lessons. |
 | `OpenLessons.tsx` | The lessons without a month. Every student of the course can open them. |
 | `TopicField.tsx` | Choose the topic of a lesson, or type the name of a new topic. |
 | `TopicForm.tsx` | Add a topic, or change its name and its month. |
@@ -419,6 +424,7 @@ Every file in one line. The text comes from the comment at the top of each file.
 | `CourseBanner.tsx` | The big top of a course page. |
 | `CourseChoices.tsx` | All my courses as buttons. |
 | `CourseCover.tsx` | The cover picture on a course card. |
+| `BannerFacts.tsx` | Two or three big numbers on the right side of a banner. |
 | `courseLook.ts` | The colour, icon and drawing of each course. Add a new subject here. |
 | `coverArt.tsx` | The line drawings on the course covers. |
 | `GradeField.tsx` | Choose the school grade. |

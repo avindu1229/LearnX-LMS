@@ -10,6 +10,10 @@ export const classLook: Record<PackageKind, { icon: LucideIcon; color: string }>
   OTHER: { icon: Shapes, color: 'var(--cover-4)' },
 }
 
+/** The name of a month without the year, like December. */
+export const monthName = (period: string) =>
+  new Date(`${period}-01T00:00`).toLocaleDateString('en-GB', { month: 'long' })
+
 /** Today's month, like 2026-12. */
 export function thisMonth() {
   const now = new Date()

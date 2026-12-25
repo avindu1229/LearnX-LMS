@@ -15,6 +15,7 @@ import { AdminCoursePage } from './admin/AdminCoursePage'
 import { AdminCoursesPage } from './admin/AdminCoursesPage'
 import { CourseDetailPage } from './coursePage/CourseDetailPage'
 import { AiChatPage } from './aiTutor/AiChatPage'
+import { MonthPage } from './month/MonthPage'
 import { FlashcardsPage } from './flashcards/FlashcardsPage'
 import { PracticePage } from './practice/PracticePage'
 
@@ -35,6 +36,11 @@ export const coursesModule: AppModule = {
   routes: [
     { path: '/courses', element: <MyCoursesPage />, roles: ['student', 'lecturer'] },
     { path: '/courses/:courseId', element: <CourseDetailPage />, roles: ['student', 'lecturer', 'admin'] },
+    {
+      path: '/courses/:courseId/classes/:classId/months/:period',
+      element: <MonthPage />,
+      roles: ['student', 'lecturer', 'admin'],
+    },
     { path: '/ai-tutor', roles: ['student'], element: <AiChatPage mode="TUTOR" /> },
     { path: '/ask-my-course', roles: ['student'], element: <AiChatPage mode="COURSE" /> },
     { path: '/practice', roles: ['student'], element: <PracticePage /> },

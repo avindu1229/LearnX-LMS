@@ -16,12 +16,12 @@ export function OpenLessons({ courseId, version, onChange }: OpenLessonsProps) {
   return (
     <Loader state={state}>
       {(data) => (
-        <section className="month-card">
-          <div className="month-card-body">
-            <p className="muted">These lessons need no month. Every student of the course can open them.</p>
-            <LessonsView data={data} onChange={changed} />
-          </div>
-        </section>
+        <div className="stack">
+          <p className="muted section-hint">
+            These lessons need no month. Every student of the course can open them.
+          </p>
+          <LessonsView data={data} onChange={changed} />
+        </div>
       )}
     </Loader>
   )
