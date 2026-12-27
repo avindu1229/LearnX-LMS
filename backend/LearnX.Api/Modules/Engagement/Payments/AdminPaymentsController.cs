@@ -70,6 +70,19 @@ public sealed class AdminPaymentsController(NpgsqlDataSource db, PaymentReader p
         if (payment is null)
             return NotFound();
         await using var conn = await db.OpenConnectionAsync();
-        return Ok(new { payment, history = await PaymentHistoryReader.HistoryAsync(conn, id) });
+        var history = await conn.QueryAsync<(string Action, string By, DateTime At, string? Reason)>(
+            """
+            SELECT h.action, u.full_name, h.at, h.reason FROM payment_history h
+            JOIN users u ON u.id = h.by_user WHERE h.payment_id = @id ORDER BY h.at
+            """,
+            new { id }
+        );
+        return Ok(
+            new
+            {
+                payment,
+                history = history.Select(h => new { action = h.Action, by = h.By, at = h.At, reason = h.Reason }),
+            }
+        );
     }
 }

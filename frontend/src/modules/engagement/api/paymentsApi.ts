@@ -1,4 +1,4 @@
-import { api } from '../../../lib/api'
+import { api, query } from '../../../lib/api'
 import type { Paged, PersonRef } from '../../courses/api/sharedTypes'
 import type { Registration } from './marketplaceApi'
 
@@ -23,14 +23,6 @@ export interface Payment {
   student?: { id: number; fullName: string; studentNumber?: string | null; whatsapp?: string | null } | null
 }
 
-/** One thing that happened with a payment. */
-export interface PaymentStep {
-  action: string
-  by: string
-  at: string
-  reason?: string | null
-}
-
 /** The bank account that students pay into, and the WhatsApp number for the slips. Empty until an admin fills it in. */
 export interface Bank {
   bankName?: string | null
@@ -53,8 +45,15 @@ export const paymentsApi = {
   slipOnWhatsApp: (id: number) => api.post<Payment>(`/payments/${id}/slip-on-whatsapp`),
   cancel: (id: number) => api.post<Payment>(`/payments/${id}/cancel`),
   myPayments: () => api.get<Payment[]>('/me/payments'),
-  myPayment: (id: number) => api.get<Payment>(`/me/payments/${id}`),
-  myPaymentHistory: (id: number) => api.get<PaymentStep[]>(`/me/payments/${id}/history`),
   uploadSlip: (paymentId: number, form: FormData) => api.upload<Payment>(`/payments/${paymentId}/slip`, form),
   slipUrl: (paymentId: number, slipId: number) => `/api/payments/${paymentId}/slips/${slipId}/download`,
+  adminPayments: (f: { status?: string; search?: string; page?: number }) =>
+    api.get<PaymentOverview>(`/admin/payments${query(f)}`),
+  adminPayment: (id: number) =>
+    api.get<{
+      payment: Payment
+      history: { action: string; by: string; at: string; reason?: string | null }[]
+    }>(`/admin/payments/${id}`),
+  approve: (id: number) => api.post<Payment>(`/admin/payments/${id}/approve`),
+  reject: (id: number, reason: string) => api.post<Payment>(`/admin/payments/${id}/reject`, { reason }),
 }

@@ -3,7 +3,7 @@ namespace LearnX.Api.Modules.Engagement;
 /// <summary>The student sends the slip to the admin on WhatsApp. LearnX only remembers that it was sent.</summary>
 [ApiController]
 [Route("api")]
-public sealed class WhatsAppSlipController(NpgsqlDataSource db, PaymentReader paymentReader, PaymentVerifiers verifiers)
+public sealed class WhatsAppSlipController(NpgsqlDataSource db, PaymentReader paymentReader, SlipSteps slipSteps)
     : ControllerBase
 {
     /// <summary>POST /api/payments/{id}/slip-on-whatsapp: the payment now waits for the admin.</summary>
@@ -35,7 +35,7 @@ public sealed class WhatsAppSlipController(NpgsqlDataSource db, PaymentReader pa
             return this.Error(409, "You have a newer payment for this month. Use that one.", ErrorCodes.Duplicate);
         }
         await tx.CommitAsync();
-        await verifiers.TellAsync(conn, paymentId, $"Slip for {p.Value.Reference} was sent on WhatsApp.");
+        await slipSteps.TellAdminsAsync(conn, paymentId, $"Slip for {p.Value.Reference} was sent on WhatsApp.");
         return Ok(await paymentReader.PaymentAsync(paymentId, includeStudent: false));
     }
 }

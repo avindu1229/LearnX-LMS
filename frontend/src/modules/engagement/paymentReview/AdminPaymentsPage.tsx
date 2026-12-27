@@ -7,7 +7,7 @@ import { PageHeader } from '../../../components/PageHeader'
 import { Pagination } from '../../../components/Pagination'
 import { StatCard } from '../../../components/StatCard'
 import { useApi } from '../../../lib/useApi'
-import { reviewApi } from '../api/reviewApi'
+import { paymentsApi } from '../api/paymentsApi'
 import { PaymentFilters } from './PaymentFilters'
 import { PaymentSettingsCard } from './PaymentSettingsCard'
 import { PaymentTable } from './PaymentTable'
@@ -21,7 +21,7 @@ export function AdminPaymentsPage() {
   const [page, setPage] = useState(1)
   const [openId, setOpenId] = useState(0)
   const state = useApi(
-    () => reviewApi.adminPayments({ status: status || undefined, search: applied || undefined, page }),
+    () => paymentsApi.adminPayments({ status: status || undefined, search: applied || undefined, page }),
     [status, applied, page],
   )
   return (

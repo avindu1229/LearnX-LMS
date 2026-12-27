@@ -1,5 +1,4 @@
 import { BookOpen, FileText } from 'lucide-react'
-import { Link } from 'react-router'
 import { plural } from '../../../lib/format'
 import { initials } from '../../courses/shared/initials'
 import type { CatalogCourse } from '../api/marketplaceApi'
@@ -8,9 +7,7 @@ import type { CatalogCourse } from '../api/marketplaceApi'
 export function CardFacts({ course }: { course: CatalogCourse }) {
   return (
     <>
-      <h3>
-        <Link to={`/student/register-courses/${course.id}`}>{course.title}</Link>
-      </h3>
+      <h3>{course.title}</h3>
       <div className="market-lecturer">
         <span className="avatar-sm" aria-hidden>
           {initials(course.lecturer.fullName)}

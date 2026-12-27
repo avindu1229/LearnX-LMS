@@ -1,7 +1,7 @@
 namespace LearnX.Api.Common.Notifications;
 
-/// <summary>Saves notifications for users, and sends emails. It leaves out kinds that the user switched off.</summary>
-public sealed class NotificationService(NpgsqlDataSource db, NotificationEmails emails) : INotificationService
+/// <summary>Saves notifications for users. It leaves out kinds that the user switched off.</summary>
+public sealed class NotificationService(NpgsqlDataSource db) : INotificationService
 {
     public Task NotifyAsync(int userId, string title, string message, string? link = null) =>
         NotifyManyAsync([userId], new NotificationRequest("SYSTEM", title, message, link));
@@ -19,18 +19,18 @@ public sealed class NotificationService(NpgsqlDataSource db, NotificationEmails 
             NotificationSql.Insert + " FROM unnest(@ids) AS u(id)" + NotificationSql.Allowed,
             Params(request, new { ids })
         );
-        await emails.QueueAsync(conn, ids, request);
     }
 
     /// <summary>Every student with an ACTIVE enrolment in the course.</summary>
     public async Task NotifyCourseStudentsAsync(int courseId, NotificationRequest request)
     {
         await using var conn = await db.OpenConnectionAsync();
-        var students = await conn.QueryAsync<int>(
-            "SELECT student_id FROM enrollments WHERE course_id = @courseId AND status = 'ACTIVE'",
-            new { courseId }
+        await conn.ExecuteAsync(
+            NotificationSql.Insert
+                + " FROM (SELECT student_id AS id FROM enrollments WHERE course_id = @courseId AND status = 'ACTIVE') u"
+                + NotificationSql.Allowed,
+            Params(request, new { courseId })
         );
-        await NotifyManyAsync(students, request);
     }
 
     /// <summary>Puts the notification's values together for the SQL.</summary>
@@ -43,7 +43,7 @@ public sealed class NotificationService(NpgsqlDataSource db, NotificationEmails 
                 r.Title,
                 r.Message,
                 r.Link,
-                Category = NotificationSql.KnownCategory(r.Category),
+                Category = NotificationSql.Categories.Contains(r.Category) ? r.Category : "SYSTEM",
                 r.ReferenceType,
                 r.ReferenceId,
             }

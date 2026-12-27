@@ -1,3 +1,4 @@
+import type { Dispatch, SetStateAction } from 'react'
 import { Badge } from '../../../components/Badge'
 import { Button } from '../../../components/Button'
 import { formatDateTime, formatLkr, formatMonth } from '../../../lib/format'
@@ -10,7 +11,7 @@ export function PaymentTable({
   setOpenId,
 }: {
   data: Paged<Payment>
-  setOpenId: (id: number) => void
+  setOpenId: Dispatch<SetStateAction<number>>
 }) {
   return (
     <div className="table-wrap">
@@ -42,7 +43,7 @@ function PaymentRow({
   setOpenId,
 }: {
   payment: Payment
-  setOpenId: (id: number) => void
+  setOpenId: Dispatch<SetStateAction<number>>
 }) {
   return (
     <tr>

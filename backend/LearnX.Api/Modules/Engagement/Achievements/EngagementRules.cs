@@ -45,21 +45,6 @@ public static class EngagementRules
         return (next, Math.Max(longest, next));
     }
 
-    /// <summary>Extra XP for 7 learning days in a row.</summary>
-    public const int StreakBonus = 30;
-
-    /// <summary>
-    /// On day 7 of a streak: the first day of that streak as a number, such as 20261221. On other days null.
-    /// The number makes sure that every streak gives the bonus only once.
-    /// </summary>
-    public static int? StreakBonusId(int current, DateOnly today)
-    {
-        if (current != 7)
-            return null;
-        var start = today.AddDays(-6);
-        return start.Year * 10000 + start.Month * 100 + start.Day;
-    }
-
     /// <summary>"Kasun Perera" → "Kasun P." (leaderboards never show full names, emails or marks).</summary>
     public static string DisplayName(string fullName)
     {

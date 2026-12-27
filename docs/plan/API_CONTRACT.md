@@ -181,7 +181,7 @@ Files in `backend/LearnX.Api/Sql/` run once, in name order. Never edit a merged 
 | 002, 200–299 | M2 | `200_course_materials.sql`, `201_material_sections.sql`, `210_ai_conversations.sql`, `211_ai_usage.sql`, `220_practice.sql`, `230_flashcards.sql`, `240_material_progress.sql`, `250_enrollment_source.sql` |
 | 300–399 | M3 | `300_question_bank.sql`, `310_exams.sql`, `320_attempts.sql`, `330_results.sql`, `340_attempt_events.sql`, `350_past_papers.sql`, `390_views_for_m4.sql` |
 | 400–499 | M4 | `400_analytics_settings.sql`, `410_performance.sql`, `420_recommendations.sql`, `430_study_plans.sql`, `440_exam_readiness.sql` |
-| 003, 500–599 | M5 | `500_notifications_v2.sql`, `510_announcements.sql`, `520_engagement.sql`, `530_badges.sql`, `540_pricing_cart.sql`, `550_registrations_payments.sql`, `560_exam_reminders.sql`, `570_whatsapp_slips.sql`, `580_m5_indexes.sql` |
+| 003, 500–599 | M5 | `500_notifications_v2.sql`, `510_announcements.sql`, `520_engagement.sql`, `530_badges_seed.sql`, `540_pricing_cart.sql`, `550_registrations_payments.sql`, `560_exam_reminders.sql` |
 | 010–099 | Lead | Shared tables others reference: `010_files.sql` (`stored_files`). Must run before 200+ because files run in name order |
 | 900–999 | Lead | Later shared fixes only |
 
@@ -857,8 +857,6 @@ Badges seeded in `530_badges_seed.sql`: `FIRST_STEP` (first activity), `SEVEN_DA
 | `POST /payments/{id}/cancel` | owner student | – | `Payment` (CANCELLED); only AWAITING_SLIP or REJECTED |
 | `GET /me/payments?status` | student | – | `Payment[]` (without `student`) |
 | `GET /me/payments/{id}` | owner | – | `Payment` |
-| `GET /me/payments/{id}/history` | owner | – | `{ action, by, at, reason? }[]`, oldest first |
-| `GET /lecturer/payments/enabled` | lecturer | – | `{ enabled }`: true when `PAYMENT_LECTURER_VERIFY=true` |
 | `GET /payments/{paymentId}/slips/{slipId}/download` | owner student, verifier | – | file |
 | `GET /admin/payments?status&search&page` | admin | – | `{ counts: { pending, approvedToday, rejected, awaitingSlip }, page: Paged<Payment> }` (oldest PENDING first) |
 | `GET /admin/payments/{id}` | admin | – | `Payment & { history: { action, by, at, reason? }[] }` |

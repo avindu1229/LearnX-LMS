@@ -17,8 +17,7 @@ export interface Announcement {
 
 /** Calls for announcements. */
 export const announcementsApi = {
-  announcements: (page = 1, courseId = 0) =>
-    api.get<Paged<Announcement>>(`/announcements${query({ page, courseId: courseId || undefined })}`),
+  announcements: (page = 1) => api.get<Paged<Announcement>>(`/announcements${query({ page })}`),
   createAnnouncement: (a: {
     courseId?: number | null
     title: string

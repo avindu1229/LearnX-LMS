@@ -47,9 +47,6 @@ Every file in one line. The text comes from the comment at the top of each file.
 | File | What it does |
 |---|---|
 | `EmailSender.cs` | Sends emails. The rest of the app only knows this interface, not how the mail is really sent. |
-| `EmailQueue.cs` | Emails wait here, so a slow mail server never makes a page slow. |
-| `EmailQueueService.cs` | Runs in the background and sends the emails of the queue. |
-| `EmailTemplates.cs` | How a notification looks as an email. |
 
 ### Engagement
 
@@ -81,8 +78,7 @@ Every file in one line. The text comes from the comment at the top of each file.
 | File | What it does |
 |---|---|
 | `INotificationService.cs` | A notification with more detail (API_CONTRACT.md §5.3). |
-| `NotificationEmails.cs` | Sends a notification by email too, to the users who want emails of that kind. |
-| `NotificationService.cs` | Saves notifications for users, and sends emails. It leaves out kinds that the user switched off. |
+| `NotificationService.cs` | Saves notifications for users. It leaves out kinds that the user switched off. |
 | `NotificationSql.cs` | The SQL for new notifications, and the kinds of notifications that exist. |
 
 ### Security
@@ -139,5 +135,4 @@ Every file in one line. The text comes from the comment at the top of each file.
 | `AnalyticsRulesTests.cs` | Module 4 rules: topic status bands, trend, readiness formula, priorities and study plans. |
 | `AssessmentRulesTests.cs` | Module 3 rules: question checks, automatic marking, exam phase, integrity and shuffling. |
 | `EngagementRulesTests.cs` | Module 5 rules: XP per activity, levels, streaks and privacy-safe leaderboard names. |
-| `EngagementNotificationTests.cs` | Module 5: the 7-day bonus, the notification emails and the reminder time. |
 | `LearningRulesTests.cs` | Module 2 rules: AI practice checking, flashcard spacing, material text splitting and search words. |

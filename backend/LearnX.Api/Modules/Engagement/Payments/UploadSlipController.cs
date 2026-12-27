@@ -7,7 +7,7 @@ namespace LearnX.Api.Modules.Engagement;
 [ApiController]
 [Route("api")]
 public sealed class UploadSlipController(
-    NpgsqlDataSource db, IFileStorage files, PaymentVerifiers verifiers, PaymentReader paymentReader
+    NpgsqlDataSource db, IFileStorage files, SlipSteps slipSteps, PaymentReader paymentReader
 ) : ControllerBase
 {
     /// <summary>Upload the bank slip. Amount must match; date not in the future. Works again after a rejection.</summary>
@@ -58,7 +58,7 @@ public sealed class UploadSlipController(
             return this.Error(409, "You have a newer payment for this month. Use that one.", ErrorCodes.Duplicate);
         }
         await tx.CommitAsync();
-        await verifiers.TellAsync(conn, paymentId, $"Slip uploaded for {p.Value.Reference}.");
+        await slipSteps.TellAdminsAsync(conn, paymentId, $"Slip uploaded for {p.Value.Reference}.");
         return Ok(await paymentReader.PaymentAsync(paymentId, includeStudent: false));
     }
 }

@@ -3,23 +3,14 @@ using LearnX.Api.Common.Notifications;
 
 namespace LearnX.Api.Modules.Engagement;
 
-/// <summary>An admin (or the lecturer, when allowed) rejects a payment and writes the reason.</summary>
+/// <summary>The admin rejects a payment and writes the reason.</summary>
 [ApiController]
 [Route("api")]
 public sealed class RejectPaymentController(
     NpgsqlDataSource db, IActivityLogger activity, INotificationService notifications,
-    PaymentReader paymentReader, PaymentVerifiers verifiers
+    PaymentReader paymentReader
 ) : ControllerBase
 {
-    /// <summary>The same for a lecturer: only for their own courses, and only when it is switched on.</summary>
-    [HttpPost("lecturer/payments/{id:int}/reject")]
-    [Authorize(Roles = Roles.Lecturer)]
-    public async Task<IActionResult> RejectAsLecturer(int id, RejectInput input)
-    {
-        await using var conn = await db.OpenConnectionAsync();
-        return await verifiers.MayVerifyAsync(conn, id, User.GetUserId()) ? await Reject(id, input) : Forbid();
-    }
-
     /// <summary>Rejects a payment and tells the student why.</summary>
     [HttpPost("admin/payments/{id:int}/reject")]
     [Authorize(Roles = Roles.Admin)]
@@ -70,7 +61,7 @@ public sealed class RejectPaymentController(
                 "PAYMENT",
                 "Payment not accepted",
                 $"Payment {p.Value.Reference}: {reason}. You can upload a new slip.",
-                $"/student/payments/{id}",
+                "/student/payments",
                 "PAYMENT",
                 id,
                 Email: true

@@ -9,8 +9,6 @@ import { priceAndCart } from './price-and-cart.mjs'
 import { uploadSlip } from './upload-slip.mjs'
 import { reviewPayment } from './review-payment.mjs'
 import { paymentHistory } from './payment-history.mjs'
-import { lecturerReview } from './lecturer-review.mjs'
-import { notificationEmails } from './notification-emails.mjs'
 
 /** Part 6: notifications, announcements, XP and payments. The steps must run in this order. */
 export async function part6() {
@@ -25,6 +23,4 @@ export async function part6() {
   await reviewPayment()
   await paymentHistory()
   await whatsAppSlip()
-  await lecturerReview()
-  await notificationEmails()
 }

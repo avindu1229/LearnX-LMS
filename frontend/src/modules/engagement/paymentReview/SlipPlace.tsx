@@ -3,9 +3,6 @@ import { Alert } from '../../../components/Messages'
 import { type Payment, paymentsApi } from '../api/paymentsApi'
 import { whatsAppLink } from '../payments/whatsAppLink'
 
-/** Pictures are shown at once. A PDF opens in a new tab. */
-const isPicture = (slip: { fileName: string }) => /\.(png|jpe?g|webp)$/i.test(slip.fileName)
-
 /** Where the admin finds the slip: here in LearnX, or in WhatsApp. */
 export function SlipPlace({ payment: p }: { payment: Payment }) {
   const phone = p.student?.whatsapp
@@ -18,14 +15,6 @@ export function SlipPlace({ payment: p }: { payment: Payment }) {
             : `The student has not sent a slip yet. If you have it on WhatsApp, check the reference ${p.reference}.`}
         </Alert>
       )}
-      {p.slips.filter(isPicture).map((s) => (
-        <img
-          key={s.id}
-          className="slip-picture"
-          src={paymentsApi.slipUrl(p.id, s.id)}
-          alt={`Slip ${s.fileName}`}
-        />
-      ))}
       <div className="row">
         {p.slips.map((s) => (
           <a

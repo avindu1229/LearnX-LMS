@@ -3,23 +3,14 @@ using LearnX.Api.Common.Notifications;
 
 namespace LearnX.Api.Modules.Engagement;
 
-/// <summary>An admin (or the lecturer, when allowed) approves a payment. The student gets the paid months at the same moment.</summary>
+/// <summary>The admin approves a payment. The student gets the paid months at the same moment.</summary>
 [ApiController]
 [Route("api")]
 public sealed class ApprovePaymentController(
     NpgsqlDataSource db, PaidMonths paidMonths, IActivityLogger activity,
-    INotificationService notifications, PaymentReader paymentReader, PaymentVerifiers verifiers
+    INotificationService notifications, PaymentReader paymentReader
 ) : ControllerBase
 {
-    /// <summary>The same for a lecturer: only for their own courses, and only when it is switched on.</summary>
-    [HttpPost("lecturer/payments/{id:int}/approve")]
-    [Authorize(Roles = Roles.Lecturer)]
-    public async Task<IActionResult> ApproveAsLecturer(int id)
-    {
-        await using var conn = await db.OpenConnectionAsync();
-        return await verifiers.MayVerifyAsync(conn, id, User.GetUserId()) ? await Approve(id) : Forbid();
-    }
-
     /// <summary>One transaction: payment APPROVED, registrations ACTIVE and the paid months open (M2's IMonthAccessService).</summary>
     [HttpPost("admin/payments/{id:int}/approve")]
     [Authorize(Roles = Roles.Admin)]
@@ -58,7 +49,7 @@ public sealed class ApprovePaymentController(
                 "PAYMENT",
                 "Payment approved",
                 $"Payment {p.Value.Reference} was approved. Your paid months are open now.",
-                $"/student/payments/{id}",
+                "/courses",
                 "PAYMENT",
                 id,
                 Email: true

@@ -45,6 +45,7 @@ public sealed class NotificationSettingsController(NpgsqlDataSource db) : Contro
                 new { me }
             )
         ).ToDictionary(r => r.Category);
+        string[] emailDefault = ["EXAM", "RESULT", "PAYMENT", "SECURITY", "ANNOUNCEMENT"];
         return NotificationSql.Categories.Select(c =>
             c == "SECURITY"
                 ? new { category = c, inAppEnabled = true, emailEnabled = true, locked = true }
@@ -54,7 +55,7 @@ public sealed class NotificationSettingsController(NpgsqlDataSource db) : Contro
             {
                 category = c,
                 inAppEnabled = true,
-                emailEnabled = NotificationSql.EmailByDefault.Contains(c),
+                emailEnabled = emailDefault.Contains(c),
                 locked = false,
             }
         );

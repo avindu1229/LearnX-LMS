@@ -153,7 +153,6 @@ Every file in one line. The text comes from the comment at the top of each file.
 | `lecturer-numbers.css` | The numbers and buttons of a lecturer card. |
 | `month-cards.css` | The months of a class as boxes. |
 | `month-page.css` | The page of one month. |
-| `notifications.css` | The menu under the bell, the notification filters and the slip picture. |
 | `topic-nav.css` | The list of topics on a month page, and the top of the chosen topic. |
 | `subject-banner.css` | The big top of the admin's page of one course. |
 | `market-card.css` | The course cards of the marketplace. |

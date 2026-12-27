@@ -1,5 +1,4 @@
 import { Download, Receipt } from 'lucide-react'
-import { Link } from 'react-router'
 import { Badge } from '../../../components/Badge'
 import { Card } from '../../../components/Card'
 import { formatLkr, formatMonth } from '../../../lib/format'
@@ -13,7 +12,7 @@ export function PaymentCard({ p, bank, onChange }: { p: Payment; bank: Bank | nu
     <Card
       title={
         <>
-          <Link to={`/student/payments/${p.id}`}>{p.reference}</Link>{' '}
+          {p.reference}{' '}
           <Badge
             value={p.status}
             label={p.status === 'AWAITING_SLIP' ? 'Waiting for your slip' : undefined}

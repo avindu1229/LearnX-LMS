@@ -10,12 +10,6 @@ public static class NotificationSql
         "SYSTEM", "SECURITY", "PAYMENT",
     ];
 
-    /// <summary>These kinds also come by email, until the user switches that off.</summary>
-    public static readonly string[] EmailByDefault = ["EXAM", "RESULT", "PAYMENT", "SECURITY", "ANNOUNCEMENT"];
-
-    /// <summary>An unknown kind is saved as SYSTEM.</summary>
-    public static string KnownCategory(string category) => Categories.Contains(category) ? category : "SYSTEM";
-
     /// <summary>Adds one row for every user in "u".</summary>
     public const string Insert = """
         INSERT INTO notifications (user_id, title, message, link, category, reference_type, reference_id)
