@@ -3,14 +3,20 @@ import type { AppModule } from '../../app/types'
 import { AchievementsPage } from './achievements/AchievementsPage'
 import { AdminEngagementPage } from './achievements/AdminEngagementPage'
 import { AnnouncementsPage } from './announcements/AnnouncementsPage'
+import { AnnouncementsWidget } from './announcements/AnnouncementsWidget'
 import { BadgesWidget } from './achievements/BadgesWidget'
 import { LeaderboardPage } from './achievements/LeaderboardPage'
 import { LeaderboardWidget } from './achievements/LeaderboardWidget'
 import { NotificationsPage } from './notifications/NotificationsPage'
 import { NotificationsWidget } from './notifications/NotificationsWidget'
 import { AdminPaymentsPage } from './paymentReview/AdminPaymentsPage'
+import { LecturerPaymentsPage } from './paymentReview/LecturerPaymentsPage'
+import { LecturerPaymentsWidget } from './paymentReview/LecturerPaymentsWidget'
+import { PaymentReviewPage } from './paymentReview/PaymentReviewPage'
 import { CartPage } from './cart/CartPage'
+import { CatalogCoursePage } from './marketplace/CatalogCoursePage'
 import { MarketplacePage } from './marketplace/MarketplacePage'
+import { PaymentPage } from './payments/PaymentPage'
 import { PaymentsPage } from './payments/PaymentsPage'
 
 /**
@@ -30,12 +36,17 @@ export const engagementModule: AppModule = {
   routes: [
     { path: '/notifications', element: <NotificationsPage />, roles: ['student', 'lecturer', 'admin'] },
     { path: '/student/register-courses', roles: ['student'], element: <MarketplacePage /> },
+    { path: '/student/register-courses/:courseId', roles: ['student'], element: <CatalogCoursePage /> },
     { path: '/student/cart', roles: ['student'], element: <CartPage /> },
     { path: '/student/payments', roles: ['student'], element: <PaymentsPage /> },
+    { path: '/student/payments/:paymentId', roles: ['student'], element: <PaymentPage /> },
     { path: '/student/achievements', roles: ['student'], element: <AchievementsPage /> },
     { path: '/student/leaderboard', roles: ['student'], element: <LeaderboardPage /> },
     { path: '/announcements', roles: ['student', 'lecturer', 'admin'], element: <AnnouncementsPage /> },
     { path: '/admin/payments', roles: ['admin'], element: <AdminPaymentsPage /> },
+    { path: '/admin/payments/:paymentId', roles: ['admin'], element: <PaymentReviewPage /> },
+    { path: '/lecturer/payments', roles: ['lecturer'], element: <LecturerPaymentsPage /> },
+    { path: '/lecturer/payments/:paymentId', roles: ['lecturer'], element: <PaymentReviewPage /> },
     { path: '/admin/engagement', roles: ['admin'], element: <AdminEngagementPage /> },
   ],
   nav: [
@@ -62,6 +73,13 @@ export const engagementModule: AppModule = {
       order: 30,
     },
     { id: 'leaderboard', roles: ['student'], component: LeaderboardWidget, order: 25 },
+    {
+      id: 'announcements',
+      roles: ['student', 'lecturer', 'admin'],
+      component: AnnouncementsWidget,
+      order: 31,
+    },
+    { id: 'lecturer-payments', roles: ['lecturer'], component: LecturerPaymentsWidget, order: 90 },
     { id: 'badges', roles: ['student'], component: BadgesWidget, order: 35 },
   ],
 }

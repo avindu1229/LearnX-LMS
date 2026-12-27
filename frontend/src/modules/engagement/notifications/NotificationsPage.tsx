@@ -2,14 +2,14 @@ import { CheckCheck, Settings } from 'lucide-react'
 import { useState } from 'react'
 import { Button } from '../../../components/Button'
 import { Card } from '../../../components/Card'
-import { SelectField } from '../../../components/FormFields'
 import { Loader } from '../../../components/Loader'
 import { Modal } from '../../../components/Modal'
 import { PageHeader } from '../../../components/PageHeader'
 import { Pagination } from '../../../components/Pagination'
 import { useApi } from '../../../lib/useApi'
-import { categoryLabel, notificationsApi } from '../api/notificationsApi'
-import { NotificationList } from './NotificationList'
+import { notificationsApi } from '../api/notificationsApi'
+import { NotificationDays } from './NotificationDays'
+import { NotificationFilters } from './NotificationFilters'
 import { PreferencesForm } from './PreferencesForm'
 
 /** All my notifications, with filters and settings. */
@@ -52,38 +52,22 @@ export function NotificationsPage() {
         }
       />
       <Card>
-        <div className="row" style={{ alignItems: 'end', marginBottom: '1rem' }}>
-          <SelectField
-            label="Show"
-            value={category}
-            onChange={(e) => {
-              setPage(1)
-              setCategory(e.target.value)
-            }}
-          >
-            <option value="">All kinds</option>
-            {Object.entries(categoryLabel).map(([k, l]) => (
-              <option key={k} value={k}>
-                {l}
-              </option>
-            ))}
-          </SelectField>
-          <label className="row">
-            <input
-              type="checkbox"
-              checked={unreadOnly}
-              onChange={(e) => {
-                setPage(1)
-                setUnreadOnly(e.target.checked)
-              }}
-            />{' '}
-            Unread only
-          </label>
-        </div>
+        <NotificationFilters
+          unreadOnly={unreadOnly}
+          setUnreadOnly={(on) => {
+            setPage(1)
+            setUnreadOnly(on)
+          }}
+          category={category}
+          setCategory={(kind) => {
+            setPage(1)
+            setCategory(kind)
+          }}
+        />
         <Loader state={state}>
           {(data) => (
             <>
-              <NotificationList items={data.items} onRead={markRead} onDelete={remove} />
+              <NotificationDays items={data.items} onRead={markRead} onDelete={remove} />
               <Pagination page={data.page} pageSize={data.pageSize} total={data.total} onPage={setPage} />
             </>
           )}

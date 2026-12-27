@@ -1,11 +1,12 @@
 import type { Dispatch, SetStateAction } from 'react'
 import { notify } from '../../../lib/notify'
 import { errorMessage } from '../../../lib/useApi'
-import { paymentsApi } from '../api/paymentsApi'
+import { type Reviewer, reviewApi } from '../api/reviewApi'
 
-/** Sends the admin's decision to the server. */
+/** Sends the decision to the server. */
 export function useReviewPayment(
   setBusy: Dispatch<SetStateAction<'' | 'approve' | 'reject'>>,
+  who: Reviewer,
   id: number,
   reason: string,
   onDone: () => void,
@@ -13,8 +14,8 @@ export function useReviewPayment(
   const act = async (kind: 'approve' | 'reject') => {
     setBusy(kind)
     try {
-      if (kind === 'approve') await paymentsApi.approve(id)
-      else await paymentsApi.reject(id, reason.trim())
+      if (kind === 'approve') await reviewApi.approve(who, id)
+      else await reviewApi.reject(who, id, reason.trim())
       notify.success(
         kind === 'approve'
           ? 'Activated. The student can open the paid month now.'

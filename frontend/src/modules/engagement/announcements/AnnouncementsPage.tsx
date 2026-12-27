@@ -13,12 +13,14 @@ import { errorMessage, useApi } from '../../../lib/useApi'
 import { type Announcement, announcementsApi } from '../api/announcementsApi'
 import { AnnouncementCard } from './AnnouncementCard'
 import { AnnouncementModal } from './AnnouncementModal'
+import { CourseFilter } from './CourseFilter'
 
 /** News from lecturers and admins. */
 export function AnnouncementsPage() {
   const user = useCurrentUser()
   const [page, setPage] = useState(1)
-  const state = useApi(() => announcementsApi.announcements(page), [page])
+  const [courseId, setCourseId] = useState(0)
+  const state = useApi(() => announcementsApi.announcements(page, courseId), [page, courseId])
   const [editing, setEditing] = useState<Announcement | 'new' | null>(null)
   const canPost = user.role !== 'student'
   const remove = async (a: Announcement) => {
@@ -34,6 +36,13 @@ export function AnnouncementsPage() {
   return (
     <>
       <AnnouncementsHeader canPost={canPost} setEditing={setEditing} />
+      <CourseFilter
+        value={courseId}
+        onChange={(id) => {
+          setPage(1)
+          setCourseId(id)
+        }}
+      />
       <Loader state={state}>
         {(data) =>
           data.items.length === 0 ? (

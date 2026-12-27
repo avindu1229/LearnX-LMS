@@ -22,11 +22,11 @@ public static class EngagementModule
 
         // Payments
         services.AddScoped<PaymentSettingsStore>();
-        services.AddScoped<SlipSteps>();
+        services.AddScoped<PaymentVerifiers>();
         services.AddScoped<PaidMonths>();
         services.AddScoped<PaymentReader>();
 
-        // Background job: reminds students 24 hours before an exam (every hour)
+        // Background job: reminds students 24 hours before an exam (checks every 15 minutes)
         services.AddHostedService<ExamReminderService>();
     }
 }

@@ -43,6 +43,7 @@ services:
       SEED_DEMO_DATA: ${SEED_DEMO_DATA:-false}
       DEMO_PASSWORD: ${DEMO_PASSWORD:-}
       Features__LecturerSelfRegistration: ${LECTURER_SELF_REGISTRATION:-true}
+      PAYMENT_LECTURER_VERIFY: ${PAYMENT_LECTURER_VERIFY:-false}
       SMTP_HOST: mailpit
       SMTP_PORT: "1025"
       APP_BASE_URL: http://localhost:3000
