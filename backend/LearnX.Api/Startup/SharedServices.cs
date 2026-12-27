@@ -17,7 +17,10 @@ public static class SharedServices
         services.AddHttpContextAccessor();
         services.AddScoped<IActivityLogger, ActivityLogger>();
         services.AddScoped<INotificationService, NotificationService>();
+        services.AddScoped<NotificationEmails>();
         services.AddScoped<IEmailSender, SmtpEmailSender>();
+        services.AddSingleton<EmailQueue>();
+        services.AddHostedService<EmailQueueService>(); // sends the waiting emails in the background
         services.AddSingleton<IFileStorage, LocalFileStorage>();
         services.AddLearnXAi(builder.Configuration); // Gemini, or the mock AI when there is no key
         services.AddScoped<ResultsReleasedPublisher>(); // Module 3 tells Modules 4 and 5 about new results

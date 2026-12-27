@@ -1,9 +1,7 @@
-using LearnX.Api.Common.Notifications;
-
 namespace LearnX.Api.Modules.Engagement;
 
 /// <summary>The steps after a student sent a slip. The same for an uploaded slip and for WhatsApp.</summary>
-public sealed class SlipSteps(INotificationService notifications)
+public static class SlipSteps
 {
     /// <summary>The payment now waits for the admin. A payment that was rejected starts again.</summary>
     public static async Task WaitForAdminAsync(
@@ -22,18 +20,6 @@ public sealed class SlipSteps(INotificationService notifications)
             """,
             args,
             tx
-        );
-    }
-
-    /// <summary>Tells every admin that there is a slip to check.</summary>
-    public async Task TellAdminsAsync(NpgsqlConnection conn, int paymentId, string message)
-    {
-        var admins = await conn.QueryAsync<int>("SELECT id FROM users WHERE role = 'admin' AND status = 'ACTIVE'");
-        await notifications.NotifyManyAsync(
-            admins,
-            new NotificationRequest(
-                "PAYMENT", "Payment slip to check", message, "/admin/payments", "PAYMENT", paymentId
-            )
         );
     }
 }

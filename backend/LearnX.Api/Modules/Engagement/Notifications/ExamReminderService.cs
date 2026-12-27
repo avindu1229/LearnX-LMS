@@ -2,14 +2,14 @@ using LearnX.Api.Common.Notifications;
 
 namespace LearnX.Api.Modules.Engagement;
 
-/// <summary>Every hour: a reminder to students 24 hours before each scheduled exam (sent once per exam).</summary>
+/// <summary>Every 15 minutes: a reminder to students 24 hours before each scheduled exam (sent once per exam).</summary>
 public sealed class ExamReminderService(IServiceScopeFactory scopes, ILogger<ExamReminderService> logger)
     : BackgroundService
 {
     /// <summary>Runs in the background and looks for exams that start soon.</summary>
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        using var timer = new PeriodicTimer(TimeSpan.FromHours(1));
+        using var timer = new PeriodicTimer(TimeSpan.FromMinutes(15));
         do
         {
             try
@@ -35,8 +35,8 @@ public sealed class ExamReminderService(IServiceScopeFactory scopes, ILogger<Exa
                         e.CourseId,
                         new NotificationRequest(
                             "EXAM",
-                            "Exam tomorrow",
-                            $"{e.Title} starts {e.StartsAt:yyyy-MM-dd HH:mm} UTC. Check your readiness and revise weak topics.",
+                            "Exam in the next 24 hours",
+                            $"{e.Title} starts {ReminderTime(e.StartsAt)}. Check your readiness and revise weak topics.",
                             "/student/readiness",
                             "EXAM",
                             e.ExamId,
@@ -46,8 +46,14 @@ public sealed class ExamReminderService(IServiceScopeFactory scopes, ILogger<Exa
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
-                logger.LogWarning(ex, "Exam reminder job failed; will retry in an hour");
+                logger.LogWarning(ex, "Exam reminder job failed; will retry in 15 minutes");
             }
         } while (await timer.WaitForNextTickAsync(stoppingToken));
     }
+
+    /// <summary>The start time in Sri Lanka, such as "28 Dec 2026, 09:30".</summary>
+    public static string ReminderTime(DateTime startsAtUtc) =>
+        TimeZoneInfo
+            .ConvertTimeBySystemTimeZoneId(startsAtUtc.ToUniversalTime(), "Asia/Colombo")
+            .ToString("dd MMM yyyy, HH:mm", System.Globalization.CultureInfo.InvariantCulture);
 }
