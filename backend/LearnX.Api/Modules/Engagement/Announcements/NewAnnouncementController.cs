@@ -1,4 +1,3 @@
-using LearnX.Api.Common.Notifications;
 using LearnX.Api.Modules.Courses;
 
 namespace LearnX.Api.Modules.Engagement;
@@ -8,7 +7,7 @@ namespace LearnX.Api.Modules.Engagement;
 [Route("api/announcements")]
 [Authorize]
 public sealed class NewAnnouncementController(
-    NpgsqlDataSource db, INotificationService notifications, AnnouncementStore announcementStore,
+    NpgsqlDataSource db, AnnouncementNotifier notifier, AnnouncementStore announcementStore,
     CourseAccess access
 ) : ControllerBase
 {
@@ -34,27 +33,7 @@ public sealed class NewAnnouncementController(
                 expires = input.ExpiresAt?.ToUniversalTime(),
             }
         );
-        var request = new NotificationRequest(
-            "ANNOUNCEMENT",
-            input.Priority == "NORMAL"
-                ? "New announcement"
-                : $"{input.Priority[0]}{input.Priority[1..].ToLowerInvariant()} announcement",
-            input.Title.Trim(),
-            "/announcements",
-            "ANNOUNCEMENT",
-            id,
-            Email: input.SendEmail && input.Priority != "NORMAL"
-        );
-        if (input.CourseId is { } cid)
-            await notifications.NotifyCourseStudentsAsync(cid, request);
-        else
-        {
-            var everyone = await conn.QueryAsync<int>(
-                "SELECT id FROM users WHERE status = 'ACTIVE' AND id <> @me",
-                new { me = User.GetUserId() }
-            );
-            await notifications.NotifyManyAsync(everyone, request);
-        }
+        await notifier.TellAsync(id, input, User.GetUserId(), changed: false);
         return StatusCode(201, AnnouncementStore.ToDto((await announcementStore.LoadAsync(id, User, false))!, User));
     }
 

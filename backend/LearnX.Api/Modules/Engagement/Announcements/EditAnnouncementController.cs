@@ -4,10 +4,11 @@ namespace LearnX.Api.Modules.Engagement;
 [ApiController]
 [Route("api/announcements")]
 [Authorize]
-public sealed class EditAnnouncementController(AnnouncementStore announcementStore, NpgsqlDataSource db)
-    : ControllerBase
+public sealed class EditAnnouncementController(
+    AnnouncementStore announcementStore, NpgsqlDataSource db, AnnouncementNotifier notifier
+) : ControllerBase
 {
-    /// <summary>Saves changes to an announcement.</summary>
+    /// <summary>Saves changes to an announcement, and tells the readers when they can see a difference.</summary>
     [HttpPut("{id:int}")]
     [Authorize(Roles = Roles.LecturerOrAdmin)]
     public async Task<IActionResult> Update(int id, AnnouncementInput input)
@@ -31,10 +32,20 @@ public sealed class EditAnnouncementController(AnnouncementStore announcementSto
                 expires = input.ExpiresAt?.ToUniversalTime(),
             }
         );
+        if (ReadersSeeChange(row, input))
+            await notifier.TellAsync(id, input, User.GetUserId(), changed: true);
         return Ok(AnnouncementStore.ToDto((await announcementStore.LoadAsync(id, User, false))!, User));
     }
 
-    /// <summary>Removes an announcement.</summary>
+    /// <summary>
+    /// True for a new title, text or priority. Not when only the "Hide after" day changed,
+    /// and not when the announcement is hidden already.
+    /// </summary>
+    private static bool ReadersSeeChange(AnnouncementRow old, AnnouncementInput input) =>
+        (input.ExpiresAt is null || input.ExpiresAt.Value.ToUniversalTime() > DateTime.UtcNow)
+        && (old.Title != input.Title.Trim() || old.Content != input.Content.Trim() || old.Priority != input.Priority);
+
+    /// <summary>Removes an announcement, and its notifications for everybody.</summary>
     [HttpDelete("{id:int}")]
     [Authorize(Roles = Roles.LecturerOrAdmin)]
     public async Task<IActionResult> Delete(int id)
@@ -43,7 +54,16 @@ public sealed class EditAnnouncementController(AnnouncementStore announcementSto
         if (row is null || !AnnouncementStore.CanEdit(row, User))
             return NotFound();
         await using var conn = await db.OpenConnectionAsync();
-        await conn.ExecuteAsync("DELETE FROM announcements WHERE id = @id", new { id });
+        await using var tx = await conn.BeginTransactionAsync();
+        await conn.ExecuteAsync(
+            """
+            DELETE FROM notifications WHERE reference_type = 'ANNOUNCEMENT' AND reference_id = @id;
+            DELETE FROM announcements WHERE id = @id;
+            """,
+            new { id },
+            tx
+        );
+        await tx.CommitAsync();
         return NoContent();
     }
 }

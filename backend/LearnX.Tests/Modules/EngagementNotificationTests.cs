@@ -43,6 +43,13 @@ public class EngagementNotificationTests
     [Fact]
     public void Email_subject_is_one_line() => Assert.Equal("LearnX: A B", EmailTemplates.Subject("A\r\nB"));
 
+    [Theory]
+    [InlineData("NORMAL", false, "New announcement")]
+    [InlineData("NORMAL", true, "Announcement updated")]
+    [InlineData("URGENT", true, "Urgent announcement updated")]
+    public void Heading_says_if_an_announcement_changed(string priority, bool changed, string heading) =>
+        Assert.Equal(heading, AnnouncementNotifier.Heading(priority, changed));
+
     [Fact]
     public void Unknown_kind_is_saved_as_system()
     {

@@ -31,6 +31,7 @@ Every file in one line. The text comes from the comment at the top of each file.
 | File | What it does |
 |---|---|
 | `AnnouncementModels.cs` | The shape of the data: `AnnouncementInput`, `AnnouncementRow`. |
+| `AnnouncementNotifier.cs` | Tells the readers about a new or changed announcement. |
 | `AnnouncementStore.cs` | Reads announcements that a user may see. |
 | `AnnouncementsController.cs` | Announcements: list and open the ones I may see. |
 | `EditAnnouncementController.cs` | Change or delete an announcement. |
@@ -117,7 +118,7 @@ Every file in one line. The text comes from the comment at the top of each file.
 | `AnnouncementsPage.tsx` | News from lecturers and admins. |
 | `AnnouncementsWidget.tsx` | Dashboard card: the 3 newest announcements. |
 | `CourseFilter.tsx` | Show only the announcements of one course. |
-| `PriorityOptions.tsx` | How important it is, and until when it is shown. |
+| `PriorityOptions.tsx` | How important it is, until when it is shown, and if it also goes by email. |
 | `useSaveAnnouncement.ts` | Saves the announcement on the server. |
 
 ### api

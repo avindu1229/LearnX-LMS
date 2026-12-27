@@ -31,12 +31,13 @@ export function useSaveAnnouncement(
       priority: v.priority,
       // It is still shown on the chosen day, and hidden when that day ends.
       expiresAt: v.expiresAt ? new Date(`${v.expiresAt}T23:59:59`).toISOString() : null,
-      sendEmail: v.sendEmail,
+      // Only important and urgent announcements can go by email.
+      sendEmail: v.sendEmail && v.priority !== 'NORMAL',
     }
     try {
       if (initial) await announcementsApi.updateAnnouncement(initial.id, body)
       else await announcementsApi.createAnnouncement(body)
-      notify.success(initial ? 'Announcement updated' : 'Announcement published. Students were notified.')
+      notify.success(initial ? 'Announcement updated' : 'Announcement published. The readers were notified.')
       onSaved()
     } catch (err) {
       notify.error(errorMessage(err))

@@ -11,6 +11,7 @@ public static class EngagementModule
     {
         // Announcements
         services.AddScoped<AnnouncementStore>();
+        services.AddScoped<AnnouncementNotifier>();
 
         // Achievements
         services.AddScoped<BadgeService>();
