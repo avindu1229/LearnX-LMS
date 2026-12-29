@@ -60,6 +60,7 @@ export const questionsApi = {
       type?: string
       difficulty?: string
       status?: string
+      language?: string
       search?: string
       page?: number
     } = {},
