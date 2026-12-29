@@ -4,12 +4,13 @@ import type { Paged } from '../../courses/api/sharedTypes'
 import { type Question, questionsApi } from '../api/questionsApi'
 
 /** Runs an action on a question, then loads the list again. */
-export function useQuestionActions(list: ApiState<Paged<Question> | null>) {
+export function useQuestionActions(list: ApiState<Paged<Question> | null>, onChanged?: () => void) {
   const act = async (fn: () => Promise<unknown>, done: string) => {
     try {
       await fn()
       notify.success(done)
       list.reload()
+      onChanged?.()
     } catch (e) {
       notify.error(errorMessage(e))
     }

@@ -11,10 +11,11 @@ type EditQuestionModalProps = {
   setEditing: Dispatch<SetStateAction<Question | 'new' | null>>
   courseId: number
   list: ApiState<Paged<Question> | null>
+  onSaved?: () => void
 }
 
 /** The window for a new or changed question. */
-export function EditQuestionModal({ editing, setEditing, courseId, list }: EditQuestionModalProps) {
+export function EditQuestionModal({ editing, setEditing, courseId, list, onSaved }: EditQuestionModalProps) {
   return (
     <Modal
       open={editing !== null}
@@ -29,6 +30,7 @@ export function EditQuestionModal({ editing, setEditing, courseId, list }: EditQ
           onSaved={() => {
             setEditing(null)
             list.reload()
+            onSaved?.()
           }}
         />
       ) : null}

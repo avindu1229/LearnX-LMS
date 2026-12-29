@@ -1,3 +1,6 @@
+using System.Text.Json;
+using System.Text.RegularExpressions;
+
 namespace LearnX.Api.Common.Ai;
 
 /// <summary>
@@ -18,7 +21,94 @@ public sealed class MockAiProvider : IAiProvider
     private static string Answer(AiRequest request) =>
         request.Feature == AiFeature.Tutor && request.UserPrompt.Contains("<reference>")
             ? "Your notes explain this [1].\n\n" + SampleFor(request.Feature, false)
+            : request.Feature == AiFeature.QuestionDraft && request.JsonOutput
+                ? QuestionDraftAnswer(request.UserPrompt)
             : SampleFor(request.Feature, request.JsonOutput);
+
+    /// <summary>Builds a small, deterministic question set from the M3 request prompt.</summary>
+    private static string QuestionDraftAnswer(string prompt)
+    {
+        var match = Regex.Match(
+            prompt,
+            "Write\\s+(?<count>\\d+)\\s+.+?\\s+(?<type>.+?)\\s+questions about\\s+\"(?<topic>[^\"]+)\"",
+            RegexOptions.IgnoreCase | RegexOptions.CultureInvariant
+        );
+        var count = match.Success && int.TryParse(match.Groups["count"].Value, out var parsedCount)
+            ? Math.Clamp(parsedCount, 1, 10)
+            : 5;
+        var topic = match.Success ? match.Groups["topic"].Value.Trim() : "General knowledge";
+        var requestedType = match.Success ? match.Groups["type"].Value.Trim().ToUpperInvariant() : "MIXED";
+        string[] types = requestedType switch
+        {
+            "MCQ" => ["MCQ"],
+            "TRUE FALSE" or "TRUE_FALSE" => ["TRUE_FALSE"],
+            "FILL BLANK" or "FILL_BLANK" => ["FILL_BLANK"],
+            "SHORT ANSWER" or "SHORT_ANSWER" or "DESCRIPTIVE" => ["SHORT_ANSWER"],
+            _ => ["MCQ", "TRUE_FALSE", "SHORT_ANSWER", "FILL_BLANK"],
+        };
+        var questions = Enumerable.Range(0, count)
+            .Select(i => QuestionFor(topic, types[i % types.Length], i))
+            .ToArray();
+        return JsonSerializer.Serialize(new { questions });
+    }
+
+    /// <summary>Returns a structurally valid M3 item, with examples tailored to Greetings.</summary>
+    private static object QuestionFor(string topic, string type, int index)
+    {
+        var greetings = topic.Contains("greeting", StringComparison.OrdinalIgnoreCase);
+        var concept = greetings ? "greetings" : topic;
+        return type switch
+        {
+            "MCQ" => new
+            {
+                type,
+                text = greetings
+                    ? index % 2 == 0 ? "Which phrase is a polite greeting in English?" : "What can you say when you meet someone in the morning?"
+                    : $"Which phrase is most closely related to {concept}?",
+                options = greetings
+                    ? new[]
+                    {
+                        new { text = "Good morning", isCorrect = true },
+                        new { text = "Close the door", isCorrect = false },
+                        new { text = "I am doing my homework", isCorrect = false },
+                        new { text = "The book is blue", isCorrect = false },
+                    }
+                    : new[]
+                    {
+                        new { text = $"A phrase about {concept}", isCorrect = true },
+                        new { text = "A phrase unrelated to the topic", isCorrect = false },
+                        new { text = "A random number", isCorrect = false },
+                        new { text = "A punctuation mark", isCorrect = false },
+                    },
+                explanation = greetings ? "Good morning is a polite English greeting." : $"The correct choice refers to {concept}.",
+                marks = 1,
+            },
+            "TRUE_FALSE" => new
+            {
+                type,
+                text = greetings ? "‘Hello’ is a greeting used when meeting someone." : $"This statement is about {concept}.",
+                correctAnswer = "TRUE",
+                explanation = greetings ? "Hello is a common English greeting." : $"The statement refers to {concept}.",
+                marks = 1,
+            },
+            "FILL_BLANK" => new
+            {
+                type,
+                text = greetings ? "Complete the greeting: Good ____!" : $"Complete the phrase about {concept}: {concept} is a ____.",
+                acceptedAnswers = greetings ? new[] { "morning" } : new[] { concept },
+                explanation = greetings ? "‘Good morning’ is a common greeting." : $"The topic is {concept}.",
+                marks = 1,
+            },
+            _ => new
+            {
+                type = "SHORT_ANSWER",
+                text = greetings ? "Write one polite greeting you can use when meeting someone." : $"Describe one important idea about {concept}.",
+                modelAnswer = greetings ? "Hello. / Good morning." : $"One important idea is related to {concept}.",
+                explanation = greetings ? "Accept a suitable polite English greeting." : $"A suitable answer describes {concept}.",
+                marks = 1,
+            },
+        };
+    }
 
     /// <summary>The sample answer for each feature.</summary>
     public static string SampleFor(AiFeature feature, bool json) =>
