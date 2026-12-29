@@ -1,5 +1,6 @@
 import { PenLine } from 'lucide-react'
 import { useState } from 'react'
+import { useSearchParams } from 'react-router'
 import { Card } from '../../../components/Card'
 import { SelectField } from '../../../components/FormFields'
 import { Loader } from '../../../components/Loader'
@@ -11,7 +12,8 @@ import { ResultsTab } from '../exams/ResultsTab'
 
 /** Lecturer: choose an exam that students have sat, then mark, verify and release. */
 export function MarkingPage() {
-  const exams = useApi(() => examsApi.myExams('SCHEDULED'), [])
+  const exams = useApi(() => examsApi.myExams(), [])
+  const [searchParams] = useSearchParams()
   const [examId, setExamId] = useState(0)
   return (
     <>
@@ -21,8 +23,16 @@ export function MarkingPage() {
       />
       <Loader state={exams}>
         {(list) => {
-          const started = list.filter((e) => e.phase !== 'UPCOMING')
-          const exam = started.find((e) => e.id === examId) ?? started[0]
+          const started = list.filter(
+            (e) =>
+              (e.status === 'SCHEDULED' && e.phase !== 'UPCOMING') ||
+              e.status === 'CANCELLED' ||
+              e.status === 'ARCHIVED',
+          )
+          // Dashboard actions can request one exam; ordinary visits still open the first available exam.
+          const requestedExamId = Number(searchParams.get('examId')) || 0
+          const selectedExamId = examId || requestedExamId
+          const exam = started.find((e) => e.id === selectedExamId) ?? started[0]
           if (!exam)
             return (
               <Card>
